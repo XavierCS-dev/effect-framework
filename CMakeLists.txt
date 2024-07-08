@@ -34,5 +34,5 @@ target_include_directories(EffectRenderer PUBLIC
                            "${PROJECT_SOURCE_DIR}/headers" 
                            "${PROJECT_SOURCE_DIR}/src"
                            "${PROJECT_SOURCE_DIR}/deps/stb"
-                           "${PROJECT_SOURCE_DIR}/deps/VulkanMemoryAllocator/include"
+                           "${PROJECT_SOURCE_DIR}/deps/VulkanMemoryAllocator-3.1.0/include"
 )
