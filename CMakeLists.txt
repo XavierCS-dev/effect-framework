@@ -20,7 +20,7 @@ Vulkan::Vulkan
 SDL3::SDL3
 )
 
-add_subdirectory("deps/imgui-1.90.0")
+add_subdirectory("deps/imgui-1.90.9")
 add_subdirectory("deps/glm-1.0.1")
 add_subdirectory("deps/VulkanMemoryAllocator-3.1.0")
 add_subdirectory("deps/vk-bootstrap-1.3.289")
