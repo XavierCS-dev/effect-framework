@@ -1,3 +1,3 @@
+#include <print>
 
-
-int main(void) {}
+int main(void) { std::println("Hello, World!"); }

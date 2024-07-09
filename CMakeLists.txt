@@ -20,10 +20,15 @@ Vulkan::Vulkan
 SDL3::SDL3
 )
 
-add_subdirectory("deps/imgui-1.90.9")
-add_subdirectory("deps/glm-1.0.1")
-add_subdirectory("deps/VulkanMemoryAllocator-3.1.0")
-add_subdirectory("deps/vk-bootstrap-1.3.289")
+set(IMGUI_VER "1.90.9")
+set(GLM_VER "1.0.1")
+set(VMA_VER "3.1.0")
+set(VKBOOTSTRAP_VER "1.3.289")
+
+add_subdirectory("deps/imgui-${IMGUI_VER}")
+add_subdirectory("deps/glm-${GLM_VER}")
+add_subdirectory("deps/VulkanMemoryAllocator-${VMA_VER}")
+add_subdirectory("deps/vk-bootstrap-${VKBOOTSTRAP_VER}")
 add_subdirectory("deps/SDL")
 
 set_target_properties(EffectRenderer PROPERTIES CXX_STANDARD 23)
@@ -34,5 +39,5 @@ target_include_directories(EffectRenderer PUBLIC
                            "${PROJECT_SOURCE_DIR}/headers" 
                            "${PROJECT_SOURCE_DIR}/src"
                            "${PROJECT_SOURCE_DIR}/deps/stb"
-                           "${PROJECT_SOURCE_DIR}/deps/VulkanMemoryAllocator-3.1.0/include"
+                           "${PROJECT_SOURCE_DIR}/deps/VulkanMemoryAllocator-${VMA_VER}/include"
 )
