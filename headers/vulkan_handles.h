@@ -1,7 +1,10 @@
 #ifndef EFFECT_VULKAN_HANDLES_H
 #define EFFECT_VULKAN_HANDLES_H
 
-#include "vulkan/vulkan.hpp"
+#include <array>
+#include <cstdint>
+#include <string>
+#include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
