@@ -1,6 +1,7 @@
 #include "vulkan_handles.h"
 #include "VkBootstrap.h"
 #include <cstdint>
+#include <print>
 #include <vulkan/vulkan.hpp>
 
 namespace effect {
@@ -48,6 +49,10 @@ VulkanHandlesBuilder::set_validation_layers(bool validation_layers) {
 }
 
 VulkanHandles VulkanHandlesBuilder::build() {
+    if (this->surface == nullptr) {
+        std::println("Surface not initialised");
+        abort();
+    }
     auto vkb_instance = vkb::InstanceBuilder{}
                             .set_app_name(this->app_name.c_str())
                             .request_validation_layers(this->validation_layers)

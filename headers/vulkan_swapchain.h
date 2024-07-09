@@ -1,0 +1,39 @@
+#ifndef EFFECT_VULKAN_SWAPCHAIN_H
+#define EFFECT_VULKAN_SWAPCHAIN_H
+
+#include "physical_size.h"
+#include "vulkan/vulkan.hpp"
+#include <vulkan/vulkan_enums.hpp>
+#include <vulkan/vulkan_handles.hpp>
+#include <vulkan/vulkan_structs.hpp>
+namespace effect {
+
+struct VulkanSwapchain {
+    vk::SwapchainKHR swapchain;
+    vk::Format image_format;
+    std::vector<vk::Image> images;
+    std::vector<vk::ImageView> image_views;
+    vk::Extent2D extent;
+};
+
+class VulkanSwapchainBuilder {
+  public:
+    VulkanSwapchainBuilder &
+    set_window_dimensions(PhysicalSize window_dimensions);
+    VulkanSwapchainBuilder &set_present_mode(vk::PresentModeKHR present_mode);
+    VulkanSwapchainBuilder &set_handles(vk::Device device,
+                                        vk::PhysicalDevice physical_device,
+                                        vk::SurfaceKHR surface);
+    VulkanSwapchain build();
+
+  private:
+    PhysicalSize window_dimensions{800, 600};
+    vk::PresentModeKHR present_mode{vk::PresentModeKHR::eFifo};
+    vk::Device device{nullptr};
+    vk::PhysicalDevice physical_device{nullptr};
+    vk::SurfaceKHR surface{nullptr};
+};
+
+} // namespace effect
+
+#endif
