@@ -1,4 +1,5 @@
 #include "vk_init.h"
+#include <vulkan/vulkan_structs.hpp>
 
 namespace effect {
 

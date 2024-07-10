@@ -1,6 +1,8 @@
 #include "frame_data.h"
 #include "vk_init.h"
 #include <print>
+#include <vulkan/vulkan_enums.hpp>
+#include <vulkan/vulkan_structs.hpp>
 
 namespace effect {
 
@@ -16,8 +18,18 @@ FrameDataBuilder::set_queue_family_index(uint32_t queue_family_index) {
 }
 
 FrameDataBuilder &
-FrameDataBuilder::set_flags(vk::CommandPoolCreateFlags flags) {
-    this->flags = flags;
+FrameDataBuilder::set_command_pool_flags(vk::CommandPoolCreateFlags flags) {
+    this->command_pool_flags = flags;
+    return *this;
+}
+FrameDataBuilder &
+FrameDataBuilder::set_semaphore_flags(vk::SemaphoreCreateFlags flags) {
+    this->semaphore_flags = flags;
+    return *this;
+}
+FrameDataBuilder &
+FrameDataBuilder::set_fence_flags(vk::FenceCreateFlags flags) {
+    this->fence_flags = flags;
     return *this;
 }
 
@@ -32,13 +44,20 @@ FrameData FrameDataBuilder::build() {
         std::abort();
     }
 
-    auto command_pool_info =
-        init::command_pool_create_info(this->queue_family_index, this->flags);
+    auto command_pool_info = init::command_pool_create_info(
+        this->queue_family_index, this->command_pool_flags);
     auto command_pool = device.createCommandPool(command_pool_info);
     auto buffer_info =
         init::command_buffer_allocate_info(command_pool, this->buffer_count);
     auto command_buffer = device.allocateCommandBuffers(buffer_info).at(0);
-    return FrameData{command_pool, command_buffer};
+
+    auto fence_info = vk::FenceCreateInfo{}.setFlags(this->fence_flags);
+    auto semaphore_info =
+        vk::SemaphoreCreateInfo{}.setFlags(this->semaphore_flags);
+    auto render_fence = this->device.createFence(fence_info);
+    auto swapchain_sempahore = this->device.createSemaphore(semaphore_info);
+    return FrameData{command_pool, command_buffer, swapchain_sempahore,
+                     render_fence};
 }
 
 } // namespace effect
