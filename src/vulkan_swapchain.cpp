@@ -1,6 +1,8 @@
 #include "vulkan_swapchain.h"
 #include "VkBootstrap.h"
 #include "physical_size.h"
+#include <cstdlib>
+#include <print>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_handles.hpp>
 
@@ -29,6 +31,12 @@ VulkanSwapchainBuilder::set_window_dimensions(PhysicalSize window_dimensions) {
 }
 
 VulkanSwapchain VulkanSwapchainBuilder::build() {
+    if (this->physical_device == nullptr || this->device == nullptr ||
+        this->surface == nullptr) {
+        std::println("Error (VulkanSwapchainBuilder::build): Vulkan handles "
+                     "uninitialised");
+        std::abort();
+    }
     vkb::SwapchainBuilder swapchain_builder{this->physical_device, this->device,
                                             this->surface};
     auto image_format = vk::Format::eB8G8R8A8Unorm;
