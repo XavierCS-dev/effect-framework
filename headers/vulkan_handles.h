@@ -22,7 +22,7 @@ struct VulkanHandles {
 };
 
 class VulkanHandlesBuilder {
-  private:
+  public:
     std::string app_name{"Effect Engine"};
     std::array<uint32_t, 3> api_version{1, 0, 0};
     vk::PhysicalDeviceVulkan11Features vulkan_11_features{};
@@ -31,7 +31,6 @@ class VulkanHandlesBuilder {
     SDL_Window *window{nullptr};
     bool validation_layers{true};
 
-  public:
     VulkanHandlesBuilder &set_app_name(std::string app_name);
     VulkanHandlesBuilder &set_api_version(uint32_t major, uint32_t minor,
                                           uint32_t patch);

@@ -26,7 +26,6 @@ class VulkanSwapchainBuilder {
                                         vk::SurfaceKHR surface);
     VulkanSwapchain build();
 
-  private:
     PhysicalSize window_dimensions{800, 600};
     vk::PresentModeKHR present_mode{vk::PresentModeKHR::eFifo};
     vk::Device device{nullptr};

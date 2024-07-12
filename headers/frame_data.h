@@ -25,7 +25,6 @@ class FrameDataBuilder {
 
     FrameData build();
 
-  private:
     uint32_t queue_family_index{};
     uint32_t buffer_count{1};
     vk::CommandPoolCreateFlags command_pool_flags{};

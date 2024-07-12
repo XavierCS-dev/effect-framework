@@ -25,7 +25,6 @@ class Engine2DBuilder {
     Engine2DBuilder &set_present_mode(vk::PresentModeKHR present_mode);
     Engine2D build();
 
-  private:
     // Always at least Vulkan 1.3, so it is not an option here
     std::string app_name{"Effect Engine"};
     vk::PhysicalDeviceVulkan11Features vulkan_11_features{};
