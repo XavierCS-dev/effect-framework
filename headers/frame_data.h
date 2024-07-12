@@ -30,7 +30,7 @@ class FrameDataBuilder {
     uint32_t buffer_count{1};
     vk::CommandPoolCreateFlags command_pool_flags{};
     vk::Device device{nullptr};
-    vk::FenceCreateFlags fence_flags{};
+    vk::FenceCreateFlags fence_flags{vk::FenceCreateFlagBits::eSignaled};
     vk::SemaphoreCreateFlags semaphore_flags{};
 };
 

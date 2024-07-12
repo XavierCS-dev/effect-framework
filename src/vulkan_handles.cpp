@@ -1,5 +1,7 @@
 #include "vulkan_handles.h"
+#include "SDL3/SDL_vulkan.h"
 #include "VkBootstrap.h"
+#include "queue_data.h"
 #include <cstdint>
 #include <print>
 #include <vulkan/vulkan.hpp>
@@ -18,9 +20,8 @@ VulkanHandlesBuilder &VulkanHandlesBuilder::set_api_version(uint32_t major,
     return *this;
 }
 
-VulkanHandlesBuilder &
-VulkanHandlesBuilder::set_surface(vk::SurfaceKHR surface) {
-    this->surface = surface;
+VulkanHandlesBuilder &VulkanHandlesBuilder::set_window(SDL_Window *window) {
+    this->window = window;
     return *this;
 }
 
@@ -49,8 +50,8 @@ VulkanHandlesBuilder::set_validation_layers(bool validation_layers) {
 }
 
 VulkanHandles VulkanHandlesBuilder::build() {
-    if (this->surface == nullptr) {
-        std::println("Surface not initialised");
+    if (this->window == nullptr) {
+        std::println("window not initialised");
         abort();
     }
     auto vkb_instance = vkb::InstanceBuilder{}
@@ -64,6 +65,9 @@ VulkanHandles VulkanHandlesBuilder::build() {
                             .value();
     auto instance = vkb_instance.instance;
     auto debug_messenger = vkb_instance.debug_messenger;
+    VkSurfaceKHR *surface_o;
+    SDL_Vulkan_CreateSurface(this->window, instance, nullptr, surface_o);
+    auto surface = static_cast<vk::SurfaceKHR>(*surface_o);
     vkb::PhysicalDeviceSelector selector{vkb_instance};
     auto vkb_physical_device =
         selector
@@ -72,15 +76,18 @@ VulkanHandles VulkanHandlesBuilder::build() {
             .set_required_features_13(this->vulkan_13_features)
             .set_required_features_12(this->vulkan_12_features)
             .set_required_features_11(this->vulkan_11_features)
-            .set_surface(this->surface)
+            .set_surface(surface)
             .select()
             .value();
     auto device_builder = vkb::DeviceBuilder{vkb_physical_device};
     auto vkb_device = device_builder.build().value();
     auto device = vkb_device.device;
+    auto queue_data =
+        init::get_queue_data(vkb_device, vkb::QueueType::graphics);
 
-    return VulkanHandles{instance, debug_messenger,
-                         vkb_physical_device.physical_device, this->surface};
+    return VulkanHandles{device,          instance,
+                         debug_messenger, vkb_physical_device.physical_device,
+                         surface,         queue_data};
 }
 
 } // namespace effect

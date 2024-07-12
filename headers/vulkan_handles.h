@@ -1,6 +1,8 @@
 #ifndef EFFECT_VULKAN_HANDLES_H
 #define EFFECT_VULKAN_HANDLES_H
 
+#include "queue_data.h"
+#include <SDL3/SDL.h>
 #include <array>
 #include <cstdint>
 #include <string>
@@ -11,10 +13,12 @@
 namespace effect {
 
 struct VulkanHandles {
+    vk::Device device;
     vk::Instance instance;
     vk::DebugUtilsMessengerEXT debug_messenger;
     vk::PhysicalDevice physical_device;
     vk::SurfaceKHR surface;
+    QueueData queue_data;
 };
 
 class VulkanHandlesBuilder {
@@ -24,7 +28,7 @@ class VulkanHandlesBuilder {
     vk::PhysicalDeviceVulkan11Features vulkan_11_features{};
     vk::PhysicalDeviceVulkan12Features vulkan_12_features{};
     vk::PhysicalDeviceVulkan13Features vulkan_13_features{};
-    vk::SurfaceKHR surface{nullptr};
+    SDL_Window *window{nullptr};
     bool validation_layers{true};
 
   public:
@@ -37,7 +41,7 @@ class VulkanHandlesBuilder {
     set_vulkan_12_features(vk::PhysicalDeviceVulkan12Features features);
     VulkanHandlesBuilder &
     set_vulkan_13_features(vk::PhysicalDeviceVulkan13Features features);
-    VulkanHandlesBuilder &set_surface(vk::SurfaceKHR surface);
+    VulkanHandlesBuilder &set_window(SDL_Window *window);
     VulkanHandlesBuilder &set_validation_layers(bool validation_layers);
     VulkanHandles build();
 };
