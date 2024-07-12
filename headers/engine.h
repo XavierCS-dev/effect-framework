@@ -12,6 +12,10 @@ namespace effect {
 
 class Engine2D {
   public:
+    Engine2D(VulkanHandles handles, VulkanSwapchain swapchain,
+             SDL_Window *window, std::array<FrameData, 2> frame_data)
+        : handles{handles}, swapchain{swapchain}, window{window},
+          frame_data{frame_data} {};
     void run();
     void draw();
     void cleanup();
