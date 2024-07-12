@@ -1,4 +1,5 @@
 #include "vk_init.h"
+#include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
 namespace effect {
@@ -19,6 +20,47 @@ command_buffer_allocate_info(vk::CommandPool command_pool, uint32_t count) {
         .setCommandPool(command_pool)
         .setCommandBufferCount(count)
         .setLevel(vk::CommandBufferLevel::ePrimary);
+}
+
+vk::ImageSubresourceRange
+image_subresource_range(vk::ImageAspectFlags aspect_mask) {
+    return vk::ImageSubresourceRange{}
+        .setAspectMask(aspect_mask)
+        .setBaseMipLevel(0)
+        .setLevelCount(vk::RemainingMipLevels)
+        .setBaseArrayLayer(0)
+        .setLayerCount(vk::RemainingArrayLayers);
+}
+
+vk::SemaphoreSubmitInfo
+semaphore_submit_info(vk::PipelineStageFlags2 stage_mask,
+                      vk::Semaphore semaphore) {
+    return vk::SemaphoreSubmitInfo{}
+        .setSemaphore(semaphore)
+        .setStageMask(stage_mask)
+        .setDeviceIndex(0)
+        .setValue(1);
+}
+
+vk::CommandBufferSubmitInfo
+command_buffer_submit_info(vk::CommandBuffer command_buffer) {
+    return vk::CommandBufferSubmitInfo{}
+        .setCommandBuffer(command_buffer)
+        .setDeviceMask(0);
+}
+
+vk::SubmitInfo2 submit_info(vk::CommandBufferSubmitInfo *cmd,
+                            vk::SemaphoreSubmitInfo *signal_semaphore_info,
+                            vk::SemaphoreSubmitInfo *wait_semaphore_info) {
+    auto wait_semaphore_info_count = wait_semaphore_info == nullptr ? 0 : 1;
+    auto signal_semaphore_info_count = signal_semaphore_info == nullptr ? 0 : 1;
+    return vk::SubmitInfo2{}
+        .setWaitSemaphoreInfoCount(wait_semaphore_info_count)
+        .setPWaitSemaphoreInfos(wait_semaphore_info)
+        .setSignalSemaphoreInfoCount(signal_semaphore_info_count)
+        .setPSignalSemaphoreInfos(signal_semaphore_info)
+        .setCommandBufferInfoCount(1)
+        .setPCommandBufferInfos(cmd);
 }
 
 } // namespace init

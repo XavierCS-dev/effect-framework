@@ -16,6 +16,20 @@ command_pool_create_info(uint32_t queue_family_index,
 vk::CommandBufferAllocateInfo
 command_buffer_allocate_info(vk::CommandPool command_pool, uint32_t count);
 
+vk::ImageSubresourceRange
+image_subresource_range(vk::ImageAspectFlags aspect_mask);
+
+vk::SemaphoreSubmitInfo
+semaphore_submit_info(vk::PipelineStageFlags2 stage_mask,
+                      vk::Semaphore semaphore);
+
+vk::CommandBufferSubmitInfo
+command_buffer_submit_info(vk::CommandBuffer command_buffer);
+
+vk::SubmitInfo2 submit_info(vk::CommandBufferSubmitInfo *cmd,
+                            vk::SemaphoreSubmitInfo *signal_semaphore_info,
+                            vk::SemaphoreSubmitInfo *wait_semaphore_info);
+
 } // namespace init
 
 } // namespace effect
