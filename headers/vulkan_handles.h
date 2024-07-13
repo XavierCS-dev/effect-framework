@@ -1,6 +1,7 @@
 #ifndef EFFECT_VULKAN_HANDLES_H
 #define EFFECT_VULKAN_HANDLES_H
 
+#include "VkBootstrap.h"
 #include "queue_data.h"
 #include <SDL3/SDL.h>
 #include <array>
@@ -18,7 +19,7 @@ struct VulkanHandles {
     vk::DebugUtilsMessengerEXT debug_messenger;
     vk::PhysicalDevice physical_device;
     vk::SurfaceKHR surface;
-    QueueData queue_data;
+    vkb::Device vkb_device;
 };
 
 class VulkanHandlesBuilder {

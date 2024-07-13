@@ -1,8 +1,10 @@
 #include "engine_builder.h"
+#include "SDL3/SDL_init.h"
 #include "SDL3/SDL_pixels.h"
 #include "SDL3/SDL_surface.h"
 #include "SDL3/SDL_video.h"
 #include "SDL3/SDL_vulkan.h"
+#include "VkBootstrap.h"
 #include "engine.h"
 #include "frame_data.h"
 #include "queue_data.h"
@@ -46,6 +48,7 @@ Engine2DBuilder::set_present_mode(vk::PresentModeKHR present_mode) {
     return *this;
 }
 Engine2D Engine2DBuilder::build() {
+    SDL_Init(SDL_INIT_VIDEO);
     auto window =
         SDL_CreateWindow(this->app_name.c_str(), this->window_dimensions.width,
                          this->window_dimensions.height, SDL_WINDOW_VULKAN);
@@ -69,18 +72,19 @@ Engine2D Engine2DBuilder::build() {
                          .set_window_dimensions(this->window_dimensions)
                          .build();
     auto frame_data = std::array<FrameData, FRAME_BUFFERING>{};
+    auto graphics_queue =
+        init::get_queue_data(handles.vkb_device, vkb::QueueType::graphics);
     for (auto i = 0; i < FRAME_BUFFERING; ++i) {
         frame_data[i] =
             FrameDataBuilder{}
                 .set_command_pool_flags(
                     vk::CommandPoolCreateFlagBits::eResetCommandBuffer)
-                .set_queue_family_index(handles.queue_data.queue_family)
+                .set_queue_family_index(graphics_queue.queue_family)
                 .set_device(handles.device)
                 .set_buffer_count(1)
-                .set_fence_flags(vk::FenceCreateFlagBits::eSignaled)
                 .build();
     }
-    return Engine2D{handles, swapchain, window, frame_data};
+    return Engine2D{handles, swapchain, window, frame_data, graphics_queue};
 }
 
 } // namespace effect

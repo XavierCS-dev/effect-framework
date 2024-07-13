@@ -12,6 +12,7 @@ struct FrameData {
     vk::CommandBuffer command_buffer;
     vk::Semaphore swapchain_semaphore;
     vk::Fence render_fence;
+    vk::Semaphore render_semaphore;
 };
 
 class FrameDataBuilder {

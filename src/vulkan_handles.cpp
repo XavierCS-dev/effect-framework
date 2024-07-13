@@ -82,12 +82,9 @@ VulkanHandles VulkanHandlesBuilder::build() {
     auto device_builder = vkb::DeviceBuilder{vkb_physical_device};
     auto vkb_device = device_builder.build().value();
     auto device = vkb_device.device;
-    auto queue_data =
-        init::get_queue_data(vkb_device, vkb::QueueType::graphics);
-
     return VulkanHandles{device,          instance,
                          debug_messenger, vkb_physical_device.physical_device,
-                         surface,         queue_data};
+                         surface,         vkb_device};
 }
 
 } // namespace effect

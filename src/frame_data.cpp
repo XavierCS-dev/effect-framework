@@ -56,8 +56,9 @@ FrameData FrameDataBuilder::build() {
         vk::SemaphoreCreateInfo{}.setFlags(this->semaphore_flags);
     auto render_fence = this->device.createFence(fence_info);
     auto swapchain_sempahore = this->device.createSemaphore(semaphore_info);
+    auto render_sempahore = this->device.createSemaphore(semaphore_info);
     return FrameData{command_pool, command_buffer, swapchain_sempahore,
-                     render_fence};
+                     render_fence, render_sempahore};
 }
 
 } // namespace effect

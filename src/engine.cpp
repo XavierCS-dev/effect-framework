@@ -1,0 +1,78 @@
+#include "engine.h"
+#include "SDL3/SDL_events.h"
+#include "util.h"
+#include "vk_init.h"
+#include <print>
+#include <vulkan/vulkan.hpp>
+#include <vulkan/vulkan_enums.hpp>
+#include <vulkan/vulkan_handles.hpp>
+#include <vulkan/vulkan_structs.hpp>
+
+namespace effect {
+
+void Engine2D::run() {
+    auto quit_engine = false;
+    while (!quit_engine) {
+        SDL_Event event;
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_EventType::SDL_EVENT_QUIT) {
+                quit_engine = true;
+            }
+        }
+        draw();
+    }
+    cleanup();
+}
+
+void Engine2D::draw() {
+    auto current_frame = get_current_frame();
+    auto fence_status = handles.device.waitForFences(current_frame.render_fence,
+                                                     true, 1000000000);
+    util::check_error(fence_status, "Fence error");
+    // find out how to error handle this
+    handles.device.resetFences(current_frame.render_fence);
+    auto swapchain_image_index =
+        handles.device
+            .acquireNextImageKHR(swapchain.swapchain, 1000000000,
+                                 current_frame.swapchain_semaphore, nullptr)
+            .value;
+    auto command_buffer = current_frame.command_buffer;
+    // find out how to error handle this
+    command_buffer.reset(vk::CommandBufferResetFlags{});
+    auto cmd_begin_info = vk::CommandBufferBeginInfo{}.setFlags(
+        vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
+    command_buffer.begin(cmd_begin_info);
+    util::transition_image(
+        command_buffer, swapchain.images[swapchain_image_index],
+        vk::ImageLayout::eUndefined, vk::ImageLayout::eGeneral);
+    auto clear_colour = vk::ClearColorValue{std::array{1.0f, 1.0f, 1.0f, 1.0f}};
+    auto subresorce_range =
+        init::image_subresource_range(vk::ImageAspectFlagBits::eColor);
+    command_buffer.clearColorImage(swapchain.images[swapchain_image_index],
+                                   vk::ImageLayout::eGeneral, clear_colour,
+                                   subresorce_range);
+    util::transition_image(
+        command_buffer, swapchain.images[swapchain_image_index],
+        vk::ImageLayout::eGeneral, vk::ImageLayout::ePresentSrcKHR);
+    command_buffer.end();
+
+    auto cmd_info = init::command_buffer_submit_info(command_buffer);
+    auto wait_info = init::semaphore_submit_info(
+        vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+        current_frame.swapchain_semaphore);
+    auto signal_info =
+        init::semaphore_submit_info(vk::PipelineStageFlagBits2::eAllGraphics,
+                                    current_frame.render_semaphore);
+    auto submit = init::submit_info(&cmd_info, &signal_info, &wait_info);
+    graphics_queue.queue.submit2(submit, current_frame.render_fence);
+    auto present_info = vk::PresentInfoKHR{}
+                            .setSwapchains(swapchain.swapchain)
+                            .setWaitSemaphores(current_frame.render_semaphore)
+                            .setImageIndices(swapchain_image_index);
+    auto present_status = graphics_queue.queue.presentKHR(present_info);
+    util::check_error(present_status, "Present error");
+}
+
+void Engine2D::cleanup() {}
+
+} // namespace effect

@@ -10,7 +10,9 @@ namespace util {
 void transition_image(vk::CommandBuffer command_buffer, vk::Image image,
                       vk::ImageLayout old_layout, vk::ImageLayout new_layout);
 
-}
+void check_error(vk::Result result, std::string message);
+
+} // namespace util
 } // namespace effect
 
 #endif

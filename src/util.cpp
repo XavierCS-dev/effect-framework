@@ -2,6 +2,7 @@
 #include "VkBootstrap.h"
 #include "vk_init.h"
 #include "vulkan/vulkan.hpp"
+#include <print>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
@@ -30,6 +31,12 @@ void transition_image(vk::CommandBuffer command_buffer, vk::Image image,
                         .setImageMemoryBarrierCount(1)
                         .setImageMemoryBarriers(image_barrier);
     command_buffer.pipelineBarrier2(&dep_info);
+}
+
+void check_error(vk::Result result, std::string message) {
+    if (result != vk::Result::eSuccess) {
+        std::println("{}", message);
+    }
 }
 
 } // namespace util

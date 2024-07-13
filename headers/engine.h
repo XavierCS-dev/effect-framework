@@ -15,9 +15,9 @@ class Engine2D {
   public:
     Engine2D(VulkanHandles handles, VulkanSwapchain swapchain,
              SDL_Window *window,
-             std::array<FrameData, FRAME_BUFFERING> frame_data)
+             std::array<FrameData, FRAME_BUFFERING> frame_data, QueueData queue)
         : handles{handles}, swapchain{swapchain}, window{window},
-          frame_data{frame_data} {};
+          frame_data{frame_data}, graphics_queue(queue) {};
     void run();
     void draw();
     void cleanup();
@@ -27,6 +27,12 @@ class Engine2D {
     VulkanSwapchain swapchain;
     SDL_Window *window;
     std::array<FrameData, FRAME_BUFFERING> frame_data;
+    uint32_t frame_number{0};
+    QueueData graphics_queue;
+
+    FrameData &get_current_frame() {
+        return frame_data[frame_number % FRAME_BUFFERING];
+    };
 };
 
 } // namespace effect
