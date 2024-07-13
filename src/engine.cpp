@@ -2,6 +2,7 @@
 #include "SDL3/SDL_events.h"
 #include "util.h"
 #include "vk_init.h"
+#include <cmath>
 #include <print>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
@@ -45,7 +46,9 @@ void Engine2D::draw() {
     util::transition_image(
         command_buffer, swapchain.images[swapchain_image_index],
         vk::ImageLayout::eUndefined, vk::ImageLayout::eGeneral);
-    auto clear_colour = vk::ClearColorValue{std::array{1.0f, 1.0f, 1.0f, 1.0f}};
+    float flash = std::abs(std::sin(frame_number / 120.f));
+    auto clear_colour =
+        vk::ClearColorValue{std::array{0.0f, 0.0f, flash, 1.0f}};
     auto subresorce_range =
         init::image_subresource_range(vk::ImageAspectFlagBits::eColor);
     command_buffer.clearColorImage(swapchain.images[swapchain_image_index],
@@ -71,6 +74,7 @@ void Engine2D::draw() {
                             .setImageIndices(swapchain_image_index);
     auto present_status = graphics_queue.queue.presentKHR(present_info);
     util::check_error(present_status, "Present error");
+    frame_number++;
 }
 
 void Engine2D::cleanup() {}

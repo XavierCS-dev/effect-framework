@@ -46,7 +46,7 @@ VulkanSwapchain VulkanSwapchainBuilder::build() {
         swapchain_builder.set_desired_format(surface_format)
             .set_desired_present_mode(
                 static_cast<VkPresentModeKHR>(this->present_mode))
-            .set_desired_extent(this->window_dimensions.height,
+            .set_desired_extent(this->window_dimensions.width,
                                 this->window_dimensions.height)
             .add_image_usage_flags(VK_IMAGE_USAGE_TRANSFER_DST_BIT)
             .build()
@@ -64,8 +64,8 @@ VulkanSwapchain VulkanSwapchainBuilder::build() {
         return static_cast<vk::ImageView>(image_view);
     };
 
-    auto images = std::vector<vk::Image>{};
-    auto image_views = std::vector<vk::ImageView>{};
+    auto images = std::vector<vk::Image>{images_o.size()};
+    auto image_views = std::vector<vk::ImageView>{image_views_o.size()};
     std::transform(images_o.begin(), images_o.end(), images.begin(),
                    convert_image);
     std::transform(image_views_o.begin(), image_views_o.end(),

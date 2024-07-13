@@ -10,6 +10,7 @@
 #include "queue_data.h"
 #include "vulkan_handles.h"
 #include "vulkan_swapchain.h"
+#include <print>
 #include <vulkan/vulkan_enums.hpp>
 
 namespace effect {
@@ -71,6 +72,7 @@ Engine2D Engine2DBuilder::build() {
                          .set_present_mode(this->present_mode)
                          .set_window_dimensions(this->window_dimensions)
                          .build();
+
     auto frame_data = std::array<FrameData, FRAME_BUFFERING>{};
     auto graphics_queue =
         init::get_queue_data(handles.vkb_device, vkb::QueueType::graphics);
