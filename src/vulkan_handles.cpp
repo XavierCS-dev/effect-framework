@@ -63,12 +63,16 @@ VulkanHandles VulkanHandlesBuilder::build() {
                                                  this->api_version.at(2))
                             .build()
                             .value();
+
     auto instance = vkb_instance.instance;
     auto debug_messenger = vkb_instance.debug_messenger;
-    VkSurfaceKHR *surface_o;
-    SDL_Vulkan_CreateSurface(this->window, instance, nullptr, surface_o);
-    auto surface = static_cast<vk::SurfaceKHR>(*surface_o);
+    VkSurfaceKHR surface_o;
+    SDL_Vulkan_CreateSurface(this->window, instance, nullptr, &surface_o);
+
+    auto surface = static_cast<vk::SurfaceKHR>(surface_o);
     vkb::PhysicalDeviceSelector selector{vkb_instance};
+    std::println("Here");
+
     auto vkb_physical_device =
         selector
             .set_minimum_version(this->api_version.at(0),
@@ -79,6 +83,7 @@ VulkanHandles VulkanHandlesBuilder::build() {
             .set_surface(surface)
             .select()
             .value();
+
     auto device_builder = vkb::DeviceBuilder{vkb_physical_device};
     auto vkb_device = device_builder.build().value();
     auto device = vkb_device.device;

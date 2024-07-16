@@ -12,6 +12,9 @@ file(GLOB SRC
 add_executable(EffectRenderer ${SRC})
 find_package(Vulkan REQUIRED)
 
+set(CMAKE_CXX_FLAGS_RELEASE "-O3")
+set(CMAKE_BUILD_TYPE Release)
+
 set(LIBS
 DearImGUI
 glm

@@ -46,9 +46,7 @@ void Engine2D::draw() {
     util::transition_image(
         command_buffer, swapchain.images[swapchain_image_index],
         vk::ImageLayout::eUndefined, vk::ImageLayout::eGeneral);
-    float flash = std::abs(std::sin(frame_number / 120.f));
-    auto clear_colour =
-        vk::ClearColorValue{std::array{0.0f, 0.0f, flash, 1.0f}};
+    auto clear_colour = vk::ClearColorValue{std::array{1.0f, 1.0f, 0.0f, 1.0f}};
     auto subresorce_range =
         init::image_subresource_range(vk::ImageAspectFlagBits::eColor);
     command_buffer.clearColorImage(swapchain.images[swapchain_image_index],

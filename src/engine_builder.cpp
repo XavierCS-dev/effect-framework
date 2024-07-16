@@ -10,7 +10,9 @@
 #include "queue_data.h"
 #include "vulkan_handles.h"
 #include "vulkan_swapchain.h"
+#include <cstdlib>
 #include <print>
+#include <stdexcept>
 #include <vulkan/vulkan_enums.hpp>
 
 namespace effect {
@@ -49,14 +51,29 @@ Engine2DBuilder::set_present_mode(vk::PresentModeKHR present_mode) {
     return *this;
 }
 Engine2D Engine2DBuilder::build() {
-    SDL_Init(SDL_INIT_VIDEO);
+    if (SDL_Init(SDL_INIT_VIDEO) != 0) {
+        std::println(
+            "Error (Engine2DBuilder::build()): Failed to initialise SDL.");
+        SDL_Quit();
+        throw std::runtime_error{"Failed to initialise SDL " +
+                                 std::string{SDL_GetError()}};
+    }
+
     auto window =
         SDL_CreateWindow(this->app_name.c_str(), this->window_dimensions.width,
                          this->window_dimensions.height, SDL_WINDOW_VULKAN);
+    if (window == nullptr) {
+        std::println(
+            "Error (Engine2DBuilder::build()): Failed to initialise window.");
+        SDL_Quit();
+        throw std::runtime_error{"Failed to initialise window " +
+                                 std::string{SDL_GetError()}};
+    }
     this->vulkan_13_features.setDynamicRendering(true).setSynchronization2(
         true);
     this->vulkan_12_features.setBufferDeviceAddress(true).setDescriptorIndexing(
         true);
+
     auto handles = VulkanHandlesBuilder{}
                        .set_app_name(this->app_name)
                        .set_window(window)
@@ -66,6 +83,7 @@ Engine2D Engine2DBuilder::build() {
                        .set_vulkan_13_features(this->vulkan_13_features)
                        .set_validation_layers(this->validation_layers)
                        .build();
+
     auto swapchain = VulkanSwapchainBuilder{}
                          .set_handles(handles.device, handles.physical_device,
                                       handles.surface)
