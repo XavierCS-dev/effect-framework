@@ -20,7 +20,7 @@ class Engine2D {
           frame_data{frame_data}, graphics_queue(queue) {};
     void run();
     void draw();
-    void cleanup();
+    ~Engine2D();
 
   private:
     VulkanHandles handles;

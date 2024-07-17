@@ -1,5 +1,8 @@
 #include "engine.h"
 #include "SDL3/SDL_events.h"
+#include "SDL3/SDL_init.h"
+#include "SDL3/SDL_video.h"
+#include "VkBootstrap.h"
 #include "util.h"
 #include "vk_init.h"
 #include <cmath>
@@ -22,7 +25,6 @@ void Engine2D::run() {
         }
         draw();
     }
-    cleanup();
 }
 
 void Engine2D::draw() {
@@ -75,6 +77,28 @@ void Engine2D::draw() {
     frame_number++;
 }
 
-void Engine2D::cleanup() {}
+Engine2D::~Engine2D() {
+    handles.device.waitIdle();
+    for (auto frame : this->frame_data) {
+        handles.device.destroyCommandPool(frame.command_pool);
+        handles.device.destroyFence(frame.render_fence);
+        handles.device.destroySemaphore(frame.render_semaphore);
+        handles.device.destroySemaphore(frame.swapchain_semaphore);
+    }
+
+    handles.device.destroySwapchainKHR(swapchain.swapchain);
+
+    for (auto image_view : swapchain.image_views) {
+        handles.device.destroyImageView(image_view);
+    }
+
+    handles.instance.destroySurfaceKHR(handles.surface);
+    handles.device.destroy();
+    vkb::destroy_debug_utils_messenger(handles.instance,
+                                       handles.debug_messenger);
+    handles.instance.destroy();
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+}
 
 } // namespace effect

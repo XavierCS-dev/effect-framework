@@ -71,7 +71,6 @@ VulkanHandles VulkanHandlesBuilder::build() {
 
     auto surface = static_cast<vk::SurfaceKHR>(surface_o);
     vkb::PhysicalDeviceSelector selector{vkb_instance};
-    std::println("Here");
 
     auto vkb_physical_device =
         selector
