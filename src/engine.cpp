@@ -79,6 +79,8 @@ void Engine2D::draw() {
 
 Engine2D::~Engine2D() {
     handles.device.waitIdle();
+    vmaDestroyAllocator(allocator);
+
     for (auto frame : this->frame_data) {
         handles.device.destroyCommandPool(frame.command_pool);
         handles.device.destroyFence(frame.render_fence);

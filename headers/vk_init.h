@@ -30,6 +30,13 @@ vk::SubmitInfo2 submit_info(vk::CommandBufferSubmitInfo *cmd,
                             vk::SemaphoreSubmitInfo *signal_semaphore_info,
                             vk::SemaphoreSubmitInfo *wait_semaphore_info);
 
+vk::ImageCreateInfo image_create_info(vk::Format format, vk::Extent3D extent,
+                                      vk::ImageUsageFlags flags);
+
+vk::ImageViewCreateInfo imageview_create_info(vk::Format format,
+                                              vk::Image image,
+                                              vk::ImageAspectFlags flags);
+
 } // namespace init
 
 } // namespace effect

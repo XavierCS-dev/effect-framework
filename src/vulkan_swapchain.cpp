@@ -1,17 +1,21 @@
 #include "vulkan_swapchain.h"
 #include "VkBootstrap.h"
+#include "images.h"
 #include "physical_size.h"
+#include "util.h"
+#include "vk_init.h"
+#include "vma_implementation.h"
 #include <cstdlib>
 #include <print>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_handles.hpp>
+#include <vulkan/vulkan_structs.hpp>
 
 namespace effect {
 
-VulkanSwapchainBuilder &
-VulkanSwapchainBuilder::set_handles(vk::Device device,
-                                    vk::PhysicalDevice physical_device,
-                                    vk::SurfaceKHR surface) {
+VulkanSwapchainBuilder &VulkanSwapchainBuilder::set_handles(
+    vk::Device device, vk::PhysicalDevice physical_device,
+    vk::SurfaceKHR surface, VmaAllocator allocator) {
     this->device = device;
     this->physical_device = physical_device;
     this->surface = surface;
@@ -30,9 +34,21 @@ VulkanSwapchainBuilder::set_window_dimensions(PhysicalSize window_dimensions) {
     return *this;
 }
 
+VulkanSwapchainBuilder &
+VulkanSwapchainBuilder::set_draw_dimensions(PhysicalSize draw_dimensions) {
+    this->draw_dimensions = draw_dimensions;
+    return *this;
+}
+
+VulkanSwapchainBuilder &
+VulkanSwapchainBuilder::set_sync_draw_extent_to_window(bool sync) {
+    this->sync_draw_extent_to_window = sync;
+    return *this;
+}
+
 VulkanSwapchain VulkanSwapchainBuilder::build() {
     if (this->physical_device == nullptr || this->device == nullptr ||
-        this->surface == nullptr) {
+        this->surface == nullptr || this->allocator == nullptr) {
         std::println("Error (VulkanSwapchainBuilder::build): Vulkan handles "
                      "uninitialised");
         std::abort();
@@ -52,6 +68,18 @@ VulkanSwapchain VulkanSwapchainBuilder::build() {
             .build()
             .value();
     auto extent = vkb_swapchain.extent;
+    vk::Extent3D draw_extent;
+    if (sync_draw_extent_to_window) {
+        draw_extent = vk::Extent3D{}
+                          .setWidth(extent.width)
+                          .setHeight(extent.height)
+                          .setDepth(1);
+    } else {
+        draw_extent = vk::Extent3D{}
+                          .setWidth(draw_dimensions.width)
+                          .setHeight(draw_dimensions.height)
+                          .setDepth(1);
+    }
     auto swapchain = vkb_swapchain.swapchain;
     auto images_o = vkb_swapchain.get_images().value();
     auto image_views_o = vkb_swapchain.get_image_views().value();
@@ -71,8 +99,29 @@ VulkanSwapchain VulkanSwapchainBuilder::build() {
     std::transform(image_views_o.begin(), image_views_o.end(),
                    image_views.begin(), convert_image_view);
 
-    return VulkanSwapchain{swapchain, image_format, images, image_views,
-                           extent};
+    auto draw_image_usages = vk::ImageUsageFlags{};
+    draw_image_usages = vk::ImageUsageFlagBits::eTransferSrc |
+                        vk::ImageUsageFlagBits::eTransferDst |
+                        vk::ImageUsageFlagBits::eStorage |
+                        vk::ImageUsageFlagBits::eColorAttachment;
+    auto image_info =
+        init::image_create_info(image_format, draw_extent, draw_image_usages);
+    auto alloc_info = VmaAllocationCreateInfo{};
+    alloc_info.usage = VMA_MEMORY_USAGE_GPU_ONLY;
+    alloc_info.requiredFlags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
+    auto draw_image = effect::Image{}
+                          .set_format(vk::Format::eR16G16B16A16Sfloat)
+                          .set_extent(draw_extent);
+    vmaCreateImage(this->allocator,
+                   reinterpret_cast<VkImageCreateInfo *>(&image_info),
+                   &alloc_info, reinterpret_cast<VkImage *>(&draw_image.image),
+                   &draw_image.allocation, nullptr);
+    auto view_info = init::imageview_create_info(
+        image_format, draw_image.image, vk::ImageAspectFlagBits::eColor);
+    device.createImageView(view_info, nullptr, &draw_image.image_view);
+
+    return VulkanSwapchain{swapchain,   image_format, images,
+                           image_views, extent,       draw_image};
 }
 
 } // namespace effect

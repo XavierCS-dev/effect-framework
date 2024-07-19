@@ -63,6 +63,34 @@ vk::SubmitInfo2 submit_info(vk::CommandBufferSubmitInfo *cmd,
         .setPCommandBufferInfos(cmd);
 }
 
+vk::ImageCreateInfo image_create_info(vk::Format format, vk::Extent3D extent,
+                                      vk::ImageUsageFlags flags) {
+    return vk::ImageCreateInfo{}
+        .setFormat(format)
+        .setExtent(extent)
+        .setUsage(flags)
+        .setImageType(vk::ImageType::e2D)
+        .setMipLevels(1)
+        .setArrayLayers(1)
+        .setSamples(vk::SampleCountFlagBits::e1)
+        .setTiling(vk::ImageTiling::eOptimal);
+}
+
+vk::ImageViewCreateInfo imageview_create_info(vk::Format format,
+                                              vk::Image image,
+                                              vk::ImageAspectFlags flags) {
+    return vk::ImageViewCreateInfo{}
+        .setFormat(format)
+        .setImage(image)
+        .setViewType(vk::ImageViewType::e2D)
+        .setSubresourceRange(vk::ImageSubresourceRange{}
+                                 .setAspectMask(flags)
+                                 .setBaseMipLevel(0)
+                                 .setLevelCount(1)
+                                 .setBaseArrayLayer(0)
+                                 .setLayerCount(1));
+}
+
 } // namespace init
 
 } // namespace effect

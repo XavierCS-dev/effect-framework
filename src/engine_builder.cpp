@@ -104,7 +104,17 @@ Engine2D Engine2DBuilder::build() {
                 .set_buffer_count(1)
                 .build();
     }
-    return Engine2D{handles, swapchain, window, frame_data, graphics_queue};
+
+    auto allocator_info = VmaAllocatorCreateInfo{};
+    allocator_info.physicalDevice = handles.physical_device;
+    allocator_info.device = handles.device;
+    allocator_info.instance = handles.instance;
+    allocator_info.flags = VMA_ALLOCATOR_CREATE_BUFFER_DEVICE_ADDRESS_BIT;
+    VmaAllocator allocator;
+    vmaCreateAllocator(&allocator_info, &allocator);
+
+    return Engine2D{handles,    swapchain,      window,
+                    frame_data, graphics_queue, allocator};
 }
 
 } // namespace effect
