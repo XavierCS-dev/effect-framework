@@ -38,6 +38,8 @@ class Engine2D {
     FrameData &get_current_frame() {
         return frame_data[frame_number % FRAME_BUFFERING];
     };
+
+    void draw_background(vk::CommandBuffer command_buffer);
 };
 
 } // namespace effect

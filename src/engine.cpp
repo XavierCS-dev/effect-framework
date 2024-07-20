@@ -3,6 +3,7 @@
 #include "SDL3/SDL_init.h"
 #include "SDL3/SDL_video.h"
 #include "VkBootstrap.h"
+#include "physical_size.h"
 #include "util.h"
 #include "vk_init.h"
 #include "vk_mem_alloc.h"
@@ -45,19 +46,33 @@ void Engine2D::draw() {
     command_buffer.reset(vk::CommandBufferResetFlags{});
     auto cmd_begin_info = vk::CommandBufferBeginInfo{}.setFlags(
         vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
+
     command_buffer.begin(cmd_begin_info);
+    util::transition_image(command_buffer, swapchain.draw_image.image,
+                           vk::ImageLayout::eUndefined,
+                           vk::ImageLayout::eGeneral);
+
+    draw_background(command_buffer);
+
+    util::transition_image(command_buffer, swapchain.draw_image.image,
+                           vk::ImageLayout::eGeneral,
+                           vk::ImageLayout::eTransferSrcOptimal);
     util::transition_image(
         command_buffer, swapchain.images[swapchain_image_index],
-        vk::ImageLayout::eUndefined, vk::ImageLayout::eGeneral);
-    auto clear_colour = vk::ClearColorValue{std::array{1.0f, 1.0f, 0.0f, 1.0f}};
-    auto subresorce_range =
-        init::image_subresource_range(vk::ImageAspectFlagBits::eColor);
-    command_buffer.clearColorImage(swapchain.images[swapchain_image_index],
-                                   vk::ImageLayout::eGeneral, clear_colour,
-                                   subresorce_range);
+        vk::ImageLayout::eUndefined, vk::ImageLayout::eTransferDstOptimal);
+
+    auto draw_image_size = PhysicalSize{swapchain.draw_image.extent.width,
+                                        swapchain.draw_image.extent.height};
+    auto swapchain_image_size =
+        PhysicalSize{swapchain.extent.width, swapchain.extent.height};
+    util::copy_image_to_image(
+        command_buffer, swapchain.draw_image.image, draw_image_size,
+        swapchain.images[swapchain_image_index], swapchain_image_size);
+
     util::transition_image(
         command_buffer, swapchain.images[swapchain_image_index],
-        vk::ImageLayout::eGeneral, vk::ImageLayout::ePresentSrcKHR);
+        vk::ImageLayout::eTransferDstOptimal, vk::ImageLayout::ePresentSrcKHR);
+
     command_buffer.end();
 
     auto cmd_info = init::command_buffer_submit_info(command_buffer);
@@ -76,6 +91,15 @@ void Engine2D::draw() {
     auto present_status = graphics_queue.queue.presentKHR(present_info);
     util::check_error(present_status, "Present error");
     frame_number++;
+}
+
+void Engine2D::draw_background(vk::CommandBuffer command_buffer) {
+    auto clear_colour = vk::ClearColorValue{std::array{1.0f, 1.0f, 0.0f, 1.0f}};
+    auto subresorce_range =
+        init::image_subresource_range(vk::ImageAspectFlagBits::eColor);
+    command_buffer.clearColorImage(swapchain.draw_image.image,
+                                   vk::ImageLayout::eGeneral, clear_colour,
+                                   subresorce_range);
 }
 
 Engine2D::~Engine2D() {

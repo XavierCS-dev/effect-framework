@@ -18,6 +18,7 @@ VulkanSwapchainBuilder &VulkanSwapchainBuilder::set_handles(
     this->device = device;
     this->physical_device = physical_device;
     this->surface = surface;
+    this->allocator = allocator;
     return *this;
 }
 
