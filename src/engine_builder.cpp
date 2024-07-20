@@ -1,9 +1,6 @@
 #include "engine_builder.h"
 #include "SDL3/SDL_init.h"
-#include "SDL3/SDL_pixels.h"
-#include "SDL3/SDL_surface.h"
 #include "SDL3/SDL_video.h"
-#include "SDL3/SDL_vulkan.h"
 #include "VkBootstrap.h"
 #include "engine.h"
 #include "frame_data.h"
@@ -83,10 +80,17 @@ Engine2D Engine2DBuilder::build() {
                        .set_vulkan_13_features(this->vulkan_13_features)
                        .set_validation_layers(this->validation_layers)
                        .build();
+    auto allocator_info = VmaAllocatorCreateInfo{};
+    allocator_info.physicalDevice = handles.physical_device;
+    allocator_info.device = handles.device;
+    allocator_info.instance = handles.instance;
+    allocator_info.flags = VMA_ALLOCATOR_CREATE_BUFFER_DEVICE_ADDRESS_BIT;
+    VmaAllocator allocator;
+    vmaCreateAllocator(&allocator_info, &allocator);
 
     auto swapchain = VulkanSwapchainBuilder{}
                          .set_handles(handles.device, handles.physical_device,
-                                      handles.surface)
+                                      handles.surface, allocator)
                          .set_present_mode(this->present_mode)
                          .set_window_dimensions(this->window_dimensions)
                          .build();
@@ -104,14 +108,6 @@ Engine2D Engine2DBuilder::build() {
                 .set_buffer_count(1)
                 .build();
     }
-
-    auto allocator_info = VmaAllocatorCreateInfo{};
-    allocator_info.physicalDevice = handles.physical_device;
-    allocator_info.device = handles.device;
-    allocator_info.instance = handles.instance;
-    allocator_info.flags = VMA_ALLOCATOR_CREATE_BUFFER_DEVICE_ADDRESS_BIT;
-    VmaAllocator allocator;
-    vmaCreateAllocator(&allocator_info, &allocator);
 
     return Engine2D{handles,    swapchain,      window,
                     frame_data, graphics_queue, allocator};

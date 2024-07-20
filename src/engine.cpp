@@ -5,6 +5,7 @@
 #include "VkBootstrap.h"
 #include "util.h"
 #include "vk_init.h"
+#include "vk_mem_alloc.h"
 #include <cmath>
 #include <print>
 #include <vulkan/vulkan.hpp>

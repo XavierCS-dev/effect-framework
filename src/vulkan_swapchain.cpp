@@ -1,12 +1,11 @@
 #include "vulkan_swapchain.h"
 #include "VkBootstrap.h"
-#include "images.h"
 #include "physical_size.h"
-#include "util.h"
 #include "vk_init.h"
-#include "vma_implementation.h"
+#include "vk_mem_alloc.h"
 #include <cstdlib>
 #include <print>
+#include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -118,7 +117,7 @@ VulkanSwapchain VulkanSwapchainBuilder::build() {
                    &draw_image.allocation, nullptr);
     auto view_info = init::imageview_create_info(
         image_format, draw_image.image, vk::ImageAspectFlagBits::eColor);
-    device.createImageView(view_info, nullptr, &draw_image.image_view);
+    device.createImageView(&view_info, nullptr, &draw_image.image_view);
 
     return VulkanSwapchain{swapchain,   image_format, images,
                            image_views, extent,       draw_image};

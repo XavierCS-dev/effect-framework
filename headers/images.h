@@ -1,7 +1,7 @@
 #ifndef EFFECT_IMAGES_H
 #define EFFECT_IMAGES_H
 
-#include "vma_implementation.h"
+#include "vk_mem_alloc.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>

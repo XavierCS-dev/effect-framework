@@ -3,10 +3,11 @@
 
 #include "images.h"
 #include "physical_size.h"
-#include "vulkan/vulkan.hpp"
+#include "vk_mem_alloc.h"
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
+
 namespace effect {
 
 struct VulkanSwapchain {

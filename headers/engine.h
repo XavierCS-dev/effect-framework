@@ -3,9 +3,8 @@
 
 #include "SDL3/SDL_video.h"
 #include "frame_data.h"
-#include "images.h"
 #include "queue_data.h"
-#include "vma_implementation.h"
+#include "vk_mem_alloc.h"
 #include "vulkan_handles.h"
 #include "vulkan_swapchain.h"
 #include <vulkan/vulkan_structs.hpp>
