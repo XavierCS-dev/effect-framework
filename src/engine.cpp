@@ -104,6 +104,11 @@ void Engine2D::draw_background(vk::CommandBuffer command_buffer) {
 
 Engine2D::~Engine2D() {
     handles.device.waitIdle();
+
+    handles.device.destroyImageView(swapchain.draw_image.image_view, nullptr);
+    vmaDestroyImage(allocator, swapchain.draw_image.image,
+                    swapchain.draw_image.allocation);
+
     vmaDestroyAllocator(allocator);
 
     for (auto frame : this->frame_data) {

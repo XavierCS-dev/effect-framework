@@ -1,7 +1,6 @@
 #include "vulkan_handles.h"
 #include "SDL3/SDL_vulkan.h"
 #include "VkBootstrap.h"
-#include "queue_data.h"
 #include <cstdint>
 #include <print>
 #include <vulkan/vulkan.hpp>
