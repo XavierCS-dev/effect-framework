@@ -1,5 +1,6 @@
 #include "vulkan_swapchain.h"
 #include "VkBootstrap.h"
+#include "images.h"
 #include "physical_size.h"
 #include "vk_init.h"
 #include "vk_mem_alloc.h"
@@ -99,29 +100,17 @@ VulkanSwapchain VulkanSwapchainBuilder::build() {
     std::transform(image_views_o.begin(), image_views_o.end(),
                    image_views.begin(), convert_image_view);
 
-    auto draw_image_usages = vk::ImageUsageFlags{};
-    draw_image_usages = vk::ImageUsageFlagBits::eTransferSrc |
-                        vk::ImageUsageFlagBits::eTransferDst |
-                        vk::ImageUsageFlagBits::eStorage |
-                        vk::ImageUsageFlagBits::eColorAttachment;
-    auto image_info =
-        init::image_create_info(image_format, draw_extent, draw_image_usages);
-    auto alloc_info = VmaAllocationCreateInfo{};
-    alloc_info.usage = VMA_MEMORY_USAGE_GPU_ONLY;
-    alloc_info.requiredFlags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
-    auto draw_image = effect::Image{}
-                          .set_format(vk::Format::eR16G16B16A16Sfloat)
-                          .set_extent(draw_extent);
-    vmaCreateImage(this->allocator,
-                   reinterpret_cast<VkImageCreateInfo *>(&image_info),
-                   &alloc_info, reinterpret_cast<VkImage *>(&draw_image.image),
-                   &draw_image.allocation, nullptr);
-    auto view_info = init::imageview_create_info(
-        image_format, draw_image.image, vk::ImageAspectFlagBits::eColor);
-    device.createImageView(&view_info, nullptr, &draw_image.image_view);
+    auto draw_image = ImageBuilder{}
+                          .set_extent(draw_extent)
+                          .set_handles(allocator, device)
+                          .build();
 
-    return VulkanSwapchain{swapchain,   image_format, images,
-                           image_views, extent,       draw_image};
+    return VulkanSwapchain{.swapchain = swapchain,
+                           .image_format = image_format,
+                           .images = images,
+                           .image_views = image_views,
+                           .extent = extent,
+                           .draw_image = draw_image};
 }
 
 } // namespace effect
