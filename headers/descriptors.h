@@ -28,6 +28,24 @@ class DescriptorLayoutBuilder {
     std::vector<vk::DescriptorSetLayoutBinding> bindings{};
 };
 
+class DescriptorAllocator {
+  public:
+    struct PoolSizeRatio {
+        vk::DescriptorType type{};
+        float ratio{};
+    };
+
+    vk::DescriptorPool pool{};
+
+    void init_pool(vk::Device device, uint32_t max_sets,
+                   std::span<PoolSizeRatio> pool_ratios);
+    void clear_descriptors(vk::Device device);
+    void destroy_pool(vk::Device device);
+
+    vk::DescriptorSet allocate(vk::Device device,
+                               vk::DescriptorSetLayout layout);
+};
+
 } // namespace effect
 
 #endif

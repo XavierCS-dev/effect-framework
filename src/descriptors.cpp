@@ -58,4 +58,41 @@ vk::DescriptorSetLayout DescriptorLayoutBuilder::build() {
     return device.createDescriptorSetLayout(create_info);
 }
 
+void DescriptorAllocator::init_pool(vk::Device device, uint32_t max_sets,
+                                    std::span<PoolSizeRatio> pool_ratios) {
+    auto pool_sizes = std::vector<vk::DescriptorPoolSize>{};
+    for (auto ratio : pool_ratios) {
+        pool_sizes.push_back(vk::DescriptorPoolSize{}
+                                 .setType(ratio.type)
+                                 .setDescriptorCount(ratio.ratio * max_sets));
+    }
+
+    auto pool_info = vk::DescriptorPoolCreateInfo{}
+                         .setFlags(vk::DescriptorPoolCreateFlagBits{})
+                         .setMaxSets(max_sets)
+                         .setPoolSizeCount(pool_sizes.size())
+                         .setPoolSizes(pool_sizes);
+    device.createDescriptorPool(pool_info, nullptr, &pool);
+}
+
+void DescriptorAllocator::clear_descriptors(vk::Device device) {
+    device.resetDescriptorPool(pool);
+}
+
+void DescriptorAllocator::destroy_pool(vk::Device device) {
+    device.destroyDescriptorPool(pool, nullptr);
+}
+
+vk::DescriptorSet
+DescriptorAllocator::allocate(vk::Device device,
+                              vk::DescriptorSetLayout layout) {
+    auto info = vk::DescriptorSetAllocateInfo{}
+                    .setDescriptorPool(pool)
+                    .setDescriptorSetCount(1)
+                    .setSetLayouts(layout);
+    vk::DescriptorSet descriptor_set{};
+    device.allocateDescriptorSets(info, &descriptor_set);
+    return descriptor_set;
+}
+
 } // namespace effect
