@@ -17,6 +17,9 @@ void copy_image_to_image(vk::CommandBuffer command_buffer, vk::Image src,
 
 void check_error(vk::Result result, std::string message);
 
+void loader_shader_module(std::string file_path, vk::Device device,
+                          vk::ShaderModule *out);
+
 } // namespace util
 } // namespace effect
 

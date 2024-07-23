@@ -2,15 +2,19 @@
 #include "SDL3/SDL_init.h"
 #include "SDL3/SDL_video.h"
 #include "VkBootstrap.h"
+#include "descriptors.h"
 #include "engine.h"
 #include "frame_data.h"
 #include "queue_data.h"
+#include "util.h"
 #include "vulkan_handles.h"
 #include "vulkan_swapchain.h"
 #include <cstdlib>
 #include <print>
 #include <stdexcept>
+#include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
+#include <vulkan/vulkan_structs.hpp>
 
 namespace effect {
 
@@ -109,8 +113,66 @@ Engine2D Engine2DBuilder::build() {
                 .build();
     }
 
-    return Engine2D{handles,    swapchain,      window,
-                    frame_data, graphics_queue, allocator};
+    DescriptorAllocator descriptor_allocator{};
+    std::vector<DescriptorAllocator::PoolSizeRatio> sizes = {
+        {vk::DescriptorType::eStorageImage, 1}};
+    descriptor_allocator.init_pool(handles.device, 10, sizes);
+    auto draw_image_desciptor_set_layout =
+        DescriptorLayoutBuilder{}
+            .add_binding(0, vk::DescriptorType::eStorageImage)
+            .set_handles(handles.device)
+            .set_shader_stages(vk::ShaderStageFlagBits::eCompute)
+            .build();
+    auto draw_image_descriptor_set = descriptor_allocator.allocate(
+        handles.device, draw_image_desciptor_set_layout);
+
+    auto image_info = vk::DescriptorImageInfo{}
+                          .setImageLayout(vk::ImageLayout::eGeneral)
+                          .setImageView(swapchain.draw_image.image_view);
+    auto draw_image_write =
+        vk::WriteDescriptorSet{}
+            .setDstBinding(0)
+            .setDstSet(draw_image_descriptor_set)
+            .setDescriptorCount(1)
+            .setDescriptorType(vk::DescriptorType::eStorageImage)
+            .setImageInfo(image_info);
+    handles.device.updateDescriptorSets(1, &draw_image_write, 0, nullptr);
+
+    auto compute_layout = vk::PipelineLayoutCreateInfo{}
+                              .setSetLayouts(draw_image_desciptor_set_layout)
+                              .setSetLayoutCount(1);
+    vk::PipelineLayout compute_pipeline_layout{};
+
+    handles.device.createPipelineLayout(&compute_layout, nullptr,
+                                        &compute_pipeline_layout);
+
+    vk::ShaderModule compute_draw_shader{};
+    util::loader_shader_module("../shaders/compute.spv", handles.device,
+                               &compute_draw_shader);
+    auto stage_info = vk::PipelineShaderStageCreateInfo{}
+                          .setStage(vk::ShaderStageFlagBits::eCompute)
+                          .setModule(compute_draw_shader)
+                          .setPName("main");
+    auto compute_pipeline_create_info = vk::ComputePipelineCreateInfo{}
+                                            .setLayout(compute_pipeline_layout)
+                                            .setStage(stage_info);
+    vk::Pipeline compute_pipeline =
+        handles.device
+            .createComputePipeline(VK_NULL_HANDLE, compute_pipeline_create_info)
+            .value;
+    handles.device.destroyShaderModule(compute_draw_shader, nullptr);
+
+    return Engine2D{handles,
+                    swapchain,
+                    window,
+                    frame_data,
+                    graphics_queue,
+                    allocator,
+                    descriptor_allocator,
+                    draw_image_descriptor_set,
+                    draw_image_desciptor_set_layout,
+                    compute_pipeline,
+                    compute_pipeline_layout};
 }
 
 } // namespace effect

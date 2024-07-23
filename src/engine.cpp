@@ -94,16 +94,24 @@ void Engine2D::draw() {
 }
 
 void Engine2D::draw_background(vk::CommandBuffer command_buffer) {
-    auto clear_colour = vk::ClearColorValue{std::array{1.0f, 1.0f, 0.0f, 1.0f}};
-    auto subresorce_range =
-        init::image_subresource_range(vk::ImageAspectFlagBits::eColor);
-    command_buffer.clearColorImage(swapchain.draw_image.image,
-                                   vk::ImageLayout::eGeneral, clear_colour,
-                                   subresorce_range);
+    command_buffer.bindPipeline(vk::PipelineBindPoint::eCompute,
+                                compute_pipeline);
+    command_buffer.bindDescriptorSets(vk::PipelineBindPoint::eCompute,
+                                      compute_pipeline_layout, 0, 1,
+                                      &draw_image_descriptor_set, 0, nullptr);
+    command_buffer.dispatch(
+        std::ceil(swapchain.draw_image.extent.width / 16.0),
+        std::ceil(swapchain.draw_image.extent.height / 16.0), 1);
 }
 
 Engine2D::~Engine2D() {
     handles.device.waitIdle();
+
+    handles.device.destroyPipelineLayout(compute_pipeline_layout, nullptr);
+    handles.device.destroyPipeline(compute_pipeline, nullptr);
+
+    descriptor_allocator.destroy_pool(handles.device);
+    handles.device.destroyDescriptorSetLayout(draw_image_descriptor_set_layout);
 
     handles.device.destroyImageView(swapchain.draw_image.image_view, nullptr);
     vmaDestroyImage(allocator, swapchain.draw_image.image,

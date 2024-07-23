@@ -72,7 +72,7 @@ void DescriptorAllocator::init_pool(vk::Device device, uint32_t max_sets,
                          .setMaxSets(max_sets)
                          .setPoolSizeCount(pool_sizes.size())
                          .setPoolSizes(pool_sizes);
-    device.createDescriptorPool(pool_info, nullptr, &pool);
+    pool = device.createDescriptorPool(pool_info, nullptr);
 }
 
 void DescriptorAllocator::clear_descriptors(vk::Device device) {
@@ -91,7 +91,7 @@ DescriptorAllocator::allocate(vk::Device device,
                     .setDescriptorSetCount(1)
                     .setSetLayouts(layout);
     vk::DescriptorSet descriptor_set{};
-    device.allocateDescriptorSets(info, &descriptor_set);
+    device.allocateDescriptorSets(&info, &descriptor_set);
     return descriptor_set;
 }
 

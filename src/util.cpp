@@ -2,6 +2,10 @@
 #include "VkBootstrap.h"
 #include "vk_init.h"
 #include "vulkan/vulkan.hpp"
+#include <cstdio>
+#include <fstream>
+#include <ios>
+#include <ostream>
 #include <print>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -78,6 +82,23 @@ void check_error(vk::Result result, std::string message) {
     if (result != vk::Result::eSuccess) {
         std::println("{}", message);
     }
+}
+void loader_shader_module(std::string file_path, vk::Device device,
+                          vk::ShaderModule *out) {
+    // No clue how this works..replace whole function with my own once things
+    // are working.
+    std::ifstream file(file_path, std::ios::ate | std::ios::binary);
+    auto file_size = static_cast<size_t>(file.tellg());
+    std::vector<uint32_t> buffer(file_size / sizeof(uint32_t));
+    file.seekg(0);
+    file.read(reinterpret_cast<char *>(buffer.data()), file_size);
+    file.close();
+    auto create_info = vk::ShaderModuleCreateInfo{}
+                           .setCodeSize(buffer.size() * sizeof(uint32_t))
+                           .setPCode(buffer.data());
+    vk::ShaderModule shader_module{};
+    device.createShaderModule(&create_info, nullptr, &shader_module);
+    *out = shader_module;
 }
 
 } // namespace util
