@@ -1,5 +1,6 @@
 # TODO
 
+- FIX PRESENT ERROR
 - More cleanup, create more builders and structures
 - Replace shader code loader with my own vesion
 - Review defaults for builders.
