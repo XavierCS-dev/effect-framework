@@ -4,10 +4,14 @@
 #include "SDL3/SDL_video.h"
 #include "descriptors.h"
 #include "frame_data.h"
+#include "imgui_handler.h"
+#include "immediate_submit.h"
 #include "queue_data.h"
 #include "vk_mem_alloc.h"
 #include "vulkan_handles.h"
 #include "vulkan_swapchain.h"
+#include <functional>
+#include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
 namespace effect {
@@ -23,14 +27,16 @@ class Engine2D {
              vk::DescriptorSet draw_image_descriptor_set,
              vk::DescriptorSetLayout draw_image_descriptor_set_layout,
              vk::Pipeline compute_pipeline,
-             vk::PipelineLayout compute_pipeline_layout)
+             vk::PipelineLayout compute_pipeline_layout,
+             ImmediateSubmit immediate_submit, ImGuiHandler imgui_handler)
         : handles{handles}, swapchain{swapchain}, window{window},
           frame_data{frame_data}, graphics_queue{queue}, allocator{allocator},
           descriptor_allocator{descriptor_allocator},
           draw_image_descriptor_set{draw_image_descriptor_set},
           draw_image_descriptor_set_layout{draw_image_descriptor_set_layout},
           compute_pipeline{compute_pipeline},
-          compute_pipeline_layout{compute_pipeline_layout} {};
+          compute_pipeline_layout{compute_pipeline_layout},
+          immediate_submit{immediate_submit}, imgui_handler{imgui_handler} {};
     void run();
     void draw();
     ~Engine2D();
@@ -48,12 +54,20 @@ class Engine2D {
     vk::DescriptorSetLayout draw_image_descriptor_set_layout;
     vk::Pipeline compute_pipeline;
     vk::PipelineLayout compute_pipeline_layout;
+    ImmediateSubmit immediate_submit;
+    ImGuiHandler imgui_handler{};
 
     FrameData &get_current_frame() {
         return frame_data[frame_number % FRAME_BUFFERING];
     };
 
     void draw_background(vk::CommandBuffer command_buffer);
+
+    void immediate_submit_cmd(
+        std::function<void(vk::CommandBuffer command_buffer)> &&function);
+
+    void DrawImGui(vk::CommandBuffer command_buffer,
+                   vk::ImageView target_image_view);
 };
 
 } // namespace effect

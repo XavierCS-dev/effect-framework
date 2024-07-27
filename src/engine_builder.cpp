@@ -5,8 +5,10 @@
 #include "descriptors.h"
 #include "engine.h"
 #include "frame_data.h"
+#include "immediate_submit.h"
 #include "queue_data.h"
 #include "util.h"
+#include "vk_init.h"
 #include "vulkan_handles.h"
 #include "vulkan_swapchain.h"
 #include <cstdlib>
@@ -14,6 +16,7 @@
 #include <stdexcept>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
+#include <vulkan/vulkan_funcs.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
 namespace effect {
@@ -162,6 +165,24 @@ Engine2D Engine2DBuilder::build() {
             .value;
     handles.device.destroyShaderModule(compute_draw_shader, nullptr);
 
+    ImmediateSubmit immediate_submit{};
+    auto command_pool_info = init::command_pool_create_info(
+        graphics_queue.queue_family,
+        vk::CommandPoolCreateFlagBits::eResetCommandBuffer);
+    handles.device.createCommandPool(&command_pool_info, nullptr,
+                                     &immediate_submit.command_pool);
+    auto allocate_info =
+        init::command_buffer_allocate_info(immediate_submit.command_pool, 1);
+    handles.device.allocateCommandBuffers(&allocate_info,
+                                          &immediate_submit.command_buffer);
+    auto fence_create_info =
+        vk::FenceCreateInfo{}.setFlags(vk::FenceCreateFlagBits::eSignaled);
+    handles.device.createFence(&fence_create_info, nullptr,
+                               &immediate_submit.fence);
+
+    auto imgui_handler =
+        ImGuiHandler::init(handles, swapchain, graphics_queue, window);
+
     return Engine2D{handles,
                     swapchain,
                     window,
@@ -172,7 +193,9 @@ Engine2D Engine2DBuilder::build() {
                     draw_image_descriptor_set,
                     draw_image_desciptor_set_layout,
                     compute_pipeline,
-                    compute_pipeline_layout};
+                    compute_pipeline_layout,
+                    immediate_submit,
+                    imgui_handler};
 }
 
 } // namespace effect

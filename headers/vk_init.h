@@ -37,6 +37,14 @@ vk::ImageViewCreateInfo imageview_create_info(vk::Format format,
                                               vk::Image image,
                                               vk::ImageAspectFlags flags);
 
+vk::RenderingAttachmentInfo attachment_info(vk::ImageView image_view,
+                                            vk::ClearValue *clear,
+                                            vk::ImageLayout layout);
+
+vk::RenderingInfo rendering_info(vk::Extent2D render_extent,
+                                 vk::RenderingAttachmentInfo *colour_attachment,
+                                 vk::RenderingAttachmentInfo *depth_attachment);
+
 } // namespace init
 
 } // namespace effect

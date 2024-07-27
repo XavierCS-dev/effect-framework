@@ -3,6 +3,9 @@
 #include "SDL3/SDL_init.h"
 #include "SDL3/SDL_video.h"
 #include "VkBootstrap.h"
+#include "imgui.h"
+#include "imgui_impl_sdl3.h"
+#include "imgui_impl_vulkan.h"
 #include "physical_size.h"
 #include "util.h"
 #include "vk_init.h"
@@ -24,7 +27,14 @@ void Engine2D::run() {
             if (event.type == SDL_EventType::SDL_EVENT_QUIT) {
                 quit_engine = true;
             }
+            ImGui_ImplSDL3_ProcessEvent(&event);
         }
+
+        ImGui_ImplVulkan_NewFrame();
+        ImGui_ImplSDL3_NewFrame();
+        ImGui::NewFrame();
+        ImGui::ShowDemoWindow();
+        ImGui::Render();
         draw();
     }
 }
@@ -69,9 +79,17 @@ void Engine2D::draw() {
         command_buffer, swapchain.draw_image.image, draw_image_size,
         swapchain.images[swapchain_image_index], swapchain_image_size);
 
-    util::transition_image(
-        command_buffer, swapchain.images[swapchain_image_index],
-        vk::ImageLayout::eTransferDstOptimal, vk::ImageLayout::ePresentSrcKHR);
+    util::transition_image(command_buffer,
+                           swapchain.images[swapchain_image_index],
+                           vk::ImageLayout::eTransferDstOptimal,
+                           vk::ImageLayout::eColorAttachmentOptimal);
+
+    DrawImGui(command_buffer, swapchain.image_views[swapchain_image_index]);
+
+    util::transition_image(command_buffer,
+                           swapchain.images[swapchain_image_index],
+                           vk::ImageLayout::eColorAttachmentOptimal,
+                           vk::ImageLayout::ePresentSrcKHR);
 
     command_buffer.end();
 
@@ -104,9 +122,41 @@ void Engine2D::draw_background(vk::CommandBuffer command_buffer) {
         std::ceil(swapchain.draw_image.extent.height / 16.0), 1);
 }
 
+void Engine2D::immediate_submit_cmd(
+    std::function<void(vk::CommandBuffer command_buffer)> &&function) {
+    handles.device.resetFences(1, &immediate_submit.fence);
+    immediate_submit.command_buffer.reset();
+    auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
+        vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
+    immediate_submit.command_buffer.begin(begin_info);
+    function(immediate_submit.command_buffer);
+    immediate_submit.command_buffer.end();
+    auto cmd_submit_info =
+        init::command_buffer_submit_info(immediate_submit.command_buffer);
+    auto submit_info = init::submit_info(&cmd_submit_info, nullptr, nullptr);
+    graphics_queue.queue.submit2(submit_info);
+    handles.device.waitForFences(1, &immediate_submit.fence, true, 999999999);
+}
+
+void Engine2D::DrawImGui(vk::CommandBuffer command_buffer,
+                         vk::ImageView target_image_view) {
+    auto colour_attachment = init::attachment_info(
+        target_image_view, nullptr, vk::ImageLayout::eAttachmentOptimal);
+    auto render_info =
+        init::rendering_info(swapchain.extent, &colour_attachment, nullptr);
+    command_buffer.beginRendering(&render_info);
+    ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), command_buffer);
+    command_buffer.endRendering();
+}
+
 Engine2D::~Engine2D() {
     handles.device.waitIdle();
 
+    ImGui_ImplVulkan_Shutdown();
+    handles.device.destroyDescriptorPool(imgui_handler.pool, nullptr);
+
+    handles.device.destroyFence(immediate_submit.fence);
+    handles.device.destroyCommandPool(immediate_submit.command_pool);
     handles.device.destroyPipelineLayout(compute_pipeline_layout, nullptr);
     handles.device.destroyPipeline(compute_pipeline, nullptr);
 

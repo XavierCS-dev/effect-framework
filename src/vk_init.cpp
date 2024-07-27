@@ -91,6 +91,33 @@ vk::ImageViewCreateInfo imageview_create_info(vk::Format format,
                                  .setLayerCount(1));
 }
 
+vk::RenderingAttachmentInfo attachment_info(vk::ImageView image_view,
+                                            vk::ClearValue *clear,
+                                            vk::ImageLayout layout) {
+    auto colour_attachment = vk::RenderingAttachmentInfo{}
+                                 .setImageView(image_view)
+                                 .setImageLayout(layout)
+                                 .setLoadOp(clear ? vk::AttachmentLoadOp::eClear
+                                                  : vk::AttachmentLoadOp::eLoad)
+                                 .setStoreOp(vk::AttachmentStoreOp::eStore);
+    if (clear)
+        colour_attachment.clearValue = *clear;
+    return colour_attachment;
+}
+
+vk::RenderingInfo
+rendering_info(vk::Extent2D render_extent,
+               vk::RenderingAttachmentInfo *colour_attachment,
+               vk::RenderingAttachmentInfo *depth_attachment) {
+    return vk::RenderingInfo{}
+        .setRenderArea({vk::Offset2D{0, 0}, render_extent})
+        .setLayerCount(1)
+        .setColorAttachmentCount(1)
+        .setPColorAttachments(colour_attachment)
+        .setPDepthAttachment(depth_attachment)
+        .setPStencilAttachment(nullptr);
+}
+
 } // namespace init
 
 } // namespace effect
