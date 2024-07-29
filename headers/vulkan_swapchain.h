@@ -4,6 +4,7 @@
 #include "images.h"
 #include "physical_size.h"
 #include "vk_mem_alloc.h"
+#include "vulkan_handles.h"
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -17,6 +18,13 @@ struct VulkanSwapchain {
     std::vector<vk::ImageView> image_views;
     vk::Extent2D extent;
     effect::Image draw_image;
+    vk::PresentModeKHR present_mode;
+
+    void recreate_swapchain(const VulkanHandles &handles, SDL_Window *window,
+                            VmaAllocator allocator,
+                            bool sync_draw_extent_to_window = true);
+    void cleanup_swapchain(const VulkanHandles &handles,
+                           VmaAllocator allocator);
 };
 
 class VulkanSwapchainBuilder {

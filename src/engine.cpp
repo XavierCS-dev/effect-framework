@@ -16,6 +16,7 @@
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
+#include <vulkan/vulkan_to_string.hpp>
 
 namespace effect {
 
@@ -107,8 +108,11 @@ void Engine2D::draw() {
                             .setWaitSemaphores(current_frame.render_semaphore)
                             .setImageIndices(swapchain_image_index);
     auto present_status = graphics_queue.queue.presentKHR(present_info);
-    util::check_error(present_status, "Present error");
+    util::check_error(present_status, "Engine2D::Draw()");
     frame_number++;
+    if (present_status == vk::Result::eSuboptimalKHR) {
+        swapchain.recreate_swapchain(handles, window, allocator);
+    }
 }
 
 void Engine2D::draw_background(vk::CommandBuffer command_buffer) {

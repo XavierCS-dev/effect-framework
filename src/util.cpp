@@ -9,6 +9,7 @@
 #include <print>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
+#include <vulkan/vulkan_to_string.hpp>
 
 namespace effect {
 
@@ -79,8 +80,9 @@ void copy_image_to_image(vk::CommandBuffer command_buffer, vk::Image src,
 }
 
 void check_error(vk::Result result, std::string message) {
+    auto vk_error = vk::to_string(result);
     if (result != vk::Result::eSuccess) {
-        std::println("{}", message);
+        std::println("{}: {}", message, vk_error);
     }
 }
 void loader_shader_module(std::string file_path, vk::Device device,
