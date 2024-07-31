@@ -1,6 +1,7 @@
 # TODO
 
-- Figure out the best way to manage defaults
+- Perhaps store needed pipeline structures privatelty and use functions
+to update them directly. While keeping some changeable options public.
 - More cleanup, create more builders and structures
 - Replace shader code loader with my own vesion
 - Review defaults for builders.
