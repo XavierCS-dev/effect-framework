@@ -7,6 +7,7 @@
 #include "vulkan/vulkan.hpp"
 #include <utility>
 #include <vulkan/vulkan_enums.hpp>
+#include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
 namespace effect {
@@ -18,7 +19,6 @@ struct Pipeline {
 class PipelineBuilder {
   public:
     bool enable_colour_blending{false};
-    std::vector<vk::PipelineShaderStageCreateInfo> shader_stage_infos{};
     std::vector<std::pair<vk::ShaderStageFlagBits, vk::ShaderModule>>
         shader_stages{};
     vk::PrimitiveTopology input_topology{vk::PrimitiveTopology::eTriangleList};
@@ -49,21 +49,41 @@ class PipelineBuilder {
     Pipeline build();
 
   private:
+    std::vector<vk::PipelineShaderStageCreateInfo> shader_stage_infos{};
+    vk::PipelineMultisampleStateCreateInfo multisample_state_create_info{};
+    vk::PipelineColorBlendStateCreateInfo colour_blend_state_create_info{};
+    vk::PipelineColorBlendAttachmentState colour_blend_attachment_state{};
+    vk::PipelineDepthStencilStateCreateInfo depth_stencil_state_create_info{};
+    vk::PipelineLayout pipeline_layout{};
+    vk::PipelineViewportStateCreateInfo viewport_state_create_info{};
+    vk::PipelineVertexInputStateCreateInfo vertex_input_state_create_info{};
+    vk::PipelineInputAssemblyStateCreateInfo input_assembly_state_create_info{};
+    vk::PipelineRasterizationStateCreateInfo rasterisation_state_create_info{};
+    vk::PipelineDynamicStateCreateInfo dynamic_state_create_info{};
+    vk::PipelineRenderingCreateInfo rendering_create_info{};
+
     vk::PipelineShaderStageCreateInfo
     pipeline_shader_stage_create_info(vk::ShaderStageFlagBits stage,
                                       vk::ShaderModule module,
                                       const char *entry);
 
-    vk::PipelineMultisampleStateCreateInfo disable_multisampling();
+    void disable_multisampling();
 
-    vk::PipelineColorBlendStateCreateInfo
-    disable_colour_blending(vk::PipelineColorBlendAttachmentState *attachment);
+    void
+    disable_colour_blending(vk::PipelineColorBlendAttachmentState &attachment);
 
-    vk::PipelineColorBlendAttachmentState disable_blending();
+    void disable_blending();
 
-    vk::PipelineDepthStencilStateCreateInfo disable_depth_testing();
+    void disable_depth_testing();
 
-    vk::PipelineLayout create_pipeline_layout(vk::Device device);
+    void create_pipeline_layout(vk::Device device);
+
+    void init_viewport_state_create_info();
+    void init_vertex_input_state_create_info();
+    void init_input_assembly_state_create_info();
+    void init_rasterisation_state_create_info();
+    void init_dynamic_state_create_info();
+    void init_rendering_create_info();
 };
 
 } // namespace effect

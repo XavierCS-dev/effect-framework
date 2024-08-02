@@ -77,53 +77,90 @@ PipelineBuilder::pipeline_shader_stage_create_info(
         .setPName(entry);
 }
 
-vk::PipelineMultisampleStateCreateInfo
-PipelineBuilder::disable_multisampling() {
-    return vk::PipelineMultisampleStateCreateInfo{}
-        .setSampleShadingEnable(vk::False)
-        .setRasterizationSamples(vk::SampleCountFlagBits::e1)
-        .setMinSampleShading(1.0)
-        .setPSampleMask(nullptr)
-        .setAlphaToCoverageEnable(vk::False)
-        .setAlphaToOneEnable(vk::False);
+void PipelineBuilder::disable_multisampling() {
+    multisample_state_create_info =
+        vk::PipelineMultisampleStateCreateInfo{}
+            .setSampleShadingEnable(vk::False)
+            .setRasterizationSamples(vk::SampleCountFlagBits::e1)
+            .setMinSampleShading(1.0)
+            .setPSampleMask(nullptr)
+            .setAlphaToCoverageEnable(vk::False)
+            .setAlphaToOneEnable(vk::False);
 }
 
-vk::PipelineColorBlendStateCreateInfo PipelineBuilder::disable_colour_blending(
-    vk::PipelineColorBlendAttachmentState *attachment) {
-    return vk::PipelineColorBlendStateCreateInfo{}
-        .setLogicOpEnable(vk::False)
-        .setLogicOp(vk::LogicOp::eCopy)
-        .setAttachmentCount(1)
-        .setPAttachments(attachment);
+void PipelineBuilder::disable_colour_blending(
+    vk::PipelineColorBlendAttachmentState &attachment) {
+    colour_blend_state_create_info = vk::PipelineColorBlendStateCreateInfo{}
+                                         .setLogicOpEnable(vk::False)
+                                         .setLogicOp(vk::LogicOp::eCopy)
+                                         .setAttachmentCount(1)
+                                         .setPAttachments(&attachment);
 }
 
-vk::PipelineColorBlendAttachmentState PipelineBuilder::disable_blending() {
-    return vk::PipelineColorBlendAttachmentState{}
-        .setColorWriteMask(
-            vk::ColorComponentFlagBits::eR | vk::ColorComponentFlagBits::eG |
-            vk::ColorComponentFlagBits::eB | vk::ColorComponentFlagBits::eA)
-        .setBlendEnable(vk::False);
+void PipelineBuilder::disable_blending() {
+    colour_blend_attachment_state =
+        vk::PipelineColorBlendAttachmentState{}
+            .setColorWriteMask(vk::ColorComponentFlagBits::eR |
+                               vk::ColorComponentFlagBits::eG |
+                               vk::ColorComponentFlagBits::eB |
+                               vk::ColorComponentFlagBits::eA)
+            .setBlendEnable(vk::False);
 }
 
-vk::PipelineDepthStencilStateCreateInfo
-PipelineBuilder::disable_depth_testing() {
-    return vk::PipelineDepthStencilStateCreateInfo{}
-        .setDepthTestEnable(vk::False)
-        .setDepthWriteEnable(vk::False)
-        .setDepthCompareOp(vk::CompareOp::eNever)
-        .setDepthBoundsTestEnable(vk::False)
-        .setStencilTestEnable(vk::False)
-        .setFront({})
-        .setBack({})
-        .setMinDepthBounds(0)
-        .setMaxDepthBounds(1);
+void PipelineBuilder::disable_depth_testing() {
+    depth_stencil_state_create_info =
+        vk::PipelineDepthStencilStateCreateInfo{}
+            .setDepthTestEnable(vk::False)
+            .setDepthWriteEnable(vk::False)
+            .setDepthCompareOp(vk::CompareOp::eNever)
+            .setDepthBoundsTestEnable(vk::False)
+            .setStencilTestEnable(vk::False)
+            .setFront({})
+            .setBack({})
+            .setMinDepthBounds(0)
+            .setMaxDepthBounds(1);
 }
 
-vk::PipelineLayout PipelineBuilder::create_pipeline_layout(vk::Device device) {
+void PipelineBuilder::create_pipeline_layout(vk::Device device) {
     auto info = vk::PipelineLayoutCreateInfo{}
                     .setSetLayoutCount(0)
                     .setPushConstantRangeCount(0);
-    return device.createPipelineLayout(info);
+    pipeline_layout = device.createPipelineLayout(info);
+}
+
+void PipelineBuilder::init_viewport_state_create_info() {
+    viewport_state_create_info = vk::PipelineViewportStateCreateInfo{}
+                                     .setViewportCount(1)
+                                     .setScissorCount(1);
+}
+void PipelineBuilder::init_vertex_input_state_create_info() {
+    vertex_input_state_create_info = vk::PipelineVertexInputStateCreateInfo{};
+}
+void PipelineBuilder::init_input_assembly_state_create_info() {
+    input_assembly_state_create_info =
+        vk::PipelineInputAssemblyStateCreateInfo{}
+            .setTopology(input_topology)
+            .setPrimitiveRestartEnable(vk::False);
+}
+void PipelineBuilder::init_rasterisation_state_create_info() {
+    rasterisation_state_create_info = vk::PipelineRasterizationStateCreateInfo{}
+                                          .setPolygonMode(polygon_mode)
+                                          .setLineWidth(1)
+                                          .setCullMode(cull_mode)
+                                          .setFrontFace(front_face);
+}
+void PipelineBuilder::init_dynamic_state_create_info() {
+    auto state = {vk::DynamicState::eViewport, vk::DynamicState::eScissor};
+    dynamic_state_create_info = vk::PipelineDynamicStateCreateInfo{}
+                                    .setDynamicStates(state)
+                                    .setDynamicStateCount(2);
+}
+void PipelineBuilder::init_rendering_create_info() {
+    rendering_create_info =
+        vk::PipelineRenderingCreateInfo{}
+            .setColorAttachmentCount(1)
+            .setColorAttachmentFormats(colour_attachment_format)
+            .setDepthAttachmentFormat(depth_format);
 }
 
 Pipeline PipelineBuilder::build() {
@@ -132,48 +169,36 @@ Pipeline PipelineBuilder::build() {
         std::abort();
     }
 
-    auto viewport_state = vk::PipelineViewportStateCreateInfo{}
-                              .setViewportCount(1)
-                              .setScissorCount(1);
-    auto colour_blend_attachment = disable_blending();
-    auto colour_blending = disable_colour_blending(&colour_blend_attachment);
-    auto vertex_input_info = vk::PipelineVertexInputStateCreateInfo{};
+    init_viewport_state_create_info();
+    init_vertex_input_state_create_info();
     for (auto item : shader_stages) {
         shader_stage_infos.push_back(
             pipeline_shader_stage_create_info(item.first, item.second, "main"));
     }
-    auto input_assembly = vk::PipelineInputAssemblyStateCreateInfo{}
-                              .setTopology(input_topology)
-                              .setPrimitiveRestartEnable(vk::False);
-    auto rasterisation_state = vk::PipelineRasterizationStateCreateInfo{}
-                                   .setPolygonMode(polygon_mode)
-                                   .setLineWidth(1)
-                                   .setCullMode(cull_mode)
-                                   .setFrontFace(front_face);
-    auto multi_sampling_state = disable_multisampling();
-    auto depth_state = disable_depth_testing();
-    auto state = {vk::DynamicState::eViewport, vk::DynamicState::eScissor};
-    auto dynamic_info = vk::PipelineDynamicStateCreateInfo{}
-                            .setDynamicStates(state)
-                            .setDynamicStateCount(2);
-    auto pipeline_layout = create_pipeline_layout(device);
-    auto rendering_info =
-        vk::PipelineRenderingCreateInfo{}
-            .setColorAttachmentCount(1)
-            .setColorAttachmentFormats(colour_attachment_format)
-            .setDepthAttachmentFormat(depth_format);
-    auto pipeline_info = vk::GraphicsPipelineCreateInfo{}
-                             .setStageCount(shader_stage_infos.size())
-                             .setStages(shader_stage_infos)
-                             .setPVertexInputState(&vertex_input_info)
-                             .setPInputAssemblyState(&input_assembly)
-                             .setPViewportState(&viewport_state)
-                             .setPRasterizationState(&rasterisation_state)
-                             .setPMultisampleState(&multi_sampling_state)
-                             .setPColorBlendState(&colour_blending)
-                             .setPDepthStencilState(&depth_state)
-                             .setLayout(pipeline_layout)
-                             .setPDynamicState(&dynamic_info);
+    init_input_assembly_state_create_info();
+    init_rasterisation_state_create_info();
+    init_dynamic_state_create_info();
+    init_rendering_create_info();
+
+    disable_multisampling();
+    disable_colour_blending(colour_blend_attachment_state);
+    disable_blending();
+    disable_depth_testing();
+    create_pipeline_layout(device);
+
+    auto pipeline_info =
+        vk::GraphicsPipelineCreateInfo{}
+            .setStageCount(shader_stage_infos.size())
+            .setStages(shader_stage_infos)
+            .setPViewportState(&viewport_state_create_info)
+            .setPVertexInputState(&vertex_input_state_create_info)
+            .setPInputAssemblyState(&input_assembly_state_create_info)
+            .setPRasterizationState(&rasterisation_state_create_info)
+            .setPMultisampleState(&multisample_state_create_info)
+            .setPColorBlendState(&colour_blend_state_create_info)
+            .setPDepthStencilState(&depth_stencil_state_create_info)
+            .setLayout(pipeline_layout)
+            .setPDynamicState(&dynamic_state_create_info);
     auto pipeline = device.createGraphicsPipeline(nullptr, pipeline_info).value;
     return Pipeline{pipeline};
 }
