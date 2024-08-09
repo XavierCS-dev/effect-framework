@@ -14,9 +14,9 @@ VSOutput main(uint VertexIndex : SV_VertexID)
 	);
 
 	float3x3 colours = float3x3(
-		float3(1, 1, 1),
-		float3(1, 1, 1),
-		float3(1, 1, 1)
+		float3(1, 0, 0),
+		float3(0, 1, 0),
+		float3(0, 0, 1)
 	);
 
     VSOutput output;

@@ -195,7 +195,8 @@ Pipeline PipelineBuilder::build() {
             .setPColorBlendState(&colour_blend_state_create_info)
             .setPDepthStencilState(&depth_stencil_state_create_info)
             .setLayout(pipeline_layout)
-            .setPDynamicState(&dynamic_state_create_info);
+            .setPDynamicState(&dynamic_state_create_info)
+            .setPNext(&rendering_create_info);
     auto pipeline = device.createGraphicsPipeline(nullptr, pipeline_info);
     util::check_error(pipeline.result, "PipelineBuilder::Build()");
     return Pipeline{.pipeline = pipeline.value,
