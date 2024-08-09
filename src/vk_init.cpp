@@ -114,8 +114,7 @@ rendering_info(vk::Extent2D render_extent,
         .setLayerCount(1)
         .setColorAttachmentCount(1)
         .setPColorAttachments(colour_attachment)
-        .setPDepthAttachment(depth_attachment)
-        .setPStencilAttachment(nullptr);
+        .setPDepthAttachment(depth_attachment);
 }
 
 } // namespace init

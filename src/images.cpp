@@ -1,4 +1,5 @@
 #include "images.h"
+#include "util.h"
 #include "vk_init.h"
 #include <print>
 #include <vulkan/vulkan_handles.hpp>
@@ -49,7 +50,8 @@ effect::Image ImageBuilder::build() {
     vk::ImageView view{};
     auto view_info =
         init::imageview_create_info(this->format, image, this->aspect_flags);
-    device.createImageView(&view_info, nullptr, &view);
+    auto res = device.createImageView(&view_info, nullptr, &view);
+    util::check_error(res, "ImageBuilder::Build()");
     return Image{.image = image,
                  .image_view = view,
                  .extent = extent,

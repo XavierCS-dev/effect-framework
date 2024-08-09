@@ -1,4 +1,5 @@
 #include "pipeline.h"
+#include "util.h"
 #include <print>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -77,6 +78,12 @@ PipelineBuilder::pipeline_shader_stage_create_info(
         .setPName(entry);
 }
 
+PipelineBuilder &
+PipelineBuilder::set_pipeline_layout(vk::PipelineLayout layout) {
+    pipeline_layout = layout;
+    return *this;
+}
+
 void PipelineBuilder::disable_multisampling() {
     multisample_state_create_info =
         vk::PipelineMultisampleStateCreateInfo{}
@@ -121,13 +128,6 @@ void PipelineBuilder::disable_depth_testing() {
             .setMaxDepthBounds(1);
 }
 
-void PipelineBuilder::create_pipeline_layout(vk::Device device) {
-    auto info = vk::PipelineLayoutCreateInfo{}
-                    .setSetLayoutCount(0)
-                    .setPushConstantRangeCount(0);
-    pipeline_layout = device.createPipelineLayout(info);
-}
-
 void PipelineBuilder::init_viewport_state_create_info() {
     viewport_state_create_info = vk::PipelineViewportStateCreateInfo{}
                                      .setViewportCount(1)
@@ -150,9 +150,8 @@ void PipelineBuilder::init_rasterisation_state_create_info() {
                                           .setFrontFace(front_face);
 }
 void PipelineBuilder::init_dynamic_state_create_info() {
-    auto state = {vk::DynamicState::eViewport, vk::DynamicState::eScissor};
     dynamic_state_create_info = vk::PipelineDynamicStateCreateInfo{}
-                                    .setDynamicStates(state)
+                                    .setDynamicStates(dynamic_states)
                                     .setDynamicStateCount(2);
 }
 void PipelineBuilder::init_rendering_create_info() {
@@ -168,7 +167,6 @@ Pipeline PipelineBuilder::build() {
         std::println("Error (PipelineBuilder::Build()): device uninitialised");
         std::abort();
     }
-
     init_viewport_state_create_info();
     init_vertex_input_state_create_info();
     for (auto item : shader_stages) {
@@ -181,15 +179,14 @@ Pipeline PipelineBuilder::build() {
     init_rendering_create_info();
 
     disable_multisampling();
-    disable_colour_blending(colour_blend_attachment_state);
     disable_blending();
+    disable_colour_blending(colour_blend_attachment_state);
     disable_depth_testing();
-    create_pipeline_layout(device);
 
     auto pipeline_info =
         vk::GraphicsPipelineCreateInfo{}
-            .setStageCount(shader_stage_infos.size())
             .setStages(shader_stage_infos)
+            .setStageCount(shader_stage_infos.size())
             .setPViewportState(&viewport_state_create_info)
             .setPVertexInputState(&vertex_input_state_create_info)
             .setPInputAssemblyState(&input_assembly_state_create_info)
@@ -199,8 +196,10 @@ Pipeline PipelineBuilder::build() {
             .setPDepthStencilState(&depth_stencil_state_create_info)
             .setLayout(pipeline_layout)
             .setPDynamicState(&dynamic_state_create_info);
-    auto pipeline = device.createGraphicsPipeline(nullptr, pipeline_info).value;
-    return Pipeline{pipeline};
+    auto pipeline = device.createGraphicsPipeline(nullptr, pipeline_info);
+    util::check_error(pipeline.result, "PipelineBuilder::Build()");
+    return Pipeline{.pipeline = pipeline.value,
+                    .pipeline_layout = pipeline_layout};
 }
 
 } // namespace effect

@@ -6,6 +6,7 @@
 #include "frame_data.h"
 #include "imgui_handler.h"
 #include "immediate_submit.h"
+#include "pipeline.h"
 #include "queue_data.h"
 #include "vk_mem_alloc.h"
 #include "vulkan_handles.h"
@@ -28,7 +29,8 @@ class Engine2D {
              vk::DescriptorSetLayout draw_image_descriptor_set_layout,
              vk::Pipeline compute_pipeline,
              vk::PipelineLayout compute_pipeline_layout,
-             ImmediateSubmit immediate_submit, ImGuiHandler imgui_handler)
+             ImmediateSubmit immediate_submit, ImGuiHandler imgui_handler,
+             Pipeline triangle_pipeline)
         : handles{handles}, swapchain{swapchain}, window{window},
           frame_data{frame_data}, graphics_queue{queue}, allocator{allocator},
           descriptor_allocator{descriptor_allocator},
@@ -36,7 +38,8 @@ class Engine2D {
           draw_image_descriptor_set_layout{draw_image_descriptor_set_layout},
           compute_pipeline{compute_pipeline},
           compute_pipeline_layout{compute_pipeline_layout},
-          immediate_submit{immediate_submit}, imgui_handler{imgui_handler} {};
+          immediate_submit{immediate_submit}, imgui_handler{imgui_handler},
+          triangle_pipeline{triangle_pipeline} {};
     void run();
     void draw();
     ~Engine2D();
@@ -56,12 +59,14 @@ class Engine2D {
     vk::PipelineLayout compute_pipeline_layout;
     ImmediateSubmit immediate_submit;
     ImGuiHandler imgui_handler{};
+    Pipeline triangle_pipeline;
 
     FrameData &get_current_frame() {
         return frame_data[frame_number % FRAME_BUFFERING];
     };
 
     void draw_background(vk::CommandBuffer command_buffer);
+    void draw_geometry(vk::CommandBuffer command_buffer);
 
     void immediate_submit_cmd(
         std::function<void(vk::CommandBuffer command_buffer)> &&function);

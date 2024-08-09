@@ -6,6 +6,7 @@
 #include "engine.h"
 #include "frame_data.h"
 #include "immediate_submit.h"
+#include "pipeline.h"
 #include "queue_data.h"
 #include "util.h"
 #include "vk_init.h"
@@ -17,6 +18,7 @@
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_funcs.hpp>
+#include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
 namespace effect {
@@ -183,6 +185,38 @@ Engine2D Engine2DBuilder::build() {
     auto imgui_handler =
         ImGuiHandler::init(handles, swapchain, graphics_queue, window);
 
+    vk::ShaderModule triangle_frag;
+    util::loader_shader_module("../shaders/triangle_frag.spv", handles.device,
+                               &triangle_frag);
+    vk::ShaderModule triangle_vert;
+    util::loader_shader_module("../shaders/triangle_vert.spv", handles.device,
+                               &triangle_vert);
+
+    auto pipeline_layout_info = vk::PipelineLayoutCreateInfo{};
+    vk::PipelineLayout triangle_pipeline_layout{};
+    auto pipeline_layout_res = handles.device.createPipelineLayout(
+        &pipeline_layout_info, nullptr, &triangle_pipeline_layout);
+    util::check_error(pipeline_layout_res, "Engine2DBuilder::Build()");
+    auto triangle_pipeline =
+        PipelineBuilder{}
+            .set_pipeline_layout(triangle_pipeline_layout)
+            .add_shader_stage(vk::ShaderStageFlagBits::eVertex, triangle_vert)
+            .add_shader_stage(vk::ShaderStageFlagBits::eFragment, triangle_frag)
+            .set_input_topology(vk::PrimitiveTopology::eTriangleList)
+            .set_polygon_mode(vk::PolygonMode::eFill)
+            .set_cull_mode(vk::CullModeFlagBits::eBack)
+            .set_front_face(vk::FrontFace::eCounterClockwise)
+            .set_enable_multisampling(false)
+            .set_enable_blending(false)
+            .set_enable_colour_blending(false)
+            .set_enable_depth_testing(false)
+            .set_colour_attachment_format(swapchain.draw_image.format)
+            .set_depth_format(vk::Format::eUndefined)
+            .set_device(handles.device)
+            .build();
+    handles.device.destroyShaderModule(triangle_vert, nullptr);
+    handles.device.destroyShaderModule(triangle_frag, nullptr);
+
     return Engine2D{handles,
                     swapchain,
                     window,
@@ -195,7 +229,8 @@ Engine2D Engine2DBuilder::build() {
                     compute_pipeline,
                     compute_pipeline_layout,
                     immediate_submit,
-                    imgui_handler};
+                    imgui_handler,
+                    triangle_pipeline};
 }
 
 } // namespace effect

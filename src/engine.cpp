@@ -67,6 +67,12 @@ void Engine2D::draw() {
 
     util::transition_image(command_buffer, swapchain.draw_image.image,
                            vk::ImageLayout::eGeneral,
+                           vk::ImageLayout::eColorAttachmentOptimal);
+
+    draw_geometry(command_buffer);
+
+    util::transition_image(command_buffer, swapchain.draw_image.image,
+                           vk::ImageLayout::eColorAttachmentOptimal,
                            vk::ImageLayout::eTransferSrcOptimal);
     util::transition_image(
         command_buffer, swapchain.images[swapchain_image_index],
@@ -126,9 +132,36 @@ void Engine2D::draw_background(vk::CommandBuffer command_buffer) {
         std::ceil(swapchain.draw_image.extent.height / 16.0), 1);
 }
 
+void Engine2D::draw_geometry(vk::CommandBuffer command_buffer) {
+    auto colour_attachment =
+        init::attachment_info(swapchain.draw_image.image_view, nullptr,
+                              vk::ImageLayout::eColorAttachmentOptimal);
+    auto render_info =
+        init::rendering_info(swapchain.extent, &colour_attachment, nullptr);
+    command_buffer.beginRendering(&render_info);
+    command_buffer.bindPipeline(vk::PipelineBindPoint::eGraphics,
+                                triangle_pipeline.pipeline);
+
+    auto view_port = vk::Viewport{}
+                         .setX(0)
+                         .setY(0)
+                         .setWidth(swapchain.extent.width)
+                         .setHeight(swapchain.extent.height)
+                         .setMinDepth(0)
+                         .setMaxDepth(1);
+    command_buffer.setViewport(0, view_port);
+    auto scissor = vk::Rect2D{}
+                       .setOffset(vk::Offset2D{}.setX(0).setY(0))
+                       .setExtent(swapchain.extent);
+    command_buffer.setScissor(0, scissor);
+    command_buffer.draw(3, 1, 0, 0);
+    command_buffer.endRendering();
+}
+
 void Engine2D::immediate_submit_cmd(
     std::function<void(vk::CommandBuffer command_buffer)> &&function) {
-    handles.device.resetFences(1, &immediate_submit.fence);
+    util::check_error(handles.device.resetFences(1, &immediate_submit.fence),
+                      "Engine2D::immediate_submit_cmd");
     immediate_submit.command_buffer.reset();
     auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
         vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
@@ -139,7 +172,9 @@ void Engine2D::immediate_submit_cmd(
         init::command_buffer_submit_info(immediate_submit.command_buffer);
     auto submit_info = init::submit_info(&cmd_submit_info, nullptr, nullptr);
     graphics_queue.queue.submit2(submit_info);
-    handles.device.waitForFences(1, &immediate_submit.fence, true, 999999999);
+    util::check_error(handles.device.waitForFences(1, &immediate_submit.fence,
+                                                   true, 999999999),
+                      "Engine2D::immediate_submit_cmd");
 }
 
 void Engine2D::DrawImGui(vk::CommandBuffer command_buffer,
@@ -155,6 +190,9 @@ void Engine2D::DrawImGui(vk::CommandBuffer command_buffer,
 
 Engine2D::~Engine2D() {
     handles.device.waitIdle();
+
+    handles.device.destroyPipeline(triangle_pipeline.pipeline);
+    handles.device.destroyPipelineLayout(triangle_pipeline.pipeline_layout);
 
     ImGui_ImplVulkan_Shutdown();
     handles.device.destroyDescriptorPool(imgui_handler.pool, nullptr);

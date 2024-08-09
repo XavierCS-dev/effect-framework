@@ -5,6 +5,7 @@
 // pipeline
 
 #include "vulkan/vulkan.hpp"
+#include <array>
 #include <utility>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
@@ -14,6 +15,7 @@ namespace effect {
 
 struct Pipeline {
     vk::Pipeline pipeline;
+    vk::PipelineLayout pipeline_layout;
 };
 
 class PipelineBuilder {
@@ -31,6 +33,7 @@ class PipelineBuilder {
     bool enable_depth_testing{false};
     bool enable_blending{false};
     vk::Device device{nullptr};
+    vk::PipelineLayout pipeline_layout{};
 
     PipelineBuilder &set_enable_colour_blending(bool enable);
     PipelineBuilder &add_shader_stage(vk::ShaderStageFlagBits shader_stage,
@@ -45,16 +48,19 @@ class PipelineBuilder {
     PipelineBuilder &set_enable_depth_testing(bool enable);
     PipelineBuilder &set_enable_blending(bool enable);
     PipelineBuilder &set_device(vk::Device device);
+    PipelineBuilder &set_pipeline_layout(vk::PipelineLayout layout);
 
     Pipeline build();
 
   private:
+    const std::array<vk::DynamicState, 2> dynamic_states{
+        vk::DynamicState::eViewport, vk::DynamicState::eScissor};
+
     std::vector<vk::PipelineShaderStageCreateInfo> shader_stage_infos{};
     vk::PipelineMultisampleStateCreateInfo multisample_state_create_info{};
     vk::PipelineColorBlendStateCreateInfo colour_blend_state_create_info{};
     vk::PipelineColorBlendAttachmentState colour_blend_attachment_state{};
     vk::PipelineDepthStencilStateCreateInfo depth_stencil_state_create_info{};
-    vk::PipelineLayout pipeline_layout{};
     vk::PipelineViewportStateCreateInfo viewport_state_create_info{};
     vk::PipelineVertexInputStateCreateInfo vertex_input_state_create_info{};
     vk::PipelineInputAssemblyStateCreateInfo input_assembly_state_create_info{};
@@ -75,8 +81,6 @@ class PipelineBuilder {
     void disable_blending();
 
     void disable_depth_testing();
-
-    void create_pipeline_layout(vk::Device device);
 
     void init_viewport_state_create_info();
     void init_vertex_input_state_create_info();
