@@ -56,7 +56,8 @@ Engine2DBuilder::set_present_mode(vk::PresentModeKHR present_mode) {
     this->present_mode = present_mode;
     return *this;
 }
-Engine2D Engine2DBuilder::build() {
+
+void Engine2DBuilder::init_window() {
     if (SDL_Init(SDL_INIT_VIDEO) != 0) {
         std::println(
             "Error (Engine2DBuilder::build()): Failed to initialise SDL.");
@@ -65,7 +66,7 @@ Engine2D Engine2DBuilder::build() {
                                  std::string{SDL_GetError()}};
     }
 
-    auto window =
+    window =
         SDL_CreateWindow(this->app_name.c_str(), this->window_dimensions.width,
                          this->window_dimensions.height, SDL_WINDOW_VULKAN);
     if (window == nullptr) {
@@ -75,37 +76,44 @@ Engine2D Engine2DBuilder::build() {
         throw std::runtime_error{"Failed to initialise window " +
                                  std::string{SDL_GetError()}};
     }
-    this->vulkan_13_features.setDynamicRendering(true).setSynchronization2(
-        true);
-    this->vulkan_12_features.setBufferDeviceAddress(true).setDescriptorIndexing(
-        true);
+}
 
-    auto handles = VulkanHandlesBuilder{}
-                       .set_app_name(this->app_name)
-                       .set_window(window)
-                       .set_api_version(1, 3, 0)
-                       .set_vulkan_11_features(this->vulkan_11_features)
-                       .set_vulkan_12_features(this->vulkan_12_features)
-                       .set_vulkan_13_features(this->vulkan_13_features)
-                       .set_validation_layers(this->validation_layers)
-                       .build();
+void Engine2DBuilder::init_handles() {
+    vulkan_13_features.setDynamicRendering(true).setSynchronization2(true);
+    vulkan_12_features.setBufferDeviceAddress(true).setDescriptorIndexing(true);
+
+    handles = VulkanHandlesBuilder{}
+                  .set_app_name(this->app_name)
+                  .set_window(window)
+                  .set_api_version(1, 3, 0)
+                  .set_vulkan_11_features(this->vulkan_11_features)
+                  .set_vulkan_12_features(this->vulkan_12_features)
+                  .set_vulkan_13_features(this->vulkan_13_features)
+                  .set_validation_layers(this->validation_layers)
+                  .build();
+}
+
+void Engine2DBuilder::init_allocator() {
     auto allocator_info = VmaAllocatorCreateInfo{};
     allocator_info.physicalDevice = handles.physical_device;
     allocator_info.device = handles.device;
     allocator_info.instance = handles.instance;
     allocator_info.flags = VMA_ALLOCATOR_CREATE_BUFFER_DEVICE_ADDRESS_BIT;
-    VmaAllocator allocator;
-    vmaCreateAllocator(&allocator_info, &allocator);
+    vmaCreateAllocator(&allocator_info, &this->allocator);
+}
 
-    auto swapchain = VulkanSwapchainBuilder{}
-                         .set_handles(handles.device, handles.physical_device,
-                                      handles.surface, allocator)
-                         .set_present_mode(this->present_mode)
-                         .set_window_dimensions(this->window_dimensions)
-                         .build();
+void Engine2DBuilder::init_swapchain() {
+    swapchain = VulkanSwapchainBuilder{}
+                    .set_handles(handles.device, handles.physical_device,
+                                 handles.surface, allocator)
+                    .set_present_mode(this->present_mode)
+                    .set_window_dimensions(this->window_dimensions)
+                    .build();
+}
 
-    auto frame_data = std::array<FrameData, FRAME_BUFFERING>{};
-    auto graphics_queue =
+void Engine2DBuilder::init_frame_data() {
+    frame_data = std::array<FrameData, FRAME_BUFFERING>{};
+    graphics_queue =
         init::get_queue_data(handles.vkb_device, vkb::QueueType::graphics);
     for (auto i = 0; i < FRAME_BUFFERING; ++i) {
         frame_data[i] =
@@ -117,20 +125,27 @@ Engine2D Engine2DBuilder::build() {
                 .set_buffer_count(1)
                 .build();
     }
+}
 
-    DescriptorAllocator descriptor_allocator{};
+void Engine2DBuilder::init_descriptor_allocator() {
+    descriptor_allocator = DescriptorAllocator{};
     std::vector<DescriptorAllocator::PoolSizeRatio> sizes = {
         {vk::DescriptorType::eStorageImage, 1}};
     descriptor_allocator.init_pool(handles.device, 10, sizes);
-    auto draw_image_desciptor_set_layout =
+}
+
+void Engine2DBuilder::init_draw_image_descriptor_set() {
+    draw_image_descriptor_set_layout =
         DescriptorLayoutBuilder{}
             .add_binding(0, vk::DescriptorType::eStorageImage)
             .set_handles(handles.device)
             .set_shader_stages(vk::ShaderStageFlagBits::eCompute)
             .build();
-    auto draw_image_descriptor_set = descriptor_allocator.allocate(
-        handles.device, draw_image_desciptor_set_layout);
+    draw_image_descriptor_set = descriptor_allocator.allocate(
+        handles.device, draw_image_descriptor_set_layout);
+}
 
+void Engine2DBuilder::init_draw_image() {
     auto image_info = vk::DescriptorImageInfo{}
                           .setImageLayout(vk::ImageLayout::eGeneral)
                           .setImageView(swapchain.draw_image.image_view);
@@ -142,11 +157,12 @@ Engine2D Engine2DBuilder::build() {
             .setDescriptorType(vk::DescriptorType::eStorageImage)
             .setImageInfo(image_info);
     handles.device.updateDescriptorSets(1, &draw_image_write, 0, nullptr);
+}
 
+void Engine2DBuilder::init_compute_pipeline() {
     auto compute_layout = vk::PipelineLayoutCreateInfo{}
-                              .setSetLayouts(draw_image_desciptor_set_layout)
+                              .setSetLayouts(draw_image_descriptor_set_layout)
                               .setSetLayoutCount(1);
-    vk::PipelineLayout compute_pipeline_layout{};
 
     handles.device.createPipelineLayout(&compute_layout, nullptr,
                                         &compute_pipeline_layout);
@@ -161,13 +177,14 @@ Engine2D Engine2DBuilder::build() {
     auto compute_pipeline_create_info = vk::ComputePipelineCreateInfo{}
                                             .setLayout(compute_pipeline_layout)
                                             .setStage(stage_info);
-    vk::Pipeline compute_pipeline =
+    compute_pipeline =
         handles.device
             .createComputePipeline(VK_NULL_HANDLE, compute_pipeline_create_info)
             .value;
     handles.device.destroyShaderModule(compute_draw_shader, nullptr);
+}
 
-    ImmediateSubmit immediate_submit{};
+void Engine2DBuilder::init_immediate_submit() {
     auto command_pool_info = init::command_pool_create_info(
         graphics_queue.queue_family,
         vk::CommandPoolCreateFlagBits::eResetCommandBuffer);
@@ -181,10 +198,14 @@ Engine2D Engine2DBuilder::build() {
         vk::FenceCreateInfo{}.setFlags(vk::FenceCreateFlagBits::eSignaled);
     handles.device.createFence(&fence_create_info, nullptr,
                                &immediate_submit.fence);
+}
 
-    auto imgui_handler =
+void Engine2DBuilder::init_imgui_handler() {
+    imgui_handler =
         ImGuiHandler::init(handles, swapchain, graphics_queue, window);
+}
 
+void Engine2DBuilder::init_triangle_pipeline() {
     vk::ShaderModule triangle_frag;
     util::loader_shader_module("../shaders/triangle_frag.spv", handles.device,
                                &triangle_frag);
@@ -197,7 +218,7 @@ Engine2D Engine2DBuilder::build() {
     auto pipeline_layout_res = handles.device.createPipelineLayout(
         &pipeline_layout_info, nullptr, &triangle_pipeline_layout);
     util::check_error(pipeline_layout_res, "Engine2DBuilder::Build()");
-    auto triangle_pipeline =
+    triangle_pipeline =
         PipelineBuilder{}
             .set_pipeline_layout(triangle_pipeline_layout)
             .add_shader_stage(vk::ShaderStageFlagBits::eVertex, triangle_vert)
@@ -216,6 +237,21 @@ Engine2D Engine2DBuilder::build() {
             .build();
     handles.device.destroyShaderModule(triangle_vert, nullptr);
     handles.device.destroyShaderModule(triangle_frag, nullptr);
+}
+
+Engine2D Engine2DBuilder::build() {
+    init_window();
+    init_handles();
+    init_allocator();
+    init_swapchain();
+    init_frame_data();
+    init_descriptor_allocator();
+    init_draw_image_descriptor_set();
+    init_draw_image();
+    init_compute_pipeline();
+    init_immediate_submit();
+    init_imgui_handler();
+    init_triangle_pipeline();
 
     return Engine2D{handles,
                     swapchain,
@@ -225,7 +261,7 @@ Engine2D Engine2DBuilder::build() {
                     allocator,
                     descriptor_allocator,
                     draw_image_descriptor_set,
-                    draw_image_desciptor_set_layout,
+                    draw_image_descriptor_set_layout,
                     compute_pipeline,
                     compute_pipeline_layout,
                     immediate_submit,

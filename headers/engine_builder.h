@@ -2,6 +2,7 @@
 #define EFFECT_ENGINE_BUILDER_H
 
 #include "engine.h"
+#include "images.h"
 #include "physical_size.h"
 #include <cstdint>
 #include <string>
@@ -33,6 +34,37 @@ class Engine2DBuilder {
     bool validation_layers{true};
     PhysicalSize window_dimensions{800, 600};
     vk::PresentModeKHR present_mode{vk::PresentModeKHR::eFifo};
+
+  private:
+    void init_handles();
+    void init_swapchain();
+    void init_draw_image();
+    void init_window();
+    void init_frame_data();
+    void init_graphics_queue();
+    void init_allocator();
+    void init_descriptor_allocator();
+    void init_draw_image_descriptor_set(); // and layout
+    void init_compute_pipeline();          // and layout
+    void init_immediate_submit();
+    void init_imgui_handler();
+    void init_triangle_pipeline();
+
+    VulkanHandles handles{};
+    VulkanSwapchain swapchain{};
+    Image draw_image{};
+    SDL_Window *window{};
+    std::array<FrameData, FRAME_BUFFERING> frame_data{};
+    QueueData graphics_queue{};
+    VmaAllocator allocator{};
+    DescriptorAllocator descriptor_allocator{};
+    vk::DescriptorSet draw_image_descriptor_set{};
+    vk::DescriptorSetLayout draw_image_descriptor_set_layout{};
+    vk::Pipeline compute_pipeline{};
+    vk::PipelineLayout compute_pipeline_layout{};
+    ImmediateSubmit immediate_submit{};
+    ImGuiHandler imgui_handler{};
+    Pipeline triangle_pipeline{};
 };
 
 } // namespace effect
