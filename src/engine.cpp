@@ -3,11 +3,15 @@
 #include "SDL3/SDL_init.h"
 #include "SDL3/SDL_video.h"
 #include "VkBootstrap.h"
+#include "buffers.h"
+#include "glm/fwd.hpp"
 #include "imgui.h"
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_vulkan.h"
 #include "physical_size.h"
+#include "push_constants.h"
 #include "util.h"
+#include "vertex.h"
 #include "vk_init.h"
 #include "vk_mem_alloc.h"
 #include <cmath>
@@ -18,9 +22,36 @@
 #include <vulkan/vulkan_structs.hpp>
 #include <vulkan/vulkan_to_string.hpp>
 
-namespace effect {
+using namespace effect;
 
 void Engine2D::run() {
+    std::array<Vertex, 4> rect_vertices;
+
+    rect_vertices[0].position = {0.5, -0.5, 0};
+    rect_vertices[1].position = {0.5, 0.5, 0};
+    rect_vertices[2].position = {-0.5, -0.5, 0};
+    rect_vertices[3].position = {-0.5, 0.5, 0};
+
+    rect_vertices[0].colour = {0, 0, 0, 1};
+    rect_vertices[1].colour = {0.5, 0.5, 0.5, 1};
+    rect_vertices[2].colour = {1, 0, 0, 1};
+    rect_vertices[3].colour = {0, 1, 0, 1};
+    std::span<Vertex> vertices = rect_vertices;
+
+    std::array<uint32_t, 6> rect_indices;
+
+    rect_indices[0] = 0;
+    rect_indices[1] = 1;
+    rect_indices[2] = 2;
+
+    rect_indices[3] = 2;
+    rect_indices[4] = 1;
+    rect_indices[5] = 3;
+
+    std::span<uint32_t> indices = rect_indices;
+
+    upload_mesh(indices, vertices);
+
     auto quit_engine = false;
     while (!quit_engine) {
         SDL_Event event;
@@ -155,6 +186,19 @@ void Engine2D::draw_geometry(vk::CommandBuffer command_buffer) {
                        .setExtent(swapchain.extent);
     command_buffer.setScissor(0, scissor);
     command_buffer.draw(3, 1, 0, 0);
+
+    command_buffer.bindPipeline(vk::PipelineBindPoint::eGraphics,
+                                mesh_pipeline.pipeline);
+    auto push_constants = GPUDrawPushConstants{};
+    push_constants.world_matrix = glm::mat4{1.f};
+    push_constants.vertex_buffer = mesh_buffers.vertex_buffer_address;
+    command_buffer.pushConstants(mesh_pipeline.pipeline_layout,
+                                 vk::ShaderStageFlagBits::eVertex, 0,
+                                 sizeof(GPUDrawPushConstants), &push_constants);
+    command_buffer.bindIndexBuffer(mesh_buffers.index_buffer.buffer, 0,
+                                   vk::IndexType::eUint32);
+    command_buffer.drawIndexed(6, 1, 0, 0, 0);
+
     command_buffer.endRendering();
 }
 
@@ -190,6 +234,11 @@ void Engine2D::DrawImGui(vk::CommandBuffer command_buffer,
 
 Engine2D::~Engine2D() {
     handles.device.waitIdle();
+
+    mesh_buffers.index_buffer.destroy();
+    mesh_buffers.vertex_buffer.destroy();
+    handles.device.destroyPipeline(mesh_pipeline.pipeline);
+    handles.device.destroyPipelineLayout(mesh_pipeline.pipeline_layout);
 
     handles.device.destroyPipeline(triangle_pipeline.pipeline);
     handles.device.destroyPipelineLayout(triangle_pipeline.pipeline_layout);
@@ -233,4 +282,45 @@ Engine2D::~Engine2D() {
     SDL_Quit();
 }
 
-} // namespace effect
+void Engine2D::upload_mesh(std::span<uint32_t> &indices,
+                           std::span<Vertex> &vertices) {
+    auto index_buffer_size = indices.size() * sizeof(uint32_t);
+    auto vertex_buffer_size = vertices.size() * sizeof(Vertex);
+    auto staging_buffer =
+        AllocatedBufferBuilder{}
+            .set_allocation_size(vertex_buffer_size + index_buffer_size)
+            .set_allocator(allocator)
+            .set_memory_usage(VMA_MEMORY_USAGE_CPU_ONLY)
+            .set_usage(vk::BufferUsageFlagBits::eTransferSrc)
+            .build();
+    void *data = staging_buffer.allocation_info.pMappedData;
+    std::memcpy(data, vertices.data(), vertex_buffer_size);
+    std::memcpy((char *)data + vertex_buffer_size, indices.data(),
+                index_buffer_size);
+
+    if (vertex_buffer_size != mesh_buffers.vertex_buffer_size) {
+        std::println("Vertex Buffer size mismatch");
+        std::abort();
+    }
+    if (index_buffer_size != mesh_buffers.index_buffer_size) {
+        std::println("Index Buffer size mismatch");
+        std::abort();
+    }
+
+    immediate_submit_cmd([&](vk::CommandBuffer cmd) {
+        auto vertex_copy =
+            vk::BufferCopy{0}.setDstOffset(0).setSrcOffset(0).setSize(
+                vertex_buffer_size);
+        cmd.copyBuffer(staging_buffer.buffer, mesh_buffers.vertex_buffer.buffer,
+                       1, &vertex_copy);
+        auto index_copy = vk::BufferCopy{0}
+                              .setDstOffset(0)
+                              .setSrcOffset(vertex_buffer_size)
+                              .setSize(index_buffer_size);
+        cmd.copyBuffer(staging_buffer.buffer, mesh_buffers.index_buffer.buffer,
+                       1, &index_copy);
+    });
+
+    staging_buffer.destroy(); // perhaps implement deconstructor then move
+    // semantics later on...
+}

@@ -6,7 +6,9 @@
 #include "engine.h"
 #include "frame_data.h"
 #include "immediate_submit.h"
+#include "mesh.h"
 #include "pipeline.h"
+#include "push_constants.h"
 #include "queue_data.h"
 #include "util.h"
 #include "vk_init.h"
@@ -239,6 +241,52 @@ void Engine2DBuilder::init_triangle_pipeline() {
     handles.device.destroyShaderModule(triangle_frag, nullptr);
 }
 
+void Engine2DBuilder::init_mesh_pipeline() {
+
+    vk::ShaderModule triangle_frag;
+    util::loader_shader_module("../shaders/triangle_frag.spv", handles.device,
+                               &triangle_frag);
+    vk::ShaderModule triangle_vert;
+    util::loader_shader_module("../shaders/ctmv.spv", handles.device,
+                               &triangle_vert);
+    auto buffer_range = vk::PushConstantRange{}
+                            .setOffset(0)
+                            .setSize(sizeof(GPUDrawPushConstants))
+                            .setStageFlags(vk::ShaderStageFlagBits::eVertex);
+    auto pipeline_layout_info = vk::PipelineLayoutCreateInfo{}
+                                    .setPPushConstantRanges(&buffer_range)
+                                    .setPushConstantRangeCount(1);
+    auto pipeline_layout =
+        handles.device.createPipelineLayout(pipeline_layout_info, nullptr);
+
+    mesh_pipeline =
+        PipelineBuilder{}
+            .set_pipeline_layout(pipeline_layout)
+            .add_shader_stage(vk::ShaderStageFlagBits::eVertex, triangle_vert)
+            .add_shader_stage(vk::ShaderStageFlagBits::eFragment, triangle_frag)
+            .set_input_topology(vk::PrimitiveTopology::eTriangleList)
+            .set_polygon_mode(vk::PolygonMode::eFill)
+            .set_cull_mode(vk::CullModeFlagBits::eBack)
+            .set_front_face(vk::FrontFace::eCounterClockwise)
+            .set_enable_multisampling(false)
+            .set_enable_blending(false)
+            .set_enable_colour_blending(false)
+            .set_enable_depth_testing(false)
+            .set_colour_attachment_format(draw_image.format)
+            .set_depth_format(vk::Format::eUndefined)
+            .set_device(handles.device)
+            .build();
+    handles.device.destroyShaderModule(triangle_frag);
+    handles.device.destroyShaderModule(triangle_vert);
+    mesh_buffers = GPUMeshBuffersBuilder{}
+                       .set_allocator(allocator)
+                       .set_device(handles.device)
+                       .set_vertex_buffer_size(sizeof(Vertex) * 4)
+                       .set_index_buffer_size(sizeof(uint32_t) * 6)
+                       .build();
+    std::println("Here!");
+}
+
 Engine2D Engine2DBuilder::build() {
     init_window();
     init_handles();
@@ -252,6 +300,7 @@ Engine2D Engine2DBuilder::build() {
     init_immediate_submit();
     init_imgui_handler();
     init_triangle_pipeline();
+    init_mesh_pipeline();
 
     return Engine2D{handles,
                     swapchain,
@@ -266,7 +315,9 @@ Engine2D Engine2DBuilder::build() {
                     compute_pipeline_layout,
                     immediate_submit,
                     imgui_handler,
-                    triangle_pipeline};
+                    triangle_pipeline,
+                    mesh_buffers,
+                    mesh_pipeline};
 }
 
 } // namespace effect

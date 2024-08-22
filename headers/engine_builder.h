@@ -3,6 +3,7 @@
 
 #include "engine.h"
 #include "images.h"
+#include "mesh.h"
 #include "physical_size.h"
 #include <cstdint>
 #include <string>
@@ -49,6 +50,7 @@ class Engine2DBuilder {
     void init_immediate_submit();
     void init_imgui_handler();
     void init_triangle_pipeline();
+    void init_mesh_pipeline();
 
     VulkanHandles handles{};
     VulkanSwapchain swapchain{};
@@ -65,6 +67,8 @@ class Engine2DBuilder {
     ImmediateSubmit immediate_submit{};
     ImGuiHandler imgui_handler{};
     Pipeline triangle_pipeline{};
+    Pipeline mesh_pipeline{};
+    GPUMeshBuffers mesh_buffers{};
 };
 
 } // namespace effect

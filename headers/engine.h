@@ -6,8 +6,10 @@
 #include "frame_data.h"
 #include "imgui_handler.h"
 #include "immediate_submit.h"
+#include "mesh.h"
 #include "pipeline.h"
 #include "queue_data.h"
+#include "vertex.h"
 #include "vk_mem_alloc.h"
 #include "vulkan_handles.h"
 #include "vulkan_swapchain.h"
@@ -30,7 +32,8 @@ class Engine2D {
              vk::Pipeline compute_pipeline,
              vk::PipelineLayout compute_pipeline_layout,
              ImmediateSubmit immediate_submit, ImGuiHandler imgui_handler,
-             Pipeline triangle_pipeline)
+             Pipeline triangle_pipeline, GPUMeshBuffers mesh_buffers,
+             Pipeline mesh_pipeline)
         : handles{handles}, swapchain{swapchain}, window{window},
           frame_data{frame_data}, graphics_queue{queue}, allocator{allocator},
           descriptor_allocator{descriptor_allocator},
@@ -39,9 +42,12 @@ class Engine2D {
           compute_pipeline{compute_pipeline},
           compute_pipeline_layout{compute_pipeline_layout},
           immediate_submit{immediate_submit}, imgui_handler{imgui_handler},
-          triangle_pipeline{triangle_pipeline} {};
+          triangle_pipeline{triangle_pipeline}, mesh_buffers{mesh_buffers},
+          mesh_pipeline{mesh_pipeline} {};
     void run();
     void draw();
+
+    void upload_mesh(std::span<uint32_t> &indices, std::span<Vertex> &vertices);
     ~Engine2D();
 
   private:
@@ -60,6 +66,8 @@ class Engine2D {
     ImmediateSubmit immediate_submit;
     ImGuiHandler imgui_handler{};
     Pipeline triangle_pipeline;
+    GPUMeshBuffers mesh_buffers;
+    Pipeline mesh_pipeline;
 
     FrameData &get_current_frame() {
         return frame_data[frame_number % FRAME_BUFFERING];
