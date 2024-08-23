@@ -26,10 +26,10 @@ using namespace effect;
 void Engine2D::run() {
     std::array<Vertex, 4> rect_vertices;
 
-    rect_vertices[0].position = {0.5, -0.5, 0};
-    rect_vertices[1].position = {0.5, 0.5, 0};
-    rect_vertices[2].position = {-0.5, -0.5, 0};
-    rect_vertices[3].position = {-0.5, 0.5, 0};
+    rect_vertices[0].position = {0.5, 0.0, 0};
+    rect_vertices[1].position = {0.0, 0.0, 0};
+    rect_vertices[2].position = {0.0, 0.5, 0};
+    rect_vertices[3].position = {0.5, 0.5, 0};
 
     rect_vertices[0].colour = {0, 0, 0, 1};
     rect_vertices[1].colour = {0.5, 0.5, 0.5, 1};
@@ -43,8 +43,8 @@ void Engine2D::run() {
     rect_indices[1] = 1;
     rect_indices[2] = 2;
 
-    rect_indices[3] = 2;
-    rect_indices[4] = 1;
+    rect_indices[3] = 0;
+    rect_indices[4] = 2;
     rect_indices[5] = 3;
 
     std::span<Index> indices = rect_indices;
@@ -295,6 +295,17 @@ void Engine2D::upload_mesh(std::span<uint32_t> &indices,
             .build();
     void *data = staging_buffer.allocation_info.pMappedData;
     std::memcpy(data, vertices.data(), vertex_buffer_size);
+
+    /*
+    for (auto i = 0; i < 4; ++i) {
+        for (auto j = 0; j < 12; ++j) {
+            if (j >= 7 && j <= 9)
+                std::print("{} ", ((float *)data)[j + (i * 12)]);
+        }
+        std::println("");
+    }
+    */
+
     std::memcpy((char *)data + vertex_buffer_size, indices.data(),
                 index_buffer_size);
 

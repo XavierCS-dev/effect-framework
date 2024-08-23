@@ -4,14 +4,14 @@
 layout (location = 0) out vec3 out_colour;
 layout (location = 1) out vec2 out_uv;
 
-struct Vertex {
 
+struct Vertex {
 	vec3 position;
-	vec3 normal;
-	vec4 colour;
 	float uv_x;
+	vec3 normal;
 	float uv_y;
-}; 
+	vec4 colour;
+};
 
 layout(buffer_reference, std430) readonly buffer VertexBuffer{ 
 	Vertex vertices[];
