@@ -10,6 +10,7 @@
 #include "pipeline.h"
 #include "push_constants.h"
 #include "queue_data.h"
+#include "types.h"
 #include "util.h"
 #include "vk_init.h"
 #include "vulkan_handles.h"
@@ -190,16 +191,20 @@ void Engine2DBuilder::init_immediate_submit() {
     auto command_pool_info = init::command_pool_create_info(
         graphics_queue.queue_family,
         vk::CommandPoolCreateFlagBits::eResetCommandBuffer);
-    handles.device.createCommandPool(&command_pool_info, nullptr,
-                                     &immediate_submit.command_pool);
+    util::check_error(
+        handles.device.createCommandPool(&command_pool_info, nullptr,
+                                         &immediate_submit.command_pool),
+        "Engine2DBuilder::init_immediate_submit");
     auto allocate_info =
         init::command_buffer_allocate_info(immediate_submit.command_pool, 1);
-    handles.device.allocateCommandBuffers(&allocate_info,
-                                          &immediate_submit.command_buffer);
+    util::check_error(handles.device.allocateCommandBuffers(
+                          &allocate_info, &immediate_submit.command_buffer),
+                      "Engine2DBuilder::init_immediate_submit");
     auto fence_create_info =
         vk::FenceCreateInfo{}.setFlags(vk::FenceCreateFlagBits::eSignaled);
-    handles.device.createFence(&fence_create_info, nullptr,
-                               &immediate_submit.fence);
+    util::check_error(handles.device.createFence(&fence_create_info, nullptr,
+                                                 &immediate_submit.fence),
+                      "Engine2DBuilder::init_immediate_submit");
 }
 
 void Engine2DBuilder::init_imgui_handler() {
@@ -282,9 +287,8 @@ void Engine2DBuilder::init_mesh_pipeline() {
                        .set_allocator(allocator)
                        .set_device(handles.device)
                        .set_vertex_buffer_size(sizeof(Vertex) * 4)
-                       .set_index_buffer_size(sizeof(uint32_t) * 6)
+                       .set_index_buffer_size(sizeof(Index) * 6)
                        .build();
-    std::println("Here!");
 }
 
 Engine2D Engine2DBuilder::build() {

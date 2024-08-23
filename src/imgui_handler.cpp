@@ -3,6 +3,7 @@
 #include "imgui.h"
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_vulkan.h"
+#include "util.h"
 #include "vulkan_handles.h"
 #include <array>
 #include <iterator>
@@ -36,7 +37,9 @@ ImGuiHandler ImGuiHandler::init(const VulkanHandles &handles,
             .setPoolSizeCount(std::size(pool_sizes))
             .setPoolSizes(pool_sizes);
     vk::DescriptorPool imgui_pool{};
-    handles.device.createDescriptorPool(&pool_info, nullptr, &imgui_pool);
+    util::check_error(
+        handles.device.createDescriptorPool(&pool_info, nullptr, &imgui_pool),
+        "ImGuiHandler::init");
 
     ImGui::CreateContext();
     ImGui_ImplSDL3_InitForVulkan(window);

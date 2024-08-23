@@ -1,7 +1,5 @@
 #include "engine.h"
 #include "SDL3/SDL_events.h"
-#include "SDL3/SDL_init.h"
-#include "SDL3/SDL_video.h"
 #include "VkBootstrap.h"
 #include "buffers.h"
 #include "glm/fwd.hpp"
@@ -10,6 +8,7 @@
 #include "imgui_impl_vulkan.h"
 #include "physical_size.h"
 #include "push_constants.h"
+#include "types.h"
 #include "util.h"
 #include "vertex.h"
 #include "vk_init.h"
@@ -38,7 +37,7 @@ void Engine2D::run() {
     rect_vertices[3].colour = {0, 1, 0, 1};
     std::span<Vertex> vertices = rect_vertices;
 
-    std::array<uint32_t, 6> rect_indices;
+    std::array<Index, 6> rect_indices;
 
     rect_indices[0] = 0;
     rect_indices[1] = 1;
@@ -48,7 +47,7 @@ void Engine2D::run() {
     rect_indices[4] = 1;
     rect_indices[5] = 3;
 
-    std::span<uint32_t> indices = rect_indices;
+    std::span<Index> indices = rect_indices;
 
     upload_mesh(indices, vertices);
 
@@ -202,6 +201,7 @@ void Engine2D::draw_geometry(vk::CommandBuffer command_buffer) {
     command_buffer.endRendering();
 }
 
+// CHECK THIS IS CORRECT
 void Engine2D::immediate_submit_cmd(
     std::function<void(vk::CommandBuffer command_buffer)> &&function) {
     util::check_error(handles.device.resetFences(1, &immediate_submit.fence),
@@ -215,7 +215,7 @@ void Engine2D::immediate_submit_cmd(
     auto cmd_submit_info =
         init::command_buffer_submit_info(immediate_submit.command_buffer);
     auto submit_info = init::submit_info(&cmd_submit_info, nullptr, nullptr);
-    graphics_queue.queue.submit2(submit_info);
+    graphics_queue.queue.submit2(submit_info, immediate_submit.fence);
     util::check_error(handles.device.waitForFences(1, &immediate_submit.fence,
                                                    true, 999999999),
                       "Engine2D::immediate_submit_cmd");
@@ -284,7 +284,7 @@ Engine2D::~Engine2D() {
 
 void Engine2D::upload_mesh(std::span<uint32_t> &indices,
                            std::span<Vertex> &vertices) {
-    auto index_buffer_size = indices.size() * sizeof(uint32_t);
+    auto index_buffer_size = indices.size() * sizeof(Index);
     auto vertex_buffer_size = vertices.size() * sizeof(Vertex);
     auto staging_buffer =
         AllocatedBufferBuilder{}
