@@ -45,8 +45,7 @@ class Engine2DBuilder {
     void init_graphics_queue();
     void init_allocator();
     void init_descriptor_allocator();
-    void init_draw_image_descriptor_set(); // and layout
-    void init_compute_pipeline();          // and layout
+    void init_compute_pipeline(); // and layout
     void init_immediate_submit();
     void init_imgui_handler();
     void init_triangle_pipeline();
@@ -60,8 +59,6 @@ class Engine2DBuilder {
     QueueData graphics_queue{};
     VmaAllocator allocator{};
     DescriptorAllocator descriptor_allocator{};
-    vk::DescriptorSet draw_image_descriptor_set{};
-    vk::DescriptorSetLayout draw_image_descriptor_set_layout{};
     vk::Pipeline compute_pipeline{};
     vk::PipelineLayout compute_pipeline_layout{};
     ImmediateSubmit immediate_submit{};

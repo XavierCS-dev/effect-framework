@@ -101,17 +101,11 @@ VulkanSwapchain VulkanSwapchainBuilder::build() {
     std::transform(image_views_o.begin(), image_views_o.end(),
                    image_views.begin(), convert_image_view);
 
-    auto draw_image = ImageBuilder{}
-                          .set_extent(draw_extent)
-                          .set_handles(allocator, device)
-                          .build();
-
     return VulkanSwapchain{.swapchain = swapchain,
                            .image_format = image_format,
                            .images = images,
                            .image_views = image_views,
-                           .extent = extent,
-                           .draw_image = draw_image};
+                           .extent = extent};
 }
 
 void VulkanSwapchain::recreate_swapchain(const VulkanHandles &handles,

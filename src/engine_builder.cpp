@@ -137,25 +137,24 @@ void Engine2DBuilder::init_descriptor_allocator() {
     descriptor_allocator.init_pool(handles.device, 10, sizes);
 }
 
-void Engine2DBuilder::init_draw_image_descriptor_set() {
-    draw_image_descriptor_set_layout =
-        DescriptorLayoutBuilder{}
-            .add_binding(0, vk::DescriptorType::eStorageImage)
-            .set_handles(handles.device)
+void Engine2DBuilder::init_draw_image() {
+    draw_image =
+        ImageBuilder{}
+            .set_extent(vk::Extent3D{}
+                            .setWidth(window_dimensions.width)
+                            .setHeight(window_dimensions.height)
+                            .setDepth(1.0))
+            .set_handles(allocator, handles.device, &descriptor_allocator)
             .set_shader_stages(vk::ShaderStageFlagBits::eCompute)
             .build();
-    draw_image_descriptor_set = descriptor_allocator.allocate(
-        handles.device, draw_image_descriptor_set_layout);
-}
 
-void Engine2DBuilder::init_draw_image() {
     auto image_info = vk::DescriptorImageInfo{}
                           .setImageLayout(vk::ImageLayout::eGeneral)
-                          .setImageView(swapchain.draw_image.image_view);
+                          .setImageView(draw_image.image_view);
     auto draw_image_write =
         vk::WriteDescriptorSet{}
             .setDstBinding(0)
-            .setDstSet(draw_image_descriptor_set)
+            .setDstSet(draw_image.descriptor_set)
             .setDescriptorCount(1)
             .setDescriptorType(vk::DescriptorType::eStorageImage)
             .setImageInfo(image_info);
@@ -164,11 +163,12 @@ void Engine2DBuilder::init_draw_image() {
 
 void Engine2DBuilder::init_compute_pipeline() {
     auto compute_layout = vk::PipelineLayoutCreateInfo{}
-                              .setSetLayouts(draw_image_descriptor_set_layout)
+                              .setSetLayouts(draw_image.descriptor_set_layout)
                               .setSetLayoutCount(1);
 
-    handles.device.createPipelineLayout(&compute_layout, nullptr,
-                                        &compute_pipeline_layout);
+    util::check_error(handles.device.createPipelineLayout(
+                          &compute_layout, nullptr, &compute_pipeline_layout),
+                      "Engine2DBuilder::init_compute_pipeline");
 
     vk::ShaderModule compute_draw_shader{};
     util::loader_shader_module("../shaders/compute.spv", handles.device,
@@ -238,7 +238,7 @@ void Engine2DBuilder::init_triangle_pipeline() {
             .set_enable_blending(false)
             .set_enable_colour_blending(false)
             .set_enable_depth_testing(false)
-            .set_colour_attachment_format(swapchain.draw_image.format)
+            .set_colour_attachment_format(draw_image.format)
             .set_depth_format(vk::Format::eUndefined)
             .set_device(handles.device)
             .build();
@@ -298,7 +298,6 @@ Engine2D Engine2DBuilder::build() {
     init_swapchain();
     init_frame_data();
     init_descriptor_allocator();
-    init_draw_image_descriptor_set();
     init_draw_image();
     init_compute_pipeline();
     init_immediate_submit();
@@ -313,15 +312,14 @@ Engine2D Engine2DBuilder::build() {
                     graphics_queue,
                     allocator,
                     descriptor_allocator,
-                    draw_image_descriptor_set,
-                    draw_image_descriptor_set_layout,
                     compute_pipeline,
                     compute_pipeline_layout,
                     immediate_submit,
                     imgui_handler,
                     triangle_pipeline,
                     mesh_buffers,
-                    mesh_pipeline};
+                    mesh_pipeline,
+                    draw_image};
 }
 
 } // namespace effect

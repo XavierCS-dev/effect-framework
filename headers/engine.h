@@ -4,6 +4,7 @@
 #include "SDL3/SDL_video.h"
 #include "descriptors.h"
 #include "frame_data.h"
+#include "images.h"
 #include "imgui_handler.h"
 #include "immediate_submit.h"
 #include "mesh.h"
@@ -27,23 +28,19 @@ class Engine2D {
              SDL_Window *window,
              std::array<FrameData, FRAME_BUFFERING> frame_data, QueueData queue,
              VmaAllocator allocator, DescriptorAllocator descriptor_allocator,
-             vk::DescriptorSet draw_image_descriptor_set,
-             vk::DescriptorSetLayout draw_image_descriptor_set_layout,
              vk::Pipeline compute_pipeline,
              vk::PipelineLayout compute_pipeline_layout,
              ImmediateSubmit immediate_submit, ImGuiHandler imgui_handler,
              Pipeline triangle_pipeline, GPUMeshBuffers mesh_buffers,
-             Pipeline mesh_pipeline)
+             Pipeline mesh_pipeline, effect::Image draw_image)
         : handles{handles}, swapchain{swapchain}, window{window},
           frame_data{frame_data}, graphics_queue{queue}, allocator{allocator},
           descriptor_allocator{descriptor_allocator},
-          draw_image_descriptor_set{draw_image_descriptor_set},
-          draw_image_descriptor_set_layout{draw_image_descriptor_set_layout},
           compute_pipeline{compute_pipeline},
           compute_pipeline_layout{compute_pipeline_layout},
           immediate_submit{immediate_submit}, imgui_handler{imgui_handler},
           triangle_pipeline{triangle_pipeline}, mesh_buffers{mesh_buffers},
-          mesh_pipeline{mesh_pipeline} {};
+          mesh_pipeline{mesh_pipeline}, draw_image{draw_image} {};
     void run();
     void draw();
 
@@ -59,8 +56,7 @@ class Engine2D {
     QueueData graphics_queue;
     VmaAllocator allocator;
     DescriptorAllocator descriptor_allocator;
-    vk::DescriptorSet draw_image_descriptor_set;
-    vk::DescriptorSetLayout draw_image_descriptor_set_layout;
+    effect::Image draw_image;
     vk::Pipeline compute_pipeline;
     vk::PipelineLayout compute_pipeline_layout;
     ImmediateSubmit immediate_submit;

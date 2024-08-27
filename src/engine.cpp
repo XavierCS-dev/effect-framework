@@ -89,32 +89,32 @@ void Engine2D::draw() {
         vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
 
     command_buffer.begin(cmd_begin_info);
-    util::transition_image(command_buffer, swapchain.draw_image.image,
+    util::transition_image(command_buffer, draw_image.image,
                            vk::ImageLayout::eUndefined,
                            vk::ImageLayout::eGeneral);
 
     draw_background(command_buffer);
 
-    util::transition_image(command_buffer, swapchain.draw_image.image,
+    util::transition_image(command_buffer, draw_image.image,
                            vk::ImageLayout::eGeneral,
                            vk::ImageLayout::eColorAttachmentOptimal);
 
     draw_geometry(command_buffer);
 
-    util::transition_image(command_buffer, swapchain.draw_image.image,
+    util::transition_image(command_buffer, draw_image.image,
                            vk::ImageLayout::eColorAttachmentOptimal,
                            vk::ImageLayout::eTransferSrcOptimal);
     util::transition_image(
         command_buffer, swapchain.images[swapchain_image_index],
         vk::ImageLayout::eUndefined, vk::ImageLayout::eTransferDstOptimal);
 
-    auto draw_image_size = PhysicalSize{swapchain.draw_image.extent.width,
-                                        swapchain.draw_image.extent.height};
+    auto draw_image_size =
+        PhysicalSize{draw_image.extent.width, draw_image.extent.height};
     auto swapchain_image_size =
         PhysicalSize{swapchain.extent.width, swapchain.extent.height};
-    util::copy_image_to_image(
-        command_buffer, swapchain.draw_image.image, draw_image_size,
-        swapchain.images[swapchain_image_index], swapchain_image_size);
+    util::copy_image_to_image(command_buffer, draw_image.image, draw_image_size,
+                              swapchain.images[swapchain_image_index],
+                              swapchain_image_size);
 
     util::transition_image(command_buffer,
                            swapchain.images[swapchain_image_index],
@@ -156,15 +156,14 @@ void Engine2D::draw_background(vk::CommandBuffer command_buffer) {
                                 compute_pipeline);
     command_buffer.bindDescriptorSets(vk::PipelineBindPoint::eCompute,
                                       compute_pipeline_layout, 0, 1,
-                                      &draw_image_descriptor_set, 0, nullptr);
-    command_buffer.dispatch(
-        std::ceil(swapchain.draw_image.extent.width / 16.0),
-        std::ceil(swapchain.draw_image.extent.height / 16.0), 1);
+                                      &draw_image.descriptor_set, 0, nullptr);
+    command_buffer.dispatch(std::ceil(draw_image.extent.width / 16.0),
+                            std::ceil(draw_image.extent.height / 16.0), 1);
 }
 
 void Engine2D::draw_geometry(vk::CommandBuffer command_buffer) {
     auto colour_attachment =
-        init::attachment_info(swapchain.draw_image.image_view, nullptr,
+        init::attachment_info(draw_image.image_view, nullptr,
                               vk::ImageLayout::eColorAttachmentOptimal);
     auto render_info =
         init::rendering_info(swapchain.extent, &colour_attachment, nullptr);
@@ -252,11 +251,10 @@ Engine2D::~Engine2D() {
     handles.device.destroyPipeline(compute_pipeline, nullptr);
 
     descriptor_allocator.destroy_pool(handles.device);
-    handles.device.destroyDescriptorSetLayout(draw_image_descriptor_set_layout);
+    handles.device.destroyDescriptorSetLayout(draw_image.descriptor_set_layout);
 
-    handles.device.destroyImageView(swapchain.draw_image.image_view, nullptr);
-    vmaDestroyImage(allocator, swapchain.draw_image.image,
-                    swapchain.draw_image.allocation);
+    handles.device.destroyImageView(draw_image.image_view, nullptr);
+    vmaDestroyImage(allocator, draw_image.image, draw_image.allocation);
 
     vmaDestroyAllocator(allocator);
 

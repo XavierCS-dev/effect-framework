@@ -17,7 +17,6 @@ struct VulkanSwapchain {
     std::vector<vk::Image> images;
     std::vector<vk::ImageView> image_views;
     vk::Extent2D extent;
-    effect::Image draw_image;
     vk::PresentModeKHR present_mode;
 
     void recreate_swapchain(const VulkanHandles &handles, SDL_Window *window,
