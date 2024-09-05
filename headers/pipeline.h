@@ -79,6 +79,8 @@ class PipelineBuilder {
     disable_colour_blending(vk::PipelineColorBlendAttachmentState &attachment);
 
     void disable_blending();
+    void enable_blending_additive();
+    void enable_blending_alpha();
 
     void disable_depth_testing();
 

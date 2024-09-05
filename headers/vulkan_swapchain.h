@@ -20,8 +20,7 @@ struct VulkanSwapchain {
     vk::PresentModeKHR present_mode;
 
     void recreate_swapchain(const VulkanHandles &handles, SDL_Window *window,
-                            VmaAllocator allocator,
-                            bool sync_draw_extent_to_window = true);
+                            VmaAllocator allocator);
     void cleanup_swapchain(const VulkanHandles &handles,
                            VmaAllocator allocator);
 };
@@ -31,7 +30,6 @@ class VulkanSwapchainBuilder {
     VulkanSwapchainBuilder &
     set_window_dimensions(PhysicalSize window_dimensions);
     VulkanSwapchainBuilder &set_draw_dimensions(PhysicalSize draw_dimensions);
-    VulkanSwapchainBuilder &set_sync_draw_extent_to_window(bool sync);
     VulkanSwapchainBuilder &set_present_mode(vk::PresentModeKHR present_mode);
     VulkanSwapchainBuilder &set_handles(vk::Device device,
                                         vk::PhysicalDevice physical_device,
@@ -42,7 +40,6 @@ class VulkanSwapchainBuilder {
     PhysicalSize window_dimensions{800, 600};
     /// Dimensions of the surface being drawn to
     PhysicalSize draw_dimensions{800, 600};
-    bool sync_draw_extent_to_window{true};
     vk::PresentModeKHR present_mode{vk::PresentModeKHR::eFifo};
     vk::Device device{nullptr};
     vk::PhysicalDevice physical_device{nullptr};

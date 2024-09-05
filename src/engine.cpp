@@ -31,10 +31,10 @@ void Engine2D::run() {
     rect_vertices[2].position = {0.0, 0.5, 0};
     rect_vertices[3].position = {0.5, 0.5, 0};
 
-    rect_vertices[0].colour = {0, 0, 0, 1};
-    rect_vertices[1].colour = {0.5, 0.5, 0.5, 1};
-    rect_vertices[2].colour = {1, 0, 0, 1};
-    rect_vertices[3].colour = {0, 1, 0, 1};
+    rect_vertices[0].colour = {0, 0, 0, 1.0};
+    rect_vertices[1].colour = {0.5, 0.5, 0.5, 1.0};
+    rect_vertices[2].colour = {1, 0, 0, 1.0};
+    rect_vertices[3].colour = {0, 1, 0, 1.0};
     std::span<Vertex> vertices = rect_vertices;
 
     std::array<Index, 6> rect_indices;
@@ -148,6 +148,8 @@ void Engine2D::draw() {
     frame_number++;
     if (present_status == vk::Result::eSuboptimalKHR) {
         swapchain.recreate_swapchain(handles, window, allocator);
+        draw_image.recreate(window, allocator, handles.device,
+                            &descriptor_allocator);
     }
 }
 
@@ -253,8 +255,7 @@ Engine2D::~Engine2D() {
     descriptor_allocator.destroy_pool(handles.device);
     handles.device.destroyDescriptorSetLayout(draw_image.descriptor_set_layout);
 
-    handles.device.destroyImageView(draw_image.image_view, nullptr);
-    vmaDestroyImage(allocator, draw_image.image, draw_image.allocation);
+    draw_image.destroy(handles.device);
 
     vmaDestroyAllocator(allocator);
 

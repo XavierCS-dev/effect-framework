@@ -42,12 +42,6 @@ VulkanSwapchainBuilder::set_draw_dimensions(PhysicalSize draw_dimensions) {
     return *this;
 }
 
-VulkanSwapchainBuilder &
-VulkanSwapchainBuilder::set_sync_draw_extent_to_window(bool sync) {
-    this->sync_draw_extent_to_window = sync;
-    return *this;
-}
-
 VulkanSwapchain VulkanSwapchainBuilder::build() {
     if (this->physical_device == nullptr || this->device == nullptr ||
         this->surface == nullptr || this->allocator == nullptr) {
@@ -71,17 +65,10 @@ VulkanSwapchain VulkanSwapchainBuilder::build() {
             .value();
     auto extent = vkb_swapchain.extent;
     vk::Extent3D draw_extent;
-    if (sync_draw_extent_to_window) {
-        draw_extent = vk::Extent3D{}
-                          .setWidth(extent.width)
-                          .setHeight(extent.height)
-                          .setDepth(1);
-    } else {
-        draw_extent = vk::Extent3D{}
-                          .setWidth(draw_dimensions.width)
-                          .setHeight(draw_dimensions.height)
-                          .setDepth(1);
-    }
+    draw_extent = vk::Extent3D{}
+                      .setWidth(extent.width)
+                      .setHeight(extent.height)
+                      .setDepth(1);
     auto swapchain = vkb_swapchain.swapchain;
     auto images_o = vkb_swapchain.get_images().value();
     auto image_views_o = vkb_swapchain.get_image_views().value();
@@ -108,10 +95,10 @@ VulkanSwapchain VulkanSwapchainBuilder::build() {
                            .extent = extent};
 }
 
+// Going to have to redo this..
 void VulkanSwapchain::recreate_swapchain(const VulkanHandles &handles,
                                          SDL_Window *window,
-                                         VmaAllocator allocator,
-                                         bool sync_draw_extent_to_window) {
+                                         VmaAllocator allocator) {
     cleanup_swapchain(handles, allocator);
     vkb::SwapchainBuilder swapchain_builder{handles.physical_device,
                                             handles.device, handles.surface};
@@ -120,12 +107,7 @@ void VulkanSwapchain::recreate_swapchain(const VulkanHandles &handles,
         vk::SurfaceFormatKHR{image_format, vk::ColorSpaceKHR::eSrgbNonlinear};
     int width;
     int height;
-    if (sync_draw_extent_to_window) {
-        SDL_GetWindowSize(window, &width, &height);
-    } else {
-        width = this->extent.width;
-        height = this->extent.height;
-    }
+    SDL_GetWindowSize(window, &width, &height);
     auto vkb_swapchain =
         swapchain_builder.set_desired_format(surface_format)
             .set_desired_present_mode(

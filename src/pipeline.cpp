@@ -114,6 +114,38 @@ void PipelineBuilder::disable_blending() {
             .setBlendEnable(vk::False);
 }
 
+void PipelineBuilder::enable_blending_additive() {
+    colour_blend_attachment_state =
+        vk::PipelineColorBlendAttachmentState{}
+            .setColorWriteMask(vk::ColorComponentFlagBits::eR |
+                               vk::ColorComponentFlagBits::eG |
+                               vk::ColorComponentFlagBits::eB |
+                               vk::ColorComponentFlagBits::eA)
+            .setBlendEnable(true)
+            .setSrcColorBlendFactor(vk::BlendFactor::eSrcAlpha)
+            .setDstColorBlendFactor(vk::BlendFactor::eOne)
+            .setColorBlendOp(vk::BlendOp::eAdd)
+            .setSrcAlphaBlendFactor(vk::BlendFactor::eOne)
+            .setDstAlphaBlendFactor(vk::BlendFactor::eZero)
+            .setAlphaBlendOp(vk::BlendOp::eAdd);
+}
+
+void PipelineBuilder::enable_blending_alpha() {
+    colour_blend_attachment_state =
+        vk::PipelineColorBlendAttachmentState{}
+            .setColorWriteMask(vk::ColorComponentFlagBits::eR |
+                               vk::ColorComponentFlagBits::eG |
+                               vk::ColorComponentFlagBits::eB |
+                               vk::ColorComponentFlagBits::eA)
+            .setBlendEnable(true)
+            .setSrcColorBlendFactor(vk::BlendFactor::eSrcAlpha)
+            .setDstColorBlendFactor(vk::BlendFactor::eOneMinusSrcAlpha)
+            .setColorBlendOp(vk::BlendOp::eAdd)
+            .setSrcAlphaBlendFactor(vk::BlendFactor::eOne)
+            .setDstAlphaBlendFactor(vk::BlendFactor::eZero)
+            .setAlphaBlendOp(vk::BlendOp::eAdd);
+}
+
 void PipelineBuilder::disable_depth_testing() {
     depth_stencil_state_create_info =
         vk::PipelineDepthStencilStateCreateInfo{}
@@ -179,7 +211,11 @@ Pipeline PipelineBuilder::build() {
     init_rendering_create_info();
 
     disable_multisampling();
-    disable_blending();
+    if (enable_blending) {
+        enable_blending_additive();
+    } else {
+        disable_blending();
+    }
     disable_colour_blending(colour_blend_attachment_state);
     disable_depth_testing();
 

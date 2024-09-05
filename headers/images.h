@@ -1,6 +1,7 @@
 #ifndef EFFECT_IMAGES_H
 #define EFFECT_IMAGES_H
 
+#include "SDL3/SDL_video.h"
 #include "descriptors.h"
 #include "vk_mem_alloc.h"
 #include <vulkan/vulkan.hpp>
@@ -10,16 +11,7 @@
 
 namespace effect {
 
-struct Image {
-    vk::Image image{nullptr};
-    vk::ImageView image_view{nullptr};
-    vk::Extent3D extent{800, 600, 1};
-    vk::Format format{vk::Format::eR16G16B16A16Sfloat};
-    vk::DescriptorSet descriptor_set;
-    vk::DescriptorSetLayout descriptor_set_layout;
-
-    VmaAllocation allocation{nullptr};
-};
+struct Image;
 
 class ImageBuilder {
   public:
@@ -49,6 +41,22 @@ class ImageBuilder {
     ImageBuilder &set_shader_stages(vk::ShaderStageFlagBits shader_stages);
 
     effect::Image build();
+};
+
+struct Image {
+    vk::Image image{};
+    vk::ImageView image_view{};
+    vk::Extent3D extent{};
+    vk::Format format{};
+    vk::DescriptorSet descriptor_set{};
+    vk::DescriptorSetLayout descriptor_set_layout{};
+
+    VmaAllocation allocation{};
+    VmaAllocator allocator{};
+
+    void recreate(SDL_Window *window, VmaAllocator allocator, vk::Device device,
+                  DescriptorAllocator *descriptor_allocator);
+    void destroy(vk::Device device);
 };
 
 } // namespace effect

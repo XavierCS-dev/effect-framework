@@ -61,7 +61,7 @@ Engine2DBuilder::set_present_mode(vk::PresentModeKHR present_mode) {
 }
 
 void Engine2DBuilder::init_window() {
-    if (SDL_Init(SDL_INIT_VIDEO) != 0) {
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
         std::println(
             "Error (Engine2DBuilder::build()): Failed to initialise SDL.");
         SDL_Quit();
@@ -274,7 +274,7 @@ void Engine2DBuilder::init_mesh_pipeline() {
             .set_cull_mode(vk::CullModeFlagBits::eBack)
             .set_front_face(vk::FrontFace::eCounterClockwise)
             .set_enable_multisampling(false)
-            .set_enable_blending(false)
+            .set_enable_blending(true)
             .set_enable_colour_blending(false)
             .set_enable_depth_testing(false)
             .set_colour_attachment_format(draw_image.format)
