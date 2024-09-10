@@ -5,8 +5,11 @@
 #include "vk_init.h"
 #include <print>
 #include <vulkan/vulkan_handles.hpp>
+#include <vulkan/vulkan_structs.hpp>
 
 using namespace effect;
+
+const vk::Extent3D MAX_EXTENT = vk::Extent3D{8192, 8192, 1};
 
 ImageBuilder &
 ImageBuilder::set_handles(VmaAllocator allocator, vk::Device device,
@@ -54,7 +57,7 @@ effect::Image ImageBuilder::build() {
     image.image = vk::Image{};
     image.allocation = VmaAllocation{};
     auto image_info =
-        init::image_create_info(this->format, this->extent, this->usage_flags);
+        init::image_create_info(this->format, MAX_EXTENT, this->usage_flags);
     util::check_error(
         static_cast<vk::Result>(vmaCreateImage(
             this->allocator, reinterpret_cast<VkImageCreateInfo *>(&image_info),
@@ -88,14 +91,13 @@ effect::Image ImageBuilder::build() {
 void Image::recreate(SDL_Window *window, VmaAllocator allocator,
                      vk::Device device,
                      DescriptorAllocator *descriptor_allocator) {
-    /*
     Descriptor sets must be destroyed etc.....
     so we can't just do this. Yea..try extent resizing method instead.
     In terms of recreating the swapchain, find a way to make that cleaner.
     Perhaps deleted the clone method for images
     Clone method may be useful elsewhere tho...
     (cloning builder config for quick recreation)
-    /*
+
     this->destroy(device);
     int width;
     int height;
@@ -112,7 +114,7 @@ void Image::recreate(SDL_Window *window, VmaAllocator allocator,
     this->descriptor_set_layout = image.descriptor_set_layout;
     this->extent = image.extent;
     this->format = image.format;
-    */
+    * /
 }
 
 void Image::destroy(vk::Device device) {
