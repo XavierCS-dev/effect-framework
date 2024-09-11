@@ -148,8 +148,6 @@ void Engine2D::draw() {
     frame_number++;
     if (present_status == vk::Result::eSuboptimalKHR) {
         swapchain.recreate_swapchain(handles, window, allocator);
-        draw_image.recreate(window, allocator, handles.device,
-                            &descriptor_allocator);
     }
 }
 

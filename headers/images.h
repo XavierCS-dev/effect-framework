@@ -11,6 +11,8 @@
 
 namespace effect {
 
+const vk::Extent3D MAX_EXTENT = vk::Extent3D{8192, 8192, 1};
+
 struct Image;
 
 class ImageBuilder {
@@ -54,8 +56,6 @@ struct Image {
     VmaAllocation allocation{};
     VmaAllocator allocator{};
 
-    void recreate(SDL_Window *window, VmaAllocator allocator, vk::Device device,
-                  DescriptorAllocator *descriptor_allocator);
     void destroy(vk::Device device);
 };
 

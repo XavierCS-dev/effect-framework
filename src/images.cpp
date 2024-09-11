@@ -9,8 +9,6 @@
 
 using namespace effect;
 
-const vk::Extent3D MAX_EXTENT = vk::Extent3D{8192, 8192, 1};
-
 ImageBuilder &
 ImageBuilder::set_handles(VmaAllocator allocator, vk::Device device,
                           DescriptorAllocator *descriptor_allocator) {
@@ -84,37 +82,6 @@ effect::Image ImageBuilder::build() {
     image.descriptor_set_layout = descriptor_set_layout;
     image.allocator = allocator;
     return image;
-}
-
-// Possibly later, consider allocating large image, and just resizing true
-// extent based on new size
-void Image::recreate(SDL_Window *window, VmaAllocator allocator,
-                     vk::Device device,
-                     DescriptorAllocator *descriptor_allocator) {
-    Descriptor sets must be destroyed etc.....
-    so we can't just do this. Yea..try extent resizing method instead.
-    In terms of recreating the swapchain, find a way to make that cleaner.
-    Perhaps deleted the clone method for images
-    Clone method may be useful elsewhere tho...
-    (cloning builder config for quick recreation)
-
-    this->destroy(device);
-    int width;
-    int height;
-    SDL_GetWindowSize(window, &width, &height);
-    this->builder.set_handles(allocator, device, descriptor_allocator)
-        .set_extent(vk::Extent3D{(uint32_t)width, (uint32_t)height, 1});
-    auto image = builder.build();
-    this->builder = image.builder;
-    this->image = image.image;
-    this->image_view = image.image_view;
-    this->allocation = image.allocation;
-    this->allocator = image.allocator;
-    this->descriptor_set = image.descriptor_set;
-    this->descriptor_set_layout = image.descriptor_set_layout;
-    this->extent = image.extent;
-    this->format = image.format;
-    * /
 }
 
 void Image::destroy(vk::Device device) {
