@@ -109,7 +109,8 @@ void Engine2D::draw() {
         vk::ImageLayout::eUndefined, vk::ImageLayout::eTransferDstOptimal);
 
     auto draw_image_size =
-        PhysicalSize{draw_image.extent.width, draw_image.extent.height};
+        PhysicalSize{static_cast<uint32_t>(draw_image.extent.width),
+                     static_cast<uint32_t>(draw_image.extent.height)};
     auto swapchain_image_size =
         PhysicalSize{swapchain.extent.width, swapchain.extent.height};
     util::copy_image_to_image(command_buffer, draw_image.image, draw_image_size,
@@ -165,8 +166,9 @@ void Engine2D::draw_geometry(vk::CommandBuffer command_buffer) {
     auto colour_attachment =
         init::attachment_info(draw_image.image_view, nullptr,
                               vk::ImageLayout::eColorAttachmentOptimal);
-    auto render_info =
-        init::rendering_info(swapchain.extent, &colour_attachment, nullptr);
+    auto render_info = init::rendering_info(
+        vk::Extent2D{draw_image.extent.width, draw_image.extent.height},
+        &colour_attachment, nullptr);
     command_buffer.beginRendering(&render_info);
     command_buffer.bindPipeline(vk::PipelineBindPoint::eGraphics,
                                 triangle_pipeline.pipeline);
@@ -174,14 +176,15 @@ void Engine2D::draw_geometry(vk::CommandBuffer command_buffer) {
     auto view_port = vk::Viewport{}
                          .setX(0)
                          .setY(0)
-                         .setWidth(swapchain.extent.width)
-                         .setHeight(swapchain.extent.height)
+                         .setWidth(draw_image.extent.width)
+                         .setHeight(draw_image.extent.height)
                          .setMinDepth(0)
                          .setMaxDepth(1);
     command_buffer.setViewport(0, view_port);
-    auto scissor = vk::Rect2D{}
-                       .setOffset(vk::Offset2D{}.setX(0).setY(0))
-                       .setExtent(swapchain.extent);
+    auto scissor =
+        vk::Rect2D{}
+            .setOffset(vk::Offset2D{}.setX(0).setY(0))
+            .setExtent({draw_image.extent.width, draw_image.extent.height});
     command_buffer.setScissor(0, scissor);
     command_buffer.draw(3, 1, 0, 0);
 

@@ -9,6 +9,5 @@ to update them directly. While keeping some changeable options public.
 - clean up swapchain builder
 
 # Notes:
-- Using MAX_EXTENT constant for draw image size
-  - Limit Window size to this value, create options for it to be dynamic..
-- Using this MAX_EXTENT as the MAX size causes the colours to shift..fix this
+- Fix inconsistent use of swapchain and draw image extent..it is all over the place eg
+  sometimes swapchain extent is used, sometimes draw image extent is used..find these extents and fix this.

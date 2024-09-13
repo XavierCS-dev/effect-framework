@@ -25,6 +25,8 @@ class Engine2DBuilder {
     Engine2DBuilder &set_validation_layers(bool enabled);
     Engine2DBuilder &set_window_dimensions(PhysicalSize dimensions);
     Engine2DBuilder &set_present_mode(vk::PresentModeKHR present_mode);
+    Engine2DBuilder &set_render_dimensions(vk::Extent2D dimensions);
+    Engine2DBuilder &set_resolution(vk::Extent2D resolution);
     Engine2D build();
 
     // Always at least Vulkan 1.3, so it is not an option here
@@ -35,6 +37,7 @@ class Engine2DBuilder {
     bool validation_layers{true};
     PhysicalSize window_dimensions{800, 600};
     vk::PresentModeKHR present_mode{vk::PresentModeKHR::eFifo};
+    vk::Extent2D render_dimensions{800, 600};
 
   private:
     void init_handles();

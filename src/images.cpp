@@ -55,7 +55,7 @@ effect::Image ImageBuilder::build() {
     image.image = vk::Image{};
     image.allocation = VmaAllocation{};
     auto image_info =
-        init::image_create_info(this->format, MAX_EXTENT, this->usage_flags);
+        init::image_create_info(this->format, this->extent, this->usage_flags);
     util::check_error(
         static_cast<vk::Result>(vmaCreateImage(
             this->allocator, reinterpret_cast<VkImageCreateInfo *>(&image_info),

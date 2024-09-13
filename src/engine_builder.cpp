@@ -60,6 +60,19 @@ Engine2DBuilder::set_present_mode(vk::PresentModeKHR present_mode) {
     return *this;
 }
 
+Engine2DBuilder &
+Engine2DBuilder::set_render_dimensions(vk::Extent2D render_dimensions) {
+    this->render_dimensions = render_dimensions;
+    return *this;
+}
+
+// sets window size and render dimensions
+Engine2DBuilder &Engine2DBuilder::set_resolution(vk::Extent2D resolution) {
+    this->render_dimensions = resolution;
+    this->window_dimensions = {resolution.width, resolution.height};
+    return *this;
+}
+
 void Engine2DBuilder::init_window() {
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         std::println(
@@ -141,8 +154,8 @@ void Engine2DBuilder::init_draw_image() {
     draw_image =
         ImageBuilder{}
             .set_extent(vk::Extent3D{}
-                            .setWidth(window_dimensions.width)
-                            .setHeight(window_dimensions.height)
+                            .setWidth(render_dimensions.width)
+                            .setHeight(render_dimensions.height)
                             .setDepth(1.0))
             .set_handles(allocator, handles.device, &descriptor_allocator)
             .set_shader_stages(vk::ShaderStageFlagBits::eCompute)
