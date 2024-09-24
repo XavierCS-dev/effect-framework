@@ -10,5 +10,7 @@ to update them directly. While keeping some changeable options public.
 - Review defaults for builders.
 - Create deletion queue and free vma memory as well
 - clean up swapchain builder
+- Remove all vk-guide code, and improve naming
+- Remove the static descriptor thingy, replace with the new one, rename
 
 # Notes:
