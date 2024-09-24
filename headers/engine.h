@@ -10,6 +10,7 @@
 #include "mesh.h"
 #include "pipeline.h"
 #include "queue_data.h"
+#include "scene_data.h"
 #include "vertex.h"
 #include "vk_mem_alloc.h"
 #include "vulkan_handles.h"
@@ -32,7 +33,9 @@ class Engine2D {
              vk::PipelineLayout compute_pipeline_layout,
              ImmediateSubmit immediate_submit, ImGuiHandler imgui_handler,
              Pipeline triangle_pipeline, GPUMeshBuffers mesh_buffers,
-             Pipeline mesh_pipeline, effect::Image draw_image)
+             Pipeline mesh_pipeline, effect::Image draw_image,
+             GPUSceneData scene_data,
+             vk::DescriptorSetLayout gpu_scene_data_descriptor_set_layout)
         : handles{handles}, swapchain{swapchain}, window{window},
           frame_data{frame_data}, graphics_queue{queue}, allocator{allocator},
           descriptor_allocator{descriptor_allocator},
@@ -40,7 +43,9 @@ class Engine2D {
           compute_pipeline_layout{compute_pipeline_layout},
           immediate_submit{immediate_submit}, imgui_handler{imgui_handler},
           triangle_pipeline{triangle_pipeline}, mesh_buffers{mesh_buffers},
-          mesh_pipeline{mesh_pipeline}, draw_image{draw_image} {};
+          mesh_pipeline{mesh_pipeline}, draw_image{draw_image},
+          scene_data{scene_data}, gpu_scene_data_descriptor_set_layout{
+                                      gpu_scene_data_descriptor_set_layout} {};
     void run();
     void draw();
 
@@ -64,6 +69,8 @@ class Engine2D {
     Pipeline triangle_pipeline;
     GPUMeshBuffers mesh_buffers;
     Pipeline mesh_pipeline;
+    GPUSceneData scene_data;
+    vk::DescriptorSetLayout gpu_scene_data_descriptor_set_layout;
 
     FrameData &get_current_frame() {
         return frame_data[frame_number % FRAME_BUFFERING];

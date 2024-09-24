@@ -5,6 +5,7 @@
 #include "images.h"
 #include "mesh.h"
 #include "physical_size.h"
+#include "scene_data.h"
 #include <cstdint>
 #include <string>
 #include <vulkan/vulkan.hpp>
@@ -53,6 +54,7 @@ class Engine2DBuilder {
     void init_imgui_handler();
     void init_triangle_pipeline();
     void init_mesh_pipeline();
+    void init_scene_data();
 
     VulkanHandles handles{};
     VulkanSwapchain swapchain{};
@@ -69,6 +71,8 @@ class Engine2DBuilder {
     Pipeline triangle_pipeline{};
     Pipeline mesh_pipeline{};
     GPUMeshBuffers mesh_buffers{};
+    GPUSceneData scene_data;
+    vk::DescriptorSetLayout scene_data_layout;
 };
 
 } // namespace effect

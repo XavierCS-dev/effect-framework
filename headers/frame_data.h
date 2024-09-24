@@ -1,11 +1,31 @@
 #ifndef EFFECT_FRAME_DATA_H
 #define EFFECT_FRAME_DATA_H
 
+#include "descriptors.h"
+#include <functional>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 
 namespace effect {
+
+// THIS WHOLE THING IS TEMPORARY
+struct DeletionQueue {
+    std::deque<std::function<void()>> deletors{};
+
+    void push_function(std::function<void()> &&function) {
+        deletors.push_back(function);
+    }
+
+    void flush() {
+        // reverse iterate the deletion queue to execute all the functions
+        for (auto it = deletors.rbegin(); it != deletors.rend(); it++) {
+            (*it)(); // call functors
+        }
+
+        deletors.clear();
+    }
+};
 
 struct FrameData {
     vk::CommandPool command_pool;
@@ -13,6 +33,8 @@ struct FrameData {
     vk::Semaphore swapchain_semaphore;
     vk::Fence render_fence;
     vk::Semaphore render_semaphore;
+    DeletionQueue deletion_queue{};
+    DescriptorAllocatorGrowable frame_descriptors;
 };
 
 class FrameDataBuilder {

@@ -10,6 +10,7 @@
 #include "pipeline.h"
 #include "push_constants.h"
 #include "queue_data.h"
+#include "scene_data.h"
 #include "types.h"
 #include "util.h"
 #include "vk_init.h"
@@ -304,6 +305,17 @@ void Engine2DBuilder::init_mesh_pipeline() {
                        .build();
 }
 
+void Engine2DBuilder::init_scene_data() {
+    scene_data_layout =
+        DescriptorLayoutBuilder{}
+            .add_binding(0, vk::DescriptorType::eUniformBuffer)
+            .set_shader_stages(vk::ShaderStageFlagBits::eVertex |
+                               vk::ShaderStageFlagBits::eFragment)
+            .set_handles(handles.device)
+            .build();
+    scene_data = GPUSceneData{};
+}
+
 Engine2D Engine2DBuilder::build() {
     init_window();
     init_handles();
@@ -317,6 +329,7 @@ Engine2D Engine2DBuilder::build() {
     init_imgui_handler();
     init_triangle_pipeline();
     init_mesh_pipeline();
+    init_scene_data();
 
     return Engine2D{handles,
                     swapchain,
@@ -332,7 +345,9 @@ Engine2D Engine2DBuilder::build() {
                     triangle_pipeline,
                     mesh_buffers,
                     mesh_pipeline,
-                    draw_image};
+                    draw_image,
+                    scene_data,
+                    scene_data_layout};
 }
 
 } // namespace effect

@@ -1,4 +1,5 @@
 #include "frame_data.h"
+#include "descriptors.h"
 #include "vk_init.h"
 #include <print>
 #include <vulkan/vulkan_enums.hpp>
@@ -57,11 +58,23 @@ FrameData FrameDataBuilder::build() {
     auto render_fence = this->device.createFence(fence_info);
     auto swapchain_sempahore = this->device.createSemaphore(semaphore_info);
     auto render_sempahore = this->device.createSemaphore(semaphore_info);
+
+    std::vector<DescriptorAllocatorGrowable::PoolSizeRatio> frames_sizes = {
+        {vk::DescriptorType::eStorageImage, 3},
+        {vk::DescriptorType::eStorageBuffer, 3},
+        {vk::DescriptorType::eUniformBuffer, 3},
+        {vk::DescriptorType::eCombinedImageSampler, 4},
+    };
+
+    auto frame_descriptors = DescriptorAllocatorGrowable{};
+    frame_descriptors.init_pool(device, 1000, frames_sizes);
+
     return FrameData{.command_pool = command_pool,
                      .command_buffer = command_buffer,
                      .swapchain_semaphore = swapchain_sempahore,
                      .render_fence = render_fence,
-                     .render_semaphore = render_sempahore};
+                     .render_semaphore = render_sempahore,
+                     .frame_descriptors = frame_descriptors};
 }
 
 } // namespace effect

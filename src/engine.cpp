@@ -8,6 +8,7 @@
 #include "imgui_impl_vulkan.h"
 #include "physical_size.h"
 #include "push_constants.h"
+#include "scene_data.h"
 #include "types.h"
 #include "util.h"
 #include "vertex.h"
@@ -74,6 +75,8 @@ void Engine2D::draw() {
     auto current_frame = get_current_frame();
     auto fence_status = handles.device.waitForFences(current_frame.render_fence,
                                                      true, 1000000000);
+    get_current_frame().frame_descriptors.clear_pools(handles.device);
+
     util::check_error(fence_status, "Fence error");
     // find out how to error handle this
     handles.device.resetFences(current_frame.render_fence);
@@ -188,6 +191,38 @@ void Engine2D::draw_geometry(vk::CommandBuffer command_buffer) {
     command_buffer.setScissor(0, scissor);
     command_buffer.draw(3, 1, 0, 0);
 
+    // If this is made a member, the deletion queue thingy method
+    // may work.
+    // REMEMBER: the deletion is currently at the bottom of this function!
+    auto gpu_scene_data_buffer =
+        AllocatedBufferBuilder{}
+            .set_memory_usage(VMA_MEMORY_USAGE_CPU_TO_GPU)
+            .set_usage(vk::BufferUsageFlagBits::eUniformBuffer)
+            .set_allocation_size(sizeof(GPUSceneData))
+            .set_allocator(allocator)
+            .build();
+
+    // TODO: Create .destroy function for the buffer
+    /*
+    get_current_frame().deletion_queue.push_function(
+        [=, this]() { gpu_scene_data_buffer.destroy(); });
+        */
+
+    // This is the issue I saw before, can't remember the fix, look it up
+    GPUSceneData *sceneUniformData =
+        (GPUSceneData *)gpu_scene_data_buffer.allocation_info.pMappedData;
+    *sceneUniformData = scene_data;
+
+    // create a descriptor set that binds that buffer and update it
+    vk::DescriptorSet globalDescriptor =
+        get_current_frame().frame_descriptors.allocate(
+            handles.device, gpu_scene_data_descriptor_set_layout);
+
+    DescriptorWriter writer;
+    writer.write_buffer(0, gpu_scene_data_buffer.buffer, sizeof(GPUSceneData),
+                        0, vk::DescriptorType::eUniformBuffer);
+    writer.update_set(handles.device, globalDescriptor);
+
     command_buffer.bindPipeline(vk::PipelineBindPoint::eGraphics,
                                 mesh_pipeline.pipeline);
     auto push_constants = GPUDrawPushConstants{};
@@ -201,6 +236,7 @@ void Engine2D::draw_geometry(vk::CommandBuffer command_buffer) {
     command_buffer.drawIndexed(6, 1, 0, 0, 0);
 
     command_buffer.endRendering();
+    gpu_scene_data_buffer.destroy();
 }
 
 // CHECK THIS IS CORRECT
@@ -265,6 +301,7 @@ Engine2D::~Engine2D() {
         handles.device.destroyFence(frame.render_fence);
         handles.device.destroySemaphore(frame.render_semaphore);
         handles.device.destroySemaphore(frame.swapchain_semaphore);
+        frame.frame_descriptors.destroy_pools(handles.device);
     }
 
     handles.device.destroySwapchainKHR(swapchain.swapchain);
