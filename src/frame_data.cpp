@@ -59,15 +59,18 @@ FrameData FrameDataBuilder::build() {
     auto swapchain_sempahore = this->device.createSemaphore(semaphore_info);
     auto render_sempahore = this->device.createSemaphore(semaphore_info);
 
-    std::vector<DescriptorAllocatorGrowable::PoolSizeRatio> frames_sizes = {
+    std::vector<PoolSizeRatio> frames_sizes = {
         {vk::DescriptorType::eStorageImage, 3},
         {vk::DescriptorType::eStorageBuffer, 3},
         {vk::DescriptorType::eUniformBuffer, 3},
         {vk::DescriptorType::eCombinedImageSampler, 4},
     };
 
-    auto frame_descriptors = DescriptorAllocatorGrowable{};
-    frame_descriptors.init_pool(device, 1000, frames_sizes);
+    auto frame_descriptors = DescriptorAllocatorBuilder{}
+                                 .set_set_count(1000)
+                                 .set_handles(device)
+                                 .set_pool_ratios(frames_sizes)
+                                 .build();
 
     return FrameData{.command_pool = command_pool,
                      .command_buffer = command_buffer,

@@ -34,7 +34,7 @@ struct FrameData {
     vk::Fence render_fence;
     vk::Semaphore render_semaphore;
     DeletionQueue deletion_queue{};
-    DescriptorAllocatorGrowable frame_descriptors;
+    DescriptorAllocator frame_descriptors;
 };
 
 class FrameDataBuilder {

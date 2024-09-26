@@ -145,10 +145,12 @@ void Engine2DBuilder::init_frame_data() {
 }
 
 void Engine2DBuilder::init_descriptor_allocator() {
-    descriptor_allocator = DescriptorAllocator{};
-    std::vector<DescriptorAllocator::PoolSizeRatio> sizes = {
-        {vk::DescriptorType::eStorageImage, 1}};
-    descriptor_allocator.init_pool(handles.device, 10, sizes);
+    std::vector<PoolSizeRatio> sizes = {{vk::DescriptorType::eStorageImage, 1}};
+    descriptor_allocator = DescriptorAllocatorBuilder{}
+                               .set_pool_ratios(sizes)
+                               .set_handles(handles.device)
+                               .set_set_count(10)
+                               .build();
 }
 
 void Engine2DBuilder::init_draw_image() {

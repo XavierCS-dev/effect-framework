@@ -2,6 +2,7 @@
 #define EFFECT_DESCRIPTORS_H
 
 #include <deque>
+#include <span>
 #include <vector>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
@@ -30,31 +31,13 @@ class DescriptorLayoutBuilder {
     std::vector<vk::DescriptorSetLayoutBinding> bindings{};
 };
 
-class DescriptorAllocator {
-  public:
-    struct PoolSizeRatio {
-        vk::DescriptorType type{};
-        float ratio{};
-    };
-
-    vk::DescriptorPool pool{};
-
-    void init_pool(vk::Device device, uint32_t max_sets,
-                   std::span<PoolSizeRatio> pool_ratios);
-    void clear_descriptors(vk::Device device);
-    void destroy_pool(vk::Device device);
-
-    vk::DescriptorSet allocate(vk::Device device,
-                               vk::DescriptorSetLayout layout);
+struct PoolSizeRatio {
+    vk::DescriptorType type{};
+    float ratio{};
 };
 
-class DescriptorAllocatorGrowable {
+class DescriptorAllocator {
   public:
-    struct PoolSizeRatio {
-        vk::DescriptorType type{};
-        float ratio{};
-    };
-
     void init_pool(vk::Device device, uint32_t initial_sets,
                    std::span<PoolSizeRatio> pool_ratios);
     void clear_pools(vk::Device device);
@@ -69,6 +52,20 @@ class DescriptorAllocatorGrowable {
     std::vector<vk::DescriptorPool> full_pools{};
     std::vector<vk::DescriptorPool> ready_pools{};
     uint32_t sets_per_pool;
+};
+
+class DescriptorAllocatorBuilder {
+  public:
+    vk::Device device{};
+    std::span<PoolSizeRatio> pool_ratios{};
+    uint32_t set_count{};
+
+    DescriptorAllocatorBuilder &set_handles(vk::Device device);
+    DescriptorAllocatorBuilder &
+    set_pool_ratios(std::span<PoolSizeRatio> pool_ratios);
+    DescriptorAllocatorBuilder &set_set_count(uint32_t set_count);
+
+    DescriptorAllocator build();
 };
 
 class DescriptorWriter {

@@ -273,6 +273,8 @@ void Engine2D::DrawImGui(vk::CommandBuffer command_buffer,
 Engine2D::~Engine2D() {
     handles.device.waitIdle();
 
+    handles.device.destroyDescriptorSetLayout(
+        gpu_scene_data_descriptor_set_layout);
     mesh_buffers.index_buffer.destroy();
     mesh_buffers.vertex_buffer.destroy();
     handles.device.destroyPipeline(mesh_pipeline.pipeline);
@@ -289,7 +291,7 @@ Engine2D::~Engine2D() {
     handles.device.destroyPipelineLayout(compute_pipeline_layout, nullptr);
     handles.device.destroyPipeline(compute_pipeline, nullptr);
 
-    descriptor_allocator.destroy_pool(handles.device);
+    descriptor_allocator.destroy_pools(handles.device);
     handles.device.destroyDescriptorSetLayout(draw_image.descriptor_set_layout);
 
     draw_image.destroy(handles.device);
