@@ -6,7 +6,6 @@
 #include "mesh.h"
 #include "physical_size.h"
 #include "scene_data.h"
-#include <cstdint>
 #include <string>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
@@ -49,10 +48,8 @@ class Engine2DBuilder {
     void init_graphics_queue();
     void init_allocator();
     void init_descriptor_allocator();
-    void init_compute_pipeline(); // and layout
     void init_immediate_submit();
     void init_imgui_handler();
-    void init_triangle_pipeline();
     void init_mesh_pipeline();
     void init_scene_data();
 
@@ -64,11 +61,8 @@ class Engine2DBuilder {
     QueueData graphics_queue{};
     VmaAllocator allocator{};
     DescriptorAllocator descriptor_allocator{};
-    vk::Pipeline compute_pipeline{};
-    vk::PipelineLayout compute_pipeline_layout{};
     ImmediateSubmit immediate_submit{};
     ImGuiHandler imgui_handler{};
-    Pipeline triangle_pipeline{};
     Pipeline mesh_pipeline{};
     GPUMeshBuffers mesh_buffers{};
     GPUSceneData scene_data;

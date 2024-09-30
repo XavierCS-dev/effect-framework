@@ -177,32 +177,6 @@ void Engine2DBuilder::init_draw_image() {
     handles.device.updateDescriptorSets(1, &draw_image_write, 0, nullptr);
 }
 
-void Engine2DBuilder::init_compute_pipeline() {
-    auto compute_layout = vk::PipelineLayoutCreateInfo{}
-                              .setSetLayouts(draw_image.descriptor_set_layout)
-                              .setSetLayoutCount(1);
-
-    util::check_error(handles.device.createPipelineLayout(
-                          &compute_layout, nullptr, &compute_pipeline_layout),
-                      "Engine2DBuilder::init_compute_pipeline");
-
-    vk::ShaderModule compute_draw_shader{};
-    util::loader_shader_module("../shaders/compute.spv", handles.device,
-                               &compute_draw_shader);
-    auto stage_info = vk::PipelineShaderStageCreateInfo{}
-                          .setStage(vk::ShaderStageFlagBits::eCompute)
-                          .setModule(compute_draw_shader)
-                          .setPName("main");
-    auto compute_pipeline_create_info = vk::ComputePipelineCreateInfo{}
-                                            .setLayout(compute_pipeline_layout)
-                                            .setStage(stage_info);
-    compute_pipeline =
-        handles.device
-            .createComputePipeline(VK_NULL_HANDLE, compute_pipeline_create_info)
-            .value;
-    handles.device.destroyShaderModule(compute_draw_shader, nullptr);
-}
-
 void Engine2DBuilder::init_immediate_submit() {
     auto command_pool_info = init::command_pool_create_info(
         graphics_queue.queue_family,
@@ -226,40 +200,6 @@ void Engine2DBuilder::init_immediate_submit() {
 void Engine2DBuilder::init_imgui_handler() {
     imgui_handler =
         ImGuiHandler::init(handles, swapchain, graphics_queue, window);
-}
-
-void Engine2DBuilder::init_triangle_pipeline() {
-    vk::ShaderModule triangle_frag;
-    util::loader_shader_module("../shaders/triangle_frag.spv", handles.device,
-                               &triangle_frag);
-    vk::ShaderModule triangle_vert;
-    util::loader_shader_module("../shaders/triangle_vert.spv", handles.device,
-                               &triangle_vert);
-
-    auto pipeline_layout_info = vk::PipelineLayoutCreateInfo{};
-    vk::PipelineLayout triangle_pipeline_layout{};
-    auto pipeline_layout_res = handles.device.createPipelineLayout(
-        &pipeline_layout_info, nullptr, &triangle_pipeline_layout);
-    util::check_error(pipeline_layout_res, "Engine2DBuilder::Build()");
-    triangle_pipeline =
-        PipelineBuilder{}
-            .set_pipeline_layout(triangle_pipeline_layout)
-            .add_shader_stage(vk::ShaderStageFlagBits::eVertex, triangle_vert)
-            .add_shader_stage(vk::ShaderStageFlagBits::eFragment, triangle_frag)
-            .set_input_topology(vk::PrimitiveTopology::eTriangleList)
-            .set_polygon_mode(vk::PolygonMode::eFill)
-            .set_cull_mode(vk::CullModeFlagBits::eBack)
-            .set_front_face(vk::FrontFace::eCounterClockwise)
-            .set_enable_multisampling(false)
-            .set_enable_blending(false)
-            .set_enable_colour_blending(false)
-            .set_enable_depth_testing(false)
-            .set_colour_attachment_format(draw_image.format)
-            .set_depth_format(vk::Format::eUndefined)
-            .set_device(handles.device)
-            .build();
-    handles.device.destroyShaderModule(triangle_vert, nullptr);
-    handles.device.destroyShaderModule(triangle_frag, nullptr);
 }
 
 void Engine2DBuilder::init_mesh_pipeline() {
@@ -326,10 +266,8 @@ Engine2D Engine2DBuilder::build() {
     init_frame_data();
     init_descriptor_allocator();
     init_draw_image();
-    init_compute_pipeline();
     init_immediate_submit();
     init_imgui_handler();
-    init_triangle_pipeline();
     init_mesh_pipeline();
     init_scene_data();
 
@@ -340,11 +278,8 @@ Engine2D Engine2DBuilder::build() {
                     graphics_queue,
                     allocator,
                     descriptor_allocator,
-                    compute_pipeline,
-                    compute_pipeline_layout,
                     immediate_submit,
                     imgui_handler,
-                    triangle_pipeline,
                     mesh_buffers,
                     mesh_pipeline,
                     draw_image,

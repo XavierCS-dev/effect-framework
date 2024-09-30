@@ -1,6 +1,6 @@
 # TODO
 
-- Cleanup growable allocator, the allocated buffer etc, switch to builder method where possible
+- Clean up descripter writer
 - Remove copy constructors
 - Implement move constructors where needed (eg Engine2D, if copy elision isn't present)
 - Perhaps store needed pipeline structures privatelty and use functions

@@ -29,23 +29,18 @@ class Engine2D {
              SDL_Window *window,
              std::array<FrameData, FRAME_BUFFERING> frame_data, QueueData queue,
              VmaAllocator allocator, DescriptorAllocator descriptor_allocator,
-             vk::Pipeline compute_pipeline,
-             vk::PipelineLayout compute_pipeline_layout,
              ImmediateSubmit immediate_submit, ImGuiHandler imgui_handler,
-             Pipeline triangle_pipeline, GPUMeshBuffers mesh_buffers,
-             Pipeline mesh_pipeline, effect::Image draw_image,
-             GPUSceneData scene_data,
+             GPUMeshBuffers mesh_buffers, Pipeline mesh_pipeline,
+             effect::Image draw_image, GPUSceneData scene_data,
              vk::DescriptorSetLayout gpu_scene_data_descriptor_set_layout)
         : handles{handles}, swapchain{swapchain}, window{window},
           frame_data{frame_data}, graphics_queue{queue}, allocator{allocator},
           descriptor_allocator{descriptor_allocator},
-          compute_pipeline{compute_pipeline},
-          compute_pipeline_layout{compute_pipeline_layout},
           immediate_submit{immediate_submit}, imgui_handler{imgui_handler},
-          triangle_pipeline{triangle_pipeline}, mesh_buffers{mesh_buffers},
-          mesh_pipeline{mesh_pipeline}, draw_image{draw_image},
-          scene_data{scene_data}, gpu_scene_data_descriptor_set_layout{
-                                      gpu_scene_data_descriptor_set_layout} {};
+          mesh_buffers{mesh_buffers}, mesh_pipeline{mesh_pipeline},
+          draw_image{draw_image}, scene_data{scene_data},
+          gpu_scene_data_descriptor_set_layout{
+              gpu_scene_data_descriptor_set_layout} {};
     void run();
     void draw();
 
@@ -62,11 +57,8 @@ class Engine2D {
     VmaAllocator allocator;
     DescriptorAllocator descriptor_allocator;
     effect::Image draw_image;
-    vk::Pipeline compute_pipeline;
-    vk::PipelineLayout compute_pipeline_layout;
     ImmediateSubmit immediate_submit;
     ImGuiHandler imgui_handler{};
-    Pipeline triangle_pipeline;
     GPUMeshBuffers mesh_buffers;
     Pipeline mesh_pipeline;
     GPUSceneData scene_data;
@@ -76,7 +68,6 @@ class Engine2D {
         return frame_data[frame_number % FRAME_BUFFERING];
     };
 
-    void draw_background(vk::CommandBuffer command_buffer);
     void draw_geometry(vk::CommandBuffer command_buffer);
 
     void immediate_submit_cmd(

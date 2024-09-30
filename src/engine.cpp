@@ -92,14 +92,9 @@ void Engine2D::draw() {
         vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
 
     command_buffer.begin(cmd_begin_info);
+
     util::transition_image(command_buffer, draw_image.image,
                            vk::ImageLayout::eUndefined,
-                           vk::ImageLayout::eGeneral);
-
-    draw_background(command_buffer);
-
-    util::transition_image(command_buffer, draw_image.image,
-                           vk::ImageLayout::eGeneral,
                            vk::ImageLayout::eColorAttachmentOptimal);
 
     draw_geometry(command_buffer);
@@ -155,16 +150,6 @@ void Engine2D::draw() {
     }
 }
 
-void Engine2D::draw_background(vk::CommandBuffer command_buffer) {
-    command_buffer.bindPipeline(vk::PipelineBindPoint::eCompute,
-                                compute_pipeline);
-    command_buffer.bindDescriptorSets(vk::PipelineBindPoint::eCompute,
-                                      compute_pipeline_layout, 0, 1,
-                                      &draw_image.descriptor_set, 0, nullptr);
-    command_buffer.dispatch(std::ceil(draw_image.extent.width / 16.0),
-                            std::ceil(draw_image.extent.height / 16.0), 1);
-}
-
 void Engine2D::draw_geometry(vk::CommandBuffer command_buffer) {
     auto colour_attachment =
         init::attachment_info(draw_image.image_view, nullptr,
@@ -173,9 +158,6 @@ void Engine2D::draw_geometry(vk::CommandBuffer command_buffer) {
         vk::Extent2D{draw_image.extent.width, draw_image.extent.height},
         &colour_attachment, nullptr);
     command_buffer.beginRendering(&render_info);
-    command_buffer.bindPipeline(vk::PipelineBindPoint::eGraphics,
-                                triangle_pipeline.pipeline);
-
     auto view_port = vk::Viewport{}
                          .setX(0)
                          .setY(0)
@@ -189,7 +171,6 @@ void Engine2D::draw_geometry(vk::CommandBuffer command_buffer) {
             .setOffset(vk::Offset2D{}.setX(0).setY(0))
             .setExtent({draw_image.extent.width, draw_image.extent.height});
     command_buffer.setScissor(0, scissor);
-    command_buffer.draw(3, 1, 0, 0);
 
     // If this is made a member, the deletion queue thingy method
     // may work.
@@ -280,17 +261,11 @@ Engine2D::~Engine2D() {
     handles.device.destroyPipeline(mesh_pipeline.pipeline);
     handles.device.destroyPipelineLayout(mesh_pipeline.pipeline_layout);
 
-    handles.device.destroyPipeline(triangle_pipeline.pipeline);
-    handles.device.destroyPipelineLayout(triangle_pipeline.pipeline_layout);
-
     ImGui_ImplVulkan_Shutdown();
     handles.device.destroyDescriptorPool(imgui_handler.pool, nullptr);
 
     handles.device.destroyFence(immediate_submit.fence);
     handles.device.destroyCommandPool(immediate_submit.command_pool);
-    handles.device.destroyPipelineLayout(compute_pipeline_layout, nullptr);
-    handles.device.destroyPipeline(compute_pipeline, nullptr);
-
     descriptor_allocator.destroy_pools(handles.device);
     handles.device.destroyDescriptorSetLayout(draw_image.descriptor_set_layout);
 
