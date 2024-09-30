@@ -183,12 +183,6 @@ void Engine2D::draw_geometry(vk::CommandBuffer command_buffer) {
             .set_allocator(allocator)
             .build();
 
-    // TODO: Create .destroy function for the buffer
-    /*
-    get_current_frame().deletion_queue.push_function(
-        [=, this]() { gpu_scene_data_buffer.destroy(); });
-        */
-
     // This is the issue I saw before, can't remember the fix, look it up
     GPUSceneData *sceneUniformData =
         (GPUSceneData *)gpu_scene_data_buffer.allocation_info.pMappedData;
@@ -220,7 +214,6 @@ void Engine2D::draw_geometry(vk::CommandBuffer command_buffer) {
     gpu_scene_data_buffer.destroy();
 }
 
-// CHECK THIS IS CORRECT
 void Engine2D::immediate_submit_cmd(
     std::function<void(vk::CommandBuffer command_buffer)> &&function) {
     util::check_error(handles.device.resetFences(1, &immediate_submit.fence),
@@ -309,16 +302,6 @@ void Engine2D::upload_mesh(std::span<uint32_t> &indices,
             .build();
     void *data = staging_buffer.allocation_info.pMappedData;
     std::memcpy(data, vertices.data(), vertex_buffer_size);
-
-    /*
-    for (auto i = 0; i < 4; ++i) {
-        for (auto j = 0; j < 12; ++j) {
-            if (j >= 7 && j <= 9)
-                std::print("{} ", ((float *)data)[j + (i * 12)]);
-        }
-        std::println("");
-    }
-    */
 
     std::memcpy((char *)data + vertex_buffer_size, indices.data(),
                 index_buffer_size);

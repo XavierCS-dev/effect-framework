@@ -1,10 +1,9 @@
 # TODO
 
+- Implement mesh loading from glTF (USD to come later)
 - Clean up descripter writer
-- Remove copy constructors
+- Remove copy constructors where appropriate
 - Implement move constructors where needed (eg Engine2D, if copy elision isn't present)
-- Perhaps store needed pipeline structures privatelty and use functions
-to update them directly. While keeping some changeable options public.
 - More cleanup, create more builders and structures
 - Replace shader code loader with my own vesion
 - Review defaults for builders.
