@@ -21,18 +21,21 @@ glm
 vk-bootstrap
 Vulkan::Vulkan
 SDL3::SDL3
+fastgltf
 )
 
 set(IMGUI_VER "1.90.9")
 set(GLM_VER "1.0.1")
 set(VMA_VER "3.1.0")
 set(VKBOOTSTRAP_VER "1.3.289")
+set(FASTGLTF_VER "0.8.0")
 
 add_subdirectory("deps/imgui-${IMGUI_VER}")
 add_subdirectory("deps/glm-${GLM_VER}")
 add_subdirectory("deps/VulkanMemoryAllocator-${VMA_VER}")
 add_subdirectory("deps/vk-bootstrap-${VKBOOTSTRAP_VER}")
 add_subdirectory("deps/SDL")
+add_subdirectory("deps/fastgltf-${FASTGLTF_VER}")
 
 set_target_properties(EffectRenderer PROPERTIES CXX_STANDARD 23)
 set_target_properties(EffectRenderer PROPERTIES EXPORT_COMPILE_COMMANDS ON)

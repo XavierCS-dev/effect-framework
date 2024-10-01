@@ -1,6 +1,7 @@
 # TODO
 
 - Implement mesh loading from glTF (USD to come later)
+- Implement descriptor pattern where useful
 - Clean up descripter writer
 - Remove copy constructors where appropriate
 - Implement move constructors where needed (eg Engine2D, if copy elision isn't present)
