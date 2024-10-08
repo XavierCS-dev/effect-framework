@@ -25,33 +25,6 @@
 using namespace effect;
 
 void Engine2D::run() {
-    std::array<Vertex, 4> rect_vertices;
-
-    rect_vertices[0].position = {0.5, 0.0, 0};
-    rect_vertices[1].position = {0.0, 0.0, 0};
-    rect_vertices[2].position = {0.0, 0.5, 0};
-    rect_vertices[3].position = {0.5, 0.5, 0};
-
-    rect_vertices[0].colour = {0, 0, 0, 1.0};
-    rect_vertices[1].colour = {0.5, 0.5, 0.5, 1.0};
-    rect_vertices[2].colour = {1, 0, 0, 1.0};
-    rect_vertices[3].colour = {0, 1, 0, 1.0};
-    std::span<Vertex> vertices = rect_vertices;
-
-    std::array<Index, 6> rect_indices;
-
-    rect_indices[0] = 0;
-    rect_indices[1] = 1;
-    rect_indices[2] = 2;
-
-    rect_indices[3] = 0;
-    rect_indices[4] = 2;
-    rect_indices[5] = 3;
-
-    std::span<Index> indices = rect_indices;
-
-    upload_mesh(indices, vertices);
-
     auto quit_engine = false;
     while (!quit_engine) {
         SDL_Event event;

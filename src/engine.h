@@ -8,6 +8,7 @@
 #include "imgui_handler.h"
 #include "immediate_submit.h"
 #include "mesh.h"
+#include "mesh_loader.h"
 #include "pipeline.h"
 #include "queue_data.h"
 #include "scene_data.h"
@@ -16,6 +17,7 @@
 #include "vulkan_handles.h"
 #include "vulkan_swapchain.h"
 #include <functional>
+#include <memory>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
@@ -32,7 +34,8 @@ class Engine2D {
              ImmediateSubmit immediate_submit, ImGuiHandler imgui_handler,
              GPUMeshBuffers mesh_buffers, Pipeline mesh_pipeline,
              effect::Image draw_image, GPUSceneData scene_data,
-             vk::DescriptorSetLayout gpu_scene_data_descriptor_set_layout)
+             vk::DescriptorSetLayout gpu_scene_data_descriptor_set_layout,
+             std::vector<std::shared_ptr<MeshAsset>> test_meshes)
         : handles{handles}, swapchain{swapchain}, window{window},
           frame_data{frame_data}, graphics_queue{queue}, allocator{allocator},
           descriptor_allocator{descriptor_allocator},
@@ -40,7 +43,8 @@ class Engine2D {
           mesh_buffers{mesh_buffers}, mesh_pipeline{mesh_pipeline},
           draw_image{draw_image}, scene_data{scene_data},
           gpu_scene_data_descriptor_set_layout{
-              gpu_scene_data_descriptor_set_layout} {};
+              gpu_scene_data_descriptor_set_layout},
+          test_meshes{test_meshes} {};
     void run();
     void draw();
 
@@ -63,6 +67,7 @@ class Engine2D {
     Pipeline mesh_pipeline;
     GPUSceneData scene_data;
     vk::DescriptorSetLayout gpu_scene_data_descriptor_set_layout;
+    std::vector<std::shared_ptr<MeshAsset>> test_meshes;
 
     FrameData &get_current_frame() {
         return frame_data[frame_number % FRAME_BUFFERING];

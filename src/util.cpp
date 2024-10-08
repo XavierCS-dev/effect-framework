@@ -3,6 +3,7 @@
 #include "vk_init.h"
 #include "vulkan/vulkan.hpp"
 #include <cstdio>
+#include <expected>
 #include <fstream>
 #include <ios>
 #include <ostream>
@@ -85,6 +86,7 @@ void check_error(vk::Result result, std::string message) {
         std::println("{}: {}", message, vk_error);
     }
 }
+
 void loader_shader_module(std::string file_path, vk::Device device,
                           vk::ShaderModule *out) {
     // No clue how this works..replace whole function with my own once things

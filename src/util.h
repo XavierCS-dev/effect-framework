@@ -2,6 +2,7 @@
 #define EFFECT_UTIL_H
 #include "physical_size.h"
 #include "vulkan/vulkan.hpp"
+#include <expected>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 

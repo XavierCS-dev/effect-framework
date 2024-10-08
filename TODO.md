@@ -1,5 +1,8 @@
 # TODO
 
+- REFACTOR - CHECK WINDOWING/SCREEN.H
+  - potential for renderer class tooo
+- Implement overloaded check_error for std::optional and std::expected
 - Implement mesh loading from glTF (USD to come later)
 - Implement descriptor pattern where useful
 - Clean up descripter writer
@@ -14,3 +17,4 @@
 - Remove the static descriptor thingy, replace with the new one, rename
 
 # Notes:
+- Mesh is not uploaded to GPU by mesh loader

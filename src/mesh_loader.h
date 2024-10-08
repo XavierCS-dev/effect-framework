@@ -1,6 +1,7 @@
 #ifndef EFFECT_MESH_LOADER_H
 #define EFFECT_MESH_LOADER_H
 
+#include "engine.h"
 #include "mesh.h"
 #include <cstdint>
 #include <deque>
@@ -26,6 +27,7 @@ struct MeshAssetDescriptor {
     MeshAssetDescriptor &set_path(std::string path);
 };
 
+// Figure out when / how to upload meshes without passing a fuggin engine point
 class MeshLoader {
   private:
     std::deque<MeshAssetDescriptor> mesh_descriptors{};
@@ -33,9 +35,12 @@ class MeshLoader {
   public:
     void add_mesh(MeshAssetDescriptor mesh_descriptor);
     /// Load all added meshes
-    std::vector<std::vector<std::shared_ptr<MeshAsset>>> load_meshes();
+    /*
+    std::vector<std::vector<std::shared_ptr<MeshAsset>>>
+    load_meshes(Engine2D *engine);
+    */
     /// Load the first mesh added and remove it from the dequeue
-    std::vector<std::shared_ptr<MeshAsset>> load_first();
+    std::vector<std::shared_ptr<MeshAsset>> load_first(Engine2D *engine);
 };
 
 } // namespace effect
