@@ -1,5 +1,7 @@
 # TODO
 
+- Make engine use Screen instead of own intialisations
+- REFACTOR - build function to take needed handles, eg vk::Device etc.
 - REFACTOR - CHECK WINDOWING/SCREEN.H
   - potential for renderer class tooo
 - Implement overloaded check_error for std::optional and std::expected

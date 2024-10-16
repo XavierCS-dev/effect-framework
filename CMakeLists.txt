@@ -44,6 +44,7 @@ target_link_libraries(EffectRenderer PUBLIC ${LIBS})
 target_include_directories(EffectRenderer PUBLIC 
                            "${PROJECT_SOURCE_DIR}/include"
                            "${PROJECT_SOURCE_DIR}/src/windowing" 
+                           "${PROJECT_SOURCE_DIR}/src/core" 
                            "${PROJECT_SOURCE_DIR}/src"
                            "${PROJECT_SOURCE_DIR}/deps/stb"
                            "${PROJECT_SOURCE_DIR}/deps/VulkanMemoryAllocator-${VMA_VER}/include"

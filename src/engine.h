@@ -23,8 +23,6 @@
 
 namespace effect {
 
-constexpr unsigned int FRAME_BUFFERING = 2;
-
 class Engine2D {
   public:
     Engine2D(VulkanHandles handles, VulkanSwapchain swapchain,
@@ -53,14 +51,10 @@ class Engine2D {
 
   private:
     VulkanHandles handles;
-    VulkanSwapchain swapchain;
-    SDL_Window *window;
-    std::array<FrameData, FRAME_BUFFERING> frame_data;
     uint32_t frame_number{0};
     QueueData graphics_queue;
     VmaAllocator allocator;
     DescriptorAllocator descriptor_allocator;
-    effect::Image draw_image;
     ImmediateSubmit immediate_submit;
     ImGuiHandler imgui_handler{};
     GPUMeshBuffers mesh_buffers;

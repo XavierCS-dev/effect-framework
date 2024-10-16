@@ -14,7 +14,8 @@ struct QueueData {
 
 namespace init {
 
-QueueData get_queue_data(vkb::Device &vkb_device, vkb::QueueType queue_type);
+QueueData get_queue_data(const vkb::Device &vkb_device,
+                         vkb::QueueType queue_type);
 
 }
 

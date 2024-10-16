@@ -11,8 +11,30 @@ The screen will also contain the current image to be drawn to.
 
 */
 
+#include "SDL3/SDL_video.h"
+#include "frame_data.h"
+#include "images.h"
+#include "vulkan_swapchain.h"
+#include <vulkan/vulkan_structs.hpp>
 namespace effect {
-class Screen {};
+
+constexpr unsigned int FRAME_BUFFERING = 2;
+
+class Screen {
+  public:
+    Screen(SDL_Window *window, VulkanSwapchain swapchain,
+           std::array<FrameData, FRAME_BUFFERING> frame_data,
+           effect::Image draw_image, QueueData graphics_queue)
+        : window{window}, swapchain{swapchain}, frame_data{frame_data},
+          draw_image{draw_image}, graphics_queue{graphics_queue} {};
+
+  private:
+    SDL_Window *window;
+    VulkanSwapchain swapchain;
+    std::array<FrameData, FRAME_BUFFERING> frame_data;
+    effect::Image draw_image;
+    QueueData graphics_queue;
+};
 } // namespace effect
 
 #endif
