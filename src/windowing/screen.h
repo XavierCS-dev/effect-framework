@@ -39,6 +39,10 @@ class Screen {
         return frame_data[frame_number % FRAME_BUFFERING];
     };
 
+    void increment_frame();
+
+    void destroy();
+
   private:
     SDL_Window *window;
     VulkanSwapchain swapchain;

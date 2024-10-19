@@ -45,10 +45,14 @@ void Engine2D::run() {
 }
 
 void Engine2D::draw() {
-    auto current_frame = get_current_frame();
+    auto current_frame = screen.get_current_frame();
     auto fence_status = handles.device.waitForFences(current_frame.render_fence,
                                                      true, 1000000000);
-    get_current_frame().frame_descriptors.clear_pools(handles.device);
+    screen.get_current_frame().frame_descriptors.clear_pools(handles.device);
+
+    auto window = screen.get_window();
+    auto swapchain = screen.get_swapchain();
+    auto draw_image = screen.get_draw_image();
 
     util::check_error(fence_status, "Fence error");
     // find out how to error handle this
@@ -79,14 +83,15 @@ void Engine2D::draw() {
         command_buffer, swapchain.images[swapchain_image_index],
         vk::ImageLayout::eUndefined, vk::ImageLayout::eTransferDstOptimal);
 
-    auto draw_image_size =
-        PhysicalSize{static_cast<uint32_t>(draw_image.extent.width),
-                     static_cast<uint32_t>(draw_image.extent.height)};
+    auto draw_image_size = PhysicalSize{
+        static_cast<uint32_t>(screen.get_draw_image().extent.width),
+        static_cast<uint32_t>(screen.get_draw_image().extent.height)};
     auto swapchain_image_size =
         PhysicalSize{swapchain.extent.width, swapchain.extent.height};
-    util::copy_image_to_image(command_buffer, draw_image.image, draw_image_size,
-                              swapchain.images[swapchain_image_index],
-                              swapchain_image_size);
+    util::copy_image_to_image(
+        command_buffer, draw_image.image, draw_image_size,
+        screen.get_swapchain().images[swapchain_image_index],
+        swapchain_image_size);
 
     util::transition_image(command_buffer,
                            swapchain.images[swapchain_image_index],
@@ -110,20 +115,21 @@ void Engine2D::draw() {
         init::semaphore_submit_info(vk::PipelineStageFlagBits2::eAllGraphics,
                                     current_frame.render_semaphore);
     auto submit = init::submit_info(&cmd_info, &signal_info, &wait_info);
-    graphics_queue.queue.submit2(submit, current_frame.render_fence);
+    handles.graphics_queue.queue.submit2(submit, current_frame.render_fence);
     auto present_info = vk::PresentInfoKHR{}
                             .setSwapchains(swapchain.swapchain)
                             .setWaitSemaphores(current_frame.render_semaphore)
                             .setImageIndices(swapchain_image_index);
-    auto present_status = graphics_queue.queue.presentKHR(present_info);
+    auto present_status = handles.graphics_queue.queue.presentKHR(present_info);
     util::check_error(present_status, "Engine2D::Draw()");
-    frame_number++;
+    screen.increment_frame();
     if (present_status == vk::Result::eSuboptimalKHR) {
         swapchain.recreate_swapchain(handles, window, allocator);
     }
 }
 
 void Engine2D::draw_geometry(vk::CommandBuffer command_buffer) {
+    auto draw_image = screen.get_draw_image();
     auto colour_attachment =
         init::attachment_info(draw_image.image_view, nullptr,
                               vk::ImageLayout::eColorAttachmentOptimal);
@@ -163,7 +169,7 @@ void Engine2D::draw_geometry(vk::CommandBuffer command_buffer) {
 
     // create a descriptor set that binds that buffer and update it
     vk::DescriptorSet globalDescriptor =
-        get_current_frame().frame_descriptors.allocate(
+        screen.get_current_frame().frame_descriptors.allocate(
             handles.device, gpu_scene_data_descriptor_set_layout);
 
     DescriptorWriter writer;
@@ -200,7 +206,7 @@ void Engine2D::immediate_submit_cmd(
     auto cmd_submit_info =
         init::command_buffer_submit_info(immediate_submit.command_buffer);
     auto submit_info = init::submit_info(&cmd_submit_info, nullptr, nullptr);
-    graphics_queue.queue.submit2(submit_info, immediate_submit.fence);
+    handles.graphics_queue.queue.submit2(submit_info, immediate_submit.fence);
     util::check_error(handles.device.waitForFences(1, &immediate_submit.fence,
                                                    true, 999999999),
                       "Engine2D::immediate_submit_cmd");
@@ -208,6 +214,7 @@ void Engine2D::immediate_submit_cmd(
 
 void Engine2D::DrawImGui(vk::CommandBuffer command_buffer,
                          vk::ImageView target_image_view) {
+    auto swapchain = screen.get_swapchain();
     auto colour_attachment = init::attachment_info(
         target_image_view, nullptr, vk::ImageLayout::eAttachmentOptimal);
     auto render_info =
