@@ -1,6 +1,7 @@
 #include "vulkan_handles.h"
 #include "SDL3/SDL_vulkan.h"
 #include "VkBootstrap.h"
+#include "queue_data.h"
 #include <cstdint>
 #include <print>
 #include <vulkan/vulkan.hpp>
@@ -85,12 +86,15 @@ VulkanHandles VulkanHandlesBuilder::build() {
     auto device_builder = vkb::DeviceBuilder{vkb_physical_device};
     auto vkb_device = device_builder.build().value();
     auto device = vkb_device.device;
+    auto graphics_queue =
+        init::get_queue_data(vkb_device, vkb::QueueType::graphics);
     return VulkanHandles{.device = device,
                          .instance = instance,
                          .debug_messenger = debug_messenger,
                          .physical_device = vkb_physical_device.physical_device,
                          .surface = surface,
-                         .vkb_device = vkb_device};
+                         .vkb_device = vkb_device,
+                         .graphics_queue = graphics_queue};
 }
 
 } // namespace effect

@@ -6,6 +6,7 @@
 #include "mesh.h"
 #include "physical_size.h"
 #include "scene_data.h"
+#include "screen.h"
 #include <string>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
@@ -40,27 +41,22 @@ class Engine2DBuilder {
     vk::Extent2D render_dimensions{800, 600};
 
   private:
-    void init_handles();
-    void init_swapchain();
-    void init_draw_image();
     void init_window();
-    void init_frame_data();
+    void init_handles();
     void init_graphics_queue();
     void init_allocator();
     void init_descriptor_allocator();
+    void init_screen();
     void init_immediate_submit();
     void init_imgui_handler();
     void init_mesh_pipeline();
     void init_scene_data();
 
+    SDL_Window *temp_window{};
     VulkanHandles handles{};
-    VulkanSwapchain swapchain{};
-    Image draw_image{};
-    SDL_Window *window{};
-    std::array<FrameData, FRAME_BUFFERING> frame_data{};
-    QueueData graphics_queue{};
     VmaAllocator allocator{};
     DescriptorAllocator descriptor_allocator{};
+    effect::Screen screen;
     ImmediateSubmit immediate_submit{};
     ImGuiHandler imgui_handler{};
     Pipeline mesh_pipeline{};

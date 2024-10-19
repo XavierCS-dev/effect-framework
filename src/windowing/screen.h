@@ -24,16 +24,27 @@ class Screen {
   public:
     Screen(SDL_Window *window, VulkanSwapchain swapchain,
            std::array<FrameData, FRAME_BUFFERING> frame_data,
-           effect::Image draw_image, QueueData graphics_queue)
+           effect::Image draw_image)
         : window{window}, swapchain{swapchain}, frame_data{frame_data},
-          draw_image{draw_image}, graphics_queue{graphics_queue} {};
+          draw_image{draw_image} {};
+
+    SDL_Window *get_window() { return window; };
+    VulkanSwapchain &get_swapchain() { return swapchain; };
+    effect::Image get_draw_image() { return draw_image; };
+    std::array<FrameData, FRAME_BUFFERING> &get_frame_data() {
+        return frame_data;
+    };
+
+    FrameData &get_current_frame() {
+        return frame_data[frame_number % FRAME_BUFFERING];
+    };
 
   private:
     SDL_Window *window;
     VulkanSwapchain swapchain;
     std::array<FrameData, FRAME_BUFFERING> frame_data;
     effect::Image draw_image;
-    QueueData graphics_queue;
+    uint32_t frame_number{0};
 };
 } // namespace effect
 

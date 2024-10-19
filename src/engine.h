@@ -10,12 +10,11 @@
 #include "mesh.h"
 #include "mesh_loader.h"
 #include "pipeline.h"
-#include "queue_data.h"
 #include "scene_data.h"
+#include "screen.h"
 #include "vertex.h"
 #include "vk_mem_alloc.h"
 #include "vulkan_handles.h"
-#include "vulkan_swapchain.h"
 #include <functional>
 #include <memory>
 #include <vulkan/vulkan_handles.hpp>
@@ -25,21 +24,18 @@ namespace effect {
 
 class Engine2D {
   public:
-    Engine2D(VulkanHandles handles, VulkanSwapchain swapchain,
-             SDL_Window *window,
-             std::array<FrameData, FRAME_BUFFERING> frame_data, QueueData queue,
-             VmaAllocator allocator, DescriptorAllocator descriptor_allocator,
+    Engine2D(VulkanHandles handles, VmaAllocator allocator,
+             effect::Screen screen, DescriptorAllocator descriptor_allocator,
              ImmediateSubmit immediate_submit, ImGuiHandler imgui_handler,
              GPUMeshBuffers mesh_buffers, Pipeline mesh_pipeline,
-             effect::Image draw_image, GPUSceneData scene_data,
+             GPUSceneData scene_data,
              vk::DescriptorSetLayout gpu_scene_data_descriptor_set_layout,
              std::vector<std::shared_ptr<MeshAsset>> test_meshes)
-        : handles{handles}, swapchain{swapchain}, window{window},
-          frame_data{frame_data}, graphics_queue{queue}, allocator{allocator},
+        : handles{handles}, allocator{allocator}, screen{screen},
           descriptor_allocator{descriptor_allocator},
           immediate_submit{immediate_submit}, imgui_handler{imgui_handler},
           mesh_buffers{mesh_buffers}, mesh_pipeline{mesh_pipeline},
-          draw_image{draw_image}, scene_data{scene_data},
+          scene_data{scene_data},
           gpu_scene_data_descriptor_set_layout{
               gpu_scene_data_descriptor_set_layout},
           test_meshes{test_meshes} {};
@@ -51,8 +47,6 @@ class Engine2D {
 
   private:
     VulkanHandles handles;
-    uint32_t frame_number{0};
-    QueueData graphics_queue;
     VmaAllocator allocator;
     DescriptorAllocator descriptor_allocator;
     ImmediateSubmit immediate_submit;
@@ -60,12 +54,9 @@ class Engine2D {
     GPUMeshBuffers mesh_buffers;
     Pipeline mesh_pipeline;
     GPUSceneData scene_data;
+    effect::Screen screen;
     vk::DescriptorSetLayout gpu_scene_data_descriptor_set_layout;
     std::vector<std::shared_ptr<MeshAsset>> test_meshes;
-
-    FrameData &get_current_frame() {
-        return frame_data[frame_number % FRAME_BUFFERING];
-    };
 
     void draw_geometry(vk::CommandBuffer command_buffer);
 

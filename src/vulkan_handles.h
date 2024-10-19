@@ -20,6 +20,7 @@ struct VulkanHandles {
     vk::PhysicalDevice physical_device;
     vk::SurfaceKHR surface;
     vkb::Device vkb_device;
+    QueueData graphics_queue;
 };
 
 class VulkanHandlesBuilder {

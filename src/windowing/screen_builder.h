@@ -20,8 +20,9 @@ class ScreenBuilder {
     vk::Extent2D render_dimensions{800, 600};
     vk::PresentModeKHR present_mode{vk::PresentModeKHR::eFifo};
     std::string window_name{"Effect Engine"};
+    SDL_Window *window;
 
-    ScreenBuilder &set_window_dimensions(vk::Extent2D window_dimensions);
+    ScreenBuilder &set_window_and_size(SDL_Window *SDL_Window);
     ScreenBuilder &set_render_dimensions(vk::Extent2D render_dimensions);
     ScreenBuilder &set_present_mode(vk::PresentModeKHR present_mode);
     ScreenBuilder &set_window_name(std::string window_name);
@@ -29,13 +30,11 @@ class ScreenBuilder {
                  DescriptorAllocator &descriptor_allocator);
 
   private:
-    SDL_Window *window;
     VulkanSwapchain swapchain;
     std::array<FrameData, FRAME_BUFFERING> frame_data;
     effect::Image draw_image;
     QueueData graphics_queue;
 
-    void init_window();
     void init_swapchain(const VulkanHandles &handles, VmaAllocator allocator);
     void init_frame_data(const VulkanHandles &handles);
     void init_draw_image(const VulkanHandles &handles,

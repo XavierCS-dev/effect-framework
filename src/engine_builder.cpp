@@ -1,21 +1,19 @@
 #include "engine_builder.h"
 #include "SDL3/SDL_init.h"
 #include "SDL3/SDL_video.h"
-#include "VkBootstrap.h"
 #include "descriptors.h"
 #include "engine.h"
-#include "frame_data.h"
 #include "immediate_submit.h"
 #include "mesh.h"
 #include "pipeline.h"
 #include "push_constants.h"
 #include "queue_data.h"
 #include "scene_data.h"
+#include "screen_builder.h"
 #include "types.h"
 #include "util.h"
 #include "vk_init.h"
 #include "vulkan_handles.h"
-#include "vulkan_swapchain.h"
 #include <cstdlib>
 #include <print>
 #include <stdexcept>
@@ -77,18 +75,18 @@ Engine2DBuilder &Engine2DBuilder::set_resolution(vk::Extent2D resolution) {
 void Engine2DBuilder::init_window() {
     if (!SDL_Init(SDL_INIT_VIDEO)) {
         std::println(
-            "Error (Engine2DBuilder::build()): Failed to initialise SDL.");
+            "Error (ScreenBuilder::build()): Failed to initialise SDL.");
         SDL_Quit();
         throw std::runtime_error{"Failed to initialise SDL " +
                                  std::string{SDL_GetError()}};
     }
 
-    window =
+    temp_window =
         SDL_CreateWindow(this->app_name.c_str(), this->window_dimensions.width,
                          this->window_dimensions.height, SDL_WINDOW_VULKAN);
-    if (window == nullptr) {
+    if (temp_window == nullptr) {
         std::println(
-            "Error (Engine2DBuilder::build()): Failed to initialise window.");
+            "Error (ScreenBuilder::build()): Failed to initialise window.");
         SDL_Quit();
         throw std::runtime_error{"Failed to initialise window " +
                                  std::string{SDL_GetError()}};
@@ -101,7 +99,7 @@ void Engine2DBuilder::init_handles() {
 
     handles = VulkanHandlesBuilder{}
                   .set_app_name(this->app_name)
-                  .set_window(window)
+                  .set_window(temp_window)
                   .set_api_version(1, 3, 0)
                   .set_vulkan_11_features(this->vulkan_11_features)
                   .set_vulkan_12_features(this->vulkan_12_features)
@@ -119,31 +117,6 @@ void Engine2DBuilder::init_allocator() {
     vmaCreateAllocator(&allocator_info, &this->allocator);
 }
 
-void Engine2DBuilder::init_swapchain() {
-    swapchain = VulkanSwapchainBuilder{}
-                    .set_handles(handles.device, handles.physical_device,
-                                 handles.surface, allocator)
-                    .set_present_mode(this->present_mode)
-                    .set_window_dimensions(this->window_dimensions)
-                    .build();
-}
-
-void Engine2DBuilder::init_frame_data() {
-    frame_data = std::array<FrameData, FRAME_BUFFERING>{};
-    graphics_queue =
-        init::get_queue_data(handles.vkb_device, vkb::QueueType::graphics);
-    for (auto i = 0; i < FRAME_BUFFERING; ++i) {
-        frame_data[i] =
-            FrameDataBuilder{}
-                .set_command_pool_flags(
-                    vk::CommandPoolCreateFlagBits::eResetCommandBuffer)
-                .set_queue_family_index(graphics_queue.queue_family)
-                .set_device(handles.device)
-                .set_buffer_count(1)
-                .build();
-    }
-}
-
 void Engine2DBuilder::init_descriptor_allocator() {
     std::vector<PoolSizeRatio> sizes = {{vk::DescriptorType::eStorageImage, 1}};
     descriptor_allocator = DescriptorAllocatorBuilder{}
@@ -153,33 +126,9 @@ void Engine2DBuilder::init_descriptor_allocator() {
                                .build();
 }
 
-void Engine2DBuilder::init_draw_image() {
-    draw_image =
-        ImageBuilder{}
-            .set_extent(vk::Extent3D{}
-                            .setWidth(render_dimensions.width)
-                            .setHeight(render_dimensions.height)
-                            .setDepth(1.0))
-            .set_handles(allocator, handles.device, &descriptor_allocator)
-            .set_shader_stages(vk::ShaderStageFlagBits::eCompute)
-            .build();
-
-    auto image_info = vk::DescriptorImageInfo{}
-                          .setImageLayout(vk::ImageLayout::eGeneral)
-                          .setImageView(draw_image.image_view);
-    auto draw_image_write =
-        vk::WriteDescriptorSet{}
-            .setDstBinding(0)
-            .setDstSet(draw_image.descriptor_set)
-            .setDescriptorCount(1)
-            .setDescriptorType(vk::DescriptorType::eStorageImage)
-            .setImageInfo(image_info);
-    handles.device.updateDescriptorSets(1, &draw_image_write, 0, nullptr);
-}
-
 void Engine2DBuilder::init_immediate_submit() {
     auto command_pool_info = init::command_pool_create_info(
-        graphics_queue.queue_family,
+        handles.graphics_queue.queue_family,
         vk::CommandPoolCreateFlagBits::eResetCommandBuffer);
     util::check_error(
         handles.device.createCommandPool(&command_pool_info, nullptr,
@@ -199,7 +148,8 @@ void Engine2DBuilder::init_immediate_submit() {
 
 void Engine2DBuilder::init_imgui_handler() {
     imgui_handler =
-        ImGuiHandler::init(handles, swapchain, graphics_queue, window);
+        ImGuiHandler::init(handles, screen.get_swapchain(),
+                           handles.graphics_queue, screen.get_window());
 }
 
 void Engine2DBuilder::init_mesh_pipeline() {
@@ -233,7 +183,7 @@ void Engine2DBuilder::init_mesh_pipeline() {
             .set_enable_blending(true)
             .set_enable_colour_blending(false)
             .set_enable_depth_testing(false)
-            .set_colour_attachment_format(draw_image.format)
+            .set_colour_attachment_format(screen.get_draw_image().format)
             .set_depth_format(vk::Format::eUndefined)
             .set_device(handles.device)
             .build();
@@ -258,33 +208,30 @@ void Engine2DBuilder::init_scene_data() {
     scene_data = GPUSceneData{};
 }
 
+void Engine2DBuilder::init_screen() {
+    screen = ScreenBuilder{}
+                 .set_present_mode(present_mode)
+                 .set_render_dimensions(render_dimensions)
+                 .set_window_and_size(temp_window)
+                 .set_window_name(app_name)
+                 .build(handles, allocator, descriptor_allocator);
+}
+
 Engine2D Engine2DBuilder::build() {
     init_window();
     init_handles();
     init_allocator();
-    init_swapchain();
-    init_frame_data();
     init_descriptor_allocator();
-    init_draw_image();
+    init_screen();
     init_immediate_submit();
     init_imgui_handler();
     init_mesh_pipeline();
     init_scene_data();
 
-    return Engine2D{handles,
-                    swapchain,
-                    window,
-                    frame_data,
-                    graphics_queue,
-                    allocator,
-                    descriptor_allocator,
-                    immediate_submit,
-                    imgui_handler,
-                    mesh_buffers,
-                    mesh_pipeline,
-                    draw_image,
-                    scene_data,
-                    scene_data_layout};
+    return Engine2D{
+        handles,          allocator,        screen,       descriptor_allocator,
+        immediate_submit, imgui_handler,    mesh_buffers, mesh_pipeline,
+        scene_data,       scene_data_layout};
 }
 
 } // namespace effect

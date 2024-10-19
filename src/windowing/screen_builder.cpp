@@ -1,14 +1,20 @@
 #include "screen_builder.h"
+#include "SDL3/SDL_video.h"
 #include "images.h"
 #include "physical_size.h"
 #include "screen.h"
+#include <cstdint>
 #include <print>
 
 using namespace effect;
 
-ScreenBuilder &
-ScreenBuilder::set_window_dimensions(vk::Extent2D window_dimensions) {
-    this->window_dimensions = window_dimensions;
+ScreenBuilder &ScreenBuilder::set_window_and_size(SDL_Window *window) {
+    this->window = window;
+    int width{};
+    int height{};
+    SDL_GetWindowSizeInPixels(window, &width, &height);
+    window_dimensions = {.width = static_cast<uint32_t>(width),
+                         .height = static_cast<uint32_t>(height)};
     return *this;
 }
 
@@ -27,27 +33,6 @@ ScreenBuilder::set_present_mode(vk::PresentModeKHR present_mode) {
 ScreenBuilder &ScreenBuilder::set_window_name(std::string window_name) {
     this->window_name = window_name;
     return *this;
-}
-
-void ScreenBuilder::init_window() {
-    if (!SDL_Init(SDL_INIT_VIDEO)) {
-        std::println(
-            "Error (ScreenBuilder::build()): Failed to initialise SDL.");
-        SDL_Quit();
-        throw std::runtime_error{"Failed to initialise SDL " +
-                                 std::string{SDL_GetError()}};
-    }
-
-    window = SDL_CreateWindow(
-        this->window_name.c_str(), this->window_dimensions.width,
-        this->window_dimensions.height, SDL_WINDOW_VULKAN);
-    if (window == nullptr) {
-        std::println(
-            "Error (ScreenBuilder::build()): Failed to initialise window.");
-        SDL_Quit();
-        throw std::runtime_error{"Failed to initialise window " +
-                                 std::string{SDL_GetError()}};
-    }
 }
 
 void ScreenBuilder::init_swapchain(const VulkanHandles &handles,
@@ -90,14 +75,12 @@ void ScreenBuilder::init_draw_image(const VulkanHandles &handles,
 
 void ScreenBuilder::init_frame_data(const VulkanHandles &handles) {
     frame_data = std::array<FrameData, FRAME_BUFFERING>{};
-    graphics_queue =
-        init::get_queue_data(handles.vkb_device, vkb::QueueType::graphics);
     for (auto i = 0; i < FRAME_BUFFERING; ++i) {
         frame_data[i] =
             FrameDataBuilder{}
                 .set_command_pool_flags(
                     vk::CommandPoolCreateFlagBits::eResetCommandBuffer)
-                .set_queue_family_index(graphics_queue.queue_family)
+                .set_queue_family_index(handles.graphics_queue.queue_family)
                 .set_device(handles.device)
                 .set_buffer_count(1)
                 .build();
@@ -107,9 +90,8 @@ void ScreenBuilder::init_frame_data(const VulkanHandles &handles) {
 Screen ScreenBuilder::build(const VulkanHandles &handles,
                             VmaAllocator allocator,
                             DescriptorAllocator &descriptor_allocator) {
-    init_window();
     init_swapchain(handles, allocator);
     init_draw_image(handles, descriptor_allocator, allocator);
     init_frame_data(handles);
-    return Screen(window, swapchain, frame_data, draw_image, graphics_queue);
+    return Screen(window, swapchain, frame_data, draw_image);
 }
