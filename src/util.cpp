@@ -3,7 +3,9 @@
 #include "vk_init.h"
 #include "vulkan/vulkan.hpp"
 #include <cstdio>
+#include <cstdlib>
 #include <expected>
+#include <filesystem>
 #include <fstream>
 #include <ios>
 #include <ostream>
@@ -89,19 +91,28 @@ void check_error(vk::Result result, std::string message) {
 
 void loader_shader_module(std::string file_path, vk::Device device,
                           vk::ShaderModule *out) {
-    // No clue how this works..replace whole function with my own once things
-    // are working.
     std::ifstream file(file_path, std::ios::ate | std::ios::binary);
-    auto file_size = static_cast<size_t>(file.tellg());
+    if (!file) {
+        std::println("Missing Shader {}", file_path);
+        std::abort();
+    }
+    auto end = file.tellg();
+    file.seekg(0, std::ios::beg);
+    auto file_size = end - file.tellg();
+    if (file_size <= 0) {
+        std::println("{} is empty", file_path);
+        std::abort();
+    }
     std::vector<uint32_t> buffer(file_size / sizeof(uint32_t));
-    file.seekg(0);
     file.read(reinterpret_cast<char *>(buffer.data()), file_size);
     file.close();
     auto create_info = vk::ShaderModuleCreateInfo{}
                            .setCodeSize(buffer.size() * sizeof(uint32_t))
                            .setPCode(buffer.data());
     vk::ShaderModule shader_module{};
-    device.createShaderModule(&create_info, nullptr, &shader_module);
+    util::check_error(
+        device.createShaderModule(&create_info, nullptr, &shader_module),
+        "util::load_shader_module()");
     *out = shader_module;
 }
 

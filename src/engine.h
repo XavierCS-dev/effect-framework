@@ -53,7 +53,6 @@ class Engine2D {
     GPUSceneData scene_data;
     effect::Screen screen;
     vk::DescriptorSetLayout gpu_scene_data_descriptor_set_layout;
-    std::vector<std::shared_ptr<MeshAsset>> test_meshes;
 
     void draw_geometry(vk::CommandBuffer command_buffer);
 

@@ -225,7 +225,10 @@ Engine2D Engine2DBuilder::build() {
     init_screen();
     init_immediate_submit();
     init_imgui_handler();
+
+    // TODO: BUG IS HERE
     init_mesh_pipeline();
+
     init_scene_data();
 
     return Engine2D{

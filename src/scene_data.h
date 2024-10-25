@@ -1,8 +1,8 @@
 #ifndef EFFECT_SCENE_DATA_H
 #define EFFECT_SCENE_DATA_H
 
-#import "glm/mat4x4.hpp"
-#import "glm/vec4.hpp"
+#include "glm/mat4x4.hpp"
+#include "glm/vec4.hpp"
 
 struct GPUSceneData {
     glm::mat4 view;
