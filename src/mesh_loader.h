@@ -1,7 +1,6 @@
 #ifndef EFFECT_MESH_LOADER_H
 #define EFFECT_MESH_LOADER_H
 
-#include "engine.h"
 #include "mesh.h"
 #include <cstdint>
 #include <deque>
@@ -40,7 +39,7 @@ class MeshLoader {
     load_meshes(Engine2D *engine);
     */
     /// Load the first mesh added and remove it from the dequeue
-    std::vector<std::shared_ptr<MeshAsset>> load_first(Engine2D *engine);
+    // std::vector<std::shared_ptr<MeshAsset>> load_first(Engine2D *engine);
 };
 
 } // namespace effect

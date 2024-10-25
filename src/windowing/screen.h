@@ -22,6 +22,7 @@ constexpr unsigned int FRAME_BUFFERING = 2;
 
 class Screen {
   public:
+    Screen() {};
     Screen(SDL_Window *window, VulkanSwapchain swapchain,
            std::array<FrameData, FRAME_BUFFERING> frame_data,
            effect::Image draw_image)
@@ -44,10 +45,10 @@ class Screen {
     void destroy();
 
   private:
-    SDL_Window *window;
-    VulkanSwapchain swapchain;
-    std::array<FrameData, FRAME_BUFFERING> frame_data;
-    effect::Image draw_image;
+    SDL_Window *window{nullptr};
+    VulkanSwapchain swapchain{};
+    std::array<FrameData, FRAME_BUFFERING> frame_data{};
+    effect::Image draw_image{};
     uint32_t frame_number{0};
 };
 } // namespace effect

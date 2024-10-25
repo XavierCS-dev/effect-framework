@@ -29,16 +29,13 @@ class Engine2D {
              ImmediateSubmit immediate_submit, ImGuiHandler imgui_handler,
              GPUMeshBuffers mesh_buffers, Pipeline mesh_pipeline,
              GPUSceneData scene_data,
-             vk::DescriptorSetLayout gpu_scene_data_descriptor_set_layout,
-             std::vector<std::shared_ptr<MeshAsset>> test_meshes)
+             vk::DescriptorSetLayout gpu_scene_data_descriptor_set_layout)
         : handles{handles}, allocator{allocator}, screen{screen},
           descriptor_allocator{descriptor_allocator},
           immediate_submit{immediate_submit}, imgui_handler{imgui_handler},
           mesh_buffers{mesh_buffers}, mesh_pipeline{mesh_pipeline},
-          scene_data{scene_data},
-          gpu_scene_data_descriptor_set_layout{
-              gpu_scene_data_descriptor_set_layout},
-          test_meshes{test_meshes} {};
+          scene_data{scene_data}, gpu_scene_data_descriptor_set_layout{
+                                      gpu_scene_data_descriptor_set_layout} {};
     void run();
     void draw();
 

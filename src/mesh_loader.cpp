@@ -21,6 +21,7 @@ void MeshLoader::add_mesh(MeshAssetDescriptor mesh_descriptor) {
     this->mesh_descriptors.push_back(mesh_descriptor);
 }
 
+/*
 std::vector<std::shared_ptr<MeshAsset>>
 MeshLoader::load_first(Engine2D *engine) {
     auto descriptor = mesh_descriptors.front();
@@ -115,3 +116,4 @@ MeshLoader::load_first(Engine2D *engine) {
     }
     return meshes;
 }
+*/

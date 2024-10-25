@@ -240,13 +240,14 @@ Engine2D::~Engine2D() {
     handles.device.destroyFence(immediate_submit.fence);
     handles.device.destroyCommandPool(immediate_submit.command_pool);
     descriptor_allocator.destroy_pools(handles.device);
-    handles.device.destroyDescriptorSetLayout(draw_image.descriptor_set_layout);
+    handles.device.destroyDescriptorSetLayout(
+        screen.get_draw_image().descriptor_set_layout);
 
-    draw_image.destroy(handles.device);
+    screen.get_draw_image().destroy(handles.device);
 
     vmaDestroyAllocator(allocator);
 
-    for (auto frame : this->frame_data) {
+    for (auto frame : screen.get_frame_data()) {
         handles.device.destroyCommandPool(frame.command_pool);
         handles.device.destroyFence(frame.render_fence);
         handles.device.destroySemaphore(frame.render_semaphore);
@@ -254,9 +255,9 @@ Engine2D::~Engine2D() {
         frame.frame_descriptors.destroy_pools(handles.device);
     }
 
-    handles.device.destroySwapchainKHR(swapchain.swapchain);
+    handles.device.destroySwapchainKHR(screen.get_swapchain().swapchain);
 
-    for (auto image_view : swapchain.image_views) {
+    for (auto image_view : screen.get_swapchain().image_views) {
         handles.device.destroyImageView(image_view);
     }
 
@@ -265,7 +266,7 @@ Engine2D::~Engine2D() {
     vkb::destroy_debug_utils_messenger(handles.instance,
                                        handles.debug_messenger);
     handles.instance.destroy();
-    SDL_DestroyWindow(window);
+    SDL_DestroyWindow(screen.get_window());
     SDL_Quit();
 }
 

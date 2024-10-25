@@ -52,17 +52,17 @@ class Engine2DBuilder {
     void init_mesh_pipeline();
     void init_scene_data();
 
-    SDL_Window *temp_window{};
+    SDL_Window *temp_window{nullptr};
     VulkanHandles handles{};
     VmaAllocator allocator{};
     DescriptorAllocator descriptor_allocator{};
-    effect::Screen screen;
+    effect::Screen screen{};
     ImmediateSubmit immediate_submit{};
     ImGuiHandler imgui_handler{};
     Pipeline mesh_pipeline{};
     GPUMeshBuffers mesh_buffers{};
-    GPUSceneData scene_data;
-    vk::DescriptorSetLayout scene_data_layout;
+    GPUSceneData scene_data{};
+    vk::DescriptorSetLayout scene_data_layout{};
 };
 
 } // namespace effect

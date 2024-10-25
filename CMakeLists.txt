@@ -6,7 +6,8 @@ set(CXX_STANDARD 23)
 file(GLOB SRC
   main.cpp
   src/*.cpp
-  headers/*.h
+  src/windowing/*.cpp
+  src/core/*.cpp
 )
 
 add_executable(EffectRenderer ${SRC})
