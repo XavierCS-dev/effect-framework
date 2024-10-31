@@ -8,6 +8,8 @@ file(GLOB SRC
   src/*.cpp
   src/windowing/*.cpp
   src/core/*.cpp
+  src/scene/*cpp
+  src/mesh/*.cpp
 )
 
 add_executable(EffectRenderer ${SRC})
@@ -46,6 +48,8 @@ target_include_directories(EffectRenderer PUBLIC
                            "${PROJECT_SOURCE_DIR}/include"
                            "${PROJECT_SOURCE_DIR}/src/windowing" 
                            "${PROJECT_SOURCE_DIR}/src/core" 
+                           "${PROJECT_SOURCE_DIR}/src/scene" 
+                           "${PROJECT_SOURCE_DIR}/src/mesh" 
                            "${PROJECT_SOURCE_DIR}/src"
                            "${PROJECT_SOURCE_DIR}/deps/stb"
                            "${PROJECT_SOURCE_DIR}/deps/VulkanMemoryAllocator-${VMA_VER}/include"

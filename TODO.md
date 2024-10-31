@@ -1,6 +1,10 @@
 # TODO
 
-- Make engine use Screen instead of own intialisations
+
+- Move scene data stuff into its own folder and rename appropriately, and store in current scene handler
+- Rebuild mesh loading system to be independent of engine.
+  - This include upload mesh functionality, just borrow needed handles
+  
 - REFACTOR - build function to take needed handles, eg vk::Device etc.
 - REFACTOR - CHECK WINDOWING/SCREEN.H
   - potential for renderer class tooo

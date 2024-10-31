@@ -1,0 +1,4 @@
+#ifndef EFFECT_MESH_MESH_LOADER_H
+#define EFFECT_MESH_MESH_LOADER_H
+
+#endif
