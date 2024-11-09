@@ -1,5 +1,5 @@
-#ifndef EFFECT_VK_INIT_H
-#define EFFECT_VK_INIT_H
+#ifndef EFFECT_UTIL_INIT_H
+#define EFFECT_UTIL_INIT_H
 
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>

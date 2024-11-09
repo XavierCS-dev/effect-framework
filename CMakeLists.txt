@@ -3,13 +3,11 @@ project(EffectRenderer VERSION 0.0.1)
 set(CXX_STANDARD_REQUIRED ON)
 set(CXX_STANDARD 23)
 
+# Will need to sort out a for loop or recursive macro at some point for this and target_include_directories
 file(GLOB SRC
   main.cpp
   src/*.cpp
-  src/windowing/*.cpp
-  src/core/*.cpp
-  src/scene/*cpp
-  src/mesh/*.cpp
+  src/*/*.cpp
 )
 
 add_executable(EffectRenderer ${SRC})
@@ -44,13 +42,21 @@ set_target_properties(EffectRenderer PROPERTIES CXX_STANDARD 23)
 set_target_properties(EffectRenderer PROPERTIES EXPORT_COMPILE_COMMANDS ON)
 
 target_link_libraries(EffectRenderer PUBLIC ${LIBS})
+
 target_include_directories(EffectRenderer PUBLIC 
                            "${PROJECT_SOURCE_DIR}/include"
                            "${PROJECT_SOURCE_DIR}/src/windowing" 
                            "${PROJECT_SOURCE_DIR}/src/core" 
                            "${PROJECT_SOURCE_DIR}/src/scene" 
                            "${PROJECT_SOURCE_DIR}/src/mesh" 
+                           "${PROJECT_SOURCE_DIR}/src/util" 
+                           "${PROJECT_SOURCE_DIR}/src/gpu" 
+                           "${PROJECT_SOURCE_DIR}/src/handles" 
+                           "${PROJECT_SOURCE_DIR}/src/gui" 
+                           "${PROJECT_SOURCE_DIR}/src/thirdparty" 
+                           "${PROJECT_SOURCE_DIR}/src/engine" 
                            "${PROJECT_SOURCE_DIR}/src"
+                           "${PROJECT_SOURCE_DIR}/src/*"
                            "${PROJECT_SOURCE_DIR}/deps/stb"
                            "${PROJECT_SOURCE_DIR}/deps/VulkanMemoryAllocator-${VMA_VER}/include"
 )

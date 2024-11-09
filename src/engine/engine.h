@@ -56,9 +56,6 @@ class Engine2D {
 
     void draw_geometry(vk::CommandBuffer command_buffer);
 
-    void immediate_submit_cmd(
-        std::function<void(vk::CommandBuffer command_buffer)> &&function);
-
     void DrawImGui(vk::CommandBuffer command_buffer,
                    vk::ImageView target_image_view);
 };

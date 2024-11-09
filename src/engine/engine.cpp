@@ -6,13 +6,15 @@
 #include "imgui.h"
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_vulkan.h"
+#include "immediate_submit.h"
+#include "init.h"
 #include "physical_size.h"
 #include "push_constants.h"
 #include "scene_data.h"
+#include "submission.h"
 #include "types.h"
 #include "util.h"
 #include "vertex.h"
-#include "vk_init.h"
 #include "vk_mem_alloc.h"
 #include <cmath>
 #include <print>
@@ -193,25 +195,6 @@ void Engine2D::draw_geometry(vk::CommandBuffer command_buffer) {
     gpu_scene_data_buffer.destroy();
 }
 
-void Engine2D::immediate_submit_cmd(
-    std::function<void(vk::CommandBuffer command_buffer)> &&function) {
-    util::check_error(handles.device.resetFences(1, &immediate_submit.fence),
-                      "Engine2D::immediate_submit_cmd");
-    immediate_submit.command_buffer.reset();
-    auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
-        vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
-    immediate_submit.command_buffer.begin(begin_info);
-    function(immediate_submit.command_buffer);
-    immediate_submit.command_buffer.end();
-    auto cmd_submit_info =
-        init::command_buffer_submit_info(immediate_submit.command_buffer);
-    auto submit_info = init::submit_info(&cmd_submit_info, nullptr, nullptr);
-    handles.graphics_queue.queue.submit2(submit_info, immediate_submit.fence);
-    util::check_error(handles.device.waitForFences(1, &immediate_submit.fence,
-                                                   true, 999999999),
-                      "Engine2D::immediate_submit_cmd");
-}
-
 void Engine2D::DrawImGui(vk::CommandBuffer command_buffer,
                          vk::ImageView target_image_view) {
     auto swapchain = screen.get_swapchain();
@@ -270,6 +253,7 @@ Engine2D::~Engine2D() {
     SDL_Quit();
 }
 
+// Move this to the Mesh thingy
 void Engine2D::upload_mesh(std::span<uint32_t> &indices,
                            std::span<Vertex> &vertices) {
     auto index_buffer_size = indices.size() * sizeof(Index);
@@ -296,19 +280,21 @@ void Engine2D::upload_mesh(std::span<uint32_t> &indices,
         std::abort();
     }
 
-    immediate_submit_cmd([&](vk::CommandBuffer cmd) {
-        auto vertex_copy =
-            vk::BufferCopy{0}.setDstOffset(0).setSrcOffset(0).setSize(
-                vertex_buffer_size);
-        cmd.copyBuffer(staging_buffer.buffer, mesh_buffers.vertex_buffer.buffer,
-                       1, &vertex_copy);
-        auto index_copy = vk::BufferCopy{0}
-                              .setDstOffset(0)
-                              .setSrcOffset(vertex_buffer_size)
-                              .setSize(index_buffer_size);
-        cmd.copyBuffer(staging_buffer.buffer, mesh_buffers.index_buffer.buffer,
-                       1, &index_copy);
-    });
+    immediate_submit_cmd(
+        [&](vk::CommandBuffer cmd) {
+            auto vertex_copy =
+                vk::BufferCopy{0}.setDstOffset(0).setSrcOffset(0).setSize(
+                    vertex_buffer_size);
+            cmd.copyBuffer(staging_buffer.buffer,
+                           mesh_buffers.vertex_buffer.buffer, 1, &vertex_copy);
+            auto index_copy = vk::BufferCopy{0}
+                                  .setDstOffset(0)
+                                  .setSrcOffset(vertex_buffer_size)
+                                  .setSize(index_buffer_size);
+            cmd.copyBuffer(staging_buffer.buffer,
+                           mesh_buffers.index_buffer.buffer, 1, &index_copy);
+        },
+        handles, immediate_submit);
 
     staging_buffer.destroy(); // perhaps implement deconstructor then move
     // semantics later on...

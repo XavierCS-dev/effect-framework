@@ -1,5 +1,5 @@
-#ifndef EFFECT_UTIL_H
-#define EFFECT_UTIL_H
+#ifndef EFFECT_UTIL_UTIL_H
+#define EFFECT_UTIL_UTIL_H
 #include "physical_size.h"
 #include "vulkan/vulkan.hpp"
 #include <expected>
