@@ -1,0 +1,4 @@
+#ifndef EFFECT_SCENE_SCENE_DATA_H
+#define EFFECT_SCENE_SCENE_DATA_H
+
+#endif

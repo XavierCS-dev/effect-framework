@@ -10,5 +10,5 @@ int main(void) {
                       .set_render_dimensions({1280, 720})
                       .build();
 
-    engine.run();
+    engine->run();
 }

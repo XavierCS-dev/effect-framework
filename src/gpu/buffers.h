@@ -1,19 +1,30 @@
 #ifndef EFFECT_BUFFERS_H
 #define EFFECT_BUFFERS_H
 
+#include "immediate_submit.h"
 #include "vk_mem_alloc.h"
+#include "vulkan_handles.h"
+#include <cstddef>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 
 namespace effect {
 
-struct AllocatedBuffer {
+class AllocatedBuffer {
+  private:
     vk::Buffer buffer;
     VmaAllocator allocator;
     VmaAllocation allocation;
     VmaAllocationInfo allocation_info;
 
+  public:
+    vk::Buffer get_buffer();
+    VmaAllocation get_allocation();
+    VmaAllocator get_allocator();
+    VmaAllocationInfo get_allocation_info();
+    void write(void *data, size_t length, VulkanHandles &handles,
+               ImmediateSubmit &immediate_submut);
     void destroy();
 };
 

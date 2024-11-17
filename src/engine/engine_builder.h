@@ -28,7 +28,7 @@ class Engine2DBuilder {
     Engine2DBuilder &set_present_mode(vk::PresentModeKHR present_mode);
     Engine2DBuilder &set_render_dimensions(vk::Extent2D dimensions);
     Engine2DBuilder &set_resolution(vk::Extent2D resolution);
-    Engine2D build();
+    Engine2D *build();
 
     // Always at least Vulkan 1.3, so it is not an option here
     std::string app_name{"Effect Engine"};

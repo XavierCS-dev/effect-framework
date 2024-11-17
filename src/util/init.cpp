@@ -49,6 +49,7 @@ command_buffer_submit_info(vk::CommandBuffer command_buffer) {
         .setDeviceMask(0);
 }
 
+// Change this to allow submission of multiple command buffers
 vk::SubmitInfo2 submit_info(vk::CommandBufferSubmitInfo *cmd,
                             vk::SemaphoreSubmitInfo *signal_semaphore_info,
                             vk::SemaphoreSubmitInfo *wait_semaphore_info) {

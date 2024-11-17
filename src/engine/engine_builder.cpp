@@ -231,7 +231,7 @@ Engine2D Engine2DBuilder::build() {
 
     init_scene_data();
 
-    return Engine2D{
+    return new Engine2D{
         handles,          allocator,        screen,       descriptor_allocator,
         immediate_submit, imgui_handler,    mesh_buffers, mesh_pipeline,
         scene_data,       scene_data_layout};

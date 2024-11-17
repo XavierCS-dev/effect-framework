@@ -1,20 +1,34 @@
 # TODO
 
+# NEXT STEPS
+- Change command pool / buffer management to remove the reset buffer flag
+  - instead reset whole command pool and reuse buffers as normal
+  - Don't submit after each time recording a command buffer, records all the command buffers then submit them together
+  - Change submit info to allow the submission of multiple command buffers
+  - under submission header, create a class which managed submission of command buffers
+    - This will "write" to allocated buffer instead of it writing to itself.
+      - the class will just record a command buffer for writing the data to the allocated buffer, and keep any pointers it needs
+      - then submit the command buffer just before a draw
+    - The status of these command buffers will need to be checked before a draw call is issued
+- Record submitting arbtitrary data to an abitrary buffer, remember, buffer device address is in use
+- Clean up any compiler errors
+- Create the C API for submitting in Rust
+- Test results from Rust
 
-- Move scene data stuff into its own folder and rename appropriately, and store in current scene handler
-- Rebuild mesh loading system to be independent of engine.
-  - This include upload mesh functionality, just borrow needed handles
+- Fix use of `cstdint` where uint32_t is only in global namespace via implementation
+  - use `using std::uint32_t`
+- Make engine run function one time instead of a loop
+  - loop will be handled in Rust
+
+- Make mesh system in renderer only for drawing and buffers etc
   
 - REFACTOR - build function to take needed handles, eg vk::Device etc.
 - REFACTOR - CHECK WINDOWING/SCREEN.H
   - potential for renderer class tooo
 - Implement overloaded check_error for std::optional and std::expected
-- Implement mesh loading from glTF (USD to come later)
 - Implement descriptor pattern where useful
-- Clean up descripter writer
 - Remove copy constructors where appropriate
 - Implement move constructors where needed (eg Engine2D, if copy elision isn't present)
-- More cleanup, create more builders and structures
 - Replace shader code loader with my own vesion
 - Review defaults for builders.
 - Create deletion queue and free vma memory as well

@@ -2,6 +2,8 @@
 #include "SDL3/SDL_events.h"
 #include "VkBootstrap.h"
 #include "buffers.h"
+#include "engine_api.h"
+#include "engine_builder.h"
 #include "glm/fwd.hpp"
 #include "imgui.h"
 #include "imgui_impl_sdl3.h"
@@ -17,6 +19,7 @@
 #include "vertex.h"
 #include "vk_mem_alloc.h"
 #include <cmath>
+#include <cstring>
 #include <print>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
@@ -253,49 +256,29 @@ Engine2D::~Engine2D() {
     SDL_Quit();
 }
 
-// Move this to the Mesh thingy
-void Engine2D::upload_mesh(std::span<uint32_t> &indices,
-                           std::span<Vertex> &vertices) {
-    auto index_buffer_size = indices.size() * sizeof(Index);
-    auto vertex_buffer_size = vertices.size() * sizeof(Vertex);
-    auto staging_buffer =
-        AllocatedBufferBuilder{}
-            .set_allocation_size(vertex_buffer_size + index_buffer_size)
-            .set_allocator(allocator)
-            .set_memory_usage(VMA_MEMORY_USAGE_CPU_ONLY)
-            .set_usage(vk::BufferUsageFlagBits::eTransferSrc)
-            .build();
-    void *data = staging_buffer.allocation_info.pMappedData;
-    std::memcpy(data, vertices.data(), vertex_buffer_size);
+extern "C" {
+Renderer *engine_init() {
+    auto engine = effect::Engine2DBuilder{}
+                      .set_validation_layers(true)
+                      .set_present_mode(vk::PresentModeKHR::eMailbox)
+                      .set_window_dimensions({1280, 720})
+                      .set_render_dimensions({1280, 720})
+                      .build();
+    return (Renderer *)engine;
+}
 
-    std::memcpy((char *)data + vertex_buffer_size, indices.data(),
-                index_buffer_size);
+void engine_run(Renderer *renderer) {
+    auto engine = (Engine2D *)renderer;
+    engine->run();
+}
 
-    if (vertex_buffer_size != mesh_buffers.vertex_buffer_size) {
-        std::println("Vertex Buffer size mismatch");
-        std::abort();
-    }
-    if (index_buffer_size != mesh_buffers.index_buffer_size) {
-        std::println("Index Buffer size mismatch");
-        std::abort();
-    }
+RendererStatus engine_draw(Renderer *renderer) {
+    auto engine = (Engine2D *)renderer;
+    engine->draw();
+}
 
-    immediate_submit_cmd(
-        [&](vk::CommandBuffer cmd) {
-            auto vertex_copy =
-                vk::BufferCopy{0}.setDstOffset(0).setSrcOffset(0).setSize(
-                    vertex_buffer_size);
-            cmd.copyBuffer(staging_buffer.buffer,
-                           mesh_buffers.vertex_buffer.buffer, 1, &vertex_copy);
-            auto index_copy = vk::BufferCopy{0}
-                                  .setDstOffset(0)
-                                  .setSrcOffset(vertex_buffer_size)
-                                  .setSize(index_buffer_size);
-            cmd.copyBuffer(staging_buffer.buffer,
-                           mesh_buffers.index_buffer.buffer, 1, &index_copy);
-        },
-        handles, immediate_submit);
-
-    staging_buffer.destroy(); // perhaps implement deconstructor then move
-    // semantics later on...
+int engine_destroy(Renderer *renderer) {
+    auto engine = (Engine2D *)renderer;
+    delete engine;
+}
 }

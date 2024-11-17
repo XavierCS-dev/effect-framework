@@ -39,7 +39,6 @@ class Engine2D {
     void run();
     void draw();
 
-    void upload_mesh(std::span<uint32_t> &indices, std::span<Vertex> &vertices);
     ~Engine2D();
 
   private:

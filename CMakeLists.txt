@@ -10,7 +10,14 @@ file(GLOB SRC
   src/*/*.cpp
 )
 
+file(GLOB SRC_LIB
+  main.c
+  src/*.cpp
+  src/*/*.cpp
+)
+
 add_executable(EffectRenderer ${SRC})
+add_library(EffectRendererLib STATIC ${SRC_LIB})
 find_package(Vulkan REQUIRED)
 
 set(CMAKE_CXX_FLAGS_RELEASE "-O3")
@@ -60,3 +67,27 @@ target_include_directories(EffectRenderer PUBLIC
                            "${PROJECT_SOURCE_DIR}/deps/stb"
                            "${PROJECT_SOURCE_DIR}/deps/VulkanMemoryAllocator-${VMA_VER}/include"
 )
+
+set_target_properties(EffectRendererLib PROPERTIES CXX_STANDARD 23)
+set_target_properties(EffectRendererLib PROPERTIES EXPORT_COMPILE_COMMANDS ON)
+
+target_link_libraries(EffectRendererLib PRIVATE ${LIBS})
+
+target_include_directories(EffectRendererLib PUBLIC 
+                           "${PROJECT_SOURCE_DIR}/include"
+                           "${PROJECT_SOURCE_DIR}/src/windowing" 
+                           "${PROJECT_SOURCE_DIR}/src/core" 
+                           "${PROJECT_SOURCE_DIR}/src/scene" 
+                           "${PROJECT_SOURCE_DIR}/src/mesh" 
+                           "${PROJECT_SOURCE_DIR}/src/util" 
+                           "${PROJECT_SOURCE_DIR}/src/gpu" 
+                           "${PROJECT_SOURCE_DIR}/src/handles" 
+                           "${PROJECT_SOURCE_DIR}/src/gui" 
+                           "${PROJECT_SOURCE_DIR}/src/thirdparty" 
+                           "${PROJECT_SOURCE_DIR}/src/engine" 
+                           "${PROJECT_SOURCE_DIR}/src"
+                           "${PROJECT_SOURCE_DIR}/src/*"
+                           "${PROJECT_SOURCE_DIR}/deps/stb"
+                           "${PROJECT_SOURCE_DIR}/deps/VulkanMemoryAllocator-${VMA_VER}/include"
+)
+
