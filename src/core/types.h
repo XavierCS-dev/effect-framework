@@ -5,7 +5,8 @@
 namespace effect {
 
 typedef uint32_t Index;
+typedef uint32_t ThreadID;
 
-}
+} // namespace effect
 
 #endif

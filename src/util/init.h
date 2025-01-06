@@ -26,9 +26,10 @@ semaphore_submit_info(vk::PipelineStageFlags2 stage_mask,
 vk::CommandBufferSubmitInfo
 command_buffer_submit_info(vk::CommandBuffer command_buffer);
 
-vk::SubmitInfo2 submit_info(vk::CommandBufferSubmitInfo *cmd,
-                            vk::SemaphoreSubmitInfo *signal_semaphore_info,
-                            vk::SemaphoreSubmitInfo *wait_semaphore_info);
+vk::SubmitInfo2
+submit_info(std::span<vk::CommandBufferSubmitInfo> cmd,
+            std::span<vk::SemaphoreSubmitInfo> signal_semaphore_info,
+            std::span<vk::SemaphoreSubmitInfo> wait_semaphore_info);
 
 vk::ImageCreateInfo image_create_info(vk::Format format, vk::Extent3D extent,
                                       vk::ImageUsageFlags flags);

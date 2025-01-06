@@ -1,9 +1,10 @@
-#include "engine_builder.h"
 #include "SDL3/SDL_init.h"
 #include "SDL3/SDL_video.h"
 #include "descriptors.h"
 #include "engine.h"
+#include "engine_builder.h"
 #include "immediate_submit.h"
+#include "init.h"
 #include "mesh.h"
 #include "pipeline.h"
 #include "push_constants.h"
@@ -128,8 +129,7 @@ void Engine2DBuilder::init_descriptor_allocator() {
 
 void Engine2DBuilder::init_immediate_submit() {
     auto command_pool_info = init::command_pool_create_info(
-        handles.graphics_queue.queue_family,
-        vk::CommandPoolCreateFlagBits::eResetCommandBuffer);
+        handles.graphics_queue.queue_family, vk::CommandPoolCreateFlagBits{});
     util::check_error(
         handles.device.createCommandPool(&command_pool_info, nullptr,
                                          &immediate_submit.command_pool),

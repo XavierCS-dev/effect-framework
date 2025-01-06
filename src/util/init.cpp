@@ -50,18 +50,17 @@ command_buffer_submit_info(vk::CommandBuffer command_buffer) {
 }
 
 // Change this to allow submission of multiple command buffers
-vk::SubmitInfo2 submit_info(vk::CommandBufferSubmitInfo *cmd,
-                            vk::SemaphoreSubmitInfo *signal_semaphore_info,
-                            vk::SemaphoreSubmitInfo *wait_semaphore_info) {
-    auto wait_semaphore_info_count = wait_semaphore_info == nullptr ? 0 : 1;
-    auto signal_semaphore_info_count = signal_semaphore_info == nullptr ? 0 : 1;
+vk::SubmitInfo2
+submit_info(std::span<vk::CommandBufferSubmitInfo> cmd,
+            std::span<vk::SemaphoreSubmitInfo> signal_semaphore_info,
+            std::span<vk::SemaphoreSubmitInfo> wait_semaphore_info) {
     return vk::SubmitInfo2{}
-        .setWaitSemaphoreInfoCount(wait_semaphore_info_count)
-        .setPWaitSemaphoreInfos(wait_semaphore_info)
-        .setSignalSemaphoreInfoCount(signal_semaphore_info_count)
-        .setPSignalSemaphoreInfos(signal_semaphore_info)
-        .setCommandBufferInfoCount(1)
-        .setPCommandBufferInfos(cmd);
+        .setWaitSemaphoreInfoCount(wait_semaphore_info.size())
+        .setPWaitSemaphoreInfos(wait_semaphore_info.data())
+        .setSignalSemaphoreInfoCount(signal_semaphore_info.size())
+        .setPSignalSemaphoreInfos(signal_semaphore_info.data())
+        .setCommandBufferInfoCount(cmd.size())
+        .setPCommandBufferInfos(cmd.data());
 }
 
 vk::ImageCreateInfo image_create_info(vk::Format format, vk::Extent3D extent,
