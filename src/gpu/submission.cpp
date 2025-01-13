@@ -63,12 +63,26 @@ void CommandPool::reset_buffers(VulkanHandles &handles) {
 }
 
 // modify to use any available buffer, or allocate a new one if there aren't any
-// available
+// available. Once written to, move to busy, only move back when call buffers
+// are executed. timeline semaphore can be used to see how many buffers have
+// been executed.
 EffectError CommandPool::write_buffer(
-    uint32_t index, std::function<EffectError(vk::CommandBuffer)> recording,
+    std::function<EffectError(vk::CommandBuffer)> recording,
     VulkanHandles &handles) {
 
-    auto command_buffer = command_buffers.at(index);
+    // get free command buffer
+    vk::CommandBuffer command_buffer;
+    if (!this->available_buffers.empty()) {
+        command_buffer = this->available_buffers.front();
+        // command buffer is just a vulkan handle, ie pointer, so copying the
+        // address is fine, it is allocated elsewhere by vulkan
+        this->available_buffers.pop();
+    } else {
+        this->busy_buffers.push_back(
+            allocate_command_buffers(handles.device, this->command_pool, 1,
+                                     vk::CommandBufferLevel::ePrimary)[0]);
+    }
+
     auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
         vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
 
@@ -76,7 +90,14 @@ EffectError CommandPool::write_buffer(
     auto res = recording(command_buffer);
     command_buffer.end();
 
+    this->busy_buffers.push_back(command_buffer);
     return res;
+}
+
+bool CommandPool::busy() { return !this->busy_buffers.empty(); }
+
+uint32_t CommandPool::buffer_count() {
+    return this->busy_buffers.size() + this->available_buffers.size();
 }
 
 std::vector<vk::CommandBuffer> allocate_command_buffers(

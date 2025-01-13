@@ -31,8 +31,6 @@ call and fence before reset.
 
 namespace effect {
 
-typedef uint32_t CommandBufferID;
-
 void immediate_submit_cmd(
     std::function<void(vk::CommandBuffer command_buffer)> &&function,
     VulkanHandles &handles, ImmediateSubmit &immediate_submit);
@@ -53,7 +51,8 @@ class CommandPool {
                  VulkanHandles &handles);
     // Command buffers all submitted with one fence and one submit info and
     // sempahore
-    // reset all buffers
+    // submit all buffers at once, maybe create a function that submits them in
+    // order too..? reset all buffers
     EffectError submit();
 
     CommandPool(vk::Semaphore timeline_semaphore, vk::CommandPool command_pool,
