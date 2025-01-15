@@ -3,6 +3,7 @@
 #include "init.h"
 #include "util.h"
 #include "vulkan_handles.h"
+#include <cstdint>
 #include <unordered_map>
 #include <vector>
 #include <vulkan/vulkan_enums.hpp>
@@ -11,19 +12,19 @@
 
 using namespace effect;
 
-CommandPoolBuilder &
+CommandPoolBuilder&
 CommandPoolBuilder::set_queue_family_index(uint32_t queue_family_index) {
     this->queue_family_index = queue_family_index;
     return *this;
 }
 
-CommandPoolBuilder &
+CommandPoolBuilder&
 CommandPoolBuilder::set_flags(vk::CommandPoolCreateFlagBits flags) {
     this->flags = flags;
     return *this;
 }
 
-CommandPoolBuilder &CommandPoolBuilder::set_pnext(void *pnext) {
+CommandPoolBuilder& CommandPoolBuilder::set_pnext(void* pnext) {
     this->pnext = pnext;
     return *this;
 }
@@ -58,8 +59,15 @@ CommandPool CommandPoolBuilder::build(vk::Device device) {
     return {semaphore, command_pool, busy_buffers, available_buffers};
 }
 
-void CommandPool::reset_buffers(VulkanHandles &handles) {
+void CommandPool::reset_buffers(VulkanHandles& handles) {
+    // wait on timeline semaphore to match submit count before proceeding.
+
     handles.device.resetCommandPool(command_pool);
+    for (auto pool : this->busy_buffers) {
+        this->available_buffers.push(pool);
+    }
+    this->busy_buffers.clear();
+    this->submit_count = 0;
 }
 
 // modify to use any available buffer, or allocate a new one if there aren't any
@@ -68,8 +76,7 @@ void CommandPool::reset_buffers(VulkanHandles &handles) {
 // been executed.
 EffectError CommandPool::write_buffer(
     std::function<EffectError(vk::CommandBuffer)> recording,
-    VulkanHandles &handles) {
-
+    VulkanHandles& handles) {
     // get free command buffer
     vk::CommandBuffer command_buffer;
     if (!this->available_buffers.empty()) {
@@ -78,9 +85,9 @@ EffectError CommandPool::write_buffer(
         // address is fine, it is allocated elsewhere by vulkan
         this->available_buffers.pop();
     } else {
-        this->busy_buffers.push_back(
+        command_buffer =
             allocate_command_buffers(handles.device, this->command_pool, 1,
-                                     vk::CommandBufferLevel::ePrimary)[0]);
+                                     vk::CommandBufferLevel::ePrimary)[0];
     }
 
     auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
@@ -100,9 +107,19 @@ uint32_t CommandPool::buffer_count() {
     return this->busy_buffers.size() + this->available_buffers.size();
 }
 
+EffectError CommandPool::submit(VulkanHandles& handles, uint32_t count) {
+    auto semaphore_val = this->submit_count + count;
+
+    // idk figure this shit out lol
+    // wait on timeline semaphore to match submit count
+    // DO THIS IN RESET BUFFERS AS WELLL IN CASE YOU FORGOR
+    handles.graphics_queue.queue.submit2();
+    this->submit_count = semaphore_val;
+}
+
 std::vector<vk::CommandBuffer> allocate_command_buffers(
     vk::Device device, vk::CommandPool cmd_pool, uint32_t buffer_count,
-    vk::CommandBufferLevel buffer_level, void *pnext = nullptr) {
+    vk::CommandBufferLevel buffer_level, void* pnext = nullptr) {
     auto allocate_info = vk::CommandBufferAllocateInfo{}
                              .setLevel(buffer_level)
                              .setCommandBufferCount(buffer_count)
@@ -112,8 +129,8 @@ std::vector<vk::CommandBuffer> allocate_command_buffers(
 }
 
 void immediate_submit_cmd(
-    std::function<void(vk::CommandBuffer command_buffer)> &&function,
-    VulkanHandles &handles, ImmediateSubmit &immediate_submit) {
+    std::function<void(vk::CommandBuffer command_buffer)>&& function,
+    VulkanHandles& handles, ImmediateSubmit& immediate_submit) {
     util::check_error(handles.device.resetFences(1, &immediate_submit.fence),
                       "immediate_submit_cmd");
     immediate_submit.command_buffer.reset();

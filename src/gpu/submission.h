@@ -32,28 +32,28 @@ call and fence before reset.
 namespace effect {
 
 void immediate_submit_cmd(
-    std::function<void(vk::CommandBuffer command_buffer)> &&function,
-    VulkanHandles &handles, ImmediateSubmit &immediate_submit);
+    std::function<void(vk::CommandBuffer command_buffer)>&& function,
+    VulkanHandles& handles, ImmediateSubmit& immediate_submit);
 
 // for use by command pool builder and command pool
 std::vector<vk::CommandBuffer> allocate_command_buffers(
     vk::Device device, vk::CommandPool cmd_pool, uint32_t buffer_count,
-    vk::CommandBufferLevel buffer_level, void *pnext = nullptr);
+    vk::CommandBufferLevel buffer_level, void* pnext = nullptr);
 
 class CommandPool {
   public:
     // Reset all command buffers in the command pool and mark them as available
-    void reset_buffers(VulkanHandles &handles);
+    void reset_buffers(VulkanHandles& handles);
     // Only records the command buffer rather than submitting it, write to any
     // available command buffer
     EffectError
     write_buffer(std::function<EffectError(vk::CommandBuffer)> recording,
-                 VulkanHandles &handles);
+                 VulkanHandles& handles);
     // Command buffers all submitted with one fence and one submit info and
     // sempahore
     // submit all buffers at once, maybe create a function that submits them in
     // order too..? reset all buffers
-    EffectError submit();
+    EffectError submit(VulkanHandles& handles, uint32_t count);
 
     CommandPool(vk::Semaphore timeline_semaphore, vk::CommandPool command_pool,
                 std::vector<vk::CommandBuffer> busy_buffers,
@@ -75,18 +75,19 @@ class CommandPool {
     // vector for now..maybe hashmap later
     std::vector<vk::CommandBuffer> busy_buffers;
     std::queue<vk::CommandBuffer> available_buffers;
+    uint32_t submit_count{0};
 };
 
 // command buffers pre allocated here upon command pool creation
 class CommandPoolBuilder {
   public:
-    CommandPoolBuilder &set_queue_family_index(uint32_t queue_family_index);
-    CommandPoolBuilder &set_flags(vk::CommandPoolCreateFlagBits flags);
-    CommandPoolBuilder &set_pnext(void *pnext);
+    CommandPoolBuilder& set_queue_family_index(uint32_t queue_family_index);
+    CommandPoolBuilder& set_flags(vk::CommandPoolCreateFlagBits flags);
+    CommandPoolBuilder& set_pnext(void* pnext);
 
     uint32_t queue_family_index{};
     vk::CommandPoolCreateFlagBits flags{};
-    void *pnext{nullptr};
+    void* pnext{nullptr};
 
   private:
     std::vector<vk::CommandBuffer> allocate_buffers(vk::CommandPool pool,
