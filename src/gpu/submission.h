@@ -53,13 +53,12 @@ class CommandPool {
     // sempahore
     // submit all buffers at once, maybe create a function that submits them in
     // order too..? reset all buffers
-    EffectError submit(VulkanHandles& handles, uint32_t count);
+    EffectError submit(VulkanHandles& handles);
 
     CommandPool(vk::Semaphore timeline_semaphore, vk::CommandPool command_pool,
-                std::vector<vk::CommandBuffer> busy_buffers,
                 std::queue<vk::CommandBuffer> available_buffers)
         : timeline_semaphore{timeline_semaphore}, command_pool{command_pool},
-          busy_buffers{busy_buffers}, available_buffers{available_buffers} {}
+          available_buffers{available_buffers} {}
 
     uint32_t buffer_count();
 
@@ -73,9 +72,10 @@ class CommandPool {
     vk::Semaphore timeline_semaphore;
     vk::CommandPool command_pool;
     // vector for now..maybe hashmap later
-    std::vector<vk::CommandBuffer> busy_buffers;
+    std::vector<vk::CommandBuffer> busy_buffers{}; // submitted
+    std::vector<vk::CommandBuffer>
+        staged_buffers{}; // written to but not submitted
     std::queue<vk::CommandBuffer> available_buffers;
-    uint32_t submit_count{0};
 };
 
 // command buffers pre allocated here upon command pool creation

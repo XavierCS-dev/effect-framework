@@ -4,6 +4,7 @@
 #include "util.h"
 #include "vulkan_handles.h"
 #include <cstdint>
+#include <print>
 #include <unordered_map>
 #include <vector>
 #include <vulkan/vulkan_enums.hpp>
@@ -54,20 +55,24 @@ CommandPool CommandPoolBuilder::build(vk::Device device) {
     for (auto buffer : buffers) {
         available_buffers.push(buffer);
     }
-    std::vector<vk::CommandBuffer> busy_buffers{};
 
-    return {semaphore, command_pool, busy_buffers, available_buffers};
+    return {semaphore, command_pool, available_buffers};
 }
 
 void CommandPool::reset_buffers(VulkanHandles& handles) {
-    // wait on timeline semaphore to match submit count before proceeding.
+    // wait on timeline semaphore to match the size of busy buffers before
+    // proceeding
 
     handles.device.resetCommandPool(command_pool);
     for (auto pool : this->busy_buffers) {
         this->available_buffers.push(pool);
     }
+    for (auto pool : this->staged_buffers) {
+        this->available_buffers.push(pool);
+        std::println("WARNING: BUFFERS STAGED BUT NOT SUBMITTED");
+    }
     this->busy_buffers.clear();
-    this->submit_count = 0;
+    this->staged_buffers.clear();
 }
 
 // modify to use any available buffer, or allocate a new one if there aren't any
@@ -107,14 +112,17 @@ uint32_t CommandPool::buffer_count() {
     return this->busy_buffers.size() + this->available_buffers.size();
 }
 
-EffectError CommandPool::submit(VulkanHandles& handles, uint32_t count) {
-    auto semaphore_val = this->submit_count + count;
+// SUBMIT ALL STAGING BUFFERS, then move them to busy
+EffectError CommandPool::submit(VulkanHandles& handles) {
 
     // idk figure this shit out lol
-    // wait on timeline semaphore to match submit count
+    // wait on timeline semaphore to match the size of busy buffers
     // DO THIS IN RESET BUFFERS AS WELLL IN CASE YOU FORGOR
     handles.graphics_queue.queue.submit2();
-    this->submit_count = semaphore_val;
+    for (auto pool : this->staged_buffers) {
+        this->busy_buffers.push_back(pool);
+    }
+    this->staged_buffers.clear();
 }
 
 std::vector<vk::CommandBuffer> allocate_command_buffers(
