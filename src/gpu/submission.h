@@ -70,6 +70,7 @@ class CommandPool {
 
   private:
     vk::Semaphore timeline_semaphore;
+    uint64_t semaphore_base_val{0};
     vk::CommandPool command_pool;
     // vector for now..maybe hashmap later
     std::vector<vk::CommandBuffer> busy_buffers{}; // submitted

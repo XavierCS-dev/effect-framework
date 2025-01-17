@@ -60,9 +60,14 @@ CommandPool CommandPoolBuilder::build(vk::Device device) {
 }
 
 void CommandPool::reset_buffers(VulkanHandles& handles) {
-    // wait on timeline semaphore to match the size of busy buffers before
-    // proceeding
+    // wait on timeline semaphore HOST SIDE to match the size of busy buffers
+    // before proceeding. Only call this just before the next submit!
 
+    auto wait_info = vk::SemaphoreWaitInfo{}
+                         .setSemaphores(this->timeline_semaphore)
+                         .setValues(this->semaphore_base_val);
+    util::check_error(handles.device.waitSemaphores(&wait_info, UINT64_MAX),
+                      "CommandPool::reset_buffers");
     handles.device.resetCommandPool(command_pool);
     for (auto pool : this->busy_buffers) {
         this->available_buffers.push(pool);
@@ -114,15 +119,37 @@ uint32_t CommandPool::buffer_count() {
 
 // SUBMIT ALL STAGING BUFFERS, then move them to busy
 EffectError CommandPool::submit(VulkanHandles& handles) {
-
-    // idk figure this shit out lol
-    // wait on timeline semaphore to match the size of busy buffers
-    // DO THIS IN RESET BUFFERS AS WELLL IN CASE YOU FORGOR
-    handles.graphics_queue.queue.submit2();
-    for (auto pool : this->staged_buffers) {
-        this->busy_buffers.push_back(pool);
+    // maybe configure the stage mask, or let user do it
+    auto wait_semaphore =
+        vk::SemaphoreSubmitInfo{}
+            .setSemaphore(this->timeline_semaphore)
+            .setStageMask(vk::PipelineStageFlagBits2::eAllGraphics)
+            .setDeviceIndex(0)
+            .setValue(this->semaphore_base_val);
+    auto semaphore_val = this->semaphore_base_val + this->staged_buffers.size();
+    auto signal_semaphore =
+        vk::SemaphoreSubmitInfo{}
+            .setSemaphore(this->timeline_semaphore)
+            .setStageMask(vk::PipelineStageFlagBits2::eAllGraphics)
+            .setDeviceIndex(0)
+            .setValue(semaphore_val);
+    std::vector<vk::CommandBufferSubmitInfo> cmd_infos{};
+    for (auto buffer : this->staged_buffers) {
+        cmd_infos.push_back(vk::CommandBufferSubmitInfo{}
+                                .setCommandBuffer(buffer)
+                                .setDeviceMask(0));
+    }
+    auto submit_info = vk::SubmitInfo2{}
+                           .setWaitSemaphoreInfos(wait_semaphore)
+                           .setSignalSemaphoreInfos(signal_semaphore)
+                           .setCommandBufferInfos(cmd_infos);
+    handles.graphics_queue.queue.submit2(submit_info);
+    this->semaphore_base_val = semaphore_val;
+    for (auto buffer : this->staged_buffers) {
+        this->busy_buffers.push_back(buffer);
     }
     this->staged_buffers.clear();
+    return EffectError::Success;
 }
 
 std::vector<vk::CommandBuffer> allocate_command_buffers(
