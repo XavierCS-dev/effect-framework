@@ -12,23 +12,6 @@
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 
-// TODO: Go through all the code below and change and remove accordigng to plan
-
-/*
-PLAN:
-
-1. Request command buffer from pool
-1.5. If no command buffers available, allocate one.
-2. Return command buffer
-3. Record command buffer.
-4. Repeat 1-3 until all commands necessary, gui, textures, vertices etc are
-submitted.
-5. submit all command buffers together, with semaphore to prevent early draw
-call and fence before reset.
-6. Rest command pool.
-7. Repeat from step 1.
-*/
-
 namespace effect {
 
 void immediate_submit_cmd(
@@ -49,22 +32,23 @@ class CommandPool {
     EffectError
     write_buffer(std::function<EffectError(vk::CommandBuffer)> recording,
                  VulkanHandles& handles);
-    // Command buffers all submitted with one fence and one submit info and
-    // sempahore
-    // submit all buffers at once, maybe create a function that submits them in
-    // order too..? reset all buffers
-    EffectError submit(VulkanHandles& handles);
+
+    // Submit commands to GPU
+    EffectError submit(VulkanHandles& handles,
+                       vk::PipelineStageFlagBits2 stage_flags);
+
+    CommandPool() {};
 
     CommandPool(vk::Semaphore timeline_semaphore, vk::CommandPool command_pool,
                 std::queue<vk::CommandBuffer> available_buffers)
         : timeline_semaphore{timeline_semaphore}, command_pool{command_pool},
           available_buffers{available_buffers} {}
 
-    uint32_t buffer_count();
+    // Wait until the pool has finished submission, ie stall host thread until
+    // semaphore_base_val == semaphore val
+    void wait_on_pool();
 
-    // returns true if any command buffers are still being written to or are
-    // executing
-    bool busy();
+    uint32_t buffer_count();
 
     void destroy(vk::Device device);
 
@@ -85,6 +69,7 @@ class CommandPoolBuilder {
     CommandPoolBuilder& set_queue_family_index(uint32_t queue_family_index);
     CommandPoolBuilder& set_flags(vk::CommandPoolCreateFlagBits flags);
     CommandPoolBuilder& set_pnext(void* pnext);
+    CommandPool build(vk::Device device);
 
     uint32_t queue_family_index{};
     vk::CommandPoolCreateFlagBits flags{};
@@ -93,7 +78,6 @@ class CommandPoolBuilder {
   private:
     std::vector<vk::CommandBuffer> allocate_buffers(vk::CommandPool pool,
                                                     vk::Device device);
-    CommandPool build(vk::Device device);
 };
 
 } // namespace effect

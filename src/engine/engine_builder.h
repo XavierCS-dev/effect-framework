@@ -7,6 +7,7 @@
 #include "physical_size.h"
 #include "scene_data.h"
 #include "screen.h"
+#include "submission.h"
 #include <string>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
@@ -16,19 +17,19 @@ namespace effect {
 
 class Engine2DBuilder {
   public:
-    Engine2DBuilder &set_app_name(std::string app_name);
-    Engine2DBuilder &
+    Engine2DBuilder& set_app_name(std::string app_name);
+    Engine2DBuilder&
     set_vulkan_11_features(vk::PhysicalDeviceVulkan11Features features);
-    Engine2DBuilder &
+    Engine2DBuilder&
     set_vulkan_12_features(vk::PhysicalDeviceVulkan12Features features);
-    Engine2DBuilder &
+    Engine2DBuilder&
     set_vulkan_13_features(vk::PhysicalDeviceVulkan13Features features);
-    Engine2DBuilder &set_validation_layers(bool enabled);
-    Engine2DBuilder &set_window_dimensions(PhysicalSize dimensions);
-    Engine2DBuilder &set_present_mode(vk::PresentModeKHR present_mode);
-    Engine2DBuilder &set_render_dimensions(vk::Extent2D dimensions);
-    Engine2DBuilder &set_resolution(vk::Extent2D resolution);
-    Engine2D *build();
+    Engine2DBuilder& set_validation_layers(bool enabled);
+    Engine2DBuilder& set_window_dimensions(PhysicalSize dimensions);
+    Engine2DBuilder& set_present_mode(vk::PresentModeKHR present_mode);
+    Engine2DBuilder& set_render_dimensions(vk::Extent2D dimensions);
+    Engine2DBuilder& set_resolution(vk::Extent2D resolution);
+    Engine2D* build();
 
     // Always at least Vulkan 1.3, so it is not an option here
     std::string app_name{"Effect Engine"};
@@ -47,22 +48,19 @@ class Engine2DBuilder {
     void init_allocator();
     void init_descriptor_allocator();
     void init_screen();
-    void init_immediate_submit();
     void init_imgui_handler();
     void init_mesh_pipeline();
-    void init_scene_data();
+    void init_command_pool();
 
-    SDL_Window *temp_window{nullptr};
+    SDL_Window* temp_window{nullptr};
     VulkanHandles handles{};
     VmaAllocator allocator{};
     DescriptorAllocator descriptor_allocator{};
     effect::Screen screen{};
-    ImmediateSubmit immediate_submit{};
     ImGuiHandler imgui_handler{};
     Pipeline mesh_pipeline{};
-    GPUMeshBuffers mesh_buffers{};
-    GPUSceneData scene_data{};
     vk::DescriptorSetLayout scene_data_layout{};
+    effect::CommandPool command_pool{};
 };
 
 } // namespace effect

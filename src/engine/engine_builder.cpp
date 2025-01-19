@@ -1,8 +1,8 @@
+#include "engine_builder.h"
 #include "SDL3/SDL_init.h"
 #include "SDL3/SDL_video.h"
 #include "descriptors.h"
 #include "engine.h"
-#include "engine_builder.h"
 #include "immediate_submit.h"
 #include "init.h"
 #include "mesh.h"
@@ -11,6 +11,7 @@
 #include "queue_data.h"
 #include "scene_data.h"
 #include "screen_builder.h"
+#include "submission.h"
 #include "types.h"
 #include "util.h"
 #include "vk_init.h"
@@ -26,48 +27,48 @@
 
 namespace effect {
 
-Engine2DBuilder &Engine2DBuilder::set_app_name(std::string app_name) {
+Engine2DBuilder& Engine2DBuilder::set_app_name(std::string app_name) {
     this->app_name = app_name;
     return *this;
 }
-Engine2DBuilder &Engine2DBuilder::set_vulkan_11_features(
+Engine2DBuilder& Engine2DBuilder::set_vulkan_11_features(
     vk::PhysicalDeviceVulkan11Features features) {
     this->vulkan_11_features = features;
     return *this;
 }
-Engine2DBuilder &Engine2DBuilder::set_vulkan_12_features(
+Engine2DBuilder& Engine2DBuilder::set_vulkan_12_features(
     vk::PhysicalDeviceVulkan12Features features) {
     this->vulkan_12_features = features;
     return *this;
 }
-Engine2DBuilder &Engine2DBuilder::set_vulkan_13_features(
+Engine2DBuilder& Engine2DBuilder::set_vulkan_13_features(
     vk::PhysicalDeviceVulkan13Features features) {
     this->vulkan_13_features = features;
     return *this;
 }
-Engine2DBuilder &Engine2DBuilder::set_validation_layers(bool enabled) {
+Engine2DBuilder& Engine2DBuilder::set_validation_layers(bool enabled) {
     this->validation_layers = enabled;
     return *this;
 }
-Engine2DBuilder &
+Engine2DBuilder&
 Engine2DBuilder::set_window_dimensions(PhysicalSize dimensions) {
     this->window_dimensions = dimensions;
     return *this;
 }
-Engine2DBuilder &
+Engine2DBuilder&
 Engine2DBuilder::set_present_mode(vk::PresentModeKHR present_mode) {
     this->present_mode = present_mode;
     return *this;
 }
 
-Engine2DBuilder &
+Engine2DBuilder&
 Engine2DBuilder::set_render_dimensions(vk::Extent2D render_dimensions) {
     this->render_dimensions = render_dimensions;
     return *this;
 }
 
 // sets window size and render dimensions
-Engine2DBuilder &Engine2DBuilder::set_resolution(vk::Extent2D resolution) {
+Engine2DBuilder& Engine2DBuilder::set_resolution(vk::Extent2D resolution) {
     this->render_dimensions = resolution;
     this->window_dimensions = {resolution.width, resolution.height};
     return *this;
@@ -127,25 +128,6 @@ void Engine2DBuilder::init_descriptor_allocator() {
                                .build();
 }
 
-void Engine2DBuilder::init_immediate_submit() {
-    auto command_pool_info = init::command_pool_create_info(
-        handles.graphics_queue.queue_family, vk::CommandPoolCreateFlagBits{});
-    util::check_error(
-        handles.device.createCommandPool(&command_pool_info, nullptr,
-                                         &immediate_submit.command_pool),
-        "Engine2DBuilder::init_immediate_submit");
-    auto allocate_info =
-        init::command_buffer_allocate_info(immediate_submit.command_pool, 1);
-    util::check_error(handles.device.allocateCommandBuffers(
-                          &allocate_info, &immediate_submit.command_buffer),
-                      "Engine2DBuilder::init_immediate_submit");
-    auto fence_create_info =
-        vk::FenceCreateInfo{}.setFlags(vk::FenceCreateFlagBits::eSignaled);
-    util::check_error(handles.device.createFence(&fence_create_info, nullptr,
-                                                 &immediate_submit.fence),
-                      "Engine2DBuilder::init_immediate_submit");
-}
-
 void Engine2DBuilder::init_imgui_handler() {
     imgui_handler =
         ImGuiHandler::init(handles, screen.get_swapchain(),
@@ -189,23 +171,6 @@ void Engine2DBuilder::init_mesh_pipeline() {
             .build();
     handles.device.destroyShaderModule(triangle_frag);
     handles.device.destroyShaderModule(triangle_vert);
-    mesh_buffers = GPUMeshBuffersBuilder{}
-                       .set_allocator(allocator)
-                       .set_device(handles.device)
-                       .set_vertex_buffer_size(sizeof(Vertex) * 4)
-                       .set_index_buffer_size(sizeof(Index) * 6)
-                       .build();
-}
-
-void Engine2DBuilder::init_scene_data() {
-    scene_data_layout =
-        DescriptorLayoutBuilder{}
-            .add_binding(0, vk::DescriptorType::eUniformBuffer)
-            .set_shader_stages(vk::ShaderStageFlagBits::eVertex |
-                               vk::ShaderStageFlagBits::eFragment)
-            .set_handles(handles.device)
-            .build();
-    scene_data = GPUSceneData{};
 }
 
 void Engine2DBuilder::init_screen() {
@@ -217,19 +182,25 @@ void Engine2DBuilder::init_screen() {
                  .build(handles, allocator, descriptor_allocator);
 }
 
+void Engine2DBuilder::init_command_pool() {
+    this->command_pool =
+        CommandPoolBuilder{}
+            .set_flags({})
+            .set_queue_family_index(this->handles.graphics_queue.queue_family)
+            .build(this->handles.device);
+}
+
 Engine2D Engine2DBuilder::build() {
     init_window();
     init_handles();
     init_allocator();
     init_descriptor_allocator();
     init_screen();
-    init_immediate_submit();
+    init_command_pool();
     init_imgui_handler();
 
     // TODO: BUG IS HERE
     init_mesh_pipeline();
-
-    init_scene_data();
 
     return new Engine2D{
         handles,          allocator,        screen,       descriptor_allocator,

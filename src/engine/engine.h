@@ -22,41 +22,17 @@
 
 namespace effect {
 
-class Engine2D {
-  public:
-    Engine2D(VulkanHandles handles, VmaAllocator allocator,
-             effect::Screen screen, DescriptorAllocator descriptor_allocator,
-             ImmediateSubmit immediate_submit, ImGuiHandler imgui_handler,
-             GPUMeshBuffers mesh_buffers, Pipeline mesh_pipeline,
-             GPUSceneData scene_data,
-             vk::DescriptorSetLayout gpu_scene_data_descriptor_set_layout)
-        : handles{handles}, allocator{allocator}, screen{screen},
-          descriptor_allocator{descriptor_allocator},
-          immediate_submit{immediate_submit}, imgui_handler{imgui_handler},
-          mesh_buffers{mesh_buffers}, mesh_pipeline{mesh_pipeline},
-          scene_data{scene_data}, gpu_scene_data_descriptor_set_layout{
-                                      gpu_scene_data_descriptor_set_layout} {};
-    void run();
-    void draw();
-
-    ~Engine2D();
-
-  private:
-    VulkanHandles handles;
-    VmaAllocator allocator;
-    DescriptorAllocator descriptor_allocator;
-    ImmediateSubmit immediate_submit;
-    ImGuiHandler imgui_handler{};
-    GPUMeshBuffers mesh_buffers;
-    Pipeline mesh_pipeline;
-    GPUSceneData scene_data;
-    effect::Screen screen;
-    vk::DescriptorSetLayout gpu_scene_data_descriptor_set_layout;
-
-    void draw_geometry(vk::CommandBuffer command_buffer);
-
-    void DrawImGui(vk::CommandBuffer command_buffer,
-                   vk::ImageView target_image_view);
+class EffectRenderer {
+    // TODO:
+    // Redesign vulkan handles structure.
+    // Redesign screen structure. Option to create an SDL screen
+    // or accept a handle to an SDL screen, set requirements on this, eg must be
+    // SDL3.
+    // Redesign buffer creation and management Redesign pipeline structure
+    // and its creation. Update the command submission class to work with
+    // multiple threads and somehow function withing a ring buffer Design new
+    // Effect Renderer class and Renderer builder with the goal of being a
+    // renderer.
 };
 
 } // namespace effect

@@ -1,24 +1,18 @@
 # TODO
 
 # NEXT STEPS
-- Change command pool / buffer management to remove the reset buffer flag
-  - instead reset whole command pool and reuse buffers as normal
-  - Don't submit after each time recording a command buffer, records all the command buffers then submit them together
-  - Change submit info to allow the submission of multiple command buffers
-  - under submission header, create a class which managed submission of command buffers
-    - This will "write" to allocated buffer instead of it writing to itself.
-      - the class will just record a command buffer for writing the data to the allocated buffer, and keep any pointers it needs
-      - then submit the command buffer just before a draw
-    - The status of these command buffers will need to be checked before a draw call is issued
+- Update CommandPool to be used in a ring buffer, ie multiple command pool per thread
+  - ie, CommandPool itself may need changing to support this, but probably not
+- Multithread CommandPool
+  - How this would work for drawing:
+    - Draw call has its own command pool and runs on main thread.
+    - Other data submissions have their own command pool and uses a separate thread.
+    - When drawing, wait host side for previous draw to complete. Then submit draw call
+    where wait semaphore is the one for the data submission command pool.
 - Record submitting arbtitrary data to an abitrary buffer, remember, buffer device address is in use
 - Clean up any compiler errors
 - Create the C API for submitting in Rust
 - Test results from Rust
-
-- Fix use of `cstdint` where uint32_t is only in global namespace via implementation
-  - use `using std::uint32_t`
-- Make engine run function one time instead of a loop
-  - loop will be handled in Rust
 
 - Make mesh system in renderer only for drawing and buffers etc
   

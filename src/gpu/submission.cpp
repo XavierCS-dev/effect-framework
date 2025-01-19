@@ -61,7 +61,9 @@ CommandPool CommandPoolBuilder::build(vk::Device device) {
 
 void CommandPool::reset_buffers(VulkanHandles& handles) {
     // wait on timeline semaphore HOST SIDE to match the size of busy buffers
-    // before proceeding. Only call this just before the next submit!
+    // before proceeding.
+    // Call this after submitting data needed for draw but before recording
+    // draw command buffer
 
     auto wait_info = vk::SemaphoreWaitInfo{}
                          .setSemaphores(this->timeline_semaphore)
@@ -111,15 +113,13 @@ EffectError CommandPool::write_buffer(
     return res;
 }
 
-bool CommandPool::busy() { return !this->busy_buffers.empty(); }
-
 uint32_t CommandPool::buffer_count() {
     return this->busy_buffers.size() + this->available_buffers.size();
 }
 
 // SUBMIT ALL STAGING BUFFERS, then move them to busy
-EffectError CommandPool::submit(VulkanHandles& handles) {
-    // maybe configure the stage mask, or let user do it
+EffectError CommandPool::submit(VulkanHandles& handles,
+                                vk::PipelineStageFlagBits2 stage_flags) {
     auto wait_semaphore =
         vk::SemaphoreSubmitInfo{}
             .setSemaphore(this->timeline_semaphore)
