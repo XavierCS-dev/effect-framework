@@ -1,27 +1,17 @@
 # TODO
 
 # NEXT STEPS
+- Check Engine2D class for notes there
 - Update CommandPool to be used in a ring buffer, ie multiple command pool per thread
   - ie, CommandPool itself may need changing to support this, but probably not
-- Multithread CommandPool
-  - How this would work for drawing:
-    - Draw call has its own command pool and runs on main thread.
-    - Other data submissions have their own command pool and uses a separate thread.
-    - When drawing, wait host side for previous draw to complete. Then submit draw call
-    where wait semaphore is the one for the data submission command pool.
+- Multithread CommandPool - figure out good approach
 - Record submitting arbtitrary data to an abitrary buffer, remember, buffer device address is in use
-- Clean up any compiler errors
-- Create the C API for submitting in Rust
-- Test results from Rust
+- Create the C API
 
 - Make mesh system in renderer only for drawing and buffers etc
   
-- REFACTOR - build function to take needed handles, eg vk::Device etc.
-- REFACTOR - CHECK WINDOWING/SCREEN.H
-  - potential for renderer class tooo
 - Implement overloaded check_error for std::optional and std::expected
 - Implement descriptor pattern where useful
-- Remove copy constructors where appropriate
 - Implement move constructors where needed (eg Engine2D, if copy elision isn't present)
 - Replace shader code loader with my own vesion
 - Review defaults for builders.

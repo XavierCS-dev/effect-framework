@@ -24,7 +24,9 @@ namespace effect {
 
 class EffectRenderer {
     // TODO:
+    // figure out all Vulkan components needed..
     // Redesign vulkan handles structure.
+    // Check Image Loader structure, may need redesign.
     // Redesign screen structure. Option to create an SDL screen
     // or accept a handle to an SDL screen, set requirements on this, eg must be
     // SDL3.
