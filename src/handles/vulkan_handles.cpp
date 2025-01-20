@@ -8,42 +8,42 @@
 
 namespace effect {
 
-VulkanHandlesBuilder &VulkanHandlesBuilder::set_app_name(std::string app_name) {
+VulkanHandlesBuilder& VulkanHandlesBuilder::set_app_name(std::string app_name) {
     this->app_name = app_name;
     return *this;
 }
 
-VulkanHandlesBuilder &VulkanHandlesBuilder::set_api_version(uint32_t major,
+VulkanHandlesBuilder& VulkanHandlesBuilder::set_api_version(uint32_t major,
                                                             uint32_t minor,
                                                             uint32_t patch) {
     this->api_version = std::array{major, minor, patch};
     return *this;
 }
 
-VulkanHandlesBuilder &VulkanHandlesBuilder::set_window(SDL_Window *window) {
+VulkanHandlesBuilder& VulkanHandlesBuilder::set_window(SDL_Window* window) {
     this->window = window;
     return *this;
 }
 
-VulkanHandlesBuilder &VulkanHandlesBuilder::set_vulkan_11_features(
+VulkanHandlesBuilder& VulkanHandlesBuilder::set_vulkan_11_features(
     vk::PhysicalDeviceVulkan11Features features) {
     this->vulkan_11_features = features;
     return *this;
 }
 
-VulkanHandlesBuilder &VulkanHandlesBuilder::set_vulkan_12_features(
+VulkanHandlesBuilder& VulkanHandlesBuilder::set_vulkan_12_features(
     vk::PhysicalDeviceVulkan12Features features) {
     this->vulkan_12_features = features;
     return *this;
 }
 
-VulkanHandlesBuilder &VulkanHandlesBuilder::set_vulkan_13_features(
+VulkanHandlesBuilder& VulkanHandlesBuilder::set_vulkan_13_features(
     vk::PhysicalDeviceVulkan13Features features) {
     this->vulkan_13_features = features;
     return *this;
 }
 
-VulkanHandlesBuilder &
+VulkanHandlesBuilder&
 VulkanHandlesBuilder::set_validation_layers(bool validation_layers) {
     this->validation_layers = validation_layers;
     return *this;
@@ -95,6 +95,20 @@ VulkanHandles VulkanHandlesBuilder::build() {
                          .surface = surface,
                          .vkb_device = vkb_device,
                          .graphics_queue = graphics_queue};
+}
+
+void VulkanHandles::destroy() {
+    this->instance.destroySurfaceKHR(this->surface);
+    this->instance.destroyDebugUtilsMessengerEXT(this->debug_messenger);
+    this->device.destroy();
+    this->instance.destroy();
+    this->device = nullptr;
+    this->instance = nullptr;
+    this->physical_device = nullptr;
+    this->vkb_device = {};
+    this->debug_messenger = nullptr;
+    this->graphics_queue = {};
+    this->surface = nullptr;
 }
 
 } // namespace effect
