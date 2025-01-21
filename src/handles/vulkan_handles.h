@@ -2,6 +2,7 @@
 #define EFFECT_VULKAN_HANDLES_H
 
 #include "VkBootstrap.h"
+#include "queue.h"
 #include "queue_data.h"
 #include <SDL3/SDL.h>
 #include <array>
@@ -20,7 +21,7 @@ struct VulkanHandles {
     vk::PhysicalDevice physical_device;
     vk::SurfaceKHR surface;
     vkb::Device vkb_device;
-    QueueData graphics_queue;
+    effect::Queue graphics_queue;
 
     void destroy();
 };
