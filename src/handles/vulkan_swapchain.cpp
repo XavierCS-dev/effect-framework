@@ -3,7 +3,6 @@
 #include "VkBootstrap.h"
 #include "images.h"
 #include "physical_size.h"
-#include "vk_init.h"
 #include "vk_mem_alloc.h"
 #include <cstdlib>
 #include <print>
@@ -14,42 +13,35 @@
 
 namespace effect {
 
-VulkanSwapchainBuilder &VulkanSwapchainBuilder::set_handles(
-    vk::Device device, vk::PhysicalDevice physical_device,
-    vk::SurfaceKHR surface, VmaAllocator allocator) {
-    this->device = device;
-    this->physical_device = physical_device;
+VulkanSwapchainBuilder&
+VulkanSwapchainBuilder::set_surface(vk::SurfaceKHR surface) {
     this->surface = surface;
-    this->allocator = allocator;
     return *this;
 }
 
-VulkanSwapchainBuilder &
+VulkanSwapchainBuilder&
 VulkanSwapchainBuilder::set_present_mode(vk::PresentModeKHR present_mode) {
     this->present_mode = present_mode;
     return *this;
 }
 
-VulkanSwapchainBuilder &
-VulkanSwapchainBuilder::set_window_dimensions(PhysicalSize window_dimensions) {
+VulkanSwapchainBuilder&
+VulkanSwapchainBuilder::set_window_dimensions(vk::Extent2D window_dimensions) {
     this->window_dimensions = window_dimensions;
     return *this;
 }
 
-VulkanSwapchainBuilder &
-VulkanSwapchainBuilder::set_draw_dimensions(PhysicalSize draw_dimensions) {
-    this->draw_dimensions = draw_dimensions;
-    return *this;
-}
-
-VulkanSwapchain VulkanSwapchainBuilder::build() {
-    if (this->physical_device == nullptr || this->device == nullptr ||
-        this->surface == nullptr || this->allocator == nullptr) {
+VulkanSwapchain
+VulkanSwapchainBuilder::build(vk::Device device,
+                              vk::PhysicalDevice physical_device,
+                              VmaAllocator allocator) {
+    if (physical_device == nullptr || device == nullptr ||
+        this->surface == nullptr || allocator == nullptr) {
         std::println("Error (VulkanSwapchainBuilder::build): Vulkan handles "
                      "uninitialised");
         std::abort();
     }
-    vkb::SwapchainBuilder swapchain_builder{this->physical_device, this->device,
+    vkb::SwapchainBuilder swapchain_builder{physical_device, device,
                                             this->surface};
     auto image_format = vk::Format::eB8G8R8A8Unorm;
     auto surface_format =
@@ -96,8 +88,8 @@ VulkanSwapchain VulkanSwapchainBuilder::build() {
 }
 
 // Going to have to redo this..
-void VulkanSwapchain::recreate_swapchain(const VulkanHandles &handles,
-                                         SDL_Window *window,
+void VulkanSwapchain::recreate_swapchain(const VulkanHandles& handles,
+                                         SDL_Window* window,
                                          VmaAllocator allocator) {
     cleanup_swapchain(handles, allocator);
     vkb::SwapchainBuilder swapchain_builder{handles.physical_device,
@@ -140,7 +132,7 @@ void VulkanSwapchain::recreate_swapchain(const VulkanHandles &handles,
     this->swapchain = swapchain;
 }
 
-void VulkanSwapchain::cleanup_swapchain(const VulkanHandles &handles,
+void VulkanSwapchain::cleanup_swapchain(const VulkanHandles& handles,
                                         VmaAllocator allocator) {
     handles.device.destroySwapchainKHR(swapchain);
 

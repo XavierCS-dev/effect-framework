@@ -7,17 +7,17 @@
 
 namespace effect {
 
-struct QueueData {
+struct Queue {
     vk::Queue queue;
     uint32_t queue_family;
 };
 
-namespace init {
-
-QueueData get_queue_data(const vkb::Device &vkb_device,
-                         vkb::QueueType queue_type);
-
-}
+class QueueBuilder {
+  public:
+    QueueBuilder& set_queue_type(vkb::QueueType queue_type);
+    vkb::QueueType queue_type{vkb::QueueType::graphics};
+    Queue build(vkb::Device& vkb_device);
+};
 
 } // namespace effect
 
