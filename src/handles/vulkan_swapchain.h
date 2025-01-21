@@ -2,7 +2,6 @@
 #define EFFECT_VULKAN_SWAPCHAIN_H
 
 #include "images.h"
-#include "physical_size.h"
 #include "vk_mem_alloc.h"
 #include "vulkan_handles.h"
 #include <vulkan/vulkan_enums.hpp>

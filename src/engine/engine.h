@@ -26,6 +26,7 @@ class EffectRenderer {
     // TODO:
     // figure out all Vulkan components needed..
     // Redesign vulkan handles structure.
+    // Descriptor Allocator --> Image ---> Screen
     // Check Image Loader structure, may need redesign.
     // Redesign screen structure. Option to create an SDL screen
     // or accept a handle to an SDL screen, set requirements on this, eg must be

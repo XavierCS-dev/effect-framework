@@ -3,7 +3,6 @@
 
 #include "VkBootstrap.h"
 #include "queue.h"
-#include "queue_data.h"
 #include <SDL3/SDL.h>
 #include <array>
 #include <cstdint>

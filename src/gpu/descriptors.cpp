@@ -7,73 +7,57 @@
 
 using namespace effect;
 
-DescriptorLayoutBuilder &
-DescriptorLayoutBuilder::add_binding(uint32_t binding,
-                                     vk::DescriptorType type) {
-    auto bind = vk::DescriptorSetLayoutBinding{}
-                    .setBinding(binding)
-                    .setDescriptorCount(1)
-                    .setDescriptorType(type);
-    bindings.push_back(bind);
+DescriptorLayoutBuilder& DescriptorLayoutBuilder::set_descriptors(
+    std::vector<ResourceDescriptor>& descriptors) {
+    for (auto descriptor : descriptors) {
+        auto bind = vk::DescriptorSetLayoutBinding{}
+                        .setBinding(descriptor.binding)
+                        .setDescriptorCount(descriptor.descriptor_count)
+                        .setDescriptorType(descriptor.type)
+                        .setStageFlags(descriptor.shader_stage);
+        bindings.emplace_back(bind);
+    }
     return *this;
 }
-DescriptorLayoutBuilder &
-DescriptorLayoutBuilder::set_handles(vk::Device device) {
-    this->device = device;
-    return *this;
-}
-DescriptorLayoutBuilder &
-DescriptorLayoutBuilder::set_shader_stages(vk::ShaderStageFlags shader_stages) {
-    this->shader_stages = shader_stages;
-    return *this;
-}
-DescriptorLayoutBuilder &DescriptorLayoutBuilder::set_p_next(void *p_next) {
+
+DescriptorLayoutBuilder& DescriptorLayoutBuilder::set_p_next(void* p_next) {
     this->p_next = p_next;
     return *this;
 }
-DescriptorLayoutBuilder &
+DescriptorLayoutBuilder&
 DescriptorLayoutBuilder::set_flags(vk::DescriptorSetLayoutCreateFlags flags) {
     this->flags = flags;
     return *this;
 }
 
-DescriptorLayoutBuilder &DescriptorLayoutBuilder::clear_bindings() {
-    bindings.clear();
-    return *this;
-}
-
-vk::DescriptorSetLayout DescriptorLayoutBuilder::build() {
+vk::DescriptorSetLayout DescriptorLayoutBuilder::build(vk::Device device) {
+    // Need to Add CMAKE flag for a debug mode which sets a macro variable, so
+    // this can be compiled out
     if (device == nullptr) {
         std::println(
-            "Error (DescriptorLayoutBuilder::build()): Handles uninitialised.");
+            "Error (DescriptorLayoutBuilder::build()): Device uninitialised.");
         std::abort();
     }
-
-    for (auto &binding : bindings) {
-        binding.stageFlags = shader_stages;
-    }
-
     auto create_info = vk::DescriptorSetLayoutCreateInfo{}
                            .setPNext(p_next)
                            .setBindings(bindings)
-                           .setBindingCount(bindings.size())
                            .setFlags(flags);
     return device.createDescriptorSetLayout(create_info);
 }
 
-DescriptorAllocatorBuilder &
+DescriptorAllocatorBuilder&
 DescriptorAllocatorBuilder::set_handles(vk::Device device) {
     this->device = device;
     return *this;
 }
 
-DescriptorAllocatorBuilder &DescriptorAllocatorBuilder::set_pool_ratios(
+DescriptorAllocatorBuilder& DescriptorAllocatorBuilder::set_pool_ratios(
     std::span<PoolSizeRatio> pool_ratios) {
     this->pool_ratios = pool_ratios;
     return *this;
 }
 
-DescriptorAllocatorBuilder &
+DescriptorAllocatorBuilder&
 DescriptorAllocatorBuilder::set_set_count(uint32_t set_count) {
     this->set_count = set_count;
     return *this;
@@ -157,7 +141,7 @@ void DescriptorAllocator::destroy_pools(vk::Device device) {
 
 vk::DescriptorSet DescriptorAllocator::allocate(vk::Device device,
                                                 vk::DescriptorSetLayout layout,
-                                                void *p_next) {
+                                                void* p_next) {
     auto pool_to_use = get_pool(device);
     auto alloc_info = vk::DescriptorSetAllocateInfo{}
                           .setPNext(p_next)
@@ -172,7 +156,7 @@ vk::DescriptorSet DescriptorAllocator::allocate(vk::Device device,
 void DescriptorWriter::write_buffer(int binding, vk::Buffer buffer, size_t size,
                                     size_t offset,
                                     vk::DescriptorType descriptor_type) {
-    vk::DescriptorBufferInfo &info = buffer_infos.emplace_back(
+    vk::DescriptorBufferInfo& info = buffer_infos.emplace_back(
         vk::DescriptorBufferInfo{}.setBuffer(buffer).setOffset(offset).setRange(
             size));
     auto write = vk::WriteDescriptorSet{}
@@ -187,7 +171,7 @@ void DescriptorWriter::write_buffer(int binding, vk::Buffer buffer, size_t size,
 void DescriptorWriter::write_image(int binding, vk::ImageView image_view,
                                    vk::Sampler sampler, vk::ImageLayout layout,
                                    vk::DescriptorType descriptor_type) {
-    vk::DescriptorImageInfo &info =
+    vk::DescriptorImageInfo& info =
         image_infos.emplace_back(vk::DescriptorImageInfo{}
                                      .setSampler(sampler)
                                      .setImageView(image_view)
@@ -208,7 +192,7 @@ void DescriptorWriter::clear() {
 
 void DescriptorWriter::update_set(vk::Device device,
                                   vk::DescriptorSet descriptor_set) {
-    for (vk::WriteDescriptorSet &write : writes) {
+    for (vk::WriteDescriptorSet& write : writes) {
         write.dstSet = descriptor_set;
     }
 

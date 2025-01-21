@@ -10,23 +10,29 @@
 #include <vulkan/vulkan_structs.hpp>
 namespace effect {
 
+class ResourceDescriptor {
+  public:
+    uint32_t binding;
+    uint32_t descriptor_count;
+    vk::DescriptorType type;
+    vk::ShaderStageFlags shader_stage;
+
+    ResourceDescriptor& set_binding(uint32_t binding);
+    ResourceDescriptor& set_descriptor_count(uint32_t descriptor_count);
+    ResourceDescriptor& set_type(vk::DescriptorType type);
+    ResourceDescriptor& set_shader_stages(vk::ShaderStageFlags shader_stages);
+};
+
 class DescriptorLayoutBuilder {
   public:
-    DescriptorLayoutBuilder &add_binding(uint32_t binding,
-                                         vk::DescriptorType type);
-    DescriptorLayoutBuilder &set_handles(vk::Device device);
-    DescriptorLayoutBuilder &
-    set_shader_stages(vk::ShaderStageFlags shader_stages);
-    DescriptorLayoutBuilder &set_p_next(void *p_next);
-    DescriptorLayoutBuilder &
+    DescriptorLayoutBuilder&
+    set_descriptors(std::vector<ResourceDescriptor>& descriptors);
+    DescriptorLayoutBuilder& set_p_next(void* p_next);
+    DescriptorLayoutBuilder&
     set_flags(vk::DescriptorSetLayoutCreateFlags flags);
+    vk::DescriptorSetLayout build(vk::Device device);
 
-    DescriptorLayoutBuilder &clear_bindings();
-    vk::DescriptorSetLayout build();
-
-    vk::Device device{nullptr};
-    vk::ShaderStageFlags shader_stages{};
-    void *p_next{nullptr};
+    void* p_next{nullptr};
     vk::DescriptorSetLayoutCreateFlags flags{};
     std::vector<vk::DescriptorSetLayoutBinding> bindings{};
 };
@@ -44,7 +50,7 @@ class DescriptorAllocator {
     void destroy_pools(vk::Device device);
     vk::DescriptorSet allocate(vk::Device device,
                                vk::DescriptorSetLayout layout,
-                               void *p_next = nullptr);
+                               void* p_next = nullptr);
     vk::DescriptorPool get_pool(vk::Device device);
     vk::DescriptorPool create_pool(vk::Device device, uint32_t set_count,
                                    std::span<PoolSizeRatio> pool_ratios);
@@ -60,10 +66,10 @@ class DescriptorAllocatorBuilder {
     std::span<PoolSizeRatio> pool_ratios{};
     uint32_t set_count{};
 
-    DescriptorAllocatorBuilder &set_handles(vk::Device device);
-    DescriptorAllocatorBuilder &
+    DescriptorAllocatorBuilder& set_handles(vk::Device device);
+    DescriptorAllocatorBuilder&
     set_pool_ratios(std::span<PoolSizeRatio> pool_ratios);
-    DescriptorAllocatorBuilder &set_set_count(uint32_t set_count);
+    DescriptorAllocatorBuilder& set_set_count(uint32_t set_count);
 
     DescriptorAllocator build();
 };
