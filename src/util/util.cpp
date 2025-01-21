@@ -83,14 +83,16 @@ void copy_image_to_image(vk::CommandBuffer command_buffer, vk::Image src,
 }
 
 void check_error(vk::Result result, std::string message) {
+#ifndef NDEBUG
     auto vk_error = vk::to_string(result);
     if (result != vk::Result::eSuccess) {
         std::println("{}: {}", message, vk_error);
     }
+#endif
 }
 
 void loader_shader_module(std::string file_path, vk::Device device,
-                          vk::ShaderModule *out) {
+                          vk::ShaderModule* out) {
     std::ifstream file(file_path, std::ios::ate | std::ios::binary);
     if (!file) {
         std::println("Missing Shader {}", file_path);
@@ -104,7 +106,7 @@ void loader_shader_module(std::string file_path, vk::Device device,
         std::abort();
     }
     std::vector<uint32_t> buffer(file_size / sizeof(uint32_t));
-    file.read(reinterpret_cast<char *>(buffer.data()), file_size);
+    file.read(reinterpret_cast<char*>(buffer.data()), file_size);
     file.close();
     auto create_info = vk::ShaderModuleCreateInfo{}
                            .setCodeSize(buffer.size() * sizeof(uint32_t))

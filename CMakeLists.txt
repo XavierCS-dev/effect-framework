@@ -21,7 +21,15 @@ add_library(EffectRendererLib STATIC ${SRC_LIB})
 find_package(Vulkan REQUIRED)
 
 set(CMAKE_CXX_FLAGS_RELEASE "-O3")
-set(CMAKE_BUILD_TYPE Release)
+
+if(DEFINED ENV{EFFECT_DEBUG_MODE})
+  set(CMAKE_BUILD_TYPE Debug)
+  message("EFFECT RENDERER: Compiling in debug mode!")
+else()
+  set(CMAKE_BUILD_TYPE Release)
+  add_compile_definitions(NDEBUG)
+  message("EFFECT_RENDERER: Compiling in release mode!")
+endif()
 
 set(LIBS
 DearImGUI

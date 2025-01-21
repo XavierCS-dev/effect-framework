@@ -31,13 +31,15 @@ DescriptorLayoutBuilder::set_flags(vk::DescriptorSetLayoutCreateFlags flags) {
 }
 
 vk::DescriptorSetLayout DescriptorLayoutBuilder::build(vk::Device device) {
-    // Need to Add CMAKE flag for a debug mode which sets a macro variable, so
-    // this can be compiled out
+// Need to Add CMAKE flag for a debug mode which sets a macro variable, so
+// this can be compiled out
+#ifndef NDEBUG
     if (device == nullptr) {
         std::println(
             "Error (DescriptorLayoutBuilder::build()): Device uninitialised.");
         std::abort();
     }
+#endif
     auto create_info = vk::DescriptorSetLayoutCreateInfo{}
                            .setPNext(p_next)
                            .setBindings(bindings)
