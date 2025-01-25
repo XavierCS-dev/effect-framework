@@ -5,6 +5,7 @@ namespace effect {
 enum EffectError {
     Success, // save verbosity for when there is no error
     FileNotFound,
+    OutOfMemory,
 };
 
 }

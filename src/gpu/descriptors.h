@@ -1,6 +1,7 @@
 #ifndef EFFECT_DESCRIPTORS_H
 #define EFFECT_DESCRIPTORS_H
 
+#include "effect_debug.h"
 #include <deque>
 #include <span>
 #include <vector>
@@ -23,73 +24,63 @@ class ResourceDescriptor {
     ResourceDescriptor& set_shader_stages(vk::ShaderStageFlags shader_stages);
 };
 
-class DescriptorLayoutBuilder {
+class DescriptorSetLayoutBuilder {
   public:
-    DescriptorLayoutBuilder&
+    DescriptorSetLayoutBuilder&
     set_descriptors(std::vector<ResourceDescriptor>& descriptors);
-    DescriptorLayoutBuilder& set_p_next(void* p_next);
-    DescriptorLayoutBuilder&
+    DescriptorSetLayoutBuilder& set_pnext(void* pnext);
+    DescriptorSetLayoutBuilder&
     set_flags(vk::DescriptorSetLayoutCreateFlags flags);
     vk::DescriptorSetLayout build(vk::Device device);
 
-    void* p_next{nullptr};
+    void* pnext{nullptr};
     vk::DescriptorSetLayoutCreateFlags flags{};
     std::vector<vk::DescriptorSetLayoutBinding> bindings{};
 };
 
-struct PoolSizeRatio {
-    vk::DescriptorType type{};
-    float ratio{};
+// Descriptor sets will be externally managed
+// Multiple pools will be managed, a new one should be created when this one
+// fails to allocate. FYI: DescriptorSetLayouts must be known ahead of time...
+// DescriptorSets do not, as long as they use the layouts
+// DO NOT CLEAR POOLS EVERY FRAME, IT DECIMATES PERFORMANCE, only update
+// specific descriptors, this may require descriptor indexing, ie boundless
+// descriptors
+class DescriptorPool {
+  public:
+    DescriptorPool(vk::DescriptorPool pool, uint32_t max_sets)
+        : pool{pool}, max_sets{max_sets} {}
+
+    std::expected<std::vector<vk::DescriptorSet>, EffectError>
+    allocate_descriptor_sets(vk::Device device,
+                             std::vector<vk::DescriptorSetLayout>& layouts,
+                             void* pnext = nullptr);
+    vk::Result write_descriptor_sets();
+    void free_descriptor_sets(vk::Device device,
+                              std::vector<vk::DescriptorSet>& descriptor_sets);
+    void reset_pool(vk::Device device);
+
+    uint32_t get_max_sets();
+
+  private:
+    uint32_t max_sets;
+    uint32_t current_sets{0};
+    vk::DescriptorPool pool;
 };
 
-class DescriptorAllocator {
+class DescriptorPoolBuilder {
   public:
-    void init_pool(vk::Device device, uint32_t initial_sets,
-                   std::span<PoolSizeRatio> pool_ratios);
-    void clear_pools(vk::Device device);
-    void destroy_pools(vk::Device device);
-    vk::DescriptorSet allocate(vk::Device device,
-                               vk::DescriptorSetLayout layout,
-                               void* p_next = nullptr);
-    vk::DescriptorPool get_pool(vk::Device device);
-    vk::DescriptorPool create_pool(vk::Device device, uint32_t set_count,
-                                   std::span<PoolSizeRatio> pool_ratios);
-    std::vector<PoolSizeRatio> ratios;
-    std::vector<vk::DescriptorPool> full_pools{};
-    std::vector<vk::DescriptorPool> ready_pools{};
-    uint32_t sets_per_pool;
-};
+    DescriptorPoolBuilder& set_pnext(void* pnext);
+    DescriptorPoolBuilder& set_flags(vk::DescriptorPoolCreateFlags flags);
+    DescriptorPoolBuilder& set_max_sets(uint32_t max_sets);
+    DescriptorPoolBuilder&
+    set_pool_sizes(std::vector<vk::DescriptorPoolSize> pool_sizes);
 
-class DescriptorAllocatorBuilder {
-  public:
-    vk::Device device{};
-    std::span<PoolSizeRatio> pool_ratios{};
-    uint32_t set_count{};
+    DescriptorPool build(vk::Device device);
 
-    DescriptorAllocatorBuilder& set_handles(vk::Device device);
-    DescriptorAllocatorBuilder&
-    set_pool_ratios(std::span<PoolSizeRatio> pool_ratios);
-    DescriptorAllocatorBuilder& set_set_count(uint32_t set_count);
-
-    DescriptorAllocator build();
-};
-
-class DescriptorWriter {
-  public:
-    // vkguide is abusing gurantees to keep pointers to elements here valid.
-    // find less hacky way of doing this?
-    std::deque<vk::DescriptorImageInfo> image_infos{};
-    std::deque<vk::DescriptorBufferInfo> buffer_infos{};
-    std::vector<vk::WriteDescriptorSet> writes{};
-
-    void write_image(int binding, vk::ImageView image_view, vk::Sampler sampler,
-                     vk::ImageLayout image_layout,
-                     vk::DescriptorType descriptor_type);
-    void write_buffer(int binding, vk::Buffer buffer, size_t size,
-                      size_t offset, vk::DescriptorType descriptor_type);
-
-    void clear();
-    void update_set(vk::Device device, vk::DescriptorSet descriptor_set);
+    void* pnext{nullptr};
+    vk::DescriptorPoolCreateFlags flags{};
+    uint32_t max_sets{};
+    std::vector<vk::DescriptorPoolSize> pool_sizes{};
 };
 
 } // namespace effect
