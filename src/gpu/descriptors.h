@@ -1,6 +1,7 @@
 #ifndef EFFECT_DESCRIPTORS_H
 #define EFFECT_DESCRIPTORS_H
 
+#include "descriptor_set.h"
 #include "effect_debug.h"
 #include <deque>
 #include <span>
@@ -9,33 +10,12 @@
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
+
 namespace effect {
 
-class ResourceDescriptor {
-  public:
-    uint32_t binding;
-    uint32_t descriptor_count;
+struct PoolSizeRatio {
     vk::DescriptorType type;
-    vk::ShaderStageFlags shader_stage;
-
-    ResourceDescriptor& set_binding(uint32_t binding);
-    ResourceDescriptor& set_descriptor_count(uint32_t descriptor_count);
-    ResourceDescriptor& set_type(vk::DescriptorType type);
-    ResourceDescriptor& set_shader_stages(vk::ShaderStageFlags shader_stages);
-};
-
-class DescriptorSetLayoutBuilder {
-  public:
-    DescriptorSetLayoutBuilder&
-    set_descriptors(std::vector<ResourceDescriptor>& descriptors);
-    DescriptorSetLayoutBuilder& set_pnext(void* pnext);
-    DescriptorSetLayoutBuilder&
-    set_flags(vk::DescriptorSetLayoutCreateFlags flags);
-    vk::DescriptorSetLayout build(vk::Device device);
-
-    void* pnext{nullptr};
-    vk::DescriptorSetLayoutCreateFlags flags{};
-    std::vector<vk::DescriptorSetLayoutBinding> bindings{};
+    float ratio;
 };
 
 // Descriptor sets will be externally managed
@@ -52,18 +32,18 @@ class DescriptorPool {
 
     std::expected<std::vector<vk::DescriptorSet>, EffectError>
     allocate_descriptor_sets(vk::Device device,
-                             std::vector<vk::DescriptorSetLayout>& layouts,
+                             std::span<vk::DescriptorSetLayout> layouts,
                              void* pnext = nullptr);
-    vk::Result write_descriptor_sets();
-    void free_descriptor_sets(vk::Device device,
-                              std::vector<vk::DescriptorSet>& descriptor_sets);
+    void
+    write_buffer_descriptors(vk::Device device, std::span<DescriptorSet> sets,
+                             std::span<vk::DescriptorBufferInfo> buffer_infos);
+    // doesn't actually free the set, adds it to a queue.
     void reset_pool(vk::Device device);
 
     uint32_t get_max_sets();
 
   private:
     uint32_t max_sets;
-    uint32_t current_sets{0};
     vk::DescriptorPool pool;
 };
 
@@ -73,14 +53,14 @@ class DescriptorPoolBuilder {
     DescriptorPoolBuilder& set_flags(vk::DescriptorPoolCreateFlags flags);
     DescriptorPoolBuilder& set_max_sets(uint32_t max_sets);
     DescriptorPoolBuilder&
-    set_pool_sizes(std::vector<vk::DescriptorPoolSize> pool_sizes);
+    set_pool_ratios(std::vector<PoolSizeRatio> pool_ratios);
 
     DescriptorPool build(vk::Device device);
 
     void* pnext{nullptr};
     vk::DescriptorPoolCreateFlags flags{};
     uint32_t max_sets{};
-    std::vector<vk::DescriptorPoolSize> pool_sizes{};
+    std::vector<PoolSizeRatio> pool_ratios{};
 };
 
 } // namespace effect

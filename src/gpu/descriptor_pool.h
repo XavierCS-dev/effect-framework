@@ -1,0 +1,4 @@
+#ifndef EFFECT_DESCRIPTOR_POOL_H
+#define EFFECT_DESCRIPTOR_POOL_H
+
+#endif
