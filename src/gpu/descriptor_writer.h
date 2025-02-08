@@ -2,6 +2,7 @@
 #define EFFECT_DESCRIPTOR_WRITER_H
 
 #include <vulkan/vulkan.hpp>
+#include <vulkan/vulkan_structs.hpp>
 
 namespace effect {
 
@@ -32,12 +33,16 @@ struct WriteBufferDescriptor {
 };
 
 class DescriptorWriter {
+  public:
     void write_buffers(vk::Device device,
                        std::span<WriteBufferDescriptor> writes);
-    void write_buffers(vk::Device device, WriteBufferDescriptor write);
-    void write_buffers_queued(vk::Device device,
-                              std::span<WriteBufferDescriptor> writes);
-    void write_buffers_queued(vk::Device device, WriteBufferDescriptor write);
+    void write_buffers(vk::Device device, WriteBufferDescriptor& write);
+    void write_buffers_queued(std::span<WriteBufferDescriptor> writes);
+    void write_buffers_queued(WriteBufferDescriptor& write);
+    void flush_queued_writes(vk::Device device);
+
+  private:
+    std::vector<vk::WriteDescriptorSet> descriptor_writes{};
 };
 
 } // namespace effect

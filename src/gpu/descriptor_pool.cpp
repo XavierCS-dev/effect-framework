@@ -1,4 +1,5 @@
 #include "descriptor_pool.h"
+#include "descriptor_writer.h"
 #include <algorithm>
 #include <iterator>
 
