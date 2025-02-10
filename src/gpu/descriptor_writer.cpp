@@ -10,7 +10,10 @@ vk::WriteDescriptorSet init_buffer_write_info(WriteBufferDescriptor& write) {
         .setDstArrayElement(write.array_element)
         .setDescriptorCount(write.descriptor_count)
         .setDescriptorType(write.type)
-        .setBufferInfo(write.buffer);
+        .setBufferInfo(vk::DescriptorBufferInfo{}
+                           .setBuffer(write.buffer)
+                           .setOffset(write.offset)
+                           .setRange(write.range));
 }
 
 void DescriptorWriter::write_buffers(vk::Device device,
