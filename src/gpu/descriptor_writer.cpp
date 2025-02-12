@@ -38,9 +38,6 @@ void DescriptorWriter::flush_queued_writes(vk::Device device) {
 
 template <typename T>
 void DescriptorWriter::write_descriptors(vk::Device device, T& write) {
-    static_assert(std::is_base_of<WriteDescriptor<T>, T>::value,
-                  "DescriptorWriter::write_descriptors: found T that wasn't a "
-                  "WriteDescriptor");
     auto write_info = init_descriptor_write_info(write);
     device.updateDescriptorSets(write_info, nullptr);
 }
@@ -48,9 +45,6 @@ void DescriptorWriter::write_descriptors(vk::Device device, T& write) {
 template <typename T>
 void DescriptorWriter::write_descriptors(vk::Device device,
                                          std::span<T> writes) {
-    static_assert(std::is_base_of<WriteDescriptor<T>, T>::value,
-                  "DescriptorWriter::write_descriptors: found T that wasn't a "
-                  "WriteDescriptor");
     std::vector<vk::WriteDescriptorSet> write_infos{};
     for (auto& write : writes) {
         write_infos.emplace_back(init_descriptor_write_info(write));
@@ -60,9 +54,6 @@ void DescriptorWriter::write_descriptors(vk::Device device,
 
 template <typename T>
 void DescriptorWriter::write_descriptors_queued(std::span<T> writes) {
-    static_assert(std::is_base_of<WriteDescriptor<T>, T>::value,
-                  "DescriptorWriter::write_descriptors: found T that wasn't a "
-                  "WriteDescriptor");
     // I thought about using a reserve here..but that would lead to a memory
     // leak.
     for (auto& write : writes) {
@@ -72,8 +63,5 @@ void DescriptorWriter::write_descriptors_queued(std::span<T> writes) {
 
 template <typename T>
 void DescriptorWriter::write_descriptors_queued(T& write) {
-    static_assert(std::is_base_of<WriteDescriptor<T>, T>::value,
-                  "DescriptorWriter::write_descriptors: found T that wasn't a "
-                  "WriteDescriptor");
     this->descriptor_writes.emplace_back(init_descriptor_write_info(write));
 }
