@@ -52,13 +52,14 @@ struct WriteBufferDescriptor : public WriteDescriptor<WriteBufferDescriptor> {
     WriteBufferDescriptor& set_range(vk::DeviceSize range);
 };
 
+// Figure out how to reduce the duplicated code here with no performance penalty
 class DescriptorWriter {
   public:
-    void write_buffers(vk::Device device,
-                       std::span<WriteBufferDescriptor> writes);
-    void write_buffers(vk::Device device, WriteBufferDescriptor& write);
-    void write_buffers_queued(std::span<WriteBufferDescriptor> writes);
-    void write_buffers_queued(WriteBufferDescriptor& write);
+    template <typename T>
+    void write_descriptors(vk::Device device, std::span<T> writes);
+    template <typename T> void write_descriptors(vk::Device device, T& write);
+    template <typename T> void write_descriptors_queued(std::span<T> writes);
+    template <typename T> void write_descriptors_queued(T& write);
     void flush_queued_writes(vk::Device device);
 
   private:
