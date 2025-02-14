@@ -54,23 +54,26 @@ void DescriptorManager::reset_pools(vk::Device device) {
         pool.reset_pool(device);
     }
 }
-void DescriptorManager::write_buffers(
-    std::span<effect::WriteBufferDescriptor> writes) {
-    this->writer.write_buffers_queued(writes);
+
+template <typename T>
+void DescriptorManager::write_descriptors(std::span<T> writes) {
+    this->writer.write_descriptors_queued(writes);
 }
 
-void DescriptorManager::write_buffers(effect::WriteBufferDescriptor write) {
-    this->writer.write_buffers_queued(write);
+template <typename T> void DescriptorManager::write_descriptors(T& write) {
+    this->writer.write_descriptors_queued(write);
 }
 
-void DescriptorManager::write_buffers_immediate(
-    vk::Device device, std::span<effect::WriteBufferDescriptor> writes) {
-    this->writer.write_buffers(device, writes);
+template <typename T>
+void DescriptorManager::write_descriptors_immediate(vk::Device device,
+                                                    std::span<T> writes) {
+    this->writer.write_descriptors(device, writes);
 }
 
-void DescriptorManager::write_buffers_immediate(
-    vk::Device device, effect::WriteBufferDescriptor write) {
-    this->writer.write_buffers(device, write);
+template <typename T>
+void DescriptorManager::write_descriptors_immediate(vk::Device device,
+                                                    T& write) {
+    this->writer.write_descriptors(device, write);
 }
 
 void DescriptorManager::flush_writes(vk::Device device) {

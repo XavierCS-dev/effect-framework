@@ -22,14 +22,12 @@ class DescriptorManager {
     std::vector<DescriptorSet>
     allocate_sets(vk::Device device,
                   std::span<effect::DescriptorSetLayout> layouts);
-    // Need to implement this on a pool level first
-    void write_buffers(std::span<effect::WriteBufferDescriptor> writes);
-    void write_buffers(effect::WriteBufferDescriptor write);
-    void
-    write_buffers_immediate(vk::Device device,
-                            std::span<effect::WriteBufferDescriptor> writes);
-    void write_buffers_immediate(vk::Device device,
-                                 effect::WriteBufferDescriptor write);
+    template <typename T> void write_descriptors(std::span<T> writes);
+    template <typename T> void write_descriptors(T& write);
+    template <typename T>
+    void write_descriptors_immediate(vk::Device device, std::span<T> writes);
+    template <typename T>
+    void write_descriptors_immediate(vk::Device device, T& write);
 
     void flush_writes(vk::Device device);
     void reset_pools(vk::Device device);

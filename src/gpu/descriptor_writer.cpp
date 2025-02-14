@@ -1,8 +1,69 @@
 #include "descriptor_writer.h"
 #include <type_traits>
+#include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
 using namespace effect;
+
+template <typename T> T& WriteDescriptor<T>::set_set(vk::DescriptorSet set) {
+    this->set = set;
+    return *this;
+}
+
+template <typename T> T& WriteDescriptor<T>::set_type(vk::DescriptorType type) {
+    this->type = type;
+    return *this;
+}
+
+template <typename T> T& WriteDescriptor<T>::set_binding(uint32_t binding) {
+    this->binding = binding;
+    return *this;
+}
+
+template <typename T>
+T& WriteDescriptor<T>::set_descriptor_count(uint32_t descriptor_count) {
+    this->descriptor_count = descriptor_count;
+    return *this;
+}
+
+template <typename T>
+T& WriteDescriptor<T>::set_array_element(uint32_t array_element) {
+    this->array_element = array_element;
+    return *this;
+}
+
+WriteImageDescriptor& WriteImageDescriptor::set_sampler(vk::Sampler sampler) {
+    this->sampler = sampler;
+    return *this;
+}
+
+WriteImageDescriptor&
+WriteImageDescriptor::set_image_view(vk::ImageView image_view) {
+    this->image_view = image_view;
+    return *this;
+}
+
+WriteImageDescriptor&
+WriteImageDescriptor::set_image_layout(vk::ImageLayout image_layout) {
+    this->image_layout = image_layout;
+    return *this;
+}
+
+WriteBufferDescriptor& WriteBufferDescriptor::set_buffer(vk::Buffer buffer) {
+    this->buffer = buffer;
+    return *this;
+}
+
+WriteBufferDescriptor&
+WriteBufferDescriptor::set_offset(vk::DeviceSize offset) {
+    this->offset = offset;
+    return *this;
+}
+
+WriteBufferDescriptor& WriteBufferDescriptor::set_range(vk::DeviceSize range) {
+    this->range = range;
+    return *this;
+}
 
 vk::WriteDescriptorSet
 init_descriptor_write_info(WriteBufferDescriptor& write) {
