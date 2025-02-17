@@ -22,22 +22,26 @@ class DescriptorManager {
     std::vector<DescriptorSet>
     allocate_sets(vk::Device device,
                   std::span<effect::DescriptorSetLayout> layouts);
-    template <typename T> void write_descriptors(std::span<T> writes);
-    template <typename T> void write_descriptors(T& write);
-    template <typename T>
-    void write_descriptors_immediate(vk::Device device, std::span<T> writes);
-    template <typename T>
-    void write_descriptors_immediate(vk::Device device, T& write);
+    template <typename WriteDescriptorType>
+    void write_descriptors(std::span<WriteDescriptorType> writes);
+    template <typename WriteDescriptorType>
+    void write_descriptors(WriteDescriptorType& write);
+    template <typename WriteDescriptorType>
+    void write_descriptors_immediate(vk::Device device,
+                                     std::span<WriteDescriptorType> writes);
+    template <typename WriteDescriptorType>
+    void write_descriptors_immediate(vk::Device device,
+                                     WriteDescriptorType& write);
 
     void flush_writes(vk::Device device);
     void reset_pools(vk::Device device);
 
   private:
     effect::DescriptorPool create_pool(vk::Device device, uint32_t max_sets);
-    std::vector<effect::DescriptorPool> pools{};
-    std::vector<effect::DescriptorPool> full_pools{};
-    std::vector<PoolSizeRatio> pool_ratios{};
-    effect::DescriptorWriter writer{};
+    std::vector<effect::DescriptorPool> m_pools{};
+    std::vector<effect::DescriptorPool> m_full_pools{};
+    std::vector<PoolSizeRatio> m_pool_ratios{};
+    effect::DescriptorWriter m_writer{};
 };
 
 } // namespace effect

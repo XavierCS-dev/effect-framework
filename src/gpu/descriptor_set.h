@@ -51,16 +51,16 @@ class DescriptorSet {
 
     DescriptorSet(vk::DescriptorSet set, DescriptorSetLayout layout,
                   effect::DescriptorPool* pool)
-        : set{set}, pool{pool}, layout{layout} {}
+        : m_set{set}, m_pool{pool}, m_layout{layout} {}
 
-    effect::DescriptorPool* get_pool();
-    vk::DescriptorSet get_set();
-    const DescriptorSetLayout& get_layout();
+    effect::DescriptorPool* pool();
+    vk::DescriptorSet set();
+    const DescriptorSetLayout& layout();
 
   private:
-    effect::DescriptorPool* pool{nullptr};
-    vk::DescriptorSet set{nullptr};
-    DescriptorSetLayout layout;
+    effect::DescriptorPool* m_pool{nullptr};
+    vk::DescriptorSet m_set{nullptr};
+    DescriptorSetLayout m_layout;
 };
 
 }; // namespace effect

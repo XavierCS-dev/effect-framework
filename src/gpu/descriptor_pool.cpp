@@ -58,7 +58,7 @@ DescriptorPool::allocate_descriptor_sets(vk::Device device,
         vk_layouts.push_back(layout.layout);
     }
     auto alloc_info = vk::DescriptorSetAllocateInfo{}
-                          .setDescriptorPool(this->pool)
+                          .setDescriptorPool(this->m_pool)
                           .setSetLayouts(vk_layouts)
                           .setDescriptorSetCount(layouts.size())
                           .setPNext(pnext);
@@ -77,7 +77,7 @@ DescriptorPool::allocate_descriptor_sets(vk::Device device,
 }
 
 void DescriptorPool::reset_pool(vk::Device device) {
-    device.resetDescriptorPool(this->pool);
+    device.resetDescriptorPool(this->m_pool);
 }
 
-uint32_t DescriptorPool::get_max_sets() { return this->max_sets; }
+uint32_t DescriptorPool::max_sets() { return this->m_max_sets; }

@@ -5,29 +5,37 @@
 
 using namespace effect;
 
-template <typename T> T& WriteDescriptor<T>::set_set(vk::DescriptorSet set) {
+template <typename WriteDescriptorType>
+WriteDescriptorType&
+WriteDescriptor<WriteDescriptorType>::set_set(vk::DescriptorSet set) {
     this->set = set;
     return *this;
 }
 
-template <typename T> T& WriteDescriptor<T>::set_type(vk::DescriptorType type) {
+template <typename WriteDescriptorType>
+WriteDescriptorType&
+WriteDescriptor<WriteDescriptorType>::set_type(vk::DescriptorType type) {
     this->type = type;
     return *this;
 }
 
-template <typename T> T& WriteDescriptor<T>::set_binding(uint32_t binding) {
+template <typename WriteDescriptorType>
+WriteDescriptorType&
+WriteDescriptor<WriteDescriptorType>::set_binding(uint32_t binding) {
     this->binding = binding;
     return *this;
 }
 
-template <typename T>
-T& WriteDescriptor<T>::set_descriptor_count(uint32_t descriptor_count) {
+template <typename WriteDescriptorType>
+WriteDescriptorType& WriteDescriptor<WriteDescriptorType>::set_descriptor_count(
+    uint32_t descriptor_count) {
     this->descriptor_count = descriptor_count;
     return *this;
 }
 
-template <typename T>
-T& WriteDescriptor<T>::set_array_element(uint32_t array_element) {
+template <typename WriteDescriptorType>
+WriteDescriptorType& WriteDescriptor<WriteDescriptorType>::set_array_element(
+    uint32_t array_element) {
     this->array_element = array_element;
     return *this;
 }
@@ -93,19 +101,20 @@ vk::WriteDescriptorSet init_descriptor_write_info(WriteImageDescriptor& write) {
 }
 
 void DescriptorWriter::flush_queued_writes(vk::Device device) {
-    device.updateDescriptorSets(this->descriptor_writes, nullptr);
-    this->descriptor_writes.clear();
+    device.updateDescriptorSets(this->m_descriptor_writes, nullptr);
+    this->m_descriptor_writes.clear();
 }
 
-template <typename T>
-void DescriptorWriter::write_descriptors(vk::Device device, T& write) {
+template <typename WriteDescriptorType>
+void DescriptorWriter::write_descriptors(vk::Device device,
+                                         WriteDescriptorType& write) {
     auto write_info = init_descriptor_write_info(write);
     device.updateDescriptorSets(write_info, nullptr);
 }
 
-template <typename T>
-void DescriptorWriter::write_descriptors(vk::Device device,
-                                         std::span<T> writes) {
+template <typename WriteDescriptorType>
+void DescriptorWriter::write_descriptors(
+    vk::Device device, std::span<WriteDescriptorType> writes) {
     std::vector<vk::WriteDescriptorSet> write_infos{};
     for (auto& write : writes) {
         write_infos.emplace_back(init_descriptor_write_info(write));
@@ -113,16 +122,18 @@ void DescriptorWriter::write_descriptors(vk::Device device,
     device.updateDescriptorSets(write_infos, nullptr);
 }
 
-template <typename T>
-void DescriptorWriter::write_descriptors_queued(std::span<T> writes) {
+template <typename WriteDescriptorType>
+void DescriptorWriter::write_descriptors_queued(
+    std::span<WriteDescriptorType> writes) {
     // I thought about using a reserve here..but that would lead to a memory
     // leak.
     for (auto& write : writes) {
-        this->descriptor_writes.emplace_back(init_descriptor_write_info(write));
+        this->m_descriptor_writes.emplace_back(
+            init_descriptor_write_info(write));
     }
 }
 
-template <typename T>
-void DescriptorWriter::write_descriptors_queued(T& write) {
-    this->descriptor_writes.emplace_back(init_descriptor_write_info(write));
+template <typename WriteDescriptorType>
+void DescriptorWriter::write_descriptors_queued(WriteDescriptorType& write) {
+    this->m_descriptor_writes.emplace_back(init_descriptor_write_info(write));
 }

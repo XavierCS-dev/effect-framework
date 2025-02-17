@@ -9,7 +9,7 @@
 namespace effect {
 
 // Curiously recurring template pattern
-template <typename T>
+template <typename WriteDescriptorType>
 struct WriteDescriptor { // These common functions need to be implemented for
                          // this stuct
     vk::DescriptorSet set{nullptr};
@@ -18,11 +18,11 @@ struct WriteDescriptor { // These common functions need to be implemented for
     uint32_t descriptor_count{0};
     // starting element in the array or starting byte in binding offset
     uint32_t array_element{0};
-    T& set_set(vk::DescriptorSet set);
-    T& set_type(vk::DescriptorType type);
-    T& set_binding(uint32_t binding);
-    T& set_descriptor_count(uint32_t descriptor_count);
-    T& set_array_element(uint32_t array_element);
+    WriteDescriptorType& set_set(vk::DescriptorSet set);
+    WriteDescriptorType& set_type(vk::DescriptorType type);
+    WriteDescriptorType& set_binding(uint32_t binding);
+    WriteDescriptorType& set_descriptor_count(uint32_t descriptor_count);
+    WriteDescriptorType& set_array_element(uint32_t array_element);
 };
 
 // Haven't figured out how to reduce the duplication here..., apart from
@@ -55,15 +55,19 @@ struct WriteBufferDescriptor : public WriteDescriptor<WriteBufferDescriptor> {
 // Figure out how to reduce the duplicated code here with no performance penalty
 class DescriptorWriter {
   public:
-    template <typename T>
-    void write_descriptors(vk::Device device, std::span<T> writes);
-    template <typename T> void write_descriptors(vk::Device device, T& write);
-    template <typename T> void write_descriptors_queued(std::span<T> writes);
-    template <typename T> void write_descriptors_queued(T& write);
+    template <typename WriteDescriptorType>
+    void write_descriptors(vk::Device device,
+                           std::span<WriteDescriptorType> writes);
+    template <typename WriteDescriptorType>
+    void write_descriptors(vk::Device device, WriteDescriptorType& write);
+    template <typename WriteDescriptorType>
+    void write_descriptors_queued(std::span<WriteDescriptorType> writes);
+    template <typename WriteDescriptorType>
+    void write_descriptors_queued(WriteDescriptorType& write);
     void flush_queued_writes(vk::Device device);
 
   private:
-    std::vector<vk::WriteDescriptorSet> descriptor_writes{};
+    std::vector<vk::WriteDescriptorSet> m_descriptor_writes{};
 };
 
 } // namespace effect
