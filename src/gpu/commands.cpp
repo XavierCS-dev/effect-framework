@@ -1,9 +1,9 @@
-#include "submission.h"
+#include "commands.h"
 #include "effect_debug.h"
-#include "init.h"
 #include "util.h"
 #include "vulkan_handles.h"
 #include <cstdint>
+#include <ostream>
 #include <print>
 #include <unordered_map>
 #include <vector>
@@ -162,28 +162,4 @@ std::vector<vk::CommandBuffer> allocate_command_buffers(
                              .setPNext(pnext)
                              .setCommandPool(cmd_pool);
     return device.allocateCommandBuffers(allocate_info);
-}
-
-void immediate_submit_cmd(
-    std::function<void(vk::CommandBuffer command_buffer)>&& function,
-    VulkanHandles& handles, ImmediateSubmit& immediate_submit) {
-    util::check_error(handles.device.resetFences(1, &immediate_submit.fence),
-                      "immediate_submit_cmd");
-    immediate_submit.command_buffer.reset();
-    auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
-        vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
-
-    // This is where the command buffer is recorded;
-    immediate_submit.command_buffer.begin(begin_info);
-    function(immediate_submit.command_buffer);
-    immediate_submit.command_buffer.end();
-
-    vk::CommandBufferSubmitInfo cmd_submit_info[1] = {
-        init::command_buffer_submit_info(immediate_submit.command_buffer)};
-    auto submit_info = init::submit_info(
-        std::span<vk::CommandBufferSubmitInfo>{cmd_submit_info}, {}, {});
-    handles.graphics_queue.queue.submit2(submit_info, immediate_submit.fence);
-    util::check_error(handles.device.waitForFences(1, &immediate_submit.fence,
-                                                   true, 999999999),
-                      "immediate_submit_cmd");
 }

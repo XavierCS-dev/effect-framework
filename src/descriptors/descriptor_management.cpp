@@ -1,8 +1,6 @@
 #include "descriptor_management.h"
 #include "descriptor_pool.h"
 #include "descriptor_set.h"
-#include "descriptors.h"
-#include "effect_debug.h"
 #include <ranges>
 #include <vector>
 #include <vulkan/vulkan_enums.hpp>

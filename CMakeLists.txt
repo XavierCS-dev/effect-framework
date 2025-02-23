@@ -64,20 +64,11 @@ set_target_properties(EffectRenderer PROPERTIES EXPORT_COMPILE_COMMANDS ON)
 
 target_link_libraries(EffectRenderer PUBLIC ${LIBS})
 
-target_include_directories(EffectRenderer PUBLIC 
-                           "${PROJECT_SOURCE_DIR}/include"
-                           "${PROJECT_SOURCE_DIR}/src/windowing" 
-                           "${PROJECT_SOURCE_DIR}/src/core" 
-                           "${PROJECT_SOURCE_DIR}/src/scene" 
-                           "${PROJECT_SOURCE_DIR}/src/mesh" 
-                           "${PROJECT_SOURCE_DIR}/src/util" 
-                           "${PROJECT_SOURCE_DIR}/src/gpu" 
-                           "${PROJECT_SOURCE_DIR}/src/handles" 
-                           "${PROJECT_SOURCE_DIR}/src/gui" 
-                           "${PROJECT_SOURCE_DIR}/src/thirdparty" 
-                           "${PROJECT_SOURCE_DIR}/src/engine" 
-                           "${PROJECT_SOURCE_DIR}/src"
-                           "${PROJECT_SOURCE_DIR}/src/*"
+
+file(GLOB SRC_INCLUDE_DIRS "${PROJECT_SOURCE_DIR}/src/*")
+
+target_include_directories(EffectRenderer PUBLIC
+                           ${SRC_INCLUDE_DIRS}
                            "${PROJECT_SOURCE_DIR}/deps/stb"
                            "${PROJECT_SOURCE_DIR}/deps/VulkanMemoryAllocator-${VMA_VER}/include"
 )
@@ -87,20 +78,8 @@ set_target_properties(EffectRendererLib PROPERTIES EXPORT_COMPILE_COMMANDS ON)
 
 target_link_libraries(EffectRendererLib PRIVATE ${LIBS})
 
-target_include_directories(EffectRendererLib PUBLIC 
-                           "${PROJECT_SOURCE_DIR}/include"
-                           "${PROJECT_SOURCE_DIR}/src/windowing" 
-                           "${PROJECT_SOURCE_DIR}/src/core" 
-                           "${PROJECT_SOURCE_DIR}/src/scene" 
-                           "${PROJECT_SOURCE_DIR}/src/mesh" 
-                           "${PROJECT_SOURCE_DIR}/src/util" 
-                           "${PROJECT_SOURCE_DIR}/src/gpu" 
-                           "${PROJECT_SOURCE_DIR}/src/handles" 
-                           "${PROJECT_SOURCE_DIR}/src/gui" 
-                           "${PROJECT_SOURCE_DIR}/src/thirdparty" 
-                           "${PROJECT_SOURCE_DIR}/src/engine" 
-                           "${PROJECT_SOURCE_DIR}/src"
-                           "${PROJECT_SOURCE_DIR}/src/*"
+target_include_directories(EffectRendererLib PUBLIC
+                           ${SRC_INCLUDE_DIRS}
                            "${PROJECT_SOURCE_DIR}/deps/stb"
                            "${PROJECT_SOURCE_DIR}/deps/VulkanMemoryAllocator-${VMA_VER}/include"
 )

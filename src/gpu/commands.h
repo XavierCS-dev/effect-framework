@@ -1,8 +1,7 @@
-#ifndef EFFECT_GPU_SUBMISSION_H
-#define EFFECT_GPU_SUBMISSION_H
+#ifndef EFFECT_GPU_COMMANDS_H
+#define EFFECT_GPU_COMMANDS_H
 
 #include "effect_debug.h"
-#include "immediate_submit.h"
 #include "vulkan_handles.h"
 #include <functional>
 #include <queue>
@@ -13,10 +12,6 @@
 #include <vulkan/vulkan_handles.hpp>
 
 namespace effect {
-
-void immediate_submit_cmd(
-    std::function<void(vk::CommandBuffer command_buffer)>&& function,
-    VulkanHandles& handles, ImmediateSubmit& immediate_submit);
 
 // for use by command pool builder and command pool
 std::vector<vk::CommandBuffer> allocate_command_buffers(
