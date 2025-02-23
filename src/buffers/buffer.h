@@ -8,11 +8,22 @@
 
 namespace effect {
 
-class Buffer {};
+class Buffer {
+  public:
+    Buffer(vk::Buffer buffer, VmaAllocation allocation,
+           VmaAllocationInfo allocation_info)
+        : buffer{buffer}, allocation{allocation},
+          allocation_info{allocation_info} {};
+
+  private:
+    vk::Buffer buffer;
+    VmaAllocation allocation;
+    VmaAllocationInfo allocation_info;
+};
 
 class BufferBuilder {
   public:
-    Buffer build();
+    Buffer build(VmaAllocator allocator);
 
     BufferBuilder& set_next(void* next);
     BufferBuilder& set_create_flags(vk::BufferCreateFlags flags);
