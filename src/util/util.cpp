@@ -1,6 +1,5 @@
 #include "util.h"
 #include "VkBootstrap.h"
-#include "vk_init.h"
 #include "vulkan/vulkan.hpp"
 #include <cstdio>
 #include <cstdlib>

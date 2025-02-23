@@ -16,7 +16,7 @@ namespace effect {
 // for use by command pool builder and command pool
 std::vector<vk::CommandBuffer> allocate_command_buffers(
     vk::Device device, vk::CommandPool cmd_pool, uint32_t buffer_count,
-    vk::CommandBufferLevel buffer_level, void* pnext = nullptr);
+    vk::CommandBufferLevel buffer_level, void* next = nullptr);
 
 class CommandPool {
   public:
@@ -64,12 +64,12 @@ class CommandPoolBuilder {
   public:
     CommandPoolBuilder& set_queue_family_index(uint32_t queue_family_index);
     CommandPoolBuilder& set_flags(vk::CommandPoolCreateFlagBits flags);
-    CommandPoolBuilder& set_pnext(void* pnext);
+    CommandPoolBuilder& set_next(void* next);
     CommandPool build(vk::Device device);
 
     uint32_t queue_family_index{};
     vk::CommandPoolCreateFlagBits flags{};
-    void* pnext{nullptr};
+    void* next{nullptr};
 
   private:
     std::vector<vk::CommandBuffer> allocate_buffers(vk::CommandPool pool,

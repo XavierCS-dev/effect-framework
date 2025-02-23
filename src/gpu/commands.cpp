@@ -25,8 +25,8 @@ CommandPoolBuilder::set_flags(vk::CommandPoolCreateFlagBits flags) {
     return *this;
 }
 
-CommandPoolBuilder& CommandPoolBuilder::set_pnext(void* pnext) {
-    this->pnext = pnext;
+CommandPoolBuilder& CommandPoolBuilder::set_next(void* next) {
+    this->next = next;
     return *this;
 }
 
@@ -48,7 +48,7 @@ CommandPool CommandPoolBuilder::build(vk::Device device) {
     auto command_pool_info = vk::CommandPoolCreateInfo{}
                                  .setFlags(this->flags)
                                  .setQueueFamilyIndex(this->queue_family_index)
-                                 .setPNext(this->pnext);
+                                 .setPNext(this->next);
     auto command_pool = device.createCommandPool(command_pool_info);
     auto buffers = this->allocate_buffers(command_pool, device);
     std::queue<vk::CommandBuffer> available_buffers{};
@@ -153,13 +153,15 @@ EffectError CommandPool::submit(VulkanHandles& handles,
     return EffectError::Success;
 }
 
-std::vector<vk::CommandBuffer> allocate_command_buffers(
+std::vector<vk::CommandBuffer> effect::allocate_command_buffers(
     vk::Device device, vk::CommandPool cmd_pool, uint32_t buffer_count,
-    vk::CommandBufferLevel buffer_level, void* pnext = nullptr) {
+    vk::CommandBufferLevel buffer_level, void* next)
+
+{
     auto allocate_info = vk::CommandBufferAllocateInfo{}
                              .setLevel(buffer_level)
                              .setCommandBufferCount(buffer_count)
-                             .setPNext(pnext)
+                             .setPNext(next)
                              .setCommandPool(cmd_pool);
     return device.allocateCommandBuffers(allocate_info);
 }

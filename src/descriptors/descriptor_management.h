@@ -3,7 +3,6 @@
 
 #include "descriptor_pool.h"
 #include "descriptor_writer.h"
-#include "descriptors.h"
 #include <string>
 #include <vector>
 #include <vulkan/vulkan.hpp>

@@ -5,8 +5,8 @@
 
 using namespace effect;
 
-DescriptorPoolBuilder& DescriptorPoolBuilder::set_pnext(void* pnext) {
-    this->pnext = pnext;
+DescriptorPoolBuilder& DescriptorPoolBuilder::set_next(void* next) {
+    this->next = next;
     return *this;
 }
 
@@ -42,7 +42,7 @@ DescriptorPool DescriptorPoolBuilder::build(vk::Device device) {
                          .setPoolSizes(pool_sizes)
                          .setFlags(this->flags)
                          .setMaxSets(this->max_sets)
-                         .setPNext(this->pnext);
+                         .setPNext(this->next);
 
     auto descriptor_pool = device.createDescriptorPool(pool_info);
     return DescriptorPool{descriptor_pool, this->max_sets};

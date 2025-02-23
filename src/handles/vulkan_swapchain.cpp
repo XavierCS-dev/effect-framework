@@ -1,8 +1,6 @@
 #include "vulkan_swapchain.h"
 #include "SDL3/SDL_video.h"
 #include "VkBootstrap.h"
-#include "images.h"
-#include "physical_size.h"
 #include "vk_mem_alloc.h"
 #include <cstdlib>
 #include <print>

@@ -42,7 +42,7 @@ class DescriptorPool {
 
 class DescriptorPoolBuilder {
   public:
-    DescriptorPoolBuilder& set_pnext(void* pnext);
+    DescriptorPoolBuilder& set_next(void* next);
     DescriptorPoolBuilder& set_flags(vk::DescriptorPoolCreateFlags flags);
     DescriptorPoolBuilder& set_max_sets(uint32_t max_sets);
     DescriptorPoolBuilder&
@@ -50,7 +50,7 @@ class DescriptorPoolBuilder {
 
     DescriptorPool build(vk::Device device);
 
-    void* pnext{nullptr};
+    void* next{nullptr};
     vk::DescriptorPoolCreateFlags flags{};
     uint32_t max_sets{};
     std::vector<PoolSizeRatio> pool_ratios{};

@@ -1,6 +1,5 @@
 #include "queue.h"
 #include "VkBootstrap.h"
-#include "queue_data.h"
 
 using namespace effect;
 

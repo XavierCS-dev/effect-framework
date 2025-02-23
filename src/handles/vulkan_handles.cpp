@@ -6,7 +6,7 @@
 #include <print>
 #include <vulkan/vulkan.hpp>
 
-namespace effect {
+using namespace effect;
 
 VulkanHandlesBuilder& VulkanHandlesBuilder::set_app_name(std::string app_name) {
     this->app_name = app_name;
@@ -100,7 +100,7 @@ VulkanHandles VulkanHandlesBuilder::build() {
 
 void VulkanHandles::destroy() {
     this->instance.destroySurfaceKHR(this->surface);
-    this->instance.destroyDebugUtilsMessengerEXT(this->debug_messenger);
+    vkb::destroy_debug_utils_messenger(this->instance, this->debug_messenger);
     this->device.destroy();
     this->instance.destroy();
     this->device = nullptr;
@@ -111,5 +111,3 @@ void VulkanHandles::destroy() {
     this->graphics_queue = {};
     this->surface = nullptr;
 }
-
-} // namespace effect

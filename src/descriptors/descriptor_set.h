@@ -33,12 +33,12 @@ class DescriptorSetLayoutBuilder {
   public:
     DescriptorSetLayoutBuilder&
     set_descriptors(std::vector<ResourceDescriptor> bindings);
-    DescriptorSetLayoutBuilder& set_pnext(void* pnext);
+    DescriptorSetLayoutBuilder& set_next(void* next);
     DescriptorSetLayoutBuilder&
     set_flags(vk::DescriptorSetLayoutCreateFlags flags);
     DescriptorSetLayout build(vk::Device device);
 
-    void* pnext{nullptr};
+    void* next{nullptr};
     vk::DescriptorSetLayoutCreateFlags flags{};
     std::vector<ResourceDescriptor> descriptors{};
 };

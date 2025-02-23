@@ -9,8 +9,8 @@ DescriptorSetLayoutBuilder& DescriptorSetLayoutBuilder::set_descriptors(
     return *this;
 }
 
-DescriptorSetLayoutBuilder& DescriptorSetLayoutBuilder::set_pnext(void* pnext) {
-    this->pnext = pnext;
+DescriptorSetLayoutBuilder& DescriptorSetLayoutBuilder::set_next(void* next) {
+    this->next = next;
     return *this;
 }
 
@@ -32,7 +32,7 @@ DescriptorSetLayout DescriptorSetLayoutBuilder::build(vk::Device device) {
                 .setStageFlags(descriptor.shader_stage));
     }
     auto create_info = vk::DescriptorSetLayoutCreateInfo{}
-                           .setPNext(this->pnext)
+                           .setPNext(this->next)
                            .setBindings(layout_bindings)
                            .setFlags(this->flags);
     auto layout = device.createDescriptorSetLayout(create_info);
