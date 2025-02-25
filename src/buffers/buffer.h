@@ -12,13 +12,18 @@ class Buffer {
   public:
     Buffer(vk::Buffer buffer, VmaAllocation allocation,
            VmaAllocationInfo allocation_info)
-        : buffer{buffer}, allocation{allocation},
-          allocation_info{allocation_info} {};
+        : m_buffer{buffer}, m_allocation{allocation},
+          m_allocation_info{allocation_info} {};
+
+    vk::Buffer buffer();
+    VmaAllocation& allocation();
+    VmaAllocationInfo& allocation_info();
+    void destroy(VmaAllocator allocator);
 
   private:
-    vk::Buffer buffer;
-    VmaAllocation allocation;
-    VmaAllocationInfo allocation_info;
+    vk::Buffer m_buffer;
+    VmaAllocation m_allocation;
+    VmaAllocationInfo m_allocation_info;
 };
 
 class BufferBuilder {
@@ -40,8 +45,6 @@ class BufferBuilder {
     vk::SharingMode sharing_mode{};
     std::span<uint32_t> queue_family_indices{};
     AllocationCreateInfo allocation_create_info{};
-
-  private:
 };
 
 } // namespace effect
