@@ -86,9 +86,9 @@ void CommandPool::reset_buffers(VulkanHandles& handles) {
 // available. Once written to, move to busy, only move back when call buffers
 // are executed. timeline semaphore can be used to see how many buffers have
 // been executed.
-EffectError CommandPool::write_buffer(
-    std::function<EffectError(vk::CommandBuffer)> recording,
-    VulkanHandles& handles) {
+EffectError
+CommandPool::record(std::function<EffectError(vk::CommandBuffer)> recording,
+                    VulkanHandles& handles) {
     // get free command buffer
     vk::CommandBuffer command_buffer;
     if (!this->m_available_buffers.empty()) {

@@ -8,6 +8,8 @@
 
 namespace effect {
 
+class BufferWriter;
+
 class Buffer {
   public:
     Buffer(vk::Buffer buffer, VmaAllocation allocation,
@@ -19,6 +21,8 @@ class Buffer {
     VmaAllocation& allocation();
     VmaAllocationInfo& allocation_info();
     void destroy(VmaAllocator allocator);
+
+    friend class BufferWriter;
 
   private:
     vk::Buffer m_buffer;

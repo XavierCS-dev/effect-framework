@@ -24,9 +24,8 @@ class CommandPool {
     void reset_buffers(VulkanHandles& handles);
     // Only records the command buffer rather than submitting it, write to any
     // available command buffer
-    EffectError
-    write_buffer(std::function<EffectError(vk::CommandBuffer)> recording,
-                 VulkanHandles& handles);
+    EffectError record(std::function<EffectError(vk::CommandBuffer)> recording,
+                       VulkanHandles& handles);
 
     // Submit commands to GPU
     EffectError submit(VulkanHandles& handles,
