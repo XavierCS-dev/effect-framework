@@ -21,6 +21,7 @@ std::vector<vk::CommandBuffer> allocate_command_buffers(
 class CommandPool {
   public:
     // Reset all command buffers in the command pool and mark them as available
+    // Wait for previous submits to complete
     void reset_buffers(VulkanHandles& handles);
     // Only records the command buffer rather than submitting it, write to any
     // available command buffer

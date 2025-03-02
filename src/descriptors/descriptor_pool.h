@@ -30,7 +30,6 @@ class DescriptorPool {
     allocate_descriptor_sets(vk::Device device,
                              std::span<DescriptorSetLayout> layouts,
                              void* pnext = nullptr);
-    // doesn't actually free the set, adds it to a queue.
     void reset_pool(vk::Device device);
 
     uint32_t max_sets();
