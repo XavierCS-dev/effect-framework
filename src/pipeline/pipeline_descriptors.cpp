@@ -1,4 +1,5 @@
 #include "pipeline_descriptors.h"
+#include "util.h"
 #include <cstdint>
 #include <fstream>
 #include <print>
@@ -7,6 +8,39 @@
 #include <vulkan/vulkan_structs.hpp>
 
 using namespace effect;
+
+PipelineLayoutBuilder&
+PipelineLayoutBuilder::set_flags(vk::PipelineLayoutCreateFlags flags) {
+    this->flags = flags;
+    return *this;
+}
+
+PipelineLayoutBuilder&
+PipelineLayoutBuilder::add_layout(vk::DescriptorSetLayout layout) {
+    this->layouts.emplace_back(layout);
+    return *this;
+}
+
+PipelineLayoutBuilder&
+PipelineLayoutBuilder::add_push_constant_range(vk::PushConstantRange range) {
+    this->push_constant_ranges.emplace_back(range);
+    return *this;
+}
+
+vk::PipelineLayout PipelineLayoutBuilder::build(vk::Device device) {
+    auto info = vk::PipelineLayoutCreateInfo{}
+                    .setFlags(this->flags)
+                    .setSetLayouts(this->layouts)
+                    .setPushConstantRanges(this->push_constant_ranges);
+    try {
+        auto layout = device.createPipelineLayout(info);
+        return layout;
+    } catch (...) {
+        std::println(
+            "PipelineLayoutBuilder::build(): Pipelinelayout creation failed");
+        abort();
+    }
+}
 
 ShaderModuleBuilder& ShaderModuleBuilder::set_pnext(void* pnext) {
     this->pnext = pnext;

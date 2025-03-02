@@ -3,8 +3,23 @@
 
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
+#include <vulkan/vulkan_structs.hpp>
 
 namespace effect {
+
+class PipelineLayoutBuilder {
+  public:
+    PipelineLayoutBuilder& set_pnext(void* pnext);
+    PipelineLayoutBuilder& set_flags(vk::PipelineLayoutCreateFlags flags);
+    PipelineLayoutBuilder& add_layout(vk::DescriptorSetLayout layout);
+    PipelineLayoutBuilder& add_push_constant_range(vk::PushConstantRange range);
+
+    void* pnext{};
+    vk::PipelineLayoutCreateFlags flags{};
+    std::vector<vk::DescriptorSetLayout> layouts{};
+    std::vector<vk::PushConstantRange> push_constant_ranges{};
+    vk::PipelineLayout build(vk::Device device);
+};
 
 class ShaderModuleBuilder {
   public:
