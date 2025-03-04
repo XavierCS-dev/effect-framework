@@ -1,87 +1,9 @@
 #include "image_builder.h"
 #include "vk_mem_alloc.h"
+#include <print>
 #include <vulkan/vulkan_structs.hpp>
 
 using namespace effect;
-
-ImageBuilder& ImageBuilder::set_create_flags(vk::ImageCreateFlags flags) {
-    this->create_flags = flags;
-    return *this;
-}
-
-ImageBuilder& ImageBuilder::set_image_type(vk::ImageType type) {
-    this->image_type = type;
-    return *this;
-}
-
-ImageBuilder& ImageBuilder::set_format(vk::Format format) {
-    this->format = format;
-    return *this;
-}
-
-ImageBuilder& ImageBuilder::set_extent(vk::Extent3D extent) {
-    this->extent = extent;
-    return *this;
-}
-
-ImageBuilder& ImageBuilder::set_mip_levels(uint32_t level_count) {
-    this->mip_levels = level_count;
-    return *this;
-}
-
-ImageBuilder& ImageBuilder::set_array_layers(uint32_t layer_count) {
-    this->array_layers = layer_count;
-    return *this;
-}
-
-ImageBuilder& ImageBuilder::set_sample_flags(vk::SampleCountFlagBits flags) {
-    this->sample_flags = flags;
-    return *this;
-}
-
-ImageBuilder& ImageBuilder::set_tiling(vk::ImageTiling tiling) {
-    this->tiling = tiling;
-    return *this;
-}
-
-ImageBuilder& ImageBuilder::set_usage_flags(vk::ImageUsageFlags flags) {
-    this->usage_flags = flags;
-    return *this;
-}
-
-ImageBuilder& ImageBuilder::set_sharing_mode(vk::SharingMode sharing_mode) {
-    this->sharing_mode = sharing_mode;
-    return *this;
-}
-
-ImageBuilder&
-ImageBuilder::set_queue_family_indices(std::span<uint32_t> indices) {
-    this->queue_family_indices = indices;
-    return *this;
-}
-
-ImageBuilder& ImageBuilder::set_layout(vk::ImageLayout layout) {
-    this->layout = layout;
-    return *this;
-}
-
-ImageBuilder& ImageBuilder::set_view_type(vk::ImageViewType view_type) {
-    this->view_type = view_type;
-    return *this;
-}
-ImageBuilder& ImageBuilder::set_aspect_mask(vk::ImageAspectFlags flags) {
-    this->aspect_mask = flags;
-    return *this;
-}
-ImageBuilder& ImageBuilder::set_base_mip_level(uint32_t level) {
-    this->base_mip_level = level;
-    return *this;
-}
-
-ImageBuilder& ImageBuilder::set_base_array_layer(uint32_t layer) {
-    this->base_array_layer = layer;
-    return *this;
-}
 
 Image ImageBuilder::build(vk::Device device, VmaAllocator allocator) {
     auto image_info = vk::ImageCreateInfo{}
@@ -107,8 +29,26 @@ Image ImageBuilder::build(vk::Device device, VmaAllocator allocator) {
     vmaCreateImage(allocator, &image_info_c, &alloc_create_info,
                    reinterpret_cast<VkImage*>(&image), &allocation,
                    &allocation_info);
-    // Still need to create the image construct and such
-    {
+
+    auto subresource_range = vk::ImageSubresourceRange{}
+                                 .setAspectMask(this->aspect_mask)
+                                 .setBaseArrayLayer(this->base_array_layer)
+                                 .setBaseMipLevel(this->base_mip_level)
+                                 .setLayerCount(this->array_layers)
+                                 .setLevelCount(this->mip_levels);
+    auto view_info = vk::ImageViewCreateInfo{}
+                         .setFlags(this->view_flags)
+                         .setImage(image)
+                         .setViewType(this->view_type)
+                         .setFormat(this->format)
+                         .setComponents(this->view_components)
+                         .setSubresourceRange(subresource_range);
+    vk::ImageView view{};
+    try {
+        view = device.createImageView(view_info);
+    } catch (...) {
+        std::println("ImageBuilder::build(): Failed to create image view");
         abort();
     }
+    return Image{image, view, this->layout, allocation, allocation_info};
 }
