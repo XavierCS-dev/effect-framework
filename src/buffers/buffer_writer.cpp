@@ -11,18 +11,11 @@
 
 using namespace effect;
 
-BufferWriterBuilder&
-BufferWriterBuilder::set_queue_family_indices(std::span<uint32_t> indices) {
-    this->queue_family_indices = indices;
-    return *this;
-}
-
 BufferWriter BufferWriterBuilder::build(VmaAllocator allocator) {
     auto alloc_info =
         AllocationCreateInfo{}
             .set_memory_usage(VmaMemoryUsage::VMA_MEMORY_USAGE_AUTO_PREFER_HOST)
-            .set_required_memory_flags(
-                vk::MemoryPropertyFlagBits::eHostVisible);
+            .set_required_flags(vk::MemoryPropertyFlagBits::eHostVisible);
     auto buffer = BufferBuilder{}
                       .set_queue_family_indices(this->queue_family_indices)
                       .set_size(1000000)

@@ -11,24 +11,6 @@
 
 namespace effect {
 
-VulkanSwapchainBuilder&
-VulkanSwapchainBuilder::set_surface(vk::SurfaceKHR surface) {
-    this->surface = surface;
-    return *this;
-}
-
-VulkanSwapchainBuilder&
-VulkanSwapchainBuilder::set_present_mode(vk::PresentModeKHR present_mode) {
-    this->present_mode = present_mode;
-    return *this;
-}
-
-VulkanSwapchainBuilder&
-VulkanSwapchainBuilder::set_window_dimensions(vk::Extent2D window_dimensions) {
-    this->window_dimensions = window_dimensions;
-    return *this;
-}
-
 VulkanSwapchain
 VulkanSwapchainBuilder::build(vk::Device device,
                               vk::PhysicalDevice physical_device,

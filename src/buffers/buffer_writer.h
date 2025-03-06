@@ -7,6 +7,7 @@
 #include "vulkan_handles.h"
 #include <cstdint>
 #include <optional>
+#include <span>
 #include <vulkan/vulkan.hpp>
 
 namespace effect {
@@ -48,7 +49,7 @@ class BufferWriter {
 
 class BufferWriterBuilder {
   public:
-    BufferWriterBuilder& set_queue_family_indices(std::span<uint32_t> indices);
+    SETTER(std::span<uint32_t>, queue_family_indices, indices)
 
     std::span<uint32_t> queue_family_indices{};
     BufferWriter build(VmaAllocator allocator);

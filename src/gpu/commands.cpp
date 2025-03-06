@@ -13,23 +13,6 @@
 
 using namespace effect;
 
-CommandPoolBuilder&
-CommandPoolBuilder::set_queue_family_index(uint32_t queue_family_index) {
-    this->queue_family_index = queue_family_index;
-    return *this;
-}
-
-CommandPoolBuilder&
-CommandPoolBuilder::set_flags(vk::CommandPoolCreateFlagBits flags) {
-    this->flags = flags;
-    return *this;
-}
-
-CommandPoolBuilder& CommandPoolBuilder::set_next(void* next) {
-    this->next = next;
-    return *this;
-}
-
 std::vector<vk::CommandBuffer>
 CommandPoolBuilder::allocate_buffers(vk::CommandPool pool, vk::Device device) {
     // Current starting buffer count is 4...seems reasonable

@@ -3,6 +3,7 @@
 
 #include "descriptor_set.h"
 #include "effect_debug.h"
+#include "util.h"
 #include <climits>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
@@ -41,11 +42,10 @@ class DescriptorPool {
 
 class DescriptorPoolBuilder {
   public:
-    DescriptorPoolBuilder& set_next(void* next);
-    DescriptorPoolBuilder& set_flags(vk::DescriptorPoolCreateFlags flags);
-    DescriptorPoolBuilder& set_max_sets(uint32_t max_sets);
-    DescriptorPoolBuilder&
-    set_pool_ratios(std::vector<PoolSizeRatio> pool_ratios);
+    SETTER(void*, next, next)
+    SETTER(vk::DescriptorPoolCreateFlags, flags, flags)
+    SETTER(uint32_t, max_sets, max_sets)
+    SETTER(std::vector<PoolSizeRatio>, pool_ratios, pool_ratios)
 
     DescriptorPool build(vk::Device device);
 

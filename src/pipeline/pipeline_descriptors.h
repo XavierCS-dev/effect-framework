@@ -1,6 +1,7 @@
 #ifndef EFFECT_PIPELINE_DESCRIPTORS_H
 #define EFFECT_PIPELINE_DESCRIPTORS_H
 
+#include "util.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -9,12 +10,15 @@ namespace effect {
 
 class PipelineLayoutBuilder {
   public:
-    PipelineLayoutBuilder& set_pnext(void* pnext);
-    PipelineLayoutBuilder& set_flags(vk::PipelineLayoutCreateFlags flags);
-    PipelineLayoutBuilder& add_layout(vk::DescriptorSetLayout layout);
-    PipelineLayoutBuilder& add_push_constant_range(vk::PushConstantRange range);
+    SETTER(void*, next, next)
+    SETTER(vk::PipelineLayoutCreateFlags, flags, flags)
+    SETTER(std::vector<vk::DescriptorSetLayout>, layouts, layour)
+    SETTER_EMPLACE(vk::DescriptorSetLayout, layouts, layout)
+    SETTER(std::vector<vk::PushConstantRange>, push_constant_ranges, ranges)
+    SETTER_EMPLACE(vk::PushConstantRange, push_constant_ranges,
+                   push_constant_range)
 
-    void* pnext{};
+    void* next{};
     vk::PipelineLayoutCreateFlags flags{};
     std::vector<vk::DescriptorSetLayout> layouts{};
     std::vector<vk::PushConstantRange> push_constant_ranges{};
@@ -23,12 +27,12 @@ class PipelineLayoutBuilder {
 
 class ShaderModuleBuilder {
   public:
-    ShaderModuleBuilder& set_pnext(void* pnext);
-    ShaderModuleBuilder& set_flags(vk::ShaderModuleCreateFlags flags);
-    ShaderModuleBuilder& set_code_path(std::string path);
+    SETTER(void*, next, next)
+    SETTER(vk::ShaderModuleCreateFlags, flags, flags)
+    SETTER(std::string, code_path, path)
     vk::ShaderModule build(vk::Device device);
 
-    void* pnext{};
+    void* next{};
     vk::ShaderModuleCreateFlags flags{};
     std::string code_path{};
 };

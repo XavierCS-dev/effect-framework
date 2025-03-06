@@ -25,10 +25,9 @@ struct VulkanSwapchain {
 
 class VulkanSwapchainBuilder {
   public:
-    VulkanSwapchainBuilder&
-    set_window_dimensions(vk::Extent2D window_dimensions);
-    VulkanSwapchainBuilder& set_present_mode(vk::PresentModeKHR present_mode);
-    VulkanSwapchainBuilder& set_surface(vk::SurfaceKHR surface);
+    SETTER(vk::Extent2D, window_dimensions, dimensions)
+    SETTER(vk::PresentModeKHR, present_mode, mode)
+    SETTER(vk::SurfaceKHR, surface, surface)
     VulkanSwapchain build(vk::Device device, vk::PhysicalDevice physical_device,
                           VmaAllocator allocator);
 

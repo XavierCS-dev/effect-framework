@@ -2,6 +2,7 @@
 #define EFFECT_GPU_COMMANDS_H
 
 #include "effect_debug.h"
+#include "util.h"
 #include "vulkan_handles.h"
 #include <functional>
 #include <queue>
@@ -62,9 +63,9 @@ class CommandPool {
 // command buffers pre allocated here upon command pool creation
 class CommandPoolBuilder {
   public:
-    CommandPoolBuilder& set_queue_family_index(uint32_t queue_family_index);
-    CommandPoolBuilder& set_flags(vk::CommandPoolCreateFlagBits flags);
-    CommandPoolBuilder& set_next(void* next);
+    SETTER(uint32_t, queue_family_index, index)
+    SETTER(vk::CommandPoolCreateFlagBits, flags, flags)
+    SETTER(void*, next, next)
     CommandPool build(vk::Device device);
 
     uint32_t queue_family_index{};

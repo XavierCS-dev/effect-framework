@@ -5,43 +5,6 @@
 
 using namespace effect;
 
-BufferBuilder& BufferBuilder::set_next(void* next) {
-    this->next = next;
-    return *this;
-}
-
-BufferBuilder& BufferBuilder::set_create_flags(vk::BufferCreateFlags flags) {
-    this->create_flags = flags;
-    return *this;
-}
-
-BufferBuilder& BufferBuilder::set_size(vk::DeviceSize size) {
-    this->size = size;
-    return *this;
-}
-
-BufferBuilder& BufferBuilder::set_usage_flags(vk::BufferUsageFlags flags) {
-    this->usage_flags = flags;
-    return *this;
-}
-
-BufferBuilder& BufferBuilder::set_sharing_mode(vk::SharingMode sharing_mode) {
-    this->sharing_mode = sharing_mode;
-    return *this;
-}
-
-BufferBuilder&
-BufferBuilder::set_queue_family_indices(std::span<uint32_t> indices) {
-    this->queue_family_indices = indices;
-    return *this;
-}
-
-BufferBuilder&
-BufferBuilder::set_allocation_create_info(AllocationCreateInfo info) {
-    this->allocation_create_info = info;
-    return *this;
-}
-
 Buffer BufferBuilder::build(VmaAllocator allocator) {
     auto buffer_info = static_cast<VkBufferCreateInfo>(
         vk::BufferCreateInfo{}

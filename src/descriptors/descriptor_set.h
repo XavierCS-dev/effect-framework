@@ -1,6 +1,7 @@
 #ifndef EFFECT_DESCRIPTOR_SET
 #define EFFECT_DESCRIPTOR_SET
 
+#include "util.h"
 #include <cstdint>
 #include <vector>
 #include <vulkan/vulkan.hpp>
@@ -31,11 +32,10 @@ struct DescriptorSetLayout {
 
 class DescriptorSetLayoutBuilder {
   public:
-    DescriptorSetLayoutBuilder&
-    set_descriptors(std::vector<ResourceDescriptor> bindings);
-    DescriptorSetLayoutBuilder& set_next(void* next);
-    DescriptorSetLayoutBuilder&
-    set_flags(vk::DescriptorSetLayoutCreateFlags flags);
+    SETTER(std::vector<ResourceDescriptor>, descriptors, descriptors)
+    SETTER(void*, next, next)
+    SETTER(vk::DescriptorSetLayoutCreateFlags, flags, flags)
+
     DescriptorSetLayout build(vk::Device device);
 
     void* next{nullptr};

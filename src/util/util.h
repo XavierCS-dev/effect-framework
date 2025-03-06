@@ -11,6 +11,12 @@
         return *this;                                                          \
     }
 
+#define SETTER_EMPLACE(type, long_name, short_name)                            \
+    auto& add_##short_name(type short_name) {                                  \
+        this->long_name.emplace_back(short_name);                              \
+        return *this;                                                          \
+    }
+
 namespace effect {
 namespace util {
 

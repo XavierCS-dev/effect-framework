@@ -12,6 +12,24 @@
 namespace effect {
 
 class ImageBuilder {
+    SETTER(vk::ImageCreateFlags, create_flags, flags)
+    SETTER(vk::ImageType, image_type, type)
+    SETTER(vk::Format, format, format)
+    SETTER(vk::Extent3D, extent, extent)
+    SETTER(uint32_t, mip_levels, levels)
+    SETTER(uint32_t, array_layers, layers)
+    SETTER(vk::SampleCountFlagBits, sample_flags, flags)
+    SETTER(vk::ImageTiling, tiling, tiling)
+    SETTER(vk::ImageUsageFlags, usage_flags, flags)
+    SETTER(vk::SharingMode, sharing_mode, sharing_mode)
+    SETTER(std::span<uint32_t>, queue_family_indices, indices)
+    SETTER(vk::ImageLayout, layout, layout)
+    SETTER(vk::ImageViewType, view_type, view_type)
+    SETTER(vk::ImageAspectFlags, aspect_mask, flags)
+    SETTER(uint32_t, base_mip_level, level)
+    SETTER(uint32_t, base_array_layer, layer)
+    SETTER(vk::ComponentMapping, view_components, mapping)
+    SETTER(vk::ImageViewCreateFlags, view_flags, flags)
 
     Image build(vk::Device device, VmaAllocator allocator);
 
@@ -33,25 +51,6 @@ class ImageBuilder {
     uint32_t base_array_layer{};
     vk::ComponentMapping view_components{};
     vk::ImageViewCreateFlags view_flags{};
-
-    SETTER(vk::ImageCreateFlags, create_flags, flags)
-    SETTER(vk::ImageType, image_type, type)
-    SETTER(vk::Format, format, format)
-    SETTER(vk::Extent3D, extent, extent)
-    SETTER(uint32_t, mip_levels, levels)
-    SETTER(uint32_t, array_layers, layers)
-    SETTER(vk::SampleCountFlagBits, sample_flags, flags)
-    SETTER(vk::ImageTiling, tiling, tiling)
-    SETTER(vk::ImageUsageFlags, usage_flags, flags)
-    SETTER(vk::SharingMode, sharing_mode, sharing_mode)
-    SETTER(std::span<uint32_t>, queue_family_indices, indices)
-    SETTER(vk::ImageLayout, layout, layout)
-    SETTER(vk::ImageViewType, view_type, view_type)
-    SETTER(vk::ImageAspectFlags, aspect_mask, flags)
-    SETTER(uint32_t, base_mip_level, level)
-    SETTER(uint32_t, base_array_layer, layer)
-    SETTER(vk::ComponentMapping, view_components, mapping)
-    SETTER(vk::ImageViewCreateFlags, view_flags, flags)
 };
 
 } // namespace effect

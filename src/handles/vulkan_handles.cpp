@@ -6,54 +6,9 @@
 #include <print>
 #include <vulkan/vulkan.hpp>
 
-using namespace effect;
-
-VulkanHandlesBuilder& VulkanHandlesBuilder::set_app_name(std::string app_name) {
-    this->app_name = app_name;
-    return *this;
-}
-
-VulkanHandlesBuilder& VulkanHandlesBuilder::set_api_version(uint32_t major,
-                                                            uint32_t minor,
-                                                            uint32_t patch) {
-    this->api_version = std::array{major, minor, patch};
-    return *this;
-}
-
-VulkanHandlesBuilder& VulkanHandlesBuilder::set_window(SDL_Window* window) {
-    this->window = window;
-    return *this;
-}
-
-VulkanHandlesBuilder& VulkanHandlesBuilder::set_vulkan_11_features(
-    vk::PhysicalDeviceVulkan11Features features) {
-    this->vulkan_11_features = features;
-    return *this;
-}
-
-VulkanHandlesBuilder& VulkanHandlesBuilder::set_vulkan_12_features(
-    vk::PhysicalDeviceVulkan12Features features) {
-    this->vulkan_12_features = features;
-    return *this;
-}
-
-VulkanHandlesBuilder& VulkanHandlesBuilder::set_vulkan_13_features(
-    vk::PhysicalDeviceVulkan13Features features) {
-    this->vulkan_13_features = features;
-    return *this;
-}
-
-VulkanHandlesBuilder&
-VulkanHandlesBuilder::set_validation_layers(bool validation_layers) {
-    this->validation_layers = validation_layers;
-    return *this;
-}
+namespace effect {
 
 VulkanHandles VulkanHandlesBuilder::build() {
-    if (this->window == nullptr) {
-        std::println("window not initialised");
-        abort();
-    }
     auto vkb_instance = vkb::InstanceBuilder{}
                             .set_app_name(this->app_name.c_str())
                             .request_validation_layers(this->validation_layers)
@@ -66,10 +21,6 @@ VulkanHandles VulkanHandlesBuilder::build() {
 
     auto instance = vkb_instance.instance;
     auto debug_messenger = vkb_instance.debug_messenger;
-    VkSurfaceKHR surface_o;
-    SDL_Vulkan_CreateSurface(this->window, instance, nullptr, &surface_o);
-
-    auto surface = static_cast<vk::SurfaceKHR>(surface_o);
     vkb::PhysicalDeviceSelector selector{vkb_instance};
 
     auto vkb_physical_device =
@@ -79,7 +30,7 @@ VulkanHandles VulkanHandlesBuilder::build() {
             .set_required_features_13(this->vulkan_13_features)
             .set_required_features_12(this->vulkan_12_features)
             .set_required_features_11(this->vulkan_11_features)
-            .set_surface(surface)
+            .set_surface(this->surface)
             .select()
             .value();
 
@@ -111,3 +62,5 @@ void VulkanHandles::destroy() {
     this->graphics_queue = {};
     this->surface = nullptr;
 }
+
+} // namespace effect

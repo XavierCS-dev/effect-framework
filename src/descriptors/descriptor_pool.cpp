@@ -5,28 +5,6 @@
 
 using namespace effect;
 
-DescriptorPoolBuilder& DescriptorPoolBuilder::set_next(void* next) {
-    this->next = next;
-    return *this;
-}
-
-DescriptorPoolBuilder&
-DescriptorPoolBuilder::set_flags(vk::DescriptorPoolCreateFlags flags) {
-    this->flags = flags;
-    return *this;
-}
-
-DescriptorPoolBuilder& DescriptorPoolBuilder::set_max_sets(uint32_t max_sets) {
-    this->max_sets = max_sets;
-    return *this;
-}
-
-DescriptorPoolBuilder&
-DescriptorPoolBuilder::set_pool_ratios(std::vector<PoolSizeRatio> ratios) {
-    this->pool_ratios = ratios;
-    return *this;
-}
-
 DescriptorPool DescriptorPoolBuilder::build(vk::Device device) {
 
     std::vector<vk::DescriptorPoolSize> pool_sizes{};

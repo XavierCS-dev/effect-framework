@@ -9,24 +9,6 @@
 
 using namespace effect;
 
-PipelineLayoutBuilder&
-PipelineLayoutBuilder::set_flags(vk::PipelineLayoutCreateFlags flags) {
-    this->flags = flags;
-    return *this;
-}
-
-PipelineLayoutBuilder&
-PipelineLayoutBuilder::add_layout(vk::DescriptorSetLayout layout) {
-    this->layouts.emplace_back(layout);
-    return *this;
-}
-
-PipelineLayoutBuilder&
-PipelineLayoutBuilder::add_push_constant_range(vk::PushConstantRange range) {
-    this->push_constant_ranges.emplace_back(range);
-    return *this;
-}
-
 vk::PipelineLayout PipelineLayoutBuilder::build(vk::Device device) {
     auto info = vk::PipelineLayoutCreateInfo{}
                     .setFlags(this->flags)
@@ -40,22 +22,6 @@ vk::PipelineLayout PipelineLayoutBuilder::build(vk::Device device) {
             "PipelineLayoutBuilder::build(): Pipelinelayout creation failed");
         abort();
     }
-}
-
-ShaderModuleBuilder& ShaderModuleBuilder::set_pnext(void* pnext) {
-    this->pnext = pnext;
-    return *this;
-}
-
-ShaderModuleBuilder&
-ShaderModuleBuilder::set_flags(vk::ShaderModuleCreateFlags flags) {
-    this->flags = flags;
-    return *this;
-}
-
-ShaderModuleBuilder& ShaderModuleBuilder::set_code_path(std::string code_path) {
-    this->code_path = code_path;
-    return *this;
 }
 
 vk::ShaderModule ShaderModuleBuilder::build(vk::Device device) {
@@ -77,6 +43,6 @@ vk::ShaderModule ShaderModuleBuilder::build(vk::Device device) {
                     .setCode(code)
                     .setCodeSize(size)
                     .setFlags(this->flags)
-                    .setPNext(pnext);
+                    .setPNext(this->next);
     return device.createShaderModule(info);
 }

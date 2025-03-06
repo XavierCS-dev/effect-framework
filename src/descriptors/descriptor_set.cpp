@@ -3,24 +3,6 @@
 #include <vulkan/vulkan_structs.hpp>
 using namespace effect;
 
-DescriptorSetLayoutBuilder& DescriptorSetLayoutBuilder::set_descriptors(
-    std::vector<ResourceDescriptor> descriptors) {
-    this->descriptors = descriptors;
-    return *this;
-}
-
-DescriptorSetLayoutBuilder& DescriptorSetLayoutBuilder::set_next(void* next) {
-    this->next = next;
-    return *this;
-}
-
-// https://docs.vulkan.org/samples/latest/samples/extensions/descriptor_indexing/README.html
-DescriptorSetLayoutBuilder& DescriptorSetLayoutBuilder::set_flags(
-    vk::DescriptorSetLayoutCreateFlags flags) {
-    this->flags = flags;
-    return *this;
-}
-
 DescriptorSetLayout DescriptorSetLayoutBuilder::build(vk::Device device) {
     std::vector<vk::DescriptorSetLayoutBinding> layout_bindings{};
     for (auto descriptor : this->descriptors) {

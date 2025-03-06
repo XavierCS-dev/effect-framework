@@ -3,6 +3,7 @@
 
 #include "VkBootstrap.h"
 #include "queue.h"
+#include "util.h"
 #include <SDL3/SDL.h>
 #include <array>
 #include <cstdint>
@@ -25,27 +26,25 @@ struct VulkanHandles {
     void destroy();
 };
 
+typedef std::array<uint32_t, 3> APIVersion;
+
 class VulkanHandlesBuilder {
   public:
+    SETTER(std::string, app_name, name)
+    SETTER(effect::APIVersion, api_version, api_version)
+    SETTER(vk::PhysicalDeviceVulkan11Features, vulkan_11_features, features)
+    SETTER(vk::PhysicalDeviceVulkan12Features, vulkan_12_features, features)
+    SETTER(vk::PhysicalDeviceVulkan13Features, vulkan_13_features, features)
+    SETTER(bool, validation_layers, enable_validation_layers)
+
     std::string app_name{"Effect Engine"};
     std::array<uint32_t, 3> api_version{1, 0, 0};
     vk::PhysicalDeviceVulkan11Features vulkan_11_features{};
     vk::PhysicalDeviceVulkan12Features vulkan_12_features{};
     vk::PhysicalDeviceVulkan13Features vulkan_13_features{};
-    SDL_Window* window{nullptr};
     bool validation_layers{true};
+    vk::SurfaceKHR surface;
 
-    VulkanHandlesBuilder& set_app_name(std::string app_name);
-    VulkanHandlesBuilder& set_api_version(uint32_t major, uint32_t minor,
-                                          uint32_t patch);
-    VulkanHandlesBuilder&
-    set_vulkan_11_features(vk::PhysicalDeviceVulkan11Features features);
-    VulkanHandlesBuilder&
-    set_vulkan_12_features(vk::PhysicalDeviceVulkan12Features features);
-    VulkanHandlesBuilder&
-    set_vulkan_13_features(vk::PhysicalDeviceVulkan13Features features);
-    VulkanHandlesBuilder& set_window(SDL_Window* window);
-    VulkanHandlesBuilder& set_validation_layers(bool validation_layers);
     VulkanHandles build();
 };
 

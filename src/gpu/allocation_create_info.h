@@ -1,28 +1,26 @@
 #ifndef EFFECT_ALLOCATION_CREATE_INFO_H
 #define EFFECT_ALLOCATION_CREATE_INFO_H
 
+#include "util.h"
 #include "vk_mem_alloc.h"
 #include "vulkan/vulkan.hpp"
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
 
 struct AllocationCreateInfo {
-    AllocationCreateInfo&
-    set_allocatation_flags(VmaAllocationCreateFlags flags);
-    AllocationCreateInfo& set_memory_usage(VmaMemoryUsage usage);
+    SETTER(VmaAllocationCreateFlags, allocation_flags, flags)
+    SETTER(VmaMemoryUsage, memory_usage, usage)
     /// Guaranteed memory flags
-    AllocationCreateInfo&
-    set_required_memory_flags(vk::MemoryPropertyFlags flags);
+    SETTER(vk::MemoryPropertyFlags, required_flags, flags)
     /// Not guaranteed
-    AllocationCreateInfo&
-    set_preferred_memory_flags(vk::MemoryPropertyFlags flags);
-    AllocationCreateInfo& set_memory_type(uint32_t memory_type_bits);
+    SETTER(vk::MemoryPropertyFlags, preferred_flags, flags)
+    SETTER(uint32_t, memory_type, memory_type)
     /// Optional, don't set for default pool
-    AllocationCreateInfo& set_pool(VmaPool pool);
+    SETTER(VmaPool, pool, pool)
     /// Optional
-    AllocationCreateInfo& set_user_data(void* user_data);
+    SETTER(void*, user_data, user_data)
     /// Optional
-    AllocationCreateInfo& set_priority(float priority);
+    SETTER(float, priority, priority)
     VmaAllocationCreateInfo as_vma();
 
     VmaAllocationCreateFlags allocation_flags{};
