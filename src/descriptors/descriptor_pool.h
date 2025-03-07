@@ -4,6 +4,7 @@
 #include "descriptor_set.h"
 #include "effect_debug.h"
 #include "util.h"
+#include "util_macros.h"
 #include <climits>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
@@ -33,7 +34,8 @@ class DescriptorPool {
                              void* pnext = nullptr);
     void reset_pool(vk::Device device);
 
-    uint32_t max_sets();
+    GETTER(pool)
+    GETTER(max_sets)
 
   private:
     uint32_t m_max_sets;

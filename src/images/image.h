@@ -1,6 +1,7 @@
 #ifndef EFFECT_IMAGE_H
 #define EFFECT_IMAGE_H
 
+#include "util_macros.h"
 #include "vk_mem_alloc.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
@@ -15,6 +16,12 @@ class Image {
           VmaAllocationInfo allocation_info)
         : m_image{image}, m_image_view{image_view}, m_layout{image_layout},
           m_allocation{allocation}, m_allocation_info{allocation_info} {}
+
+    GETTER(image)
+    GETTER(image_view)
+    GETTER(layout)
+    GETTER(allocation)
+    GETTER_REF(allocation_info)
 
   private:
     vk::Image m_image;

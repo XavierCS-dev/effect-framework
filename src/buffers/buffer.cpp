@@ -23,12 +23,6 @@ Buffer BufferBuilder::build(VmaAllocator allocator) {
     return Buffer{buffer, allocation, allocation_info};
 }
 
-vk::Buffer Buffer::buffer() { return this->m_buffer; }
-
-VmaAllocation& Buffer::allocation() { return this->m_allocation; }
-
-VmaAllocationInfo& Buffer::allocation_info() { return this->m_allocation_info; }
-
 void Buffer::destroy(VmaAllocator allocator) {
     vmaDestroyBuffer(allocator, this->m_buffer, this->m_allocation);
 }

@@ -18,9 +18,9 @@ class Buffer {
         : m_buffer{buffer}, m_allocation{allocation},
           m_allocation_info{allocation_info} {};
 
-    vk::Buffer buffer();
-    VmaAllocation& allocation();
-    VmaAllocationInfo& allocation_info();
+    GETTER(buffer)
+    GETTER(allocation)
+    GETTER_REF(allocation_info)
     void destroy(VmaAllocator allocator);
 
     friend class BufferWriter;

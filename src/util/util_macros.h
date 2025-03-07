@@ -13,4 +13,10 @@
         return *this;                                                          \
     }
 
+#define GETTER(member)                                                         \
+    auto member() { return this->m_##member; }
+
+#define GETTER_REF(member)                                                     \
+    auto& member() { return this->m_##member; }
+
 #endif

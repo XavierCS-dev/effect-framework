@@ -57,5 +57,3 @@ DescriptorPool::allocate_descriptor_sets(vk::Device device,
 void DescriptorPool::reset_pool(vk::Device device) {
     device.resetDescriptorPool(this->m_pool);
 }
-
-uint32_t DescriptorPool::max_sets() { return this->m_max_sets; }

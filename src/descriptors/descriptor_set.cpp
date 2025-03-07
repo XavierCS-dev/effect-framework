@@ -20,11 +20,3 @@ DescriptorSetLayout DescriptorSetLayoutBuilder::build(vk::Device device) {
     auto layout = device.createDescriptorSetLayout(create_info);
     return {layout, std::move(this->descriptors), flags};
 }
-
-effect::DescriptorPool* DescriptorSet::pool() { return this->m_pool; }
-
-vk::DescriptorSet DescriptorSet::set() { return this->m_set; }
-
-const DescriptorSetLayout& DescriptorSet::layout() {
-    return const_cast<DescriptorSetLayout&>(this->m_layout);
-}

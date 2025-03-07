@@ -53,9 +53,9 @@ class DescriptorSet {
                   effect::DescriptorPool* pool)
         : m_set{set}, m_pool{pool}, m_layout{layout} {}
 
-    effect::DescriptorPool* pool();
-    vk::DescriptorSet set();
-    const DescriptorSetLayout& layout();
+    GETTER(pool)
+    GETTER(set)
+    GETTER_REF(layout)
 
   private:
     effect::DescriptorPool* m_pool{nullptr};
