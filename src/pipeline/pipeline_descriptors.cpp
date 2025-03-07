@@ -1,12 +1,10 @@
-module;
+#include "pipeline_descriptors.h"
 #include <fstream>
 #include <print>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
-
-module PipelineDescriptors;
 
 using namespace effect;
 

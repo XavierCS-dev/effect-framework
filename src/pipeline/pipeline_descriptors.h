@@ -1,14 +1,12 @@
-module;
+#ifndef EFFECT_PIPELINE_DESCRIPTORS_H
+#define EFFECT_PIPELINE_DESCRIPTORS_H
+
+#include "util_macros.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
-export module PipelineDescriptors;
-
-#include "util_macros.h"
-
-export namespace effect {
-
+namespace effect {
 class PipelineLayoutBuilder {
   public:
     SETTER(void*, next, next)
@@ -39,3 +37,5 @@ class ShaderModuleBuilder {
 };
 
 } // namespace effect
+
+#endif
