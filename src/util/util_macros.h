@@ -1,0 +1,16 @@
+#ifndef EFFECT_UTIL_MACROS_H
+#define EFFECT_UTIL_MACROS_H
+
+#define SETTER(type, long_name, short_name)                                    \
+    auto& set_##long_name(type short_name) {                                   \
+        this->long_name = short_name;                                          \
+        return *this;                                                          \
+    }
+
+#define SETTER_EMPLACE(type, long_name, short_name)                            \
+    auto& add_##short_name(type short_name) {                                  \
+        this->long_name.emplace_back(short_name);                              \
+        return *this;                                                          \
+    }
+
+#endif

@@ -1,6 +1,7 @@
 #ifndef EFFECT_VULKAN_SWAPCHAIN_H
 #define EFFECT_VULKAN_SWAPCHAIN_H
 
+#include "util_macros.h"
 #include "vk_mem_alloc.h"
 #include "vulkan_handles.h"
 #include <vulkan/vulkan_enums.hpp>

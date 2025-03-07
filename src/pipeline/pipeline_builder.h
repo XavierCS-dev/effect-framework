@@ -1,7 +1,7 @@
 #ifndef EFFECT_PIPELINE_BUILDER_H
 #define EFFECT_PIPELINE_BUILDER_H
 
-#include "util.h"
+#include "util_macros.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>

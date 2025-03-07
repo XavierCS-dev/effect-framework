@@ -2,7 +2,7 @@
 #define EFFECT_BUFFER_H
 
 #include "allocation_create_info.h"
-#include "util.h"
+#include "util_macros.h"
 #include "vk_mem_alloc.h"
 #include "vulkan/vulkan.hpp"
 #include <vulkan/vulkan_enums.hpp>

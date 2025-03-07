@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.28)
 project(EffectRenderer VERSION 0.0.1)
 set(CXX_STANDARD_REQUIRED ON)
-set(CXX_STANDARD 23)
+set(CXX_STANDARD 26)
 
 # Will need to sort out a for loop or recursive macro at some point for this and target_include_directories
 file(GLOB SRC
@@ -16,8 +16,19 @@ file(GLOB SRC_LIB
   src/*/*.cpp
 )
 
+
+file(GLOB MODULES_SRC
+  src/*.cppm
+  src/*/*.cppm
+)
+
+
 add_executable(EffectRenderer ${SRC})
 add_library(EffectRendererLib STATIC ${SRC_LIB})
+
+target_sources(EffectRenderer PRIVATE FILE_SET CXX_MODULES FILES ${MODULES_SRC})
+target_sources(EffectRendererLib PRIVATE FILE_SET CXX_MODULES FILES ${MODULES_SRC})
+
 find_package(Vulkan REQUIRED)
 
 set(CMAKE_CXX_FLAGS_RELEASE "-O3")
@@ -59,7 +70,7 @@ else()
   message("EFFECT RENDERER: Set EFFECT_DEBUG_MODE env for debug mode.")
 endif()
 
-set_target_properties(EffectRenderer PROPERTIES CXX_STANDARD 23)
+set_target_properties(EffectRenderer PROPERTIES CXX_STANDARD 26)
 set_target_properties(EffectRenderer PROPERTIES EXPORT_COMPILE_COMMANDS ON)
 
 target_link_libraries(EffectRenderer PUBLIC ${LIBS})
@@ -73,7 +84,7 @@ target_include_directories(EffectRenderer PUBLIC
                            "${PROJECT_SOURCE_DIR}/deps/VulkanMemoryAllocator-${VMA_VER}/include"
 )
 
-set_target_properties(EffectRendererLib PROPERTIES CXX_STANDARD 23)
+set_target_properties(EffectRendererLib PROPERTIES CXX_STANDARD 26)
 set_target_properties(EffectRendererLib PROPERTIES EXPORT_COMPILE_COMMANDS ON)
 
 target_link_libraries(EffectRendererLib PRIVATE ${LIBS})

@@ -1,7 +1,7 @@
 #ifndef EFFECT_ALLOCATION_CREATE_INFO_H
 #define EFFECT_ALLOCATION_CREATE_INFO_H
 
-#include "util.h"
+#include "util_macros.h"
 #include "vk_mem_alloc.h"
 #include "vulkan/vulkan.hpp"
 #include <vulkan/vulkan_core.h>

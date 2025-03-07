@@ -1,7 +1,7 @@
 #ifndef EFFECT_DESCRIPTOR_SET
 #define EFFECT_DESCRIPTOR_SET
 
-#include "util.h"
+#include "util_macros.h"
 #include <cstdint>
 #include <vector>
 #include <vulkan/vulkan.hpp>

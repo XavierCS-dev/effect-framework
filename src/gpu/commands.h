@@ -2,11 +2,10 @@
 #define EFFECT_GPU_COMMANDS_H
 
 #include "effect_debug.h"
-#include "util.h"
+#include "util_macros.h"
 #include "vulkan_handles.h"
 #include <functional>
 #include <queue>
-#include <unordered_map>
 #include <vector>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>

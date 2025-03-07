@@ -3,9 +3,7 @@
 #include "util.h"
 #include "vulkan_handles.h"
 #include <cstdint>
-#include <ostream>
 #include <print>
-#include <unordered_map>
 #include <vector>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>

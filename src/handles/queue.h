@@ -2,7 +2,7 @@
 #define EFFECT_QUEUE_DATA_H
 
 #include "VkBootstrap.h"
-#include "util.h"
+#include "util_macros.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
 
