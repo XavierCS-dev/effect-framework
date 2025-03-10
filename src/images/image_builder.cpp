@@ -36,6 +36,12 @@ Image ImageBuilder::build(vk::Device device, VmaAllocator allocator) {
                                  .setBaseMipLevel(this->base_mip_level)
                                  .setLayerCount(this->array_layers)
                                  .setLevelCount(this->mip_levels);
+    auto subresource_layers = vk::ImageSubresourceLayers{}
+                                  .setBaseArrayLayer(this->base_array_layer)
+                                  .setLayerCount(this->array_layers)
+                                  .setAspectMask(this->aspect_mask)
+                                  .setAspectMask(this->aspect_mask);
+
     auto view_info = vk::ImageViewCreateInfo{}
                          .setFlags(this->view_flags)
                          .setImage(image)
@@ -50,5 +56,7 @@ Image ImageBuilder::build(vk::Device device, VmaAllocator allocator) {
         std::println("ImageBuilder::build(): Failed to create image view");
         abort();
     }
-    return Image{image, view, this->layout, allocation, allocation_info};
+    return Image{image,           view,
+                 this->layout,    allocation,
+                 allocation_info, subresource_layers};
 }

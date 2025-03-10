@@ -13,15 +13,18 @@ class Image {
   public:
     Image(vk::Image image, vk::ImageView image_view,
           vk::ImageLayout image_layout, VmaAllocation allocation,
-          VmaAllocationInfo allocation_info)
+          VmaAllocationInfo allocation_info,
+          vk::ImageSubresourceLayers subresource_layers)
         : m_image{image}, m_image_view{image_view}, m_layout{image_layout},
-          m_allocation{allocation}, m_allocation_info{allocation_info} {}
+          m_allocation{allocation}, m_allocation_info{allocation_info},
+          m_subresource_layers{subresource_layers} {}
 
     GETTER(image)
     GETTER(image_view)
     GETTER(layout)
     GETTER(allocation)
     GETTER_REF(allocation_info)
+    GETTER(subresource_layers)
 
   private:
     vk::Image m_image;
@@ -29,6 +32,7 @@ class Image {
     vk::ImageLayout m_layout;
     VmaAllocation m_allocation;
     VmaAllocationInfo m_allocation_info;
+    vk::ImageSubresourceLayers m_subresource_layers;
 };
 
 } // namespace effect
