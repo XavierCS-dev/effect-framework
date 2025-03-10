@@ -22,9 +22,45 @@ struct ImageCopyDescriptor {
     std::vector<vk::ImageCopy> regions{};
 };
 
+struct ImageBlitDescriptor {
+    SETTER_PTR(Image, src, src)
+    SETTER_PTR(Image, dst, dst)
+    SETTER(std::vector<vk::ImageBlit2>, regions, regions)
+    SETTER_EMPLACE(vk::ImageBlit2, regions, region)
+    SETTER(vk::Filter, filter, filter)
+    SETTER(void*, next, next)
+
+    Image* src{nullptr};
+    Image* dst{nullptr};
+    std::vector<vk::ImageBlit2> regions{};
+    vk::Filter filter{};
+    void* next{nullptr};
+};
+
+struct BufferToImageDescriptor {
+    SETTER(vk::Buffer, src, src)
+    SETTER_PTR(Image, dst, dst)
+    SETTER(std::vector<vk::BufferImageCopy2>, regions, regions)
+    SETTER_EMPLACE(vk::BufferImageCopy2, regions, region)
+    SETTER(void*, next, next)
+
+    vk::Buffer src{nullptr};
+    Image* dst{nullptr};
+    std::vector<vk::BufferImageCopy2> regions{};
+    void* next{nullptr};
+};
+
 class ImageWriter {
-    void copy(ImageCopyDescriptor copy_info, CommandPool& pool,
+    // Multisampled image to multisampled image
+    void copy(ImageCopyDescriptor& copy_info, CommandPool& pool,
               VulkanHandles& handles);
+    // image to swapchain image
+    void blit(ImageBlitDescriptor& blit_info, CommandPool& pool,
+              VulkanHandles& handles);
+
+    // create image from a texture
+    void copy_buffer_to_image(BufferToImageDescriptor& copy_info,
+                              CommandPool& pool, VulkanHandles& handles);
 };
 
 } // namespace effect
