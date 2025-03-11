@@ -11,6 +11,7 @@
 
 namespace effect {
 
+// Decided I don't think it is worth using CRTP for these 3
 struct ImageCopyDescriptor {
     SETTER_PTR(Image, src, src)
     SETTER_PTR(Image, dst, dst)

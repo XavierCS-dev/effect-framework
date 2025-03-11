@@ -25,4 +25,16 @@
         return *this;                                                          \
     }
 
+#define SETTER_TPL(tpl_type, type, long_name, short_name)                      \
+    tpl_type& set_##long_name(type short_name) {                               \
+        this->long_name = short_name;                                          \
+        return *this;                                                          \
+    }
+
+#define SETTER_TPL_PTR(tpl_type, type, long_name, short_name)                  \
+    tpl_type& set_##long_name(type& short_name) {                              \
+        this->long_name = &short_name;                                         \
+        return *this;                                                          \
+    }
+
 #endif
