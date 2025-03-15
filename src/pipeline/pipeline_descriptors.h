@@ -7,6 +7,19 @@
 #include <vulkan/vulkan_structs.hpp>
 
 namespace effect {
+
+struct PipelineDepthBiasDescriptor {
+    SETTER(bool, depth_bias_enable, enable)
+    SETTER(float, depth_bias_constant_factor, factor)
+    SETTER(float, depth_bias_clamp, clamp)
+    SETTER(float, depth_bias_slope_factor, factor)
+
+    bool depth_bias_enable{};
+    float depth_bias_constant_factor{};
+    float depth_bias_clamp{};
+    float depth_bias_slope_factor{};
+};
+
 class PipelineLayoutBuilder {
   public:
     SETTER(void*, next, next)
