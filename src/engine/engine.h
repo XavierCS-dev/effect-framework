@@ -21,6 +21,17 @@ class EffectRenderer {
     // multiple threads and somehow function withing a ring buffer Design new
     // Effect Renderer class and Renderer builder with the goal of being a
     // renderer.
+
+    /*
+    Handles
+    Swapchain / Window
+    Descriptors
+    Command Buffers / Recording
+    Shaders
+    Pipeline Layout
+    Pipeline
+    Draw Loop
+    */
 };
 
 } // namespace effect

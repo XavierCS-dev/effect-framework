@@ -12,6 +12,7 @@
 namespace effect {
 
 class ImageBuilder {
+  public:
     SETTER(vk::ImageCreateFlags, create_flags, flags)
     SETTER(vk::ImageType, image_type, type)
     SETTER(vk::Format, format, format)

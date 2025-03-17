@@ -18,6 +18,7 @@ struct VulkanSwapchain {
     vk::Extent2D extent;
     vk::PresentModeKHR present_mode;
 
+    void get_image(int index);
     void recreate_swapchain(const VulkanHandles& handles, SDL_Window* window,
                             VmaAllocator allocator);
     void cleanup_swapchain(const VulkanHandles& handles,
@@ -32,7 +33,7 @@ class VulkanSwapchainBuilder {
     VulkanSwapchain build(vk::Device device, vk::PhysicalDevice physical_device,
                           VmaAllocator allocator);
 
-    vk::Extent2D window_dimensions{800, 600};
+    vk::Extent2D window_dimensions{1280, 720};
     vk::PresentModeKHR present_mode{vk::PresentModeKHR::eFifo};
     vk::SurfaceKHR surface{nullptr};
 };

@@ -14,9 +14,38 @@
 
 namespace effect {
 
+typedef std::array<uint32_t, 3> APIVersion;
+
+struct Instance {
+    vk::Instance instance;
+    vkb::Instance vkb_instance;
+    vk::PhysicalDeviceVulkan11Features vulkan_11_features{};
+    vk::PhysicalDeviceVulkan12Features vulkan_12_features{};
+    vk::PhysicalDeviceVulkan13Features vulkan_13_features{};
+    APIVersion api_version;
+};
+
+struct InstanceBuilder {
+    SETTER(std::string, app_name, app_name)
+    SETTER(bool, validation_layers, enable)
+    SETTER(APIVersion, api_version, version)
+    SETTER(vk::PhysicalDeviceVulkan11Features, vulkan_11_features, features)
+    SETTER(vk::PhysicalDeviceVulkan12Features, vulkan_12_features, features)
+    SETTER(vk::PhysicalDeviceVulkan13Features, vulkan_13_features, features)
+
+    std::string app_name;
+    bool validation_layers;
+    APIVersion api_version;
+    vk::PhysicalDeviceVulkan11Features vulkan_11_features{};
+    vk::PhysicalDeviceVulkan12Features vulkan_12_features{};
+    vk::PhysicalDeviceVulkan13Features vulkan_13_features{};
+
+    Instance build();
+};
+
 struct VulkanHandles {
     vk::Device device;
-    vk::Instance instance;
+    Instance instance;
     vk::DebugUtilsMessengerEXT debug_messenger;
     vk::PhysicalDevice physical_device;
     vk::SurfaceKHR surface;
@@ -26,24 +55,13 @@ struct VulkanHandles {
     void destroy();
 };
 
-typedef std::array<uint32_t, 3> APIVersion;
-
 class VulkanHandlesBuilder {
   public:
-    SETTER(std::string, app_name, name)
-    SETTER(effect::APIVersion, api_version, api_version)
-    SETTER(vk::PhysicalDeviceVulkan11Features, vulkan_11_features, features)
-    SETTER(vk::PhysicalDeviceVulkan12Features, vulkan_12_features, features)
-    SETTER(vk::PhysicalDeviceVulkan13Features, vulkan_13_features, features)
-    SETTER(bool, validation_layers, enable_validation_layers)
+    SETTER(vk::SurfaceKHR, surface, surface)
+    SETTER(Instance, instance, instance)
 
-    std::string app_name{"Effect Engine"};
-    std::array<uint32_t, 3> api_version{1, 0, 0};
-    vk::PhysicalDeviceVulkan11Features vulkan_11_features{};
-    vk::PhysicalDeviceVulkan12Features vulkan_12_features{};
-    vk::PhysicalDeviceVulkan13Features vulkan_13_features{};
-    bool validation_layers{true};
     vk::SurfaceKHR surface;
+    Instance instance;
 
     VulkanHandles build();
 };

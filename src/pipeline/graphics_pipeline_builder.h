@@ -19,6 +19,7 @@ class GraphicsPipelineBuilder {
     SETTER_EMPLACE(vk::DynamicState, dynamic_states, dynamic_state)
     SETTER(vk::SampleCountFlagBits, msaa_sample_count, samples)
     SETTER(vk::PipelineLayout, layout, layout)
+    SETTER_EMPLACE(vk::PipelineShaderStageCreateInfo, m_stages, shader_stage)
 
     uint32_t viewport_count{0};
     uint32_t scissor_count{0};
@@ -41,19 +42,20 @@ class GraphicsPipelineBuilder {
     void init_depth_stencil_state();
     void init_colour_blend_state();
 
-    vk::PipelineVertexInputStateCreateInfo vertex_state{};
-    vk::PipelineInputAssemblyStateCreateInfo input_assembly{};
-    vk::PipelineTessellationStateCreateInfo tessellation_state{};
-    vk::PipelineViewportStateCreateInfo viewport_state{};
-    vk::PipelineRasterizationStateCreateInfo rasterisation_state{};
-    vk::PipelineDynamicStateCreateInfo dynamic_state{};
-    vk::PipelineMultisampleStateCreateInfo multisample_state{};
-    vk::PipelineDepthStencilStateCreateInfo depth_stencil_state{};
-    vk::PipelineColorBlendStateCreateInfo colour_blend_state{};
+    vk::PipelineVertexInputStateCreateInfo m_vertex_state{};
+    vk::PipelineInputAssemblyStateCreateInfo m_input_assembly{};
+    vk::PipelineTessellationStateCreateInfo m_tessellation_state{};
+    vk::PipelineViewportStateCreateInfo m_viewport_state{};
+    vk::PipelineRasterizationStateCreateInfo m_rasterisation_state{};
+    vk::PipelineDynamicStateCreateInfo m_dynamic_state{};
+    vk::PipelineMultisampleStateCreateInfo m_multisample_state{};
+    vk::PipelineDepthStencilStateCreateInfo m_depth_stencil_state{};
+    vk::PipelineColorBlendStateCreateInfo m_colour_blend_state{};
 
     std::vector<vk::VertexInputAttributeDescription>
-        vertex_attribute_descriptions{};
-    vk::VertexInputBindingDescription vertex_bindings_description{};
+        m_vertex_attribute_descriptions{};
+    vk::VertexInputBindingDescription m_vertex_bindings_description{};
+    std::vector<vk::PipelineShaderStageCreateInfo> m_stages{};
 };
 
 } // namespace effect::graphics

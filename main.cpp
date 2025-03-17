@@ -1,2 +1,127 @@
 
-int main(void) {}
+#include "SDL3/SDL_asyncio.h"
+#include "SDL3/SDL_init.h"
+#include "SDL3/SDL_video.h"
+#include "SDL3/SDL_vulkan.h"
+#include "commands.h"
+#include "effect_debug.h"
+#include "graphics_pipeline_builder.h"
+#include "image_builder.h"
+#include "pipeline_descriptors.h"
+#include "vk_mem_alloc.h"
+#include "vulkan_handles.h"
+#include "vulkan_swapchain.h"
+#include <print>
+#include <unistd.h>
+#include <vector>
+#include <vulkan/vulkan.hpp>
+#include <vulkan/vulkan_enums.hpp>
+#include <vulkan/vulkan_handles.hpp>
+#include <vulkan/vulkan_structs.hpp>
+
+int main(void) {
+    SDL_Init(SDL_INIT_VIDEO);
+    auto window = SDL_CreateWindow("Memes", 1280, 720, SDL_WINDOW_VULKAN);
+    auto features12 =
+        vk::PhysicalDeviceVulkan12Features{}.setTimelineSemaphore(true);
+    auto instance = effect::InstanceBuilder{}
+                        .set_vulkan_12_features(features12)
+                        .set_api_version({1, 3, 0})
+                        .set_app_name("Test")
+                        .set_validation_layers(true)
+                        .build();
+    vk::SurfaceKHR surface;
+    SDL_Vulkan_CreateSurface(window, instance.instance, nullptr,
+                             reinterpret_cast<VkSurfaceKHR*>(&surface));
+    auto handles = effect::VulkanHandlesBuilder{}
+                       .set_instance(instance)
+                       .set_surface(surface)
+                       .build();
+    SDL_DestroyWindow(window);
+    SDL_Quit();
+    /*
+
+    auto allocator_info = VmaAllocatorCreateInfo{};
+    allocator_info.device = handles.device;
+    allocator_info.physicalDevice = handles.physical_device;
+    allocator_info.instance = handles.instance;
+    allocator_info.vulkanApiVersion =
+        vk::apiVersionMajor(1) | vk::apiVersionMinor(3);
+    VmaAllocator allocator;
+    vmaCreateAllocator(&allocator_info, &allocator);
+    std::vector<uint32_t> indices = {handles.graphics_queue.queue_family};
+    auto image = effect::ImageBuilder{}
+                     .set_image_type(vk::ImageType::e2D)
+                     .set_view_type(vk::ImageViewType::e2D)
+                     .set_view_components(vk::ComponentMapping{}
+                                              .setA(vk::ComponentSwizzle::eA)
+                                              .setB(vk::ComponentSwizzle::eB)
+                                              .setG(vk::ComponentSwizzle::eG)
+                                              .setA(vk::ComponentSwizzle::eA))
+                     .set_array_layers(1)
+                     .set_base_array_layer(0)
+                     .set_base_mip_level(0)
+                     .set_mip_levels(1)
+                     .set_format(vk::Format::eR32G32B32A32Sfloat)
+                     .set_queue_family_indices(indices)
+                     .set_aspect_mask(vk::ImageAspectFlagBits::eColor)
+                     .set_sample_flags(vk::SampleCountFlagBits::e1)
+                     .set_usage_flags(vk::ImageUsageFlagBits::eTransferSrc |
+                                      vk::ImageUsageFlagBits::eTransferDst |
+                                      vk::ImageUsageFlagBits::eInputAttachment)
+                     .set_extent(vk::Extent3D{1280, 720, 1})
+                     .build(handles.device, allocator);
+
+    auto swapchain =
+        effect::VulkanSwapchainBuilder{}
+            .set_present_mode(vk::PresentModeKHR::eMailbox)
+            .set_window_dimensions(vk::Extent2D{1280, 720})
+            .set_surface(handles.surface)
+            .build(handles.device, handles.physical_device, allocator);
+    auto submission =
+        effect::CommandPoolBuilder{}
+            .set_queue_family_index(handles.graphics_queue.queue_family)
+            .build(handles.device);
+    auto pipeline_layout =
+        effect::PipelineLayoutBuilder{}.build(handles.device);
+    auto graphics_pipeline =
+        effect::graphics::GraphicsPipelineBuilder{}
+            .set_viewport_count(1)
+            .set_scissor_count(1)
+            .set_layout(pipeline_layout)
+            .set_msaa_sample_count(vk::SampleCountFlagBits::e1)
+            .add_shader_stage(
+                vk::PipelineShaderStageCreateInfo{}
+                    .setStage(vk::ShaderStageFlagBits::eVertex)
+                    .setPName("main")
+                    .setModule(effect::ShaderModuleBuilder{}
+                                   .set_code_path(
+                                       "/home/xavier/projects/effect-renderer/"
+                                       "shaders/triangle_vert.spv")
+                                   .build(handles.device)))
+            .add_shader_stage(
+                vk::PipelineShaderStageCreateInfo{}
+                    .setStage(vk::ShaderStageFlagBits::eFragment)
+                    .setPName("main")
+                    .setModule(effect::ShaderModuleBuilder{}
+                                   .set_code_path(
+                                       "/home/xavier/projects/effect-renderer/"
+                                       "shaders/triangle_frag.spv")
+                                   .build(handles.device))
+
+                    )
+            .build(handles);
+    while (true) {
+        submission.record(
+            [&](vk::CommandBuffer buffer) {
+                auto swap_image = handles.device.acquireNextImageKHR(
+                    swapchain.swapchain, 999999);
+                sleep(1);
+                return effect::EffectError::Success;
+            },
+            handles);
+        submission.submit(handles, vk::PipelineStageFlagBits2::eAllGraphics);
+        submission.reset_buffers(handles);
+    }
+    */
+}
