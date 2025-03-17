@@ -31,7 +31,7 @@ class CommandPool {
 
     uint32_t buffer_count();
 
-    void destroy(vk::Device device);
+    void destroy(VulkanHandles& handles);
 
   private:
     vk::Semaphore m_timeline_semaphore;

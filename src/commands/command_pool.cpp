@@ -1,6 +1,7 @@
 #include "command_pool.h"
 #include "commands_util.h"
 #include "util.h"
+#include "vulkan_handles.h"
 #include <print>
 
 using namespace effect;
@@ -97,4 +98,9 @@ EffectError CommandPool::submit(VulkanHandles& handles,
     }
     this->m_staged_buffers.clear();
     return EffectError::Success;
+}
+
+void CommandPool::destroy(VulkanHandles& handles) {
+    this->reset_buffers(handles);
+    handles.device.destroyCommandPool(this->m_command_pool);
 }
