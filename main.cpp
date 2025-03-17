@@ -37,6 +37,12 @@ int main(void) {
                        .set_instance(instance)
                        .set_surface(surface)
                        .build();
+    auto swapchain = effect::SwapchainBuilder{}
+                         .set_hdr(false)
+                         .set_present_mode(vk::PresentModeKHR::eMailbox)
+                         .set_window_dimensions({1280, 720})
+                         .build(handles);
+
     SDL_DestroyWindow(window);
     SDL_Quit();
     /*

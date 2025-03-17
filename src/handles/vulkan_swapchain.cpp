@@ -6,26 +6,28 @@
 #include <print>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_core.h>
+#include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
-namespace effect {
+using namespace effect;
 
-VulkanSwapchain
-VulkanSwapchainBuilder::build(vk::Device device,
-                              vk::PhysicalDevice physical_device,
-                              VmaAllocator allocator) {
-    if (physical_device == nullptr || device == nullptr ||
-        this->surface == nullptr || allocator == nullptr) {
-        std::println("Error (VulkanSwapchainBuilder::build): Vulkan handles "
-                     "uninitialised");
+Swapchain SwapchainBuilder::build(VulkanHandles& handles) {
+    vkb::SwapchainBuilder swapchain_builder{handles.physical_device,
+                                            handles.device, handles.surface};
+    vk::Format image_format;
+
+    vk::SurfaceFormatKHR surface_format;
+
+    if (hdr) {
+        std::println("HDR is not implemented");
         std::abort();
+    } else {
+        image_format = vk::Format::eB8G8R8A8Unorm;
+        surface_format = vk::SurfaceFormatKHR{
+            image_format, vk::ColorSpaceKHR::eSrgbNonlinear};
     }
-    vkb::SwapchainBuilder swapchain_builder{physical_device, device,
-                                            this->surface};
-    auto image_format = vk::Format::eB8G8R8A8Unorm;
-    auto surface_format =
-        vk::SurfaceFormatKHR{image_format, vk::ColorSpaceKHR::eSrgbNonlinear};
+
     auto vkb_swapchain =
         swapchain_builder.set_desired_format(surface_format)
             .set_desired_present_mode(
@@ -37,10 +39,7 @@ VulkanSwapchainBuilder::build(vk::Device device,
             .value();
     auto extent = vkb_swapchain.extent;
     vk::Extent3D draw_extent;
-    draw_extent = vk::Extent3D{}
-                      .setWidth(extent.width)
-                      .setHeight(extent.height)
-                      .setDepth(1);
+    draw_extent = vk::Extent3D{extent.width, extent.height, 1};
     auto swapchain = vkb_swapchain.swapchain;
     auto images_o = vkb_swapchain.get_images().value();
     auto image_views_o = vkb_swapchain.get_image_views().value();
@@ -60,18 +59,17 @@ VulkanSwapchainBuilder::build(vk::Device device,
     std::transform(image_views_o.begin(), image_views_o.end(),
                    image_views.begin(), convert_image_view);
 
-    return VulkanSwapchain{.swapchain = swapchain,
-                           .image_format = image_format,
-                           .images = images,
-                           .image_views = image_views,
-                           .extent = extent};
+    return Swapchain{.swapchain = swapchain,
+                     .image_format = image_format,
+                     .images = images,
+                     .image_views = image_views,
+                     .extent = extent};
 }
 
 // Going to have to redo this..
-void VulkanSwapchain::recreate_swapchain(const VulkanHandles& handles,
-                                         SDL_Window* window,
-                                         VmaAllocator allocator) {
-    cleanup_swapchain(handles, allocator);
+void Swapchain::recreate_swapchain(const VulkanHandles& handles,
+                                   SDL_Window* window, VmaAllocator allocator) {
+    cleanup_swapchain(handles);
     vkb::SwapchainBuilder swapchain_builder{handles.physical_device,
                                             handles.device, handles.surface};
     auto image_format = vk::Format::eB8G8R8A8Unorm;
@@ -112,13 +110,10 @@ void VulkanSwapchain::recreate_swapchain(const VulkanHandles& handles,
     this->swapchain = swapchain;
 }
 
-void VulkanSwapchain::cleanup_swapchain(const VulkanHandles& handles,
-                                        VmaAllocator allocator) {
+void Swapchain::cleanup_swapchain(const VulkanHandles& handles) {
     handles.device.destroySwapchainKHR(swapchain);
 
     for (auto image_view : image_views) {
         handles.device.destroyImageView(image_view);
     }
 }
-
-} // namespace effect

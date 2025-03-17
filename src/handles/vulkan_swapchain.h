@@ -10,7 +10,7 @@
 
 namespace effect {
 
-struct VulkanSwapchain {
+struct Swapchain {
     vk::SwapchainKHR swapchain;
     vk::Format image_format;
     std::vector<vk::Image> images;
@@ -21,21 +21,20 @@ struct VulkanSwapchain {
     void get_image(int index);
     void recreate_swapchain(const VulkanHandles& handles, SDL_Window* window,
                             VmaAllocator allocator);
-    void cleanup_swapchain(const VulkanHandles& handles,
-                           VmaAllocator allocator);
+    void cleanup_swapchain(const VulkanHandles& handles);
 };
 
-class VulkanSwapchainBuilder {
+class SwapchainBuilder {
   public:
     SETTER(vk::Extent2D, window_dimensions, dimensions)
     SETTER(vk::PresentModeKHR, present_mode, mode)
-    SETTER(vk::SurfaceKHR, surface, surface)
-    VulkanSwapchain build(vk::Device device, vk::PhysicalDevice physical_device,
-                          VmaAllocator allocator);
+    SETTER(bool, hdr, enable)
+
+    Swapchain build(VulkanHandles& handles);
 
     vk::Extent2D window_dimensions{1280, 720};
     vk::PresentModeKHR present_mode{vk::PresentModeKHR::eFifo};
-    vk::SurfaceKHR surface{nullptr};
+    bool hdr{};
 };
 
 } // namespace effect
