@@ -1,5 +1,6 @@
 #include "command_pool_builder.h"
 #include "commands_util.h"
+#include "vulkan_handles.h"
 #include <queue>
 
 using namespace effect;
@@ -11,18 +12,18 @@ CommandPoolBuilder::allocate_buffers(vk::CommandPool pool, vk::Device device) {
                                     vk::CommandBufferLevel::ePrimary);
 }
 
-CommandPool CommandPoolBuilder::build(vk::Device device) {
+CommandPool CommandPoolBuilder::build(VulkanHandles& handles) {
     auto semaphore_type_info =
         vk::SemaphoreTypeCreateInfo{}
             .setSemaphoreType(vk::SemaphoreType::eTimeline)
             .setInitialValue(0);
     auto semaphore_info =
         vk::SemaphoreCreateInfo{}.setFlags({}).setPNext(&semaphore_type_info);
-    auto semaphore = device.createSemaphore(semaphore_info);
+    auto semaphore = handles.device.createSemaphore(semaphore_info);
     auto command_pool_info = vk::CommandPoolCreateInfo{}.setQueueFamilyIndex(
         this->queue_family_index);
-    auto command_pool = device.createCommandPool(command_pool_info);
-    auto buffers = this->allocate_buffers(command_pool, device);
+    auto command_pool = handles.device.createCommandPool(command_pool_info);
+    auto buffers = this->allocate_buffers(command_pool, handles.device);
     std::queue<vk::CommandBuffer> available_buffers{};
     for (auto buffer : buffers) {
         available_buffers.push(buffer);

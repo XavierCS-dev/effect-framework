@@ -2,6 +2,7 @@
 #include "SDL3/SDL_init.h"
 #include "SDL3/SDL_video.h"
 #include "SDL3/SDL_vulkan.h"
+#include "command_pool_builder.h"
 #include "vk_mem_alloc.h"
 #include "vulkan_handles.h"
 #include "vulkan_swapchain.h"
@@ -35,7 +36,12 @@ int main(void) {
                          .set_present_mode(vk::PresentModeKHR::eMailbox)
                          .set_window_dimensions({1280, 720})
                          .build(handles);
+    auto command_pool =
+        effect::CommandPoolBuilder{}
+            .set_queue_family_index(handles.graphics_queue.queue_family)
+            .build(handles);
 
+    command_pool.destroy(handles);
     SDL_DestroyWindow(window);
     swapchain.destroy(handles);
     handles.destroy();

@@ -10,7 +10,7 @@ namespace effect {
 class CommandPoolBuilder {
   public:
     SETTER(uint32_t, queue_family_index, index)
-    CommandPool build(vk::Device device);
+    CommandPool build(VulkanHandles& handles);
 
     uint32_t queue_family_index{};
 
