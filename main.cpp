@@ -44,6 +44,8 @@ int main(void) {
                          .build(handles);
 
     SDL_DestroyWindow(window);
+    swapchain.destroy(handles);
+    handles.destroy();
     SDL_Quit();
     /*
 

@@ -22,6 +22,7 @@ struct Swapchain {
     void recreate_swapchain(const VulkanHandles& handles, SDL_Window* window,
                             VmaAllocator allocator);
     void cleanup_swapchain(const VulkanHandles& handles);
+    void destroy(VulkanHandles& handles);
 };
 
 class SwapchainBuilder {

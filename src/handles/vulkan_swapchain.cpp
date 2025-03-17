@@ -2,6 +2,7 @@
 #include "SDL3/SDL_video.h"
 #include "VkBootstrap.h"
 #include "vk_mem_alloc.h"
+#include "vulkan_handles.h"
 #include <cstdlib>
 #include <print>
 #include <vulkan/vulkan.hpp>
@@ -64,6 +65,13 @@ Swapchain SwapchainBuilder::build(VulkanHandles& handles) {
                      .images = images,
                      .image_views = image_views,
                      .extent = extent};
+}
+
+void Swapchain::destroy(VulkanHandles& handles) {
+    for (auto view : this->image_views) {
+        handles.device.destroyImageView(view);
+    }
+    handles.device.destroySwapchainKHR(this->swapchain);
 }
 
 // Going to have to redo this..
