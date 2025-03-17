@@ -29,10 +29,6 @@ class CommandPool {
           m_command_pool{command_pool}, m_available_buffers{available_buffers} {
     }
 
-    // Wait until the pool has finished submission, ie stall host thread until
-    // semaphore_base_val == semaphore val
-    void wait_on_pool();
-
     uint32_t buffer_count();
 
     void destroy(vk::Device device);

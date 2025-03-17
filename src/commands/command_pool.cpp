@@ -60,7 +60,8 @@ CommandPool::record(std::function<EffectError(vk::CommandBuffer)> recording,
 }
 
 uint32_t CommandPool::buffer_count() {
-    return this->m_busy_buffers.size() + this->m_available_buffers.size();
+    return this->m_busy_buffers.size() + this->m_available_buffers.size() +
+           this->m_staged_buffers.size();
 }
 
 // SUBMIT ALL STAGING BUFFERS, then move them to busy
@@ -72,8 +73,7 @@ EffectError CommandPool::submit(VulkanHandles& handles,
             .setStageMask(vk::PipelineStageFlagBits2::eAllGraphics)
             .setDeviceIndex(0)
             .setValue(this->m_semaphore_base_val);
-    auto semaphore_val =
-        this->m_semaphore_base_val + this->m_staged_buffers.size();
+    auto semaphore_val = this->m_semaphore_base_val + 1;
     auto signal_semaphore =
         vk::SemaphoreSubmitInfo{}
             .setSemaphore(this->m_timeline_semaphore)
