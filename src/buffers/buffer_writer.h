@@ -2,11 +2,10 @@
 #define EFFECT_BUFFER_WRITER_H
 
 #include "buffer.h"
-#include "commands.h"
+#include "command_pool.h"
 #include "vk_mem_alloc.h"
 #include "vulkan_handles.h"
 #include <cstdint>
-#include <optional>
 #include <span>
 #include <vulkan/vulkan.hpp>
 

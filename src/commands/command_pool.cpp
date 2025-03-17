@@ -1,44 +1,9 @@
-#include "commands.h"
-#include "effect_debug.h"
+#include "command_pool.h"
+#include "commands_util.h"
 #include "util.h"
-#include "vulkan_handles.h"
-#include <cstdint>
 #include <print>
-#include <vector>
-#include <vulkan/vulkan_enums.hpp>
-#include <vulkan/vulkan_handles.hpp>
-#include <vulkan/vulkan_structs.hpp>
 
 using namespace effect;
-
-std::vector<vk::CommandBuffer>
-CommandPoolBuilder::allocate_buffers(vk::CommandPool pool, vk::Device device) {
-    // Current starting buffer count is 4...seems reasonable
-    return allocate_command_buffers(device, pool, 4,
-                                    vk::CommandBufferLevel::ePrimary);
-}
-
-CommandPool CommandPoolBuilder::build(vk::Device device) {
-    auto semaphore_type_info =
-        vk::SemaphoreTypeCreateInfo{}
-            .setSemaphoreType(vk::SemaphoreType::eTimeline)
-            .setInitialValue(0);
-    auto semaphore_info =
-        vk::SemaphoreCreateInfo{}.setFlags({}).setPNext(&semaphore_type_info);
-    auto semaphore = device.createSemaphore(semaphore_info);
-    auto command_pool_info = vk::CommandPoolCreateInfo{}
-                                 .setFlags(this->flags)
-                                 .setQueueFamilyIndex(this->queue_family_index)
-                                 .setPNext(this->next);
-    auto command_pool = device.createCommandPool(command_pool_info);
-    auto buffers = this->allocate_buffers(command_pool, device);
-    std::queue<vk::CommandBuffer> available_buffers{};
-    for (auto buffer : buffers) {
-        available_buffers.push(buffer);
-    }
-
-    return {semaphore, command_pool, available_buffers};
-}
 
 void CommandPool::reset_buffers(VulkanHandles& handles) {
     // wait on timeline semaphore HOST SIDE to match the size of busy buffers
@@ -132,17 +97,4 @@ EffectError CommandPool::submit(VulkanHandles& handles,
     }
     this->m_staged_buffers.clear();
     return EffectError::Success;
-}
-
-std::vector<vk::CommandBuffer> effect::allocate_command_buffers(
-    vk::Device device, vk::CommandPool cmd_pool, uint32_t buffer_count,
-    vk::CommandBufferLevel buffer_level, void* next)
-
-{
-    auto allocate_info = vk::CommandBufferAllocateInfo{}
-                             .setLevel(buffer_level)
-                             .setCommandBufferCount(buffer_count)
-                             .setPNext(next)
-                             .setCommandPool(cmd_pool);
-    return device.allocateCommandBuffers(allocate_info);
 }

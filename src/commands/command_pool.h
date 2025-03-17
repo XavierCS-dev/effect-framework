@@ -1,22 +1,11 @@
-#ifndef EFFECT_GPU_COMMANDS_H
-#define EFFECT_GPU_COMMANDS_H
+#ifndef EFFECT_COMMAND_POOL_H
+#define EFFECT_COMMAND_POOL_H
 
 #include "effect_debug.h"
-#include "util_macros.h"
 #include "vulkan_handles.h"
 #include <functional>
 #include <queue>
-#include <vector>
-#include <vulkan/vulkan.hpp>
-#include <vulkan/vulkan_enums.hpp>
-#include <vulkan/vulkan_handles.hpp>
-
 namespace effect {
-
-// for use by command pool builder and command pool
-std::vector<vk::CommandBuffer> allocate_command_buffers(
-    vk::Device device, vk::CommandPool cmd_pool, uint32_t buffer_count,
-    vk::CommandBufferLevel buffer_level, void* next = nullptr);
 
 class CommandPool {
   public:
@@ -57,23 +46,6 @@ class CommandPool {
     std::vector<vk::CommandBuffer>
         m_staged_buffers{}; // written to but not submitted
     std::queue<vk::CommandBuffer> m_available_buffers;
-};
-
-// command buffers pre allocated here upon command pool creation
-class CommandPoolBuilder {
-  public:
-    SETTER(uint32_t, queue_family_index, index)
-    SETTER(vk::CommandPoolCreateFlagBits, flags, flags)
-    SETTER(void*, next, next)
-    CommandPool build(vk::Device device);
-
-    uint32_t queue_family_index{};
-    vk::CommandPoolCreateFlagBits flags{};
-    void* next{nullptr};
-
-  private:
-    std::vector<vk::CommandBuffer> allocate_buffers(vk::CommandPool pool,
-                                                    vk::Device device);
 };
 
 } // namespace effect

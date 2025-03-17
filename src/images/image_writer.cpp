@@ -1,5 +1,4 @@
 #include "image_writer.h"
-#include "commands.h"
 #include "effect_debug.h"
 #include "image.h"
 #include "vulkan_handles.h"

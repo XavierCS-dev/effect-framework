@@ -1,19 +1,12 @@
 
-#include "SDL3/SDL_asyncio.h"
 #include "SDL3/SDL_init.h"
 #include "SDL3/SDL_video.h"
 #include "SDL3/SDL_vulkan.h"
-#include "commands.h"
-#include "effect_debug.h"
-#include "graphics_pipeline_builder.h"
-#include "image_builder.h"
-#include "pipeline_descriptors.h"
 #include "vk_mem_alloc.h"
 #include "vulkan_handles.h"
 #include "vulkan_swapchain.h"
 #include <print>
 #include <unistd.h>
-#include <vector>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>

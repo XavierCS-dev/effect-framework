@@ -1,7 +1,7 @@
 #ifndef EFFECT_IMAGE_WRITER_H
 #define EFFECT_IMAGE_WRITER_H
 
-#include "commands.h"
+#include "command_pool.h"
 #include "image.h"
 #include "util_macros.h"
 #include "vulkan_handles.h"
