@@ -1,11 +1,13 @@
 #include "image_builder.h"
 #include "vk_mem_alloc.h"
+#include "vulkan_handles.h"
 #include <print>
+#include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
 using namespace effect;
 
-Image ImageBuilder::build(vk::Device device, VmaAllocator allocator) {
+Image ImageBuilder::build(VulkanHandles& handles, VmaAllocator allocator) {
     auto image_info = vk::ImageCreateInfo{}
                           .setFlags(this->create_flags)
                           .setImageType(this->image_type)
@@ -14,9 +16,9 @@ Image ImageBuilder::build(vk::Device device, VmaAllocator allocator) {
                           .setMipLevels(this->mip_levels)
                           .setArrayLayers(this->array_layers)
                           .setSamples(this->sample_flags)
-                          .setTiling(this->tiling)
+                          .setTiling(vk::ImageTiling::eOptimal)
                           .setUsage(this->usage_flags)
-                          .setSharingMode(this->sharing_mode)
+                          .setSharingMode(vk::SharingMode::eExclusive)
                           .setQueueFamilyIndices(this->queue_family_indices)
                           .setInitialLayout(this->layout);
     auto image_info_c = static_cast<VkImageCreateInfo>(image_info);
@@ -43,20 +45,27 @@ Image ImageBuilder::build(vk::Device device, VmaAllocator allocator) {
                                   .setAspectMask(this->aspect_mask);
 
     auto view_info = vk::ImageViewCreateInfo{}
-                         .setFlags(this->view_flags)
+                         .setFlags({})
                          .setImage(image)
                          .setViewType(this->view_type)
                          .setFormat(this->format)
-                         .setComponents(this->view_components)
+                         .setComponents(vk::ComponentSwizzle::eIdentity)
                          .setSubresourceRange(subresource_range);
     vk::ImageView view{};
     try {
-        view = device.createImageView(view_info);
+        view = handles.device.createImageView(view_info);
     } catch (...) {
         std::println("ImageBuilder::build(): Failed to create image view");
         abort();
     }
-    return Image{image,           view,
-                 this->layout,    allocation,
-                 allocation_info, subresource_layers};
+    return Image{image,
+                 view,
+                 this->layout,
+                 allocation,
+                 allocation_info,
+                 subresource_layers,
+                 this->format,
+                 this->usage_flags,
+                 this->stage_flags,
+                 this->access_flags};
 }
