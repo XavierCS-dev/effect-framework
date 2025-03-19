@@ -3,9 +3,10 @@
 #include "SDL3/SDL_video.h"
 #include "SDL3/SDL_vulkan.h"
 #include "command_pool_builder.h"
+#include "swapchain.h"
+#include "swapchain_builder.h"
 #include "vk_mem_alloc.h"
 #include "vulkan_handles.h"
-#include "vulkan_swapchain.h"
 #include <print>
 #include <unistd.h>
 #include <vulkan/vulkan.hpp>
