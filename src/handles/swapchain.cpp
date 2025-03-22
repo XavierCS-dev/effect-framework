@@ -1,5 +1,12 @@
 #include "swapchain.h"
+#include "effect_debug.h"
+#include "image_descriptors.h"
+#include "image_writer.h"
+#include "util.h"
+#include "vulkan_handles.h"
 #include <print>
+#include <vulkan/vulkan_enums.hpp>
+#include <vulkan/vulkan_structs.hpp>
 
 using namespace effect;
 
@@ -57,8 +64,51 @@ void Swapchain::recreate_swapchain(VulkanHandles& handles, SDL_Window* window,
     this->m_swapchain = swapchain;
 }
 
-vk::Image next_image(VulkanHandles& handles, uint64_t frame) {
-    ///
-    std::println("Swapchain::next_image(): Unimplemented");
-    abort();
+uint32_t Swapchain::next_image(VulkanHandles& handles, CommandPool& pool,
+                               uint32_t frame) {
+    auto image_index = handles.device.acquireNextImageKHR(
+        this->m_swapchain, 1000000000,
+        this->m_semaphores[frame % this->m_semaphores.size()]);
+    util::check_error(image_index.result, "Swapchain::next_image()");
+    pool.record(
+        [&](vk::CommandBuffer cmd) {
+            auto image_barrier =
+                vk::ImageMemoryBarrier2{}
+                    .setImage(this->m_images[image_index.value])
+                    .setSrcQueueFamilyIndex(handles.graphics_queue.queue_family)
+                    .setDstQueueFamilyIndex(handles.graphics_queue.queue_family)
+                    .setSrcAccessMask(vk::AccessFlagBits2::eNone)
+                    .setSrcStageMask(vk::PipelineStageFlagBits2::eNone)
+                    .setDstAccessMask(vk::AccessFlagBits2::eMemoryWrite |
+                                      vk::AccessFlagBits2::eMemoryRead)
+                    .setDstStageMask(vk::PipelineStageFlagBits2::eBottomOfPipe)
+                    .setOldLayout(vk::ImageLayout::eUndefined)
+                    .setNewLayout(vk::ImageLayout::ePresentSrcKHR)
+                    .setSubresourceRange(
+                        vk::ImageSubresourceRange{}
+                            .setBaseArrayLayer(0)
+                            .setBaseMipLevel(0)
+                            .setLayerCount(vk::RemainingArrayLayers)
+                            .setLevelCount(vk::RemainingMipLevels)
+                            .setAspectMask(vk::ImageAspectFlagBits::eColor));
+            auto dependency_info =
+                vk::DependencyInfo{}.setImageMemoryBarriers(image_barrier);
+            cmd.pipelineBarrier2(dependency_info);
+            return EffectError::Success;
+        },
+        handles);
+    return image_index.value;
+}
+
+void Swapchain::present(VulkanHandles& handles,
+                        std::span<vk::Semaphore> wait_semaphores,
+                        uint32_t image_index) {
+    vk::Result result{};
+    auto present_info = vk::PresentInfoKHR{}
+                            .setWaitSemaphores(wait_semaphores)
+                            .setSwapchains(this->m_swapchain)
+                            .setImageIndices(image_index)
+                            .setResults(result);
+    auto pres_result = handles.graphics_queue.queue.presentKHR(present_info);
+    util::check_error(result, "Swapchain::present()");
 }

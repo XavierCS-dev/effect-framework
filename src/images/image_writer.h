@@ -16,6 +16,7 @@ vk::PipelineStageFlagBits2 layout_to_flags(vk::ImageLayout layout);
 vk::AccessFlagBits2 usage_to_access(vk::ImageUsageFlagBits usage);
 
 class ImageWriter {
+  public:
     // Multisampled image to multisampled image
     void copy(ImageCopyDescriptor& copy_info, CommandPool& pool,
               VulkanHandles& handles);

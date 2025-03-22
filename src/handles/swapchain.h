@@ -1,6 +1,7 @@
 #ifndef EFFECT_SWAPCHAIN_H
 #define EFFECT_SWAPCHAIN_H
 
+#include "command_pool.h"
 #include "vk_mem_alloc.h"
 #include "vulkan_handles.h"
 #include <cstdint>
@@ -26,8 +27,10 @@ class Swapchain {
           m_semaphores{semaphores}, m_extent{extent},
           m_present_mode{present_mode} {}
 
-    vk::Image next_image(VulkanHandles& handles, uint64_t frame);
-    void present(VulkanHandles& handles);
+    uint32_t next_image(VulkanHandles& handles, CommandPool& pool,
+                        uint32_t frame);
+    void present(VulkanHandles& handles,
+                 std::span<vk::Semaphore> wait_semaphores, uint32_t image);
     void recreate_swapchain(VulkanHandles& handles, SDL_Window* window,
                             VmaAllocator allocator);
     void destroy(VulkanHandles& handles);

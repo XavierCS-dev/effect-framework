@@ -52,6 +52,10 @@ struct BufferToImageDescriptor {
 struct ImageTransitionDescriptor {
     SETTER_PTR(Image, src, src_image)
     SETTER(vk::ImageLayout, dst_layout, layout)
+    SETTER(uint32_t, dst_queue_family, family)
+    SETTER(vk::PipelineStageFlags2, dst_stage, flags)
+    SETTER(vk::AccessFlagBits2, dst_access, flags)
+    SETTER(vk::ImageAspectFlags, dst_aspect, flags)
 
     Image* src{nullptr};
     vk::ImageLayout dst_layout{};

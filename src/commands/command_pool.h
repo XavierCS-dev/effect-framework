@@ -2,6 +2,7 @@
 #define EFFECT_COMMAND_POOL_H
 
 #include "effect_debug.h"
+#include "util_macros.h"
 #include "vulkan_handles.h"
 #include <functional>
 #include <queue>
@@ -20,6 +21,8 @@ class CommandPool {
     // Submit commands to GPU
     EffectError submit(VulkanHandles& handles,
                        vk::PipelineStageFlagBits2 stage_flags);
+
+    GETTER(timeline_semaphore)
 
     CommandPool() {};
 

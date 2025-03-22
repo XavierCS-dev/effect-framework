@@ -70,7 +70,6 @@ void ImageWriter::transition_image(ImageTransitionDescriptor transition_info,
             // src can be inferred
             vk::PipelineStageFlags2 dst_mask = transition_info.dst_stage;
             vk::AccessFlags2 dst_access = transition_info.dst_access;
-            auto subresource_layers = transition_info.src->subresource_layers();
             auto image_barrier =
                 vk::ImageMemoryBarrier2{}
                     .setSrcStageMask(transition_info.src->stage_flags())

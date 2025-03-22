@@ -1,4 +1,4 @@
-
+#include "SDL3/SDL_events.h"
 #include "SDL3/SDL_init.h"
 #include "SDL3/SDL_video.h"
 #include "SDL3/SDL_vulkan.h"
@@ -19,8 +19,11 @@ int main(void) {
     auto window = SDL_CreateWindow("Memes", 1280, 720, SDL_WINDOW_VULKAN);
     auto features12 =
         vk::PhysicalDeviceVulkan12Features{}.setTimelineSemaphore(true);
+    auto features13 =
+        vk::PhysicalDeviceVulkan13Features{}.setSynchronization2(true);
     auto instance = effect::InstanceBuilder{}
                         .set_vulkan_12_features(features12)
+                        .set_vulkan_13_features(features13)
                         .set_api_version({1, 3, 0})
                         .set_app_name("Test")
                         .set_validation_layers(true)
@@ -42,6 +45,22 @@ int main(void) {
             .set_queue_family_index(handles.graphics_queue.queue_family)
             .build(handles);
 
+    auto frame = 0;
+    auto running = true;
+    while (running) {
+        SDL_Event event;
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_EVENT_QUIT) {
+                running = false;
+            }
+        }
+        auto next_img = swapchain.next_image(handles, command_pool, frame);
+        command_pool.submit(handles, vk::PipelineStageFlagBits2::eAllGraphics);
+        std::array<vk::Semaphore, 1> semaphore = {
+            command_pool.timeline_semaphore()};
+        swapchain.present(handles, semaphore, next_img);
+        ++frame;
+    }
     command_pool.destroy(handles);
     SDL_DestroyWindow(window);
     swapchain.destroy(handles);
@@ -128,7 +147,8 @@ int main(void) {
                 return effect::EffectError::Success;
             },
             handles);
-        submission.submit(handles, vk::PipelineStageFlagBits2::eAllGraphics);
+        submission.submit(handles,
+    vk::PipelineStageFlagBits2::eAllGraphics);
         submission.reset_buffers(handles);
     }
     */
