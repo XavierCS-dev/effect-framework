@@ -54,8 +54,18 @@ int main(void) {
                 running = false;
             }
         }
+        // THE SYNCHRONISATION IS FUCKED!
+        // IN short what needs to happen is acquirenextimage needs to a signal a
+        // semaphore queue submission needs to wait on that semaphore. Then it
+        // signals a different semaphore which present waits on. Currentlt what
+        // happens is: acquirenextimage signals a semaphore which is ignored,
+        // then the rest of the steps are similar. A rewrite of command
+        // submission is needed, likely just adding on waiting for a particular
+        // semaphore could be messy. The recording can stay similar so impact
+        // to other code should be minimal from an API perspective
         auto next_img = swapchain.next_image(handles, command_pool, frame);
         command_pool.submit(handles, vk::PipelineStageFlagBits2::eAllGraphics);
+        command_pool.reset_buffers(handles);
         std::array<vk::Semaphore, 1> semaphore = {
             command_pool.timeline_semaphore()};
         swapchain.present(handles, semaphore, next_img);

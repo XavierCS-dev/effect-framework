@@ -4,10 +4,43 @@
 #include "effect_debug.h"
 #include "util_macros.h"
 #include "vulkan_handles.h"
+#include <cstdint>
 #include <functional>
 #include <queue>
+#include <vulkan/vulkan_enums.hpp>
+#include <vulkan/vulkan_handles.hpp>
+#include <vulkan/vulkan_structs.hpp>
 namespace effect {
 
+class CommandPool {
+
+    GETTER(timeline_semaphore)
+    uint32_t buffer_count();
+    // Record a command buffer. Takes additional semaphores to wait on before
+    // the next submit
+    EffectError record(std::function<EffectError(vk::CommandBuffer)> recording,
+                       VulkanHandles& handles,
+                       std::span<vk::SemaphoreSubmitInfo> semaphores = {});
+
+    EffectError submit(VulkanHandles& handles,
+                       vk::PipelineStageFlagBits2 stage_flags =
+                           vk::PipelineStageFlagBits2::eAllGraphics);
+
+    void reset_buffers(VulkanHandles& handles);
+
+    // Wait on timeline semaphore to complete
+    void destroy(VulkanHandles& handles);
+
+    vk::Semaphore m_timeline_semaphore;
+    uint64_t m_semaphore_base;
+    std::vector<vk::CommandBuffer> m_submitted_buffers{};
+    std::vector<vk::CommandBuffer> m_written_buffers{};
+    std::vector<vk::CommandBuffer> m_free_buffers{};
+    // Additional semaphore to wait on before submitting.
+    std::vector<vk::SemaphoreSubmitInfo> m_additional_waits{};
+};
+
+/*
 class CommandPool {
   public:
     // Reset all command buffers in the command pool and mark them as available
@@ -46,6 +79,7 @@ class CommandPool {
         m_staged_buffers{}; // written to but not submitted
     std::queue<vk::CommandBuffer> m_available_buffers;
 };
+*/
 
 } // namespace effect
 
