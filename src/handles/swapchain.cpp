@@ -66,9 +66,14 @@ void Swapchain::recreate_swapchain(VulkanHandles& handles, SDL_Window* window,
 
 uint32_t Swapchain::next_image(VulkanHandles& handles, CommandPool& pool,
                                uint32_t frame) {
+    auto next_semaphore = this->m_semaphores[frame % this->m_semaphores.size()];
+    std::array<vk::SemaphoreSubmitInfo, 1> semaphore_info = {
+        vk::SemaphoreSubmitInfo{}
+            .setSemaphore(next_semaphore)
+            .setDeviceIndex(0)
+            .setStageMask(vk::PipelineStageFlagBits2::eTopOfPipe)};
     auto image_index = handles.device.acquireNextImageKHR(
-        this->m_swapchain, 1000000000,
-        this->m_semaphores[frame % this->m_semaphores.size()]);
+        this->m_swapchain, 1000000000, next_semaphore);
     util::check_error(image_index.result, "Swapchain::next_image()");
     pool.record(
         [&](vk::CommandBuffer cmd) {
@@ -96,7 +101,7 @@ uint32_t Swapchain::next_image(VulkanHandles& handles, CommandPool& pool,
             cmd.pipelineBarrier2(dependency_info);
             return EffectError::Success;
         },
-        handles);
+        handles, semaphore_info);
     return image_index.value;
 }
 

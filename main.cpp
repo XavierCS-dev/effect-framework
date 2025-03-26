@@ -65,10 +65,9 @@ int main(void) {
         // to other code should be minimal from an API perspective
         auto next_img = swapchain.next_image(handles, command_pool, frame);
         command_pool.submit(handles, vk::PipelineStageFlagBits2::eAllGraphics);
-        command_pool.reset_buffers(handles);
-        std::array<vk::Semaphore, 1> semaphore = {
-            command_pool.timeline_semaphore()};
+        std::array<vk::Semaphore, 1> semaphore = {command_pool.semaphore()};
         swapchain.present(handles, semaphore, next_img);
+        command_pool.reset_buffers(handles);
         ++frame;
     }
     command_pool.destroy(handles);

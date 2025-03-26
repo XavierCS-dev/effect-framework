@@ -7,14 +7,19 @@
 #include <cstdint>
 #include <functional>
 #include <queue>
+#include <vector>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
+
 namespace effect {
 
+// It is expected this will be contained within a frames in flight structure /
+// class
 class CommandPool {
-
+  public:
     GETTER(timeline_semaphore)
+    GETTER(semaphore)
     uint32_t buffer_count();
     // Record a command buffer. Takes additional semaphores to wait on before
     // the next submit
@@ -26,13 +31,23 @@ class CommandPool {
                        vk::PipelineStageFlagBits2 stage_flags =
                            vk::PipelineStageFlagBits2::eAllGraphics);
 
+    CommandPool(vk::Semaphore timeline_semaphore,
+                vk::Semaphore regular_semaphore, vk::CommandPool command_pool,
+                std::vector<vk::CommandBuffer> free_buffers)
+        : m_timeline_semaphore{timeline_semaphore},
+          m_semaphore{regular_semaphore}, m_command_pool{command_pool},
+          m_free_buffers{free_buffers} {}
+
     void reset_buffers(VulkanHandles& handles);
 
     // Wait on timeline semaphore to complete
     void destroy(VulkanHandles& handles);
 
+  private:
     vk::Semaphore m_timeline_semaphore;
-    uint64_t m_semaphore_base;
+    vk::Semaphore m_semaphore;
+    vk::CommandPool m_command_pool;
+    uint64_t m_semaphore_base{};
     std::vector<vk::CommandBuffer> m_submitted_buffers{};
     std::vector<vk::CommandBuffer> m_written_buffers{};
     std::vector<vk::CommandBuffer> m_free_buffers{};
