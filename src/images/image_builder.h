@@ -3,7 +3,7 @@
 
 #include "image.h"
 #include "util_macros.h"
-#include "vk_mem_alloc.h"
+#include "vma.h"
 #include "vulkan_handles.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>

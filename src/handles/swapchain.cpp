@@ -21,8 +21,7 @@ void Swapchain::destroy(VulkanHandles& handles) {
 }
 
 // Going to have to redo this..
-void Swapchain::recreate_swapchain(VulkanHandles& handles, SDL_Window* window,
-                                   VmaAllocator allocator) {
+void Swapchain::recreate_swapchain(VulkanHandles& handles, SDL_Window* window) {
     this->destroy(handles);
     vkb::SwapchainBuilder swapchain_builder{handles.physical_device,
                                             handles.device, handles.surface};
@@ -115,5 +114,6 @@ void Swapchain::present(VulkanHandles& handles,
                             .setImageIndices(image_index)
                             .setResults(result);
     auto pres_result = handles.graphics_queue.queue.presentKHR(present_info);
+    util::check_error(pres_result, "Swapchain::present()");
     util::check_error(result, "Swapchain::present()");
 }

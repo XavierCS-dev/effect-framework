@@ -2,7 +2,7 @@
 #define EFFECT_SWAPCHAIN_H
 
 #include "command_pool.h"
-#include "vk_mem_alloc.h"
+#include "vma.h"
 #include "vulkan_handles.h"
 #include <cstdint>
 #include <vulkan/vulkan_enums.hpp>
@@ -31,8 +31,7 @@ class Swapchain {
                         uint32_t frame);
     void present(VulkanHandles& handles,
                  std::span<vk::Semaphore> wait_semaphores, uint32_t image);
-    void recreate_swapchain(VulkanHandles& handles, SDL_Window* window,
-                            VmaAllocator allocator);
+    void recreate_swapchain(VulkanHandles& handles, SDL_Window* window);
     void destroy(VulkanHandles& handles);
 
   private:

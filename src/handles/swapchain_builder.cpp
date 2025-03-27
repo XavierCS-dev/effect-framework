@@ -1,5 +1,6 @@
 #include "swapchain_builder.h"
 #include "swapchain.h"
+#include <cstddef>
 #include <print>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -56,7 +57,7 @@ Swapchain SwapchainBuilder::build(VulkanHandles& handles) {
     auto semaphore_info = vk::SemaphoreCreateInfo{};
     std::vector<vk::Semaphore> semaphores{};
     semaphores.reserve(images.size());
-    for (auto i = 0; i < images.size(); ++i) {
+    for (size_t i = 0; i < images.size(); ++i) {
         semaphores.emplace_back(handles.device.createSemaphore(semaphore_info));
     }
 

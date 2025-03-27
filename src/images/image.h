@@ -2,7 +2,7 @@
 #define EFFECT_IMAGE_H
 
 #include "util_macros.h"
-#include "vk_mem_alloc.h"
+#include "vma.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
@@ -21,10 +21,11 @@ class Image {
           vk::ImageUsageFlags usage, vk::PipelineStageFlags2 stage_flags,
           vk::AccessFlags2 access_flags)
         : m_image{image}, m_image_view{image_view}, m_layout{image_layout},
-          m_allocation{allocation}, m_allocation_info{allocation_info},
-          m_subresource_layers{subresource_layers}, m_format{format},
-          m_stage_flags{stage_flags}, m_access_flags{access_flags},
-          m_usage{usage} {}
+          m_format{format}, m_usage{usage}, m_stage_flags{stage_flags},
+          m_access_flags{access_flags}, m_allocation{allocation},
+          m_allocation_info{allocation_info},
+
+          m_subresource_layers{subresource_layers} {}
 
     GETTER(image)
     GETTER(image_view)

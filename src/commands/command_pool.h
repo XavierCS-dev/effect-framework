@@ -27,9 +27,7 @@ class CommandPool {
                        VulkanHandles& handles,
                        std::span<vk::SemaphoreSubmitInfo> semaphores = {});
 
-    EffectError submit(VulkanHandles& handles,
-                       vk::PipelineStageFlagBits2 stage_flags =
-                           vk::PipelineStageFlagBits2::eAllGraphics);
+    EffectError submit(VulkanHandles& handles);
 
     CommandPool(vk::Semaphore timeline_semaphore,
                 vk::Semaphore regular_semaphore, vk::CommandPool command_pool,

@@ -26,7 +26,7 @@ struct PoolSizeRatio {
 class DescriptorPool {
   public:
     DescriptorPool(vk::DescriptorPool pool, uint32_t max_sets)
-        : m_pool{pool}, m_max_sets{max_sets} {}
+        : m_max_sets{max_sets}, m_pool{pool} {}
 
     std::expected<std::vector<vk::DescriptorSet>, EffectError>
     allocate_descriptor_sets(vk::Device device,

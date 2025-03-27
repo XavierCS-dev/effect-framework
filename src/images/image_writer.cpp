@@ -68,8 +68,6 @@ void ImageWriter::transition_image(ImageTransitionDescriptor transition_info,
             // May or may not need additional info in descriptor
             // May be easier to just ask the user..., especially about dst,
             // src can be inferred
-            vk::PipelineStageFlags2 dst_mask = transition_info.dst_stage;
-            vk::AccessFlags2 dst_access = transition_info.dst_access;
             auto image_barrier =
                 vk::ImageMemoryBarrier2{}
                     .setSrcStageMask(transition_info.src->stage_flags())

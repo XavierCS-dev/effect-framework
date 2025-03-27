@@ -5,7 +5,7 @@
 #include "command_pool_builder.h"
 #include "swapchain.h"
 #include "swapchain_builder.h"
-#include "vk_mem_alloc.h"
+#include "vma.h"
 #include "vulkan_handles.h"
 #include <print>
 #include <unistd.h>
@@ -64,7 +64,7 @@ int main(void) {
         // semaphore could be messy. The recording can stay similar so impact
         // to other code should be minimal from an API perspective
         auto next_img = swapchain.next_image(handles, command_pool, frame);
-        command_pool.submit(handles, vk::PipelineStageFlagBits2::eAllGraphics);
+        command_pool.submit(handles);
         std::array<vk::Semaphore, 1> semaphore = {command_pool.semaphore()};
         swapchain.present(handles, semaphore, next_img);
         command_pool.reset_buffers(handles);

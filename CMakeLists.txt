@@ -48,6 +48,7 @@ vk-bootstrap
 Vulkan::Vulkan
 SDL3::SDL3
 fastgltf
+VmaLib
 )
 
 set(IMGUI_VER "1.90.9")
@@ -58,10 +59,10 @@ set(FASTGLTF_VER "0.8.0")
 
 add_subdirectory("deps/imgui-${IMGUI_VER}")
 add_subdirectory("deps/glm-${GLM_VER}")
-add_subdirectory("deps/VulkanMemoryAllocator-${VMA_VER}")
 add_subdirectory("deps/vk-bootstrap-${VKBOOTSTRAP_VER}")
 add_subdirectory("deps/SDL")
 add_subdirectory("deps/fastgltf-${FASTGLTF_VER}")
+add_subdirectory("src/thirdparty/")
 
 if(DEFINED ENV{EFFECT_DEBUG_MODE})
   message("EFFECT RENDERER: Compiling in debug mode!")
@@ -75,23 +76,25 @@ set_target_properties(EffectRenderer PROPERTIES EXPORT_COMPILE_COMMANDS ON)
 
 target_link_libraries(EffectRenderer PUBLIC ${LIBS})
 
-
 file(GLOB SRC_INCLUDE_DIRS "${PROJECT_SOURCE_DIR}/src/*")
 
 target_include_directories(EffectRenderer PUBLIC
                            ${SRC_INCLUDE_DIRS}
                            "${PROJECT_SOURCE_DIR}/deps/stb"
-                           "${PROJECT_SOURCE_DIR}/deps/VulkanMemoryAllocator-${VMA_VER}/include"
 )
 
 set_target_properties(EffectRendererLib PROPERTIES CXX_STANDARD 26)
 set_target_properties(EffectRendererLib PROPERTIES EXPORT_COMPILE_COMMANDS ON)
+
+if (DEFINED ENV{EFFECT_DEBUG_MODE})
+  target_compile_options(EffectRendererLib PRIVATE -Werror -Wall -Wextra)
+endif()
 
 target_link_libraries(EffectRendererLib PRIVATE ${LIBS})
 
 target_include_directories(EffectRendererLib PUBLIC
                            ${SRC_INCLUDE_DIRS}
                            "${PROJECT_SOURCE_DIR}/deps/stb"
-                           "${PROJECT_SOURCE_DIR}/deps/VulkanMemoryAllocator-${VMA_VER}/include"
 )
+
 

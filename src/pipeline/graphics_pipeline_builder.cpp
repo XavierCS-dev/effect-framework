@@ -81,6 +81,7 @@ void GraphicsPipelineBuilder::init_vertex_state() {
                       .setOffset(offset);
     this->m_vertex_attribute_descriptions.emplace_back(position);
     this->m_vertex_attribute_descriptions.emplace_back(uv_x);
+    this->m_vertex_attribute_descriptions.emplace_back(normal);
     this->m_vertex_attribute_descriptions.emplace_back(uv_y);
     this->m_vertex_attribute_descriptions.emplace_back(colour);
     this->m_vertex_state =

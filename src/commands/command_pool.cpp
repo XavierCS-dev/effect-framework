@@ -72,12 +72,8 @@ uint32_t CommandPool::buffer_count() {
 }
 
 // SUBMIT ALL STAGING BUFFERS, then move them to busy
-EffectError CommandPool::submit(VulkanHandles& handles,
-                                vk::PipelineStageFlagBits2 stage_flags) {
+EffectError CommandPool::submit(VulkanHandles& handles) {
     auto semaphore_val = this->m_semaphore_base + 1;
-    auto timeline_submit = vk::TimelineSemaphoreSubmitInfo{}
-                               .setWaitSemaphoreValues(this->m_semaphore_base)
-                               .setSignalSemaphoreValues(semaphore_val);
     auto wait_semaphore =
         vk::SemaphoreSubmitInfo{}
             .setSemaphore(this->m_timeline_semaphore)

@@ -2,7 +2,7 @@
 #define EFFECT_ALLOCATION_CREATE_INFO_H
 
 #include "util_macros.h"
-#include "vk_mem_alloc.h"
+#include "vma.h"
 #include "vulkan/vulkan.hpp"
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>

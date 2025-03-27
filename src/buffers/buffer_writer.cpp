@@ -2,7 +2,7 @@
 #include "allocation_create_info.h"
 #include "buffer.h"
 #include "effect_debug.h"
-#include "vk_mem_alloc.h"
+#include "vma.h"
 #include "vulkan_handles.h"
 #include <print>
 #include <vulkan/vulkan.hpp>
@@ -68,7 +68,9 @@ void BufferWriter::reset_staging_buffer_head() {
     this->m_staging_buffer_head = 0;
 }
 
+/*
 void BufferWriter::resize_buffer(Buffer& buffer) {
     // Will need to create a new buffer
     // Then copy contents of old buffer over
 }
+*/

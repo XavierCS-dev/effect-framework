@@ -1,7 +1,6 @@
 #ifndef EFFECT_ENGINE_H
 #define EFFECT_ENGINE_H
 
-#include "vk_mem_alloc.h"
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 

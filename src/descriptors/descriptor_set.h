@@ -51,7 +51,7 @@ class DescriptorSet {
 
     DescriptorSet(vk::DescriptorSet set, DescriptorSetLayout layout,
                   effect::DescriptorPool* pool)
-        : m_set{set}, m_pool{pool}, m_layout{layout} {}
+        : m_pool{pool}, m_set{set}, m_layout{layout} {}
 
     GETTER(pool)
     GETTER(set)
