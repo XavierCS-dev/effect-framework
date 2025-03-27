@@ -122,6 +122,7 @@ EffectError CommandPool::submit(VulkanHandles& handles) {
 
 void CommandPool::destroy(VulkanHandles& handles) {
     this->reset_buffers(handles);
+    handles.graphics_queue.queue.waitIdle();
     handles.device.destroySemaphore(this->m_semaphore);
     handles.device.destroySemaphore(this->m_timeline_semaphore);
     handles.device.destroyCommandPool(this->m_command_pool);

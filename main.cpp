@@ -70,6 +70,7 @@ int main(void) {
         command_pool.reset_buffers(handles);
         ++frame;
     }
+    command_pool.reset_buffers(handles); // Ensure semaphores etc aren't in use
     command_pool.destroy(handles);
     SDL_DestroyWindow(window);
     swapchain.destroy(handles);
