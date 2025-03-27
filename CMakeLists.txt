@@ -32,6 +32,7 @@ target_sources(EffectRendererLib PRIVATE FILE_SET CXX_MODULES FILES ${MODULES_SR
 find_package(Vulkan REQUIRED)
 
 set(CMAKE_CXX_FLAGS_RELEASE "-O3")
+set(CMAKE_CXX_FLAGS_DEBUG "-O1")
 
 if(DEFINED ENV{EFFECT_DEBUG_MODE})
   set(CMAKE_BUILD_TYPE Debug)
@@ -62,7 +63,7 @@ add_subdirectory("deps/glm-${GLM_VER}")
 add_subdirectory("deps/vk-bootstrap-${VKBOOTSTRAP_VER}")
 add_subdirectory("deps/SDL")
 add_subdirectory("deps/fastgltf-${FASTGLTF_VER}")
-add_subdirectory("src/thirdparty/")
+add_subdirectory("deps/include")
 
 if(DEFINED ENV{EFFECT_DEBUG_MODE})
   message("EFFECT RENDERER: Compiling in debug mode!")
@@ -87,7 +88,7 @@ set_target_properties(EffectRendererLib PROPERTIES CXX_STANDARD 26)
 set_target_properties(EffectRendererLib PROPERTIES EXPORT_COMPILE_COMMANDS ON)
 
 if (DEFINED ENV{EFFECT_DEBUG_MODE})
-  target_compile_options(EffectRendererLib PRIVATE -Werror -Wall -Wextra)
+  target_compile_options(EffectRendererLib PRIVATE -Werror -Wall -Wextra -Wfatal-errors)
 endif()
 
 target_link_libraries(EffectRendererLib PRIVATE ${LIBS})

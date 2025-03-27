@@ -12,9 +12,9 @@
 namespace effect {
 
 struct BufferWriteDescriptor {
-    void* data;
-    uint32_t size;
-    uint32_t buffer_offset;
+    void* data{nullptr};
+    uint32_t size{};
+    uint32_t buffer_offset{};
     Buffer& dst;
 };
 
