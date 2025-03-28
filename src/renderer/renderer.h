@@ -1,0 +1,30 @@
+#ifndef EFFECT_RENDERER_H
+#define EFFECT_RENDERER_H
+
+#include "command_pool.h"
+#include "effect_debug.h"
+#include "image.h"
+#include "swapchain.h"
+#include "vulkan_handles.h"
+namespace effect {
+
+class Renderer {
+  public:
+    Renderer(VulkanHandles handles, CommandPool pool, Swapchain swapchain,
+             VmaAllocator allocator, Image draw_image)
+        : m_handles{handles}, m_command_pool{pool}, m_swapchain{swapchain},
+          m_allocator{allocator}, m_draw_image{draw_image} {}
+
+    EffectError draw();
+
+  private:
+    VulkanHandles m_handles;
+    CommandPool m_command_pool;
+    Swapchain m_swapchain;
+    VmaAllocator m_allocator;
+    Image m_draw_image;
+};
+
+} // namespace effect
+
+#endif

@@ -18,18 +18,18 @@ vk::AccessFlagBits2 usage_to_access(vk::ImageUsageFlagBits usage);
 class ImageWriter {
   public:
     // Multisampled image to multisampled image
-    void copy(ImageCopyDescriptor& copy_info, CommandPool& pool,
-              VulkanHandles& handles);
+    static void copy(ImageCopyDescriptor& copy_info, CommandPool& pool,
+                     VulkanHandles& handles);
     // image to swapchain image
-    void blit(ImageBlitDescriptor& blit_info, CommandPool& pool,
-              VulkanHandles& handles);
+    static void blit(ImageBlitDescriptor& blit_info, CommandPool& pool,
+                     VulkanHandles& handles);
 
     // create image from a texture
-    void copy_buffer_to_image(BufferToImageDescriptor& copy_info,
-                              CommandPool& pool, VulkanHandles& handles);
+    static void copy_buffer_to_image(BufferToImageDescriptor& copy_info,
+                                     CommandPool& pool, VulkanHandles& handles);
 
-    void transition_image(ImageTransitionDescriptor transition_info,
-                          VulkanHandles& handles, CommandPool& pool);
+    static void transition_image(ImageTransitionDescriptor transition_info,
+                                 VulkanHandles& handles, CommandPool& pool);
 };
 
 } // namespace effect

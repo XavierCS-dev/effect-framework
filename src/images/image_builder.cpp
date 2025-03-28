@@ -20,7 +20,7 @@ Image ImageBuilder::build(VulkanHandles& handles, VmaAllocator allocator) {
                           .setUsage(this->usage_flags)
                           .setSharingMode(vk::SharingMode::eExclusive)
                           .setQueueFamilyIndices(this->queue_family_indices)
-                          .setInitialLayout(this->layout);
+                          .setInitialLayout(vk::ImageLayout::eUndefined);
     auto image_info_c = static_cast<VkImageCreateInfo>(image_info);
     VmaAllocationCreateInfo alloc_create_info{};
     alloc_create_info.usage = VMA_MEMORY_USAGE_AUTO;
@@ -60,7 +60,7 @@ Image ImageBuilder::build(VulkanHandles& handles, VmaAllocator allocator) {
     }
     return Image{image,
                  view,
-                 this->layout,
+                 vk::ImageLayout::eUndefined,
                  allocation,
                  allocation_info,
                  subresource_layers,

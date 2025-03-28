@@ -61,7 +61,7 @@ struct ImageTransitionDescriptor {
     vk::ImageLayout dst_layout{};
     uint32_t dst_queue_family{};
     vk::PipelineStageFlags2 dst_stage{};
-    vk::AccessFlags2 dst_access{};
+    vk::AccessFlagBits2 dst_access{};
     vk::ImageAspectFlags dst_aspect{};
 };
 

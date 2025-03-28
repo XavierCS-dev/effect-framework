@@ -23,7 +23,6 @@ class ImageBuilder {
     SETTER(vk::SampleCountFlagBits, sample_flags, flags)
     SETTER(vk::ImageUsageFlags, usage_flags, flags)
     SETTER(std::span<uint32_t>, queue_family_indices, indices)
-    SETTER(vk::ImageLayout, layout, layout)
     SETTER(vk::ImageViewType, view_type, view_type)
     SETTER(vk::ImageAspectFlags, aspect_mask, flags)
     SETTER(uint32_t, base_mip_level, level)
@@ -34,21 +33,20 @@ class ImageBuilder {
     Image build(VulkanHandles& handles, VmaAllocator allocator);
 
     vk::ImageCreateFlags create_flags{};
-    vk::ImageType image_type{};
-    vk::Format format{};
     vk::Extent3D extent{};
-    uint32_t mip_levels{};
-    uint32_t array_layers{};
-    vk::SampleCountFlagBits sample_flags{};
     vk::ImageUsageFlags usage_flags{};
     std::span<uint32_t> queue_family_indices{};
-    vk::ImageLayout layout{};
-    vk::ImageViewType view_type{};
-    vk::ImageAspectFlags aspect_mask{};
-    uint32_t base_mip_level{};
-    uint32_t base_array_layer{};
     vk::PipelineStageFlags2 stage_flags{};
     vk::AccessFlags2 access_flags{};
+    vk::ImageViewType view_type{vk::ImageViewType::e2D};
+    vk::ImageAspectFlags aspect_mask{vk::ImageAspectFlagBits::eColor};
+    uint32_t base_mip_level{0};
+    uint32_t base_array_layer{0};
+    uint32_t mip_levels{1};
+    uint32_t array_layers{1};
+    vk::SampleCountFlagBits sample_flags{vk::SampleCountFlagBits::e1};
+    vk::ImageType image_type{vk::ImageType::e2D};
+    vk::Format format{vk::Format::eR16G16B16A16Sfloat};
 };
 
 } // namespace effect

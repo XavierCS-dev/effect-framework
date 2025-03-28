@@ -1,6 +1,8 @@
 #ifndef EFFECT_UTIL_MACROS_H
 #define EFFECT_UTIL_MACROS_H
 
+#define COMMA ,
+
 #define SETTER(type, long_name, short_name)                                    \
     auto& set_##long_name(type short_name) {                                   \
         this->long_name = short_name;                                          \

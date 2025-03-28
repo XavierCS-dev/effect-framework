@@ -3,6 +3,10 @@
 #include "SDL3/SDL_video.h"
 #include "SDL3/SDL_vulkan.h"
 #include "command_pool_builder.h"
+#include "image.h"
+#include "image_builder.h"
+#include "image_descriptors.h"
+#include "image_writer.h"
 #include "swapchain.h"
 #include "swapchain_builder.h"
 #include "vma.h"
@@ -45,6 +49,41 @@ int main(void) {
             .set_queue_family_index(handles.graphics_queue.queue_family)
             .build(handles);
 
+    auto allocator_info = VmaAllocatorCreateInfo{};
+    allocator_info.device = handles.device;
+    allocator_info.physicalDevice = handles.physical_device;
+    allocator_info.instance = handles.instance.instance;
+    /*
+    allocator_info.flags = VmaAllocatorCreateFlagBits::
+        VMA_ALLOCATOR_CREATE_KHR_DEDICATED_ALLOCATION_BIT;
+        */
+    VmaAllocator allocator;
+    vmaCreateAllocator(&allocator_info, &allocator);
+
+    std::array<uint32_t, 1> queue_family = {
+        handles.graphics_queue.queue_family};
+    auto draw_image =
+        effect::ImageBuilder{}
+            .set_access_flags(vk::AccessFlagBits2::eColorAttachmentRead |
+                              vk::AccessFlagBits2::eColorAttachmentWrite)
+            .set_stage_flags(vk::PipelineStageFlagBits2::eColorAttachmentOutput)
+            .set_usage_flags(vk::ImageUsageFlagBits::eTransferSrc |
+                             vk::ImageUsageFlagBits::eColorAttachment)
+            .set_extent(vk::Extent3D{1280, 720, 1})
+            .set_sample_flags(vk::SampleCountFlagBits::e1)
+            .set_queue_family_indices(queue_family)
+            .build(handles, allocator);
+    auto transition_info =
+        effect::ImageTransitionDescriptor{}
+            .set_dst_access(vk::AccessFlagBits2::eColorAttachmentWrite)
+            .set_dst_aspect(vk::ImageAspectFlagBits::eColor)
+            .set_dst_layout(vk::ImageLayout::eAttachmentOptimal)
+            .set_dst_queue_family(handles.graphics_queue.queue_family)
+            .set_dst_stage(vk::PipelineStageFlagBits2::eColorAttachmentOutput)
+            .set_src(draw_image);
+    effect::ImageWriter::transition_image(transition_info, handles,
+                                          command_pool);
+
     auto frame = 0;
     auto running = true;
     while (running) {
@@ -54,15 +93,6 @@ int main(void) {
                 running = false;
             }
         }
-        // THE SYNCHRONISATION IS FUCKED!
-        // IN short what needs to happen is acquirenextimage needs to a signal a
-        // semaphore queue submission needs to wait on that semaphore. Then it
-        // signals a different semaphore which present waits on. Currentlt what
-        // happens is: acquirenextimage signals a semaphore which is ignored,
-        // then the rest of the steps are similar. A rewrite of command
-        // submission is needed, likely just adding on waiting for a particular
-        // semaphore could be messy. The recording can stay similar so impact
-        // to other code should be minimal from an API perspective
         auto next_img = swapchain.next_image(handles, command_pool, frame);
         command_pool.submit(handles);
         std::array<vk::Semaphore, 1> semaphore = {command_pool.semaphore()};
