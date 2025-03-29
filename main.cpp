@@ -32,10 +32,8 @@ int main(void) {
     vk::SurfaceKHR surface;
     SDL_Vulkan_CreateSurface(window, renderer_builder.init_instance(), nullptr,
                              reinterpret_cast<VkSurfaceKHR*>(&surface));
-    renderer_builder.set_surface(surface);
-    auto renderer = renderer_builder.build();
+    auto renderer = renderer_builder.set_surface(surface).build();
 
-    auto frame = 0;
     auto running = true;
     while (running) {
         SDL_Event event;
