@@ -55,7 +55,7 @@ void RendererBuilder::init_swapchain() {
         mode = vk::PresentModeKHR::eMailbox;
         break;
     default:
-        mode = vk::PresentModeKHR::eFifo;
+        mode = vk::PresentModeKHR::eMailbox;
         break;
     };
 
