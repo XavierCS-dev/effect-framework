@@ -18,6 +18,7 @@ class RendererBuilder {
     SETTER(vk::SurfaceKHR, surface, surface)
     SETTER(std::array<uint32_t COMMA 2>, window_dimensions, dimensions)
     SETTER(std::array<uint32_t COMMA 2>, render_dimensions, dimensions)
+    vk::Instance init_instance();
 
     Renderer build();
     PresentMode present_mode{PresentMode::UNLOCKED};
@@ -27,19 +28,20 @@ class RendererBuilder {
     std::array<uint32_t, 2> render_dimensions{1280, 720};
 
   private:
-    void init_instance();
     void init_handles();
     void init_command_pool();
     void init_swapchain();
     void init_allocator();
     void init_draw_image();
 
-    vkb::Instance instance;
-    VulkanHandles m_handles;
-    CommandPool m_command_pool;
-    Swapchain m_swapchain;
-    VmaAllocator m_allocator;
-    Image m_draw_image;
+    bool m_instance_initialised{false};
+
+    std::optional<effect::Instance> m_instance{};
+    std::optional<VulkanHandles> m_handles{};
+    std::optional<CommandPool> m_command_pool{};
+    std::optional<Swapchain> m_swapchain{};
+    VmaAllocator m_allocator{};
+    std::optional<Image> m_draw_image{};
 };
 
 } // namespace effect

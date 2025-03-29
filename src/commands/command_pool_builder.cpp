@@ -26,7 +26,7 @@ CommandPool CommandPoolBuilder::build(VulkanHandles& handles) {
     auto regular_semaphore =
         handles.device.createSemaphore(regular_semaphore_info);
     auto command_pool_info = vk::CommandPoolCreateInfo{}.setQueueFamilyIndex(
-        this->queue_family_index);
+        handles.graphics_queue.queue_family);
     auto command_pool = handles.device.createCommandPool(command_pool_info);
     auto buffers = this->allocate_buffers(command_pool, handles.device);
     std::vector<vk::CommandBuffer> available_buffers{};

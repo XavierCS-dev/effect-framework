@@ -23,6 +23,7 @@ class ImageBuilder {
     SETTER(vk::SampleCountFlagBits, sample_flags, flags)
     SETTER(vk::ImageUsageFlags, usage_flags, flags)
     SETTER(std::span<uint32_t>, queue_family_indices, indices)
+    SETTER(uint32_t, queue_family_index, index)
     SETTER(vk::ImageViewType, view_type, view_type)
     SETTER(vk::ImageAspectFlags, aspect_mask, flags)
     SETTER(uint32_t, base_mip_level, level)
@@ -36,6 +37,7 @@ class ImageBuilder {
     vk::Extent3D extent{};
     vk::ImageUsageFlags usage_flags{};
     std::span<uint32_t> queue_family_indices{};
+    uint32_t queue_family_index{};
     vk::PipelineStageFlags2 stage_flags{};
     vk::AccessFlags2 access_flags{};
     vk::ImageViewType view_type{vk::ImageViewType::e2D};

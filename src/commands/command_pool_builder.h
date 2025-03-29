@@ -9,10 +9,7 @@ namespace effect {
 // command buffers pre allocated here upon command pool creation
 class CommandPoolBuilder {
   public:
-    SETTER(uint32_t, queue_family_index, index)
     CommandPool build(VulkanHandles& handles);
-
-    uint32_t queue_family_index{};
 
   private:
     std::vector<vk::CommandBuffer> allocate_buffers(vk::CommandPool pool,

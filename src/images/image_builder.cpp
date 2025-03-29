@@ -19,8 +19,12 @@ Image ImageBuilder::build(VulkanHandles& handles, VmaAllocator allocator) {
                           .setTiling(vk::ImageTiling::eOptimal)
                           .setUsage(this->usage_flags)
                           .setSharingMode(vk::SharingMode::eExclusive)
-                          .setQueueFamilyIndices(this->queue_family_indices)
+                          .setQueueFamilyIndices(this->queue_family_index)
                           .setInitialLayout(vk::ImageLayout::eUndefined);
+    if (this->queue_family_indices.size() > 0) {
+        image_info =
+            image_info.setQueueFamilyIndices(this->queue_family_indices);
+    }
     auto image_info_c = static_cast<VkImageCreateInfo>(image_info);
     VmaAllocationCreateInfo alloc_create_info{};
     alloc_create_info.usage = VMA_MEMORY_USAGE_AUTO;

@@ -16,6 +16,7 @@ class Renderer {
           m_allocator{allocator}, m_draw_image{draw_image} {}
 
     EffectError draw();
+    void destroy();
 
   private:
     VulkanHandles m_handles;
@@ -23,6 +24,7 @@ class Renderer {
     Swapchain m_swapchain;
     VmaAllocator m_allocator;
     Image m_draw_image;
+    uint64_t m_frame{};
 };
 
 } // namespace effect

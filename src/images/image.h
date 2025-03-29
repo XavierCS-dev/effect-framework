@@ -3,6 +3,7 @@
 
 #include "util_macros.h"
 #include "vma.h"
+#include "vulkan_handles.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
@@ -37,6 +38,8 @@ class Image {
     GETTER(usage)
     GETTER(stage_flags)
     GETTER(access_flags)
+
+    void destroy(VulkanHandles& handles, VmaAllocator allocator);
 
     friend class ImageWriter;
 
