@@ -1,11 +1,36 @@
 #include "renderer.h"
 #include "effect_debug.h"
+#include "image_descriptors.h"
+#include "image_writer.h"
+#include <vulkan/vulkan.hpp>
+#include <vulkan/vulkan_structs.hpp>
 
 using namespace effect;
 
 EffectError Renderer::draw() {
+    this->m_draw_image.to_general_image(this->m_handles, this->m_command_pool);
+    vk::ClearColorValue clear_value = std::array<float, 4>{1.0, 0.0, 1.0, 1.0};
+    auto clear_range = vk::ImageSubresourceRange{}
+                           .setBaseArrayLayer(0)
+                           .setBaseMipLevel(0)
+                           .setLayerCount(1)
+                           .setLevelCount(1);
+    this->m_command_pool.record(
+        [&](vk::CommandBuffer cmd) {
+            cmd.clearColorImage(this->m_draw_image.image(),
+                                this->m_draw_image.layout(), clear_value,
+                                clear_range);
+            return EffectError::Success;
+        },
+        this->m_handles);
+    this->m_draw_image.to_transfer_src(this->m_handles, this->m_command_pool);
     auto next_img = this->m_swapchain.next_image(
         this->m_handles, this->m_command_pool, this->m_frame);
+
+    // SWAPCHAIN TO TRANSFER_SRC
+    // BLIT IMAGE TO IMAGE
+    // SWAPCHAIN TO PRESENT
+
     this->m_command_pool.submit(this->m_handles);
     std::array<vk::Semaphore, 1> semaphore = {this->m_command_pool.semaphore()};
     this->m_swapchain.present(this->m_handles, semaphore, next_img);

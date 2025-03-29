@@ -45,4 +45,7 @@
         return *this;                                                          \
     }
 
+#define GETTER_EMBEDDED(member, variable)                                      \
+    auto variable() { return this->m_##member.variable(); }
+
 #endif

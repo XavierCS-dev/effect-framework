@@ -2,6 +2,7 @@
 #include "commands_util.h"
 #include "util.h"
 #include "vulkan_handles.h"
+#include <algorithm>
 #include <cstdint>
 #include <print>
 #include <vulkan/vulkan_structs.hpp>
@@ -21,15 +22,16 @@ void CommandPool::reset_buffers(VulkanHandles& handles) {
     util::check_error(handles.device.waitSemaphores(&wait_info, UINT64_MAX),
                       "CommandPool::reset_buffers");
     handles.device.resetCommandPool(this->m_command_pool);
-    for (auto pool : this->m_submitted_buffers) {
-        this->m_free_buffers.emplace_back(pool);
+    for (auto buffer : this->m_submitted_buffers) {
+        this->m_free_buffers.emplace_back(buffer);
     }
-    for (auto pool : this->m_written_buffers) {
-        this->m_free_buffers.emplace_back(pool);
-        std::println("WARNING: BUFFERS WRITTEN TO BUT NOT SUBMITTED");
+
+    if (!this->m_written_buffers.empty()) {
+        std::println("CommandPool::reset_buffers(): Not all writter buffers "
+                     "were submitted!");
     }
+
     this->m_submitted_buffers.clear();
-    this->m_written_buffers.clear();
 }
 
 // modify to use any available buffer, or allocate a new one if there aren't any
@@ -100,6 +102,7 @@ EffectError CommandPool::submit(VulkanHandles& handles) {
     std::array<vk::SemaphoreSubmitInfo, 2> signals = {signal_timeline_semaphore,
                                                       signal_semaphore};
     std::vector<vk::CommandBufferSubmitInfo> cmd_infos{};
+
     for (auto buffer : this->m_written_buffers) {
         cmd_infos.push_back(vk::CommandBufferSubmitInfo{}
                                 .setCommandBuffer(buffer)

@@ -2,6 +2,7 @@
 #define EFFECT_RENDERER_H
 
 #include "command_pool.h"
+#include "draw_image.h"
 #include "effect_debug.h"
 #include "image.h"
 #include "swapchain.h"
@@ -11,7 +12,7 @@ namespace effect {
 class Renderer {
   public:
     Renderer(VulkanHandles handles, CommandPool pool, Swapchain swapchain,
-             VmaAllocator allocator, Image draw_image)
+             VmaAllocator allocator, DrawImage draw_image)
         : m_handles{handles}, m_command_pool{pool}, m_swapchain{swapchain},
           m_allocator{allocator}, m_draw_image{draw_image} {}
 
@@ -23,7 +24,7 @@ class Renderer {
     CommandPool m_command_pool;
     Swapchain m_swapchain;
     VmaAllocator m_allocator;
-    Image m_draw_image;
+    DrawImage m_draw_image;
     uint64_t m_frame{};
 };
 
