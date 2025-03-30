@@ -13,6 +13,7 @@ class DrawImage {
     GETTER_EMBEDDED(image, image)
     GETTER_EMBEDDED(image, layout)
     GETTER_EMBEDDED(image, extent)
+    GETTER_EMBEDDED(image, image_view)
 
     DrawImage(Image image) : m_image{image} {}
 

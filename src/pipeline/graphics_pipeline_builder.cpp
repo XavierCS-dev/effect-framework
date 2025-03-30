@@ -5,121 +5,76 @@
 #include "vertex.h"
 #include "vulkan_handles.h"
 #include <memory>
+#include <print>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
 using namespace effect;
-using namespace graphics;
 
 Pipeline GraphicsPipelineBuilder::build(VulkanHandles& handles) {
-    init_vertex_state();
-    init_input_assembly();
-    init_tessellation_state();
-    init_viewport_state();
-    init_rasterisation_state();
-    init_dynamic_state();
-    init_multisample_state();
-    init_depth_stencil_state();
-    init_colour_blend_state();
-    auto info = vk::GraphicsPipelineCreateInfo{}
-                    .setPVertexInputState(&this->m_vertex_state)
-                    .setStages(this->m_stages)
-                    .setPInputAssemblyState(&this->m_input_assembly)
-                    .setPTessellationState(&this->m_tessellation_state)
-                    .setPViewportState(&this->m_viewport_state)
-                    .setPRasterizationState(&this->m_rasterisation_state)
-                    .setPMultisampleState(&this->m_multisample_state)
-                    .setPDepthStencilState(&this->m_depth_stencil_state)
-                    .setPColorBlendState(&this->m_colour_blend_state)
-                    .setPDynamicState(&this->m_dynamic_state)
-                    .setLayout(this->layout)
-                    .setRenderPass(nullptr);
-    auto pipeline_res = handles.device.createGraphicsPipelines(nullptr, info);
-    util::check_error(
-        pipeline_res.result,
-        "GraphicsPipelineBuilder::build(): Failed to create graphics pipeline");
-    auto pipeline =
-        pipeline_res.value.front(); // An opaque handle, so no problem here
-    return Pipeline{pipeline, this->layout};
+    auto viewport_state = vk::PipelineViewportStateCreateInfo{}
+                              .setViewportCount(1)
+                              .setScissorCount(1);
+    auto tessellation_state = vk::PipelineTessellationStateCreateInfo{};
+    auto vertex_state = vk::PipelineVertexInputStateCreateInfo{};
+    this->init_colour_blend_attachment();
+    this->init_colour_blend_state();
+    this->init_rendering();
+    this->init_dynamic_state();
+    this->init_input_assembly();
+    this->init_rasterisation_state();
+    this->init_multisample_state();
+    this->init_depth_stencil_state();
+
+    auto pipeline_info =
+        vk::GraphicsPipelineCreateInfo{}
+            .setStages(this->shader_stages)
+            .setPVertexInputState(&vertex_state)
+            .setPInputAssemblyState(&this->m_input_assembly)
+            .setPTessellationState(&tessellation_state)
+            .setPViewportState(&viewport_state)
+            .setPRasterizationState(&this->m_rasterisation_state)
+            .setPMultisampleState(&this->m_multisample_state)
+            .setPDepthStencilState(&this->m_depth_stencil_state)
+            .setPColorBlendState(&this->m_colour_blend_state)
+            .setPDynamicState(&this->m_dynamic_state)
+            .setLayout(this->pipeline_layout)
+            .setRenderPass(nullptr)
+            .setSubpass(0)
+            .setBasePipelineHandle(nullptr)
+            .setBasePipelineIndex(0)
+            .setPNext(&this->m_rendering_info);
+    auto pipeline_result =
+        handles.device.createGraphicsPipeline(nullptr, pipeline_info);
+    util::check_error(pipeline_result.result,
+                      "GraphicsPipelineBuilder::build()");
+    return {pipeline_result.value, this->pipeline_layout};
 }
 
-void GraphicsPipelineBuilder::init_vertex_state() {
-    this->m_vertex_bindings_description =
-        vk::VertexInputBindingDescription{}
-            .setBinding(0)
-            .setStride(sizeof(effect::Vertex))
-            .setInputRate(vk::VertexInputRate::eVertex);
-    auto offset = 0;
-    auto position = vk::VertexInputAttributeDescription{}
-                        .setBinding(0)
-                        .setLocation(0)
-                        .setFormat(vk::Format::eR32G32B32Sfloat)
-                        .setOffset(offset);
-    offset += sizeof(Vertex::position);
-    auto uv_x = vk::VertexInputAttributeDescription{}
-                    .setBinding(0)
-                    .setLocation(1)
-                    .setFormat(vk::Format::eR32Sfloat)
-                    .setOffset(sizeof(Vertex::position));
-    offset += sizeof(Vertex::uv_x);
-    auto normal = vk::VertexInputAttributeDescription{}
-                      .setBinding(0)
-                      .setLocation(2)
-                      .setFormat(vk::Format::eR32G32B32Sfloat)
-                      .setOffset(offset);
-    offset += sizeof(Vertex::normal);
-    auto uv_y = vk::VertexInputAttributeDescription{}
-                    .setBinding(0)
-                    .setLocation(3)
-                    .setFormat(vk::Format::eR32Sfloat)
-                    .setOffset(offset);
-    offset += sizeof(Vertex::uv_y);
-    auto colour = vk::VertexInputAttributeDescription{}
-                      .setBinding(0)
-                      .setLocation(3)
-                      .setFormat(vk::Format::eR32G32B32A32Sfloat)
-                      .setOffset(offset);
-    this->m_vertex_attribute_descriptions.emplace_back(position);
-    this->m_vertex_attribute_descriptions.emplace_back(uv_x);
-    this->m_vertex_attribute_descriptions.emplace_back(normal);
-    this->m_vertex_attribute_descriptions.emplace_back(uv_y);
-    this->m_vertex_attribute_descriptions.emplace_back(colour);
-    this->m_vertex_state =
-        vk::PipelineVertexInputStateCreateInfo{}
-            .setVertexAttributeDescriptions(
-                this->m_vertex_attribute_descriptions)
-            .setVertexBindingDescriptions(this->m_vertex_bindings_description);
+void GraphicsPipelineBuilder::init_colour_blend_attachment() {
+    this->m_attachment_state =
+        vk::PipelineColorBlendAttachmentState{}
+            .setColorWriteMask(vk::ColorComponentFlagBits::eR |
+                               vk::ColorComponentFlagBits::eG |
+                               vk::ColorComponentFlagBits::eB |
+                               vk::ColorComponentFlagBits::eA)
+            .setBlendEnable(false);
 }
 
-void GraphicsPipelineBuilder::init_input_assembly() {
-    this->m_input_assembly =
-        vk::PipelineInputAssemblyStateCreateInfo{}
-            .setPrimitiveRestartEnable(false)
-            .setTopology(vk::PrimitiveTopology::eTriangleList);
+void GraphicsPipelineBuilder::init_colour_blend_state() {
+    this->m_colour_blend_state = vk::PipelineColorBlendStateCreateInfo{}
+                                     .setLogicOp(vk::LogicOp::eCopy)
+                                     .setLogicOpEnable(false)
+                                     .setAttachmentCount(1)
+                                     .setAttachments(this->m_attachment_state);
 }
 
-void GraphicsPipelineBuilder::init_tessellation_state() {
-    this->m_tessellation_state = vk::PipelineTessellationStateCreateInfo{};
-}
-
-void GraphicsPipelineBuilder::init_viewport_state() {
-    this->m_viewport_state = vk::PipelineViewportStateCreateInfo{}
-                                 .setViewportCount(this->viewport_count)
-                                 .setScissorCount(this->scissor_count);
-}
-
-void GraphicsPipelineBuilder::init_rasterisation_state() {
-    this->m_rasterisation_state =
-        vk::PipelineRasterizationStateCreateInfo{}
-            .setDepthClampEnable(false)
-            .setRasterizerDiscardEnable(false)
-            .setPolygonMode(vk::PolygonMode::eFill)
-            .setCullMode(vk::CullModeFlagBits::eBack)
-            .setFrontFace(vk::FrontFace::eCounterClockwise)
-            .setDepthBiasEnable(false)
-            .setDepthBiasClamp(0.0)
-            .setDepthBiasSlopeFactor(0.0)
-            .setLineWidth(1.0);
+void GraphicsPipelineBuilder::init_rendering() {
+    this->m_rendering_info =
+        vk::PipelineRenderingCreateInfo{}
+            .setColorAttachmentFormats(this->colour_attachment_format)
+            .setColorAttachmentCount(1)
+            .setDepthAttachmentFormat(this->depth_attachment_format);
 }
 
 void GraphicsPipelineBuilder::init_dynamic_state() {
@@ -128,30 +83,41 @@ void GraphicsPipelineBuilder::init_dynamic_state() {
             this->dynamic_states);
 }
 
+void GraphicsPipelineBuilder::init_input_assembly() {
+    this->m_input_assembly = vk::PipelineInputAssemblyStateCreateInfo{}
+                                 .setTopology(this->primitive_topology)
+                                 .setPrimitiveRestartEnable(false);
+}
+
+void GraphicsPipelineBuilder::init_rasterisation_state() {
+    this->m_rasterisation_state =
+        vk::PipelineRasterizationStateCreateInfo{}
+            .setPolygonMode(this->polygon_mode)
+            .setLineWidth(1.0)
+            .setCullMode(vk::CullModeFlagBits::eBack)
+            .setFrontFace(vk::FrontFace::eCounterClockwise);
+}
+
 void GraphicsPipelineBuilder::init_multisample_state() {
     this->m_multisample_state =
         vk::PipelineMultisampleStateCreateInfo{}
-            .setRasterizationSamples(this->msaa_sample_count)
-            .setSampleShadingEnable(
-                static_cast<int>(this->msaa_sample_count) > 0 ? true : false)
+            .setSampleShadingEnable(false)
+            .setRasterizationSamples(vk::SampleCountFlagBits::e1)
             .setMinSampleShading(1.0)
-            .setAlphaToCoverageEnable(true)
+            .setPSampleMask(nullptr)
+            .setAlphaToCoverageEnable(false)
             .setAlphaToOneEnable(false);
 }
 
-void GraphicsPipelineBuilder::init_depth_stencil_state() {
+void ::GraphicsPipelineBuilder::init_depth_stencil_state() {
     this->m_depth_stencil_state = vk::PipelineDepthStencilStateCreateInfo{}
                                       .setDepthTestEnable(false)
-                                      .setStencilTestEnable(false)
+                                      .setDepthWriteEnable(false)
+                                      .setDepthCompareOp(vk::CompareOp::eNever)
                                       .setDepthBoundsTestEnable(false)
-                                      .setDepthWriteEnable(false);
-}
-
-void GraphicsPipelineBuilder::init_colour_blend_state() {
-    auto attachment =
-        vk::PipelineColorBlendAttachmentState{}.setBlendEnable(false);
-    this->m_colour_blend_state = vk::PipelineColorBlendStateCreateInfo{}
-                                     .setLogicOpEnable(false)
-                                     .setAttachmentCount(1)
-                                     .setAttachments(attachment);
+                                      .setStencilTestEnable(false)
+                                      .setFront({})
+                                      .setBack({})
+                                      .setMinDepthBounds(0.0)
+                                      .setMaxDepthBounds(1.0);
 }

@@ -2,6 +2,7 @@
 #define EFFECT_PIPELINE_H
 
 #include "util_macros.h"
+#include "vulkan_handles.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
 
@@ -14,6 +15,9 @@ class Pipeline {
 
     GETTER(pipeline)
     GETTER(layout)
+
+    void destroy(VulkanHandles& handles);
+
   private:
     vk::Pipeline m_pipeline;
     vk::PipelineLayout m_layout;

@@ -1,8 +1,12 @@
 #include "renderer_builder.h"
 #include "command_pool_builder.h"
+#include "graphics_pipeline_builder.h"
 #include "image_builder.h"
 #include "image_descriptors.h"
 #include "image_writer.h"
+#include "pipeline.h"
+#include "pipeline_builder.h"
+#include "pipeline_descriptors.h"
 #include "renderer_descriptors.h"
 #include "swapchain_builder.h"
 #include "vulkan_handles.h"
@@ -12,10 +16,12 @@
 using namespace effect;
 
 vk::Instance RendererBuilder::init_instance() {
-    auto features12 =
-        vk::PhysicalDeviceVulkan12Features{}.setTimelineSemaphore(true);
-    auto features13 =
-        vk::PhysicalDeviceVulkan13Features{}.setSynchronization2(true);
+    auto features12 = vk::PhysicalDeviceVulkan12Features{}
+                          .setTimelineSemaphore(true)
+                          .setBufferDeviceAddress(true);
+    auto features13 = vk::PhysicalDeviceVulkan13Features{}
+                          .setSynchronization2(true)
+                          .setDynamicRendering(true);
     this->m_instance = effect::InstanceBuilder{}
                            .set_vulkan_12_features(features12)
                            .set_vulkan_13_features(features13)
@@ -108,6 +114,38 @@ void RendererBuilder::init_draw_image() {
                                           this->m_command_pool.value());
 }
 
+void RendererBuilder::init_graphics_pipeline() {
+    auto vertex_module = ShaderModuleBuilder{}
+                             .set_code_path("vertex.spv")
+                             .build(this->m_handles.value().device);
+    auto fragment_module = ShaderModuleBuilder{}
+                               .set_code_path("fragment.spv")
+                               .build(this->m_handles.value().device);
+    auto vertex_stage = vk::PipelineShaderStageCreateInfo{}
+                            .setModule(vertex_module)
+                            .setStage(vk::ShaderStageFlagBits::eVertex)
+                            .setPName("main");
+    auto fragment_stage = vk::PipelineShaderStageCreateInfo{}
+                              .setModule(fragment_module)
+                              .setStage(vk::ShaderStageFlagBits::eFragment)
+                              .setPName("main");
+    auto layout = PipelineLayoutBuilder{}
+                      .set_layouts({})
+                      .set_flags({})
+                      .set_push_constant_ranges({})
+                      .build(this->m_handles.value().device);
+    this->m_pipeline =
+        GraphicsPipelineBuilder{}
+            .set_pipeline_layout(layout)
+            .set_depth_attachment_format(vk::Format::eUndefined)
+            .set_colour_attachment_format(this->m_draw_image.value().format())
+            .add_shader_stage(vertex_stage)
+            .add_shader_stage(fragment_stage)
+            .build(this->m_handles.value());
+    this->m_handles.value().device.destroyShaderModule(vertex_module);
+    this->m_handles.value().device.destroyShaderModule(fragment_module);
+}
+
 Renderer RendererBuilder::build() {
     if (!this->m_instance_initialised) {
         std::println("RendererBuilder::build(): init_instance() must be called "
@@ -119,7 +157,8 @@ Renderer RendererBuilder::build() {
     init_swapchain();
     init_allocator();
     init_draw_image();
-    return Renderer{this->m_handles.value(), this->m_command_pool.value(),
-                    this->m_swapchain.value(), this->m_allocator,
-                    this->m_draw_image.value()};
+    init_graphics_pipeline();
+    return Renderer{this->m_handles.value(),    this->m_command_pool.value(),
+                    this->m_swapchain.value(),  this->m_allocator,
+                    this->m_draw_image.value(), this->m_pipeline.value()};
 }

@@ -24,7 +24,7 @@ class PipelineLayoutBuilder {
   public:
     SETTER(void*, next, next)
     SETTER(vk::PipelineLayoutCreateFlags, flags, flags)
-    SETTER(std::vector<vk::DescriptorSetLayout>, layouts, layour)
+    SETTER(std::vector<vk::DescriptorSetLayout>, layouts, layout)
     SETTER_EMPLACE(vk::DescriptorSetLayout, layouts, layout)
     SETTER(std::vector<vk::PushConstantRange>, push_constant_ranges, ranges)
     SETTER_EMPLACE(vk::PushConstantRange, push_constant_ranges,

@@ -5,6 +5,7 @@
 #include "draw_image.h"
 #include "effect_debug.h"
 #include "image.h"
+#include "pipeline.h"
 #include "swapchain.h"
 #include "vulkan_handles.h"
 namespace effect {
@@ -12,9 +13,11 @@ namespace effect {
 class Renderer {
   public:
     Renderer(VulkanHandles handles, CommandPool pool, Swapchain swapchain,
-             VmaAllocator allocator, DrawImage draw_image)
+             VmaAllocator allocator, DrawImage draw_image,
+             effect::Pipeline pipeline)
         : m_handles{handles}, m_command_pool{pool}, m_swapchain{swapchain},
-          m_allocator{allocator}, m_draw_image{draw_image} {}
+          m_allocator{allocator}, m_draw_image{draw_image},
+          m_graphics_pipeline{pipeline} {}
 
     EffectError draw();
     void destroy();
@@ -26,6 +29,7 @@ class Renderer {
     VmaAllocator m_allocator;
     DrawImage m_draw_image;
     uint64_t m_frame{};
+    effect::Pipeline m_graphics_pipeline;
 };
 
 } // namespace effect

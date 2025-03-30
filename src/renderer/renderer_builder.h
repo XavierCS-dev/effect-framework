@@ -3,11 +3,13 @@
 
 #include "VkBootstrap.h"
 #include "command_pool.h"
+#include "pipeline.h"
 #include "renderer.h"
 #include "renderer_descriptors.h"
 #include "swapchain.h"
 #include "vma.h"
 #include "vulkan_handles.h"
+#include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 namespace effect {
 
@@ -33,6 +35,7 @@ class RendererBuilder {
     void init_swapchain();
     void init_allocator();
     void init_draw_image();
+    void init_graphics_pipeline();
 
     bool m_instance_initialised{false};
 
@@ -42,6 +45,7 @@ class RendererBuilder {
     std::optional<Swapchain> m_swapchain{};
     VmaAllocator m_allocator{};
     std::optional<Image> m_draw_image{};
+    std::optional<effect::Pipeline> m_pipeline{};
 };
 
 } // namespace effect
