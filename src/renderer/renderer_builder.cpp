@@ -104,8 +104,8 @@ void RendererBuilder::init_draw_image() {
                 this->m_handles.value().graphics_queue.queue_family)
             .set_dst_stage(vk::PipelineStageFlagBits2::eColorAttachmentOutput)
             .set_src(this->m_draw_image.value());
-    effect::ImageWriter::transition_image(
-        transition_info, this->m_handles.value(), this->m_command_pool.value());
+    effect::ImageWriter::transition_image(transition_info,
+                                          this->m_command_pool.value());
 }
 
 Renderer RendererBuilder::build() {

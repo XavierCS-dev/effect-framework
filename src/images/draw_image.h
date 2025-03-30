@@ -16,9 +16,9 @@ class DrawImage {
 
     DrawImage(Image image) : m_image{image} {}
 
-    void to_general_image(VulkanHandles& handles, CommandPool& pool);
-    void to_render_attachment_out(VulkanHandles& handles, CommandPool& pool);
-    void to_transfer_src(VulkanHandles& handles, CommandPool& pool);
+    void to_general_image(CommandPool& pool);
+    void to_render_attachment_out(CommandPool& pool);
+    void to_transfer_src(CommandPool& pool);
 
     void destroy(VulkanHandles& handles, VmaAllocator allocator);
 

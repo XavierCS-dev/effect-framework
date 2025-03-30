@@ -13,7 +13,7 @@
 using namespace effect;
 
 EffectError Renderer::draw() {
-    this->m_draw_image.to_general_image(this->m_handles, this->m_command_pool);
+    this->m_draw_image.to_general_image(this->m_command_pool);
     vk::ClearColorValue clear_value = std::array<float, 4>{
         std::abs(std::sin(this->m_frame / 120.f)), 0.0, 1.0, 1.0};
     auto clear_range = vk::ImageSubresourceRange{}
@@ -22,20 +22,17 @@ EffectError Renderer::draw() {
                            .setBaseMipLevel(0)
                            .setLayerCount(1)
                            .setLevelCount(1);
-    this->m_command_pool.record(
-        [&](vk::CommandBuffer cmd) {
-            cmd.clearColorImage(this->m_draw_image.image(),
-                                this->m_draw_image.layout(), clear_value,
-                                clear_range);
-            return EffectError::Success;
-        },
-        this->m_handles);
-    this->m_draw_image.to_transfer_src(this->m_handles, this->m_command_pool);
+    this->m_command_pool.record([&](vk::CommandBuffer cmd) {
+        cmd.clearColorImage(this->m_draw_image.image(),
+                            this->m_draw_image.layout(), clear_value,
+                            clear_range);
+        return EffectError::Success;
+    });
+    this->m_draw_image.to_transfer_src(this->m_command_pool);
     auto next_img = this->m_swapchain.next_image(
         this->m_handles, this->m_command_pool, this->m_frame);
 
-    this->m_swapchain.to_transfer_dst(this->m_handles, this->m_command_pool,
-                                      next_img);
+    this->m_swapchain.to_transfer_dst(this->m_command_pool, next_img);
     // BLIT IMAGE TO IMAGE
     std::vector<vk::ImageBlit2> regions{
         vk::ImageBlit2{}
@@ -70,10 +67,9 @@ EffectError Renderer::draw() {
                          .set_dst(this->m_swapchain.images(next_img))
                          .set_filter(vk::Filter::eNearest)
                          .set_regions(regions);
-    ImageWriter::blit(blit_info, this->m_command_pool, this->m_handles);
+    ImageWriter::blit(blit_info, this->m_command_pool);
 
-    this->m_swapchain.to_present(this->m_handles, this->m_command_pool,
-                                 next_img);
+    this->m_swapchain.to_present(this->m_command_pool, next_img);
 
     this->m_command_pool.submit(this->m_handles);
     std::array<vk::Semaphore, 1> semaphore = {this->m_command_pool.semaphore()};

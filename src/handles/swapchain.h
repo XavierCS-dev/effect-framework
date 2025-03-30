@@ -36,9 +36,8 @@ class Swapchain {
                  std::span<vk::Semaphore> wait_semaphores, uint32_t image);
     void recreate_swapchain(VulkanHandles& handles, SDL_Window* window);
 
-    void to_transfer_dst(VulkanHandles& handles, CommandPool& pool,
-                         uint32_t image);
-    void to_present(VulkanHandles& handles, CommandPool& pool, uint32_t image);
+    void to_transfer_dst(CommandPool& pool, uint32_t image);
+    void to_present(CommandPool& pool, uint32_t image);
 
     void destroy(VulkanHandles& handles);
 

@@ -29,7 +29,7 @@ class BufferWriter {
 
     // Copies data to a staging buffer before the GPU
     void write_data(BufferWriteDescriptor write, VmaAllocator allocator,
-                    CommandPool& pool, VulkanHandles& handles);
+                    CommandPool& pool);
 
     /// Copies data directly to the GPU, requires HOT_VISIBLE | DEVICE_LOCAL
     // Resizable BAR recommended

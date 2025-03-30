@@ -33,7 +33,14 @@ CommandPool CommandPoolBuilder::build(VulkanHandles& handles) {
     for (auto buffer : buffers) {
         available_buffers.emplace_back(buffer);
     }
+    // This is fine since cmd buffer handles are pointers
+    auto active_buffer = available_buffers.back();
+    available_buffers.pop_back();
+    auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
+        vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
+
+    active_buffer.begin(begin_info);
 
     return CommandPool{timeline_semaphore, regular_semaphore, command_pool,
-                       available_buffers};
+                       available_buffers, active_buffer};
 }

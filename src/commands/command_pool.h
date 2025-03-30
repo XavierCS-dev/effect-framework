@@ -25,17 +25,17 @@ class CommandPool {
     // Record a command buffer. Takes additional semaphores to wait on before
     // the next submit
     EffectError record(std::function<EffectError(vk::CommandBuffer)> recording,
-                       VulkanHandles& handles,
                        std::span<vk::SemaphoreSubmitInfo> semaphores = {});
 
     EffectError submit(VulkanHandles& handles);
 
     CommandPool(vk::Semaphore timeline_semaphore,
                 vk::Semaphore regular_semaphore, vk::CommandPool command_pool,
-                std::vector<vk::CommandBuffer> free_buffers)
+                std::vector<vk::CommandBuffer> free_buffers,
+                vk::CommandBuffer active_buffer)
         : m_timeline_semaphore{timeline_semaphore},
           m_semaphore{regular_semaphore}, m_command_pool{command_pool},
-          m_free_buffers{free_buffers} {}
+          m_free_buffers{free_buffers}, m_active_buffer{active_buffer} {}
 
     void reset_buffers(VulkanHandles& handles);
 

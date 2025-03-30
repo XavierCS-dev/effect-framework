@@ -29,8 +29,7 @@ BufferWriter BufferWriterBuilder::build(VmaAllocator allocator) {
 // I have no idea wtf is going on with these buffers, the descriptor stuff
 // buffer device address, command buffers or rebar, need to find out lol
 void BufferWriter::write_data(BufferWriteDescriptor write,
-                              VmaAllocator allocator, CommandPool& pool,
-                              VulkanHandles& handles) {
+                              VmaAllocator allocator, CommandPool& pool) {
     if (write.size > write.dst.allocation_info().size) {
         std::println(
             "Write larger than dst buffer, buffer resize unimplemented");
@@ -49,18 +48,16 @@ void BufferWriter::write_data(BufferWriteDescriptor write,
     // In terms of synchronisation, currently not possible to check if
     // individual buffer is done Have to wait for all buffers to be done with
     // reset_buffers In short, CommandPool need to be rewritten
-    pool.record(
-        [&](vk::CommandBuffer buffer) {
-            // The src offset depends on the staging buffer location
-            auto cmd_cpy = vk::BufferCopy{}
-                               .setSize(write.size)
-                               .setSrcOffset(this->m_staging_buffer_head)
-                               .setDstOffset(write.buffer_offset);
-            buffer.copyBuffer(this->m_staging_buffer.buffer(),
-                              write.dst.buffer(), cmd_cpy);
-            return EffectError::Success;
-        },
-        handles);
+    pool.record([&](vk::CommandBuffer buffer) {
+        // The src offset depends on the staging buffer location
+        auto cmd_cpy = vk::BufferCopy{}
+                           .setSize(write.size)
+                           .setSrcOffset(this->m_staging_buffer_head)
+                           .setDstOffset(write.buffer_offset);
+        buffer.copyBuffer(this->m_staging_buffer.buffer(), write.dst.buffer(),
+                          cmd_cpy);
+        return EffectError::Success;
+    });
     this->m_staging_buffer_head += write.size;
 }
 

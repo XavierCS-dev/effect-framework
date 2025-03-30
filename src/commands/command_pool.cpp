@@ -38,6 +38,14 @@ void CommandPool::reset_buffers(VulkanHandles& handles) {
         std::abort();
     }
 #endif
+    this->m_active_buffer = this->m_free_buffers.back();
+    // command buffer is just a vulkan handle, ie pointer, so copying
+    // the address is fine, it is allocated elsewhere by vulkan
+    this->m_free_buffers.pop_back();
+
+    auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
+        vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
+    this->m_active_buffer.begin(begin_info);
 }
 
 // modify to use any available buffer, or allocate a new one if there aren't any
@@ -46,32 +54,19 @@ void CommandPool::reset_buffers(VulkanHandles& handles) {
 // been executed.
 EffectError
 CommandPool::record(std::function<EffectError(vk::CommandBuffer)> recording,
-                    VulkanHandles& handles,
+
                     std::span<vk::SemaphoreSubmitInfo> semaphores) {
-    // get free command buffer
+
+#ifndef NDEBUG
     if (this->m_active_buffer == nullptr) {
-        if (!this->m_free_buffers.empty()) {
-            this->m_active_buffer = this->m_free_buffers.back();
-            // command buffer is just a vulkan handle, ie pointer, so copying
-            // the address is fine, it is allocated elsewhere by vulkan
-            this->m_free_buffers.pop_back();
-        } else {
-            this->m_active_buffer = allocate_command_buffers(
-                handles.device, this->m_command_pool, 1,
-                vk::CommandBufferLevel::ePrimary)[0];
-        }
-        auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
-            vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
-        this->m_active_buffer.begin(begin_info);
+        std::println("CommandPool::record(): record was called after "
+                     "submit_buffers and before reset_buffers!");
+        std::abort();
     }
+#endif
 
     auto res = recording(this->m_active_buffer);
 
-    /* ONLY IF NEEDING A SEPARATE COMMAND BUFFER
-    command_buffer.end();
-
-    this->m_written_buffers.push(command_buffer);
-    */
     this->m_additional_waits.insert(this->m_additional_waits.end(),
                                     semaphores.begin(), semaphores.end());
     return res;
