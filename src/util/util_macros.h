@@ -48,4 +48,7 @@
 #define GETTER_EMBEDDED(member, variable)                                      \
     auto variable() { return this->m_##member.variable(); }
 
+#define GETTER_VEC(member)                                                     \
+    auto member(uint32_t index) { return this->m_##member[index]; }
+
 #endif

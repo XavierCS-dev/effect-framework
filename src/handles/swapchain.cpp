@@ -1,7 +1,6 @@
 #include "swapchain.h"
+#include "command_pool.h"
 #include "effect_debug.h"
-#include "image_descriptors.h"
-#include "image_writer.h"
 #include "util.h"
 #include "vulkan_handles.h"
 #include <print>
@@ -116,4 +115,76 @@ void Swapchain::present(VulkanHandles& handles,
     auto pres_result = handles.graphics_queue.queue.presentKHR(present_info);
     util::check_error(pres_result, "Swapchain::present()");
     util::check_error(result, "Swapchain::present()");
+}
+
+void Swapchain::to_transfer_dst(VulkanHandles& handles, CommandPool& pool,
+                                uint32_t image) {
+#ifndef NDEBUG
+    if (image >= this->m_images.size()) {
+        std::println("Received image index {}, but only have {} images!", image,
+                     this->m_images.size());
+    }
+
+    /// ADD EXTRA CHECK HERE AND BELOW FOR IMAGE TRANSITION STATES ETC
+#endif
+    pool.record(
+        [&](vk::CommandBuffer cmd) {
+            auto image_barrier =
+                vk::ImageMemoryBarrier2{}
+                    .setSrcStageMask(vk::PipelineStageFlagBits2::eBottomOfPipe)
+                    .setSrcAccessMask(vk::AccessFlagBits2::eNone)
+                    .setDstStageMask(vk::PipelineStageFlagBits2::eTransfer)
+                    .setDstAccessMask(vk::AccessFlagBits2::eTransferWrite)
+                    .setImage(this->m_images[image])
+                    .setOldLayout(vk::ImageLayout::eUndefined)
+                    .setNewLayout(vk::ImageLayout::eTransferDstOptimal)
+                    .setSubresourceRange(
+                        vk::ImageSubresourceRange{}
+                            .setBaseArrayLayer(0)
+                            .setBaseMipLevel(0)
+                            .setLayerCount(vk::RemainingArrayLayers)
+                            .setLevelCount(vk::RemainingMipLevels)
+                            .setAspectMask(vk::ImageAspectFlagBits::eColor));
+            auto dependency_info = vk::DependencyInfo{}
+                                       .setImageMemoryBarrierCount(1)
+                                       .setImageMemoryBarriers(image_barrier);
+            cmd.pipelineBarrier2(dependency_info);
+            return EffectError::Success;
+        },
+        handles);
+}
+
+void Swapchain::to_present(VulkanHandles& handles, CommandPool& pool,
+                           uint32_t image) {
+#ifndef NDEBUG
+    if (image >= this->m_images.size()) {
+        std::println("Received image index {}, but only have {} images!", image,
+                     this->m_images.size());
+    }
+#endif
+    pool.record(
+        [&](vk::CommandBuffer cmd) {
+            auto image_barrier =
+                vk::ImageMemoryBarrier2{}
+                    .setSrcStageMask(vk::PipelineStageFlagBits2::eTransfer)
+                    .setSrcAccessMask(vk::AccessFlagBits2::eTransferWrite)
+                    .setDstStageMask(vk::PipelineStageFlagBits2::eBottomOfPipe)
+                    .setDstAccessMask(vk::AccessFlagBits2::eNone)
+                    .setImage(this->m_images[image])
+                    .setOldLayout(vk::ImageLayout::eTransferDstOptimal)
+                    .setNewLayout(vk::ImageLayout::ePresentSrcKHR)
+                    .setSubresourceRange(
+                        vk::ImageSubresourceRange{}
+                            .setBaseArrayLayer(0)
+                            .setBaseMipLevel(0)
+                            .setLayerCount(vk::RemainingArrayLayers)
+                            .setLevelCount(vk::RemainingMipLevels)
+                            .setAspectMask(vk::ImageAspectFlagBits::eColor));
+            auto dependency_info = vk::DependencyInfo{}
+                                       .setImageMemoryBarrierCount(1)
+                                       .setImageMemoryBarriers(image_barrier);
+            cmd.pipelineBarrier2(dependency_info);
+            return EffectError::Success;
+        },
+        handles);
 }

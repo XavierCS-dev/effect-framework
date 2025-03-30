@@ -2,6 +2,7 @@
 #define EFFECT_SWAPCHAIN_H
 
 #include "command_pool.h"
+#include "util_macros.h"
 #include "vma.h"
 #include "vulkan_handles.h"
 #include <cstdint>
@@ -16,6 +17,8 @@ class Swapchain {
     GETTER(image_format)
     GETTER(extent)
     GETTER(present_mode)
+    GETTER_VEC(images)
+    GETTER_VEC(image_views)
 
     Swapchain(vk::SwapchainKHR swapchain, vk::Format image_format,
               std::vector<vk::Image> images,
@@ -32,7 +35,14 @@ class Swapchain {
     void present(VulkanHandles& handles,
                  std::span<vk::Semaphore> wait_semaphores, uint32_t image);
     void recreate_swapchain(VulkanHandles& handles, SDL_Window* window);
+
+    void to_transfer_dst(VulkanHandles& handles, CommandPool& pool,
+                         uint32_t image);
+    void to_present(VulkanHandles& handles, CommandPool& pool, uint32_t image);
+
     void destroy(VulkanHandles& handles);
+
+    vk::ImageView view(uint32_t index);
 
   private:
     vk::SwapchainKHR m_swapchain;

@@ -2,7 +2,6 @@
 #include "commands_util.h"
 #include "util.h"
 #include "vulkan_handles.h"
-#include <algorithm>
 #include <cstdint>
 #include <print>
 #include <vulkan/vulkan_structs.hpp>
@@ -32,6 +31,13 @@ void CommandPool::reset_buffers(VulkanHandles& handles) {
     }
 
     this->m_submitted_buffers.clear();
+
+#ifndef NDEBUG
+    if (this->m_free_buffers.size() == 0) {
+        std::println("CommandPool::reset_buffers(): Free buffers size is 0!");
+        std::abort();
+    }
+#endif
 }
 
 // modify to use any available buffer, or allocate a new one if there aren't any
@@ -43,26 +49,29 @@ CommandPool::record(std::function<EffectError(vk::CommandBuffer)> recording,
                     VulkanHandles& handles,
                     std::span<vk::SemaphoreSubmitInfo> semaphores) {
     // get free command buffer
-    vk::CommandBuffer command_buffer;
-    if (!this->m_free_buffers.empty()) {
-        command_buffer = this->m_free_buffers.back();
-        // command buffer is just a vulkan handle, ie pointer, so copying the
-        // address is fine, it is allocated elsewhere by vulkan
-        this->m_free_buffers.pop_back();
-    } else {
-        command_buffer =
-            allocate_command_buffers(handles.device, this->m_command_pool, 1,
-                                     vk::CommandBufferLevel::ePrimary)[0];
+    if (this->m_active_buffer == nullptr) {
+        if (!this->m_free_buffers.empty()) {
+            this->m_active_buffer = this->m_free_buffers.back();
+            // command buffer is just a vulkan handle, ie pointer, so copying
+            // the address is fine, it is allocated elsewhere by vulkan
+            this->m_free_buffers.pop_back();
+        } else {
+            this->m_active_buffer = allocate_command_buffers(
+                handles.device, this->m_command_pool, 1,
+                vk::CommandBufferLevel::ePrimary)[0];
+        }
+        auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
+            vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
+        this->m_active_buffer.begin(begin_info);
     }
 
-    auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
-        vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
+    auto res = recording(this->m_active_buffer);
 
-    command_buffer.begin(begin_info);
-    auto res = recording(command_buffer);
+    /* ONLY IF NEEDING A SEPARATE COMMAND BUFFER
     command_buffer.end();
 
-    this->m_written_buffers.push_back(command_buffer);
+    this->m_written_buffers.push(command_buffer);
+    */
     this->m_additional_waits.insert(this->m_additional_waits.end(),
                                     semaphores.begin(), semaphores.end());
     return res;
@@ -75,6 +84,9 @@ uint32_t CommandPool::buffer_count() {
 
 // SUBMIT ALL STAGING BUFFERS, then move them to busy
 EffectError CommandPool::submit(VulkanHandles& handles) {
+    this->m_active_buffer.end();
+    this->m_written_buffers.push(this->m_active_buffer);
+    this->m_active_buffer = nullptr;
     auto semaphore_val = this->m_semaphore_base + 1;
     auto wait_semaphore =
         vk::SemaphoreSubmitInfo{}
@@ -103,10 +115,14 @@ EffectError CommandPool::submit(VulkanHandles& handles) {
                                                       signal_semaphore};
     std::vector<vk::CommandBufferSubmitInfo> cmd_infos{};
 
-    for (auto buffer : this->m_written_buffers) {
-        cmd_infos.push_back(vk::CommandBufferSubmitInfo{}
-                                .setCommandBuffer(buffer)
-                                .setDeviceMask(0));
+    while (!this->m_written_buffers.empty()) {
+
+        cmd_infos.push_back(
+            vk::CommandBufferSubmitInfo{}
+                .setCommandBuffer(this->m_written_buffers.front())
+                .setDeviceMask(0));
+        this->m_submitted_buffers.push_back(this->m_written_buffers.front());
+        this->m_written_buffers.pop();
     }
     auto submit_info = vk::SubmitInfo2{}
                            .setWaitSemaphoreInfos(this->m_additional_waits)
@@ -115,10 +131,6 @@ EffectError CommandPool::submit(VulkanHandles& handles) {
 
     handles.graphics_queue.queue.submit2(submit_info);
     this->m_semaphore_base = semaphore_val;
-    for (auto buffer : this->m_written_buffers) {
-        this->m_submitted_buffers.push_back(buffer);
-    }
-    this->m_written_buffers.clear();
     this->m_additional_waits.clear();
     return EffectError::Success;
 }

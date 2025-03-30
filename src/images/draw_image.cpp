@@ -21,6 +21,7 @@ void DrawImage::to_transfer_src(VulkanHandles& handles, CommandPool& pool) {
 
 void DrawImage::to_render_attachment_out(VulkanHandles& handles,
                                          CommandPool& pool) {
+    this->m_image.m_layout = vk::ImageLayout::eUndefined;
     auto transition_info =
         ImageTransitionDescriptor{}
             .set_dst_access(vk::AccessFlagBits2::eColorAttachmentWrite)

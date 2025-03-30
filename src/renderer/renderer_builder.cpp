@@ -87,8 +87,10 @@ void RendererBuilder::init_draw_image() {
                               vk::AccessFlagBits2::eColorAttachmentWrite)
             .set_stage_flags(vk::PipelineStageFlagBits2::eColorAttachmentOutput)
             .set_usage_flags(vk::ImageUsageFlagBits::eTransferSrc |
-                             vk::ImageUsageFlagBits::eColorAttachment)
-            .set_extent(vk::Extent3D{1280, 720, 1})
+                             vk::ImageUsageFlagBits::eColorAttachment |
+                             vk::ImageUsageFlagBits::eTransferDst)
+            .set_extent(
+                {this->render_dimensions[0], this->render_dimensions[1], 1})
             .set_sample_flags(vk::SampleCountFlagBits::e1)
             .set_queue_family_index(
                 this->m_handles.value().graphics_queue.queue_family)

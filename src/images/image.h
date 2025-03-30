@@ -12,6 +12,7 @@
 namespace effect {
 
 class ImageWriter;
+class DrawImage;
 
 class Image {
   public:
@@ -20,13 +21,13 @@ class Image {
           VmaAllocationInfo allocation_info,
           vk::ImageSubresourceLayers subresource_layers, vk::Format format,
           vk::ImageUsageFlags usage, vk::PipelineStageFlags2 stage_flags,
-          vk::AccessFlags2 access_flags)
+          vk::AccessFlags2 access_flags, vk::Extent3D extent)
         : m_image{image}, m_image_view{image_view}, m_layout{image_layout},
           m_format{format}, m_usage{usage}, m_stage_flags{stage_flags},
           m_access_flags{access_flags}, m_allocation{allocation},
           m_allocation_info{allocation_info},
 
-          m_subresource_layers{subresource_layers} {}
+          m_subresource_layers{subresource_layers}, m_extent{extent} {}
 
     GETTER(image)
     GETTER(image_view)
@@ -38,10 +39,12 @@ class Image {
     GETTER(usage)
     GETTER(stage_flags)
     GETTER(access_flags)
+    GETTER(extent)
 
     void destroy(VulkanHandles& handles, VmaAllocator allocator);
 
     friend class ImageWriter;
+    friend class DrawImage;
 
   private:
     vk::Image m_image;
@@ -54,6 +57,7 @@ class Image {
     VmaAllocation m_allocation;
     VmaAllocationInfo m_allocation_info;
     vk::ImageSubresourceLayers m_subresource_layers;
+    vk::Extent3D m_extent;
 };
 
 } // namespace effect

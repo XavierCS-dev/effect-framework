@@ -46,7 +46,7 @@ Image ImageBuilder::build(VulkanHandles& handles, VmaAllocator allocator) {
                                   .setBaseArrayLayer(this->base_array_layer)
                                   .setLayerCount(this->array_layers)
                                   .setAspectMask(this->aspect_mask)
-                                  .setAspectMask(this->aspect_mask);
+                                  .setMipLevel(1);
 
     auto view_info = vk::ImageViewCreateInfo{}
                          .setFlags({})
@@ -62,14 +62,17 @@ Image ImageBuilder::build(VulkanHandles& handles, VmaAllocator allocator) {
         std::println("ImageBuilder::build(): Failed to create image view");
         abort();
     }
-    return Image{image,
-                 view,
-                 vk::ImageLayout::eUndefined,
-                 allocation,
-                 allocation_info,
-                 subresource_layers,
-                 this->format,
-                 this->usage_flags,
-                 this->stage_flags,
-                 this->access_flags};
+    return Image{
+        image,
+        view,
+        vk::ImageLayout::eUndefined,
+        allocation,
+        allocation_info,
+        subresource_layers,
+        this->format,
+        this->usage_flags,
+        this->stage_flags,
+        this->access_flags,
+        this->extent,
+    };
 }

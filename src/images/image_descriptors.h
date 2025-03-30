@@ -22,15 +22,19 @@ struct ImageCopyDescriptor {
 };
 
 struct ImageBlitDescriptor {
-    SETTER_PTR(Image, src, src)
-    SETTER_PTR(Image, dst, dst)
+    SETTER(vk::Image, src, src)
+    SETTER(vk::Image, dst, dst)
+    SETTER(vk::ImageLayout, src_layout, layout)
+    SETTER(vk::ImageLayout, dst_layout, layout)
     SETTER(std::vector<vk::ImageBlit2>, regions, regions)
     SETTER_EMPLACE(vk::ImageBlit2, regions, region)
     SETTER(vk::Filter, filter, filter)
     SETTER(void*, next, next)
 
-    Image* src{nullptr};
-    Image* dst{nullptr};
+    vk::Image src{nullptr};
+    vk::ImageLayout src_layout{};
+    vk::Image dst{nullptr};
+    vk::ImageLayout dst_layout{};
     std::vector<vk::ImageBlit2> regions{};
     vk::Filter filter{};
     void* next{nullptr};

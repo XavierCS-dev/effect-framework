@@ -49,10 +49,11 @@ class CommandPool {
     uint64_t m_semaphore_base{};
     std::vector<vk::CommandBuffer> m_submitted_buffers{};
     // ENSURE THINGS ARE SUBMITTED IN ORDER
-    std::deque<vk::CommandBuffer> m_written_buffers{};
+    std::queue<vk::CommandBuffer> m_written_buffers{};
     std::vector<vk::CommandBuffer> m_free_buffers{};
     // Additional semaphore to wait on before submitting.
     std::vector<vk::SemaphoreSubmitInfo> m_additional_waits{};
+    vk::CommandBuffer m_active_buffer{nullptr};
 };
 
 /*

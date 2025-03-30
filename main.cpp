@@ -23,12 +23,11 @@
 int main(void) {
     SDL_Init(SDL_INIT_VIDEO);
     auto window = SDL_CreateWindow("Memes", 1280, 720, SDL_WINDOW_VULKAN);
-    auto renderer_builder =
-        effect::RendererBuilder{}
-            .set_window_dimensions({1280, 720})
-            .set_render_dimensions({1280, 720})
-            .set_app_name("Hoi")
-            .set_present_mode(effect::PresentMode::UNLOCKED);
+    auto renderer_builder = effect::RendererBuilder{}
+                                .set_window_dimensions({1280, 720})
+                                .set_render_dimensions({1280, 720})
+                                .set_app_name("Hoi")
+                                .set_present_mode(effect::PresentMode::VSYNC);
     vk::SurfaceKHR surface;
     SDL_Vulkan_CreateSurface(window, renderer_builder.init_instance(), nullptr,
                              reinterpret_cast<VkSurfaceKHR*>(&surface));

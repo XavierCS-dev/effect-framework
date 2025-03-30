@@ -29,10 +29,10 @@ void ImageWriter::blit(ImageBlitDescriptor& copy_info, CommandPool& pool,
     pool.record(
         [&](vk::CommandBuffer buffer) {
             auto blit_info = vk::BlitImageInfo2{}
-                                 .setSrcImage(copy_info.src->image())
-                                 .setDstImage(copy_info.dst->image())
-                                 .setSrcImageLayout(copy_info.src->layout())
-                                 .setDstImageLayout(copy_info.dst->layout())
+                                 .setSrcImage(copy_info.src)
+                                 .setDstImage(copy_info.dst)
+                                 .setSrcImageLayout(copy_info.src_layout)
+                                 .setDstImageLayout(copy_info.dst_layout)
                                  .setRegions(copy_info.regions)
                                  .setFilter(copy_info.filter)
                                  .setPNext(copy_info.next);
@@ -75,6 +75,8 @@ void ImageWriter::transition_image(ImageTransitionDescriptor transition_info,
                     .setDstStageMask(transition_info.dst_stage)
                     .setDstAccessMask(transition_info.dst_access)
                     .setImage(transition_info.src->image())
+                    .setOldLayout(transition_info.src->layout())
+                    .setNewLayout(transition_info.dst_layout)
                     .setSubresourceRange(
                         vk::ImageSubresourceRange{}
                             .setBaseArrayLayer(0)
@@ -89,25 +91,8 @@ void ImageWriter::transition_image(ImageTransitionDescriptor transition_info,
 
             transition_info.src->m_stage_flags = transition_info.dst_stage;
             transition_info.src->m_access_flags = transition_info.dst_access;
+            transition_info.src->m_layout = transition_info.dst_layout;
             return EffectError::Success;
         },
         handles);
-}
-
-vk::PipelineStageFlagBits2 effect::layout_to_flags(vk::ImageLayout layout) {
-    switch (layout) {
-    case (vk::ImageLayout::eUndefined):
-        return vk::PipelineStageFlagBits2::eTopOfPipe;
-    case (vk::ImageLayout::eColorAttachmentOptimal):
-        return vk::PipelineStageFlagBits2::eColorAttachmentOutput;
-    case (vk::ImageLayout::eTransferDstOptimal):
-    case (vk::ImageLayout::eTransferSrcOptimal):
-        return vk::PipelineStageFlagBits2::eTransfer;
-    case (vk::ImageLayout::ePresentSrcKHR):
-        return vk::PipelineStageFlagBits2::eBottomOfPipe;
-    default:
-        std::println("Layout to flags for {} unimplemented!",
-                     vk::to_string(layout));
-        std::abort();
-    }
 }
