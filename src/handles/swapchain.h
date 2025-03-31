@@ -2,6 +2,7 @@
 #define EFFECT_SWAPCHAIN_H
 
 #include "command_pool.h"
+#include "image.h"
 #include "util_macros.h"
 #include "vma.h"
 #include "vulkan_handles.h"
@@ -38,6 +39,9 @@ class Swapchain {
 
     void to_transfer_dst(CommandPool& pool, uint32_t image);
     void to_present(CommandPool& pool, uint32_t image);
+
+    void copy_image_to_swapchain(Image& src, CommandPool& pool,
+                                 uint32_t swapchain_index);
 
     void destroy(VulkanHandles& handles);
 

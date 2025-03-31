@@ -30,27 +30,5 @@ class Buffer {
     VmaAllocation m_allocation;
     VmaAllocationInfo m_allocation_info;
 };
-
-class BufferBuilder {
-  public:
-    Buffer build(VmaAllocator allocator);
-
-    SETTER(void*, next, next)
-    SETTER(vk::BufferCreateFlags, create_flags, flags)
-    SETTER(vk::DeviceSize, size, size);
-    SETTER(vk::BufferUsageFlags, usage_flags, flags)
-    SETTER(vk::SharingMode, sharing_mode, sharing_mode)
-    SETTER(std::span<uint32_t>, queue_family_indices, indices)
-    SETTER(AllocationCreateInfo, allocation_create_info, info)
-
-    void* next{};
-    vk::BufferCreateFlags create_flags{};
-    vk::DeviceSize size{};
-    vk::BufferUsageFlags usage_flags{};
-    vk::SharingMode sharing_mode{};
-    std::span<uint32_t> queue_family_indices{};
-    AllocationCreateInfo allocation_create_info{};
-};
-
 } // namespace effect
 #endif

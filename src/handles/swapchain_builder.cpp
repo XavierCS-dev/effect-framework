@@ -18,7 +18,7 @@ Swapchain SwapchainBuilder::build(VulkanHandles& handles) {
         std::println("HDR is not implemented");
         std::abort();
     } else {
-        image_format = vk::Format::eB8G8R8A8Unorm;
+        image_format = vk::Format::eB8G8R8A8Srgb;
         surface_format = vk::SurfaceFormatKHR{
             image_format, vk::ColorSpaceKHR::eSrgbNonlinear};
     }

@@ -41,6 +41,8 @@ void DrawImage::to_general_image(CommandPool& pool) {
     ImageWriter::transition_image(transition_info, pool);
 }
 
+Image& DrawImage::inner() { return this->m_image; }
+
 void DrawImage::destroy(VulkanHandles& handles, VmaAllocator allocator) {
     this->m_image.destroy(handles, allocator);
 }

@@ -14,6 +14,7 @@ class DrawImage {
     GETTER_EMBEDDED(image, layout)
     GETTER_EMBEDDED(image, extent)
     GETTER_EMBEDDED(image, image_view)
+    Image& inner();
 
     DrawImage(Image image) : m_image{image} {}
 

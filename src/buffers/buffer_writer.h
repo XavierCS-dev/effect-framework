@@ -25,33 +25,16 @@ struct BufferWriteDescriptor {
 // Probably should have one per frame to reduce waiting of stuff to happen
 class BufferWriter {
   public:
-    BufferWriter(Buffer staging_buffer) : m_staging_buffer{staging_buffer} {};
+    BufferWriter(Buffer staging_buffer) : m_staging_buffer{staging_buffer} {}
 
     // Copies data to a staging buffer before the GPU
     void write_data(BufferWriteDescriptor write, VmaAllocator allocator,
                     CommandPool& pool);
 
-    /// Copies data directly to the GPU, requires HOT_VISIBLE | DEVICE_LOCAL
-    // Resizable BAR recommended
-    // Write data direct will require introducing extra synchronisation
-    void write_data_direct();
-    // Called at the end of a frame, after reset_buffers
-    void reset_staging_buffer_head();
-
   private:
-    void resize_buffer(Buffer& buffer);
-    // Probably no need to clear this, as unused data will be overriten or not
-    // referenced
+    void resize_buffer(Buffer& buffer, VmaAllocator allocator,
+                       CommandPool& pool);
     Buffer m_staging_buffer;
-    uint32_t m_staging_buffer_head{};
-};
-
-class BufferWriterBuilder {
-  public:
-    SETTER(std::span<uint32_t>, queue_family_indices, indices)
-
-    std::span<uint32_t> queue_family_indices{};
-    BufferWriter build(VmaAllocator allocator);
 };
 
 } // namespace effect

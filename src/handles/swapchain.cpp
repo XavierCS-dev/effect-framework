@@ -1,6 +1,8 @@
 #include "swapchain.h"
 #include "command_pool.h"
 #include "effect_debug.h"
+#include "image_descriptors.h"
+#include "image_writer.h"
 #include "util.h"
 #include "vulkan_handles.h"
 #include <print>
@@ -179,4 +181,54 @@ void Swapchain::to_present(CommandPool& pool, uint32_t image) {
         cmd.pipelineBarrier2(dependency_info);
         return EffectError::Success;
     });
+}
+
+void Swapchain::copy_image_to_swapchain(Image& src, CommandPool& pool,
+                                        uint32_t swapchain_index) {
+#ifndef NDEBUG
+    if (src.layout() != vk::ImageLayout::eTransferSrcOptimal) {
+        std::println("Swapchain::copy_image_to_swapchain(): src image layout "
+                     "not TransferSrcOptimal!");
+        std::abort();
+    }
+    if (swapchain_index > this->m_images.size()) {
+        std::println("Swapchain::copy_image_to_swapchain(): swapchain_index "
+                     "out of range!, max_index: {}, found: {}",
+                     this->m_images.size() - 1, swapchain_index);
+    }
+#endif
+    this->to_transfer_dst(pool, swapchain_index);
+    // BLIT IMAGE TO IMAGE
+    std::vector<vk::ImageBlit2> regions{
+        vk::ImageBlit2{}
+            .setSrcOffsets(
+                {vk::Offset3D{},
+                 vk::Offset3D{static_cast<int32_t>(this->extent().width),
+                              static_cast<int32_t>(this->extent().height), 1}})
+            .setSrcSubresource(
+                vk::ImageSubresourceLayers{}
+                    .setAspectMask(vk::ImageAspectFlagBits::eColor)
+                    .setBaseArrayLayer(0)
+                    .setLayerCount(1)
+                    .setMipLevel(0))
+            .setDstOffsets(
+                {vk::Offset3D{},
+                 vk::Offset3D{static_cast<int32_t>(src.extent().width),
+                              static_cast<int32_t>(src.extent().height), 1}})
+            .setDstSubresource(
+                vk::ImageSubresourceLayers{}
+                    .setAspectMask(vk::ImageAspectFlagBits::eColor)
+                    .setBaseArrayLayer(0)
+                    .setLayerCount(1)
+                    .setMipLevel(0))};
+    auto blit_info = ImageBlitDescriptor{}
+                         .set_src(src.image())
+                         .set_src_layout(src.layout())
+                         .set_dst_layout(vk::ImageLayout::eTransferDstOptimal)
+                         .set_dst(this->images(swapchain_index))
+                         .set_filter(vk::Filter::eNearest)
+                         .set_regions(regions);
+    ImageWriter::blit(blit_info, pool);
+
+    this->to_present(pool, swapchain_index);
 }

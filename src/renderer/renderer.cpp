@@ -54,49 +54,16 @@ EffectError Renderer::draw() {
     auto next_img = this->m_swapchain.next_image(
         this->m_handles, this->m_command_pool, this->m_frame);
 
-    this->m_swapchain.to_transfer_dst(this->m_command_pool, next_img);
-    // BLIT IMAGE TO IMAGE
-    std::vector<vk::ImageBlit2> regions{
-        vk::ImageBlit2{}
-            .setSrcOffsets(
-                {vk::Offset3D{},
-                 vk::Offset3D{
-                     static_cast<int32_t>(this->m_swapchain.extent().width),
-                     static_cast<int32_t>(this->m_swapchain.extent().height),
-                     1}})
-            .setSrcSubresource(
-                vk::ImageSubresourceLayers{}
-                    .setAspectMask(vk::ImageAspectFlagBits::eColor)
-                    .setBaseArrayLayer(0)
-                    .setLayerCount(1)
-                    .setMipLevel(0))
-            .setDstOffsets(
-                {vk::Offset3D{},
-                 vk::Offset3D{
-                     static_cast<int32_t>(this->m_draw_image.extent().width),
-                     static_cast<int32_t>(this->m_draw_image.extent().height),
-                     1}})
-            .setDstSubresource(
-                vk::ImageSubresourceLayers{}
-                    .setAspectMask(vk::ImageAspectFlagBits::eColor)
-                    .setBaseArrayLayer(0)
-                    .setLayerCount(1)
-                    .setMipLevel(0))};
-    auto blit_info = ImageBlitDescriptor{}
-                         .set_src(this->m_draw_image.image())
-                         .set_src_layout(this->m_draw_image.layout())
-                         .set_dst_layout(vk::ImageLayout::eTransferDstOptimal)
-                         .set_dst(this->m_swapchain.images(next_img))
-                         .set_filter(vk::Filter::eNearest)
-                         .set_regions(regions);
-    ImageWriter::blit(blit_info, this->m_command_pool);
-
-    this->m_swapchain.to_present(this->m_command_pool, next_img);
+    this->m_swapchain.copy_image_to_swapchain(this->m_draw_image.inner(),
+                                              this->m_command_pool, next_img);
 
     this->m_command_pool.submit(this->m_handles);
     std::array<vk::Semaphore, 1> semaphore = {this->m_command_pool.semaphore()};
     this->m_swapchain.present(this->m_handles, semaphore, next_img);
-    this->m_command_pool.reset_buffers(this->m_handles);
+    this->m_command_pool.reset_buffers(
+        this->m_handles); // Hmm...figure out how to minimise waiting around
+                          // here...multiple command pools, buffers etc! One per
+                          // frame data
     ++this->m_frame;
 
     return EffectError::Success;
