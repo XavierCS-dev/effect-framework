@@ -17,7 +17,7 @@ class BufferBuilder {
     SETTER(VmaMemoryUsage, memory_usage, usage)
     SETTER(vk::SharingMode, sharing_mode, sharing_mode)
     SETTER(VmaAllocationCreateFlags, allocation_flags, flags)
-    SETTER(vk::MemoryPropertyFlagBits, property_flags, flags)
+    SETTER(vk::MemoryPropertyFlags, property_flags, flags)
     SETTER(std::span<uint32_t>, queue_family_indices, indices)
 
     void* next{};
@@ -28,7 +28,7 @@ class BufferBuilder {
     vk::SharingMode sharing_mode{vk::SharingMode::eExclusive};
     VmaAllocationCreateFlags allocation_flags{
         VmaAllocationCreateFlagBits::VMA_ALLOCATION_CREATE_MAPPED_BIT};
-    vk::MemoryPropertyFlagBits property_flags{};
+    vk::MemoryPropertyFlags property_flags{};
     std::span<uint32_t> queue_family_indices{};
 };
 

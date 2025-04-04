@@ -18,22 +18,18 @@ struct BufferWriteDescriptor {
     Buffer& dst;
 };
 
-// Buffer writer will management writing to buffers, copying between buffers
-// and resizing buffers...
-// Will need to make it a "friend" of buffer
-// Chosen to do it this way as I don't want each class to become too bloated
-// Probably should have one per frame to reduce waiting of stuff to happen
+// For now, I will ignore the staging buffer
 class BufferWriter {
   public:
     BufferWriter(Buffer staging_buffer) : m_staging_buffer{staging_buffer} {}
 
     // Copies data to a staging buffer before the GPU
     void write_data(BufferWriteDescriptor write, VmaAllocator allocator,
-                    CommandPool& pool);
+                    VulkanHandles& handles);
 
   private:
     void resize_buffer(Buffer& buffer, VmaAllocator allocator,
-                       CommandPool& pool);
+                       VulkanHandles& handles, uint32_t new_size);
     Buffer m_staging_buffer;
 };
 
