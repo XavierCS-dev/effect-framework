@@ -2,6 +2,7 @@
 #include "effect_debug.h"
 #include "image_descriptors.h"
 #include "image_writer.h"
+#include "push_constants.h"
 #include "swapchain.h"
 #include <math.h>
 #include <print>
@@ -43,9 +44,19 @@ EffectError Renderer::draw() {
         cmd.beginRendering(rendering_info);
         cmd.bindPipeline(vk::PipelineBindPoint::eGraphics,
                          this->m_graphics_pipeline.pipeline());
+
+        auto push_constants = PushConstants{};
+        push_constants.projection_matrix = glm::mat4{1.f};
+        push_constants.vertex_buffer_address = this->m_rectangle_vertex_address;
+        cmd.pushConstants(this->m_graphics_pipeline.layout(),
+                          vk::ShaderStageFlagBits::eVertex, 0,
+                          sizeof(PushConstants), &push_constants);
+        cmd.bindIndexBuffer(this->m_rectangle_indices.buffer(), 0,
+                            vk::IndexType::eUint32);
+
         cmd.setViewport(0, 1, &viewport);
         cmd.setScissor(0, 1, &scissor);
-        cmd.draw(3, 1, 0, 0);
+        cmd.drawIndexed(6, 1, 0, 0, 0);
         cmd.endRendering();
         return EffectError::Success;
     });

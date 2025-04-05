@@ -1,15 +1,23 @@
 #include "renderer_builder.h"
+#include "buffer_builder.h"
+#include "buffer_writer.h"
+#include "buffer_writer_builder.h"
 #include "command_pool_builder.h"
 #include "graphics_pipeline_builder.h"
+#include "image.h"
 #include "image_builder.h"
 #include "image_descriptors.h"
 #include "image_writer.h"
 #include "pipeline.h"
 #include "pipeline_builder.h"
 #include "pipeline_descriptors.h"
+#include "push_constants.h"
 #include "renderer_descriptors.h"
 #include "swapchain_builder.h"
+#include "vertex.h"
 #include "vulkan_handles.h"
+#include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
 #include <print>
 #include <vulkan/vulkan_enums.hpp>
 
@@ -79,6 +87,7 @@ void RendererBuilder::init_allocator() {
     allocator_info.device = this->m_handles.value().device;
     allocator_info.physicalDevice = this->m_handles.value().physical_device;
     allocator_info.instance = this->m_handles.value().instance.instance;
+    allocator_info.flags = VMA_ALLOCATOR_CREATE_BUFFER_DEVICE_ADDRESS_BIT;
     /*
     allocator_info.flags = VmaAllocatorCreateFlagBits::
         VMA_ALLOCATOR_CREATE_KHR_DEDICATED_ALLOCATION_BIT;
@@ -129,10 +138,14 @@ void RendererBuilder::init_graphics_pipeline() {
                               .setModule(fragment_module)
                               .setStage(vk::ShaderStageFlagBits::eFragment)
                               .setPName("main");
+    auto push_constants = vk::PushConstantRange{}
+                              .setOffset(0)
+                              .setStageFlags(vk::ShaderStageFlagBits::eVertex)
+                              .setSize(sizeof(PushConstants));
     auto layout = PipelineLayoutBuilder{}
                       .set_layouts({})
                       .set_flags({})
-                      .set_push_constant_ranges({})
+                      .set_push_constant_ranges({push_constants})
                       .build(this->m_handles.value().device);
     this->m_pipeline =
         GraphicsPipelineBuilder{}
@@ -152,13 +165,92 @@ Renderer RendererBuilder::build() {
                      "before build()! You need it to create a SurfaceKHR");
         std::abort();
     }
+
     init_handles();
     init_command_pool();
     init_swapchain();
     init_allocator();
     init_draw_image();
     init_graphics_pipeline();
-    return Renderer{this->m_handles.value(),    this->m_command_pool.value(),
-                    this->m_swapchain.value(),  this->m_allocator,
-                    this->m_draw_image.value(), this->m_pipeline.value()};
+
+    std::array<Vertex, 4> rect_vertices;
+
+    rect_vertices[0].position = {0.5, -0.5, 0.0};
+    rect_vertices[1].position = {0.5, 0.5, 0.0};
+    rect_vertices[2].position = {-0.5, -0.5, 0.0};
+    rect_vertices[3].position = {-0.5, 0.5, 0.0};
+
+    rect_vertices[0].colour = {0, 0, 0, 1};
+    rect_vertices[1].colour = {0.5, 0.5, 0.5, 1};
+    rect_vertices[2].colour = {1, 0, 0, 1};
+    rect_vertices[3].colour = {0, 1, 0, 1};
+
+    std::array<uint32_t, 6> rect_indices;
+
+    rect_indices[0] = 0;
+    rect_indices[1] = 2;
+    rect_indices[2] = 1;
+
+    rect_indices[3] = 2;
+    rect_indices[4] = 3;
+    rect_indices[5] = 1;
+
+    std::array<uint32_t, 1> queue_family = {
+        this->m_handles.value().graphics_queue.queue_family};
+    auto vertex_buffer =
+        BufferBuilder{}
+            .set_allocation_flags(
+                VmaAllocationCreateFlagBits::VMA_ALLOCATION_CREATE_MAPPED_BIT |
+                VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT)
+            .set_property_flags(vk::MemoryPropertyFlagBits::eDeviceLocal |
+                                vk::MemoryPropertyFlagBits::eHostVisible)
+            .set_memory_usage(
+                VmaMemoryUsage::VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE)
+            .set_usage_flags(vk::BufferUsageFlagBits::eVertexBuffer |
+                             vk::BufferUsageFlagBits::eShaderDeviceAddress)
+            .set_size(sizeof(rect_vertices))
+            .set_queue_family_indices(queue_family)
+            .build(this->m_allocator);
+    auto index_buffer =
+        BufferBuilder{}
+            .set_allocation_flags(
+                VmaAllocationCreateFlagBits::VMA_ALLOCATION_CREATE_MAPPED_BIT |
+                VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT)
+            .set_property_flags(vk::MemoryPropertyFlagBits::eDeviceLocal |
+                                vk::MemoryPropertyFlagBits::eHostVisible)
+            .set_memory_usage(
+                VmaMemoryUsage::VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE)
+            .set_usage_flags(vk::BufferUsageFlagBits::eIndexBuffer |
+                             vk::BufferUsageFlagBits::eShaderDeviceAddress)
+            .set_size(sizeof(rect_indices))
+            .set_queue_family_indices(queue_family)
+            .build(this->m_allocator);
+    auto address = m_handles.value().device.getBufferAddress(
+        vk::BufferDeviceAddressInfo{}.setBuffer(vertex_buffer.buffer()));
+
+    auto buffer_writer =
+        BufferWriterBuilder{}.build(this->m_handles.value(), this->m_allocator);
+    auto vertex_write = BufferWriteDescriptor{vertex_buffer}
+                            .set_data(rect_vertices.data())
+                            .set_buffer_offset(0)
+                            .set_size(sizeof(rect_vertices));
+    auto index_write = BufferWriteDescriptor{index_buffer}
+                           .set_data(rect_indices.data())
+                           .set_buffer_offset(0)
+                           .set_size(sizeof(rect_indices));
+    buffer_writer.write_data(vertex_write, this->m_allocator,
+                             this->m_handles.value());
+    buffer_writer.write_data(index_write, this->m_allocator,
+                             this->m_handles.value());
+
+    return Renderer{this->m_handles.value(),
+                    this->m_command_pool.value(),
+                    this->m_swapchain.value(),
+                    this->m_allocator,
+                    this->m_draw_image.value(),
+                    this->m_pipeline.value(),
+                    vertex_buffer,
+                    index_buffer,
+                    address,
+                    buffer_writer};
 }

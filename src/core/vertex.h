@@ -7,11 +7,11 @@
 namespace effect {
 
 struct Vertex {
-    glm::vec3 position[3];
+    glm::vec3 position;
     float uv_x;
-    glm::vec3 normal[3];
+    glm::vec3 normal;
     float uv_y;
-    glm::vec4 colour[4];
+    glm::vec4 colour;
 };
 
 } // namespace effect

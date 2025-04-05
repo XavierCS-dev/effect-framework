@@ -3,6 +3,7 @@
 
 #include "buffer.h"
 #include "command_pool.h"
+#include "util_macros.h"
 #include "vma.h"
 #include "vulkan_handles.h"
 #include <cstdint>
@@ -12,6 +13,13 @@
 namespace effect {
 
 struct BufferWriteDescriptor {
+    SETTER(void*, data, data)
+    SETTER(uint32_t, size, size)
+    SETTER(uint32_t, buffer_offset, offset)
+    SETTER(Buffer&, dst, dst)
+
+    BufferWriteDescriptor(Buffer& dst) : dst{dst} {};
+
     void* data{nullptr};
     uint32_t size{};
     uint32_t buffer_offset{};
