@@ -7,6 +7,7 @@
 #include "effect_debug.h"
 #include "image.h"
 #include "image_writer.h"
+#include "mesh_buffers.h"
 #include "pipeline.h"
 #include "swapchain.h"
 #include "vulkan_handles.h"
@@ -16,17 +17,12 @@ class Renderer {
   public:
     Renderer(VulkanHandles handles, CommandPool pool, Swapchain swapchain,
              VmaAllocator allocator, DrawImage draw_image,
-             effect::Pipeline pipeline, Buffer rectangle_vertices,
-             Buffer rectangle_indices,
-             vk::DeviceAddress rectangle_vertex_address,
-             BufferWriter buffer_writer)
+             effect::Pipeline pipeline, Mesh toy_mesh)
         : m_handles{handles}, m_command_pool{pool}, m_swapchain{swapchain},
           m_allocator{allocator}, m_draw_image{draw_image},
           m_graphics_pipeline{pipeline},
-          m_rectangle_vertices{rectangle_vertices},
-          m_rectangle_indices{rectangle_indices},
-          m_rectangle_vertex_address{rectangle_vertex_address},
-          m_buffer_writer{buffer_writer} {}
+
+          m_toy_mesh{toy_mesh} {}
 
     EffectError draw();
     void destroy();
@@ -39,10 +35,7 @@ class Renderer {
     DrawImage m_draw_image;
     uint64_t m_frame{};
     effect::Pipeline m_graphics_pipeline;
-    Buffer m_rectangle_vertices;
-    Buffer m_rectangle_indices;
-    vk::DeviceAddress m_rectangle_vertex_address;
-    BufferWriter m_buffer_writer;
+    Mesh m_toy_mesh;
 };
 
 } // namespace effect

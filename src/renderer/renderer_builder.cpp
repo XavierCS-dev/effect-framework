@@ -1,15 +1,12 @@
 #include "renderer_builder.h"
-#include "buffer_builder.h"
-#include "buffer_writer.h"
-#include "buffer_writer_builder.h"
 #include "command_pool_builder.h"
 #include "graphics_pipeline_builder.h"
 #include "image.h"
 #include "image_builder.h"
 #include "image_descriptors.h"
 #include "image_writer.h"
+#include "mesh_buffers_builder.h"
 #include "pipeline.h"
-#include "pipeline_builder.h"
 #include "pipeline_descriptors.h"
 #include "push_constants.h"
 #include "renderer_descriptors.h"
@@ -180,10 +177,10 @@ Renderer RendererBuilder::build() {
     rect_vertices[2].position = {-0.5, -0.5, 0.0};
     rect_vertices[3].position = {-0.5, 0.5, 0.0};
 
-    rect_vertices[0].colour = {0, 0, 0, 1};
-    rect_vertices[1].colour = {0.5, 0.5, 0.5, 1};
-    rect_vertices[2].colour = {1, 0, 0, 1};
-    rect_vertices[3].colour = {0, 1, 0, 1};
+    rect_vertices[0].colour = {1, 0, 0, 1};
+    rect_vertices[1].colour = {0, 1, 0, 1};
+    rect_vertices[2].colour = {0, 0, 1, 1};
+    rect_vertices[3].colour = {0.5, 0, 0.5, 1};
 
     std::array<uint32_t, 6> rect_indices;
 
@@ -195,53 +192,10 @@ Renderer RendererBuilder::build() {
     rect_indices[4] = 3;
     rect_indices[5] = 1;
 
-    std::array<uint32_t, 1> queue_family = {
-        this->m_handles.value().graphics_queue.queue_family};
-    auto vertex_buffer =
-        BufferBuilder{}
-            .set_allocation_flags(
-                VmaAllocationCreateFlagBits::VMA_ALLOCATION_CREATE_MAPPED_BIT |
-                VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT)
-            .set_property_flags(vk::MemoryPropertyFlagBits::eDeviceLocal |
-                                vk::MemoryPropertyFlagBits::eHostVisible)
-            .set_memory_usage(
-                VmaMemoryUsage::VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE)
-            .set_usage_flags(vk::BufferUsageFlagBits::eVertexBuffer |
-                             vk::BufferUsageFlagBits::eShaderDeviceAddress)
-            .set_size(sizeof(rect_vertices))
-            .set_queue_family_indices(queue_family)
-            .build(this->m_allocator);
-    auto index_buffer =
-        BufferBuilder{}
-            .set_allocation_flags(
-                VmaAllocationCreateFlagBits::VMA_ALLOCATION_CREATE_MAPPED_BIT |
-                VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT)
-            .set_property_flags(vk::MemoryPropertyFlagBits::eDeviceLocal |
-                                vk::MemoryPropertyFlagBits::eHostVisible)
-            .set_memory_usage(
-                VmaMemoryUsage::VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE)
-            .set_usage_flags(vk::BufferUsageFlagBits::eIndexBuffer |
-                             vk::BufferUsageFlagBits::eShaderDeviceAddress)
-            .set_size(sizeof(rect_indices))
-            .set_queue_family_indices(queue_family)
-            .build(this->m_allocator);
-    auto address = m_handles.value().device.getBufferAddress(
-        vk::BufferDeviceAddressInfo{}.setBuffer(vertex_buffer.buffer()));
-
-    auto buffer_writer =
-        BufferWriterBuilder{}.build(this->m_handles.value(), this->m_allocator);
-    auto vertex_write = BufferWriteDescriptor{vertex_buffer}
-                            .set_data(rect_vertices.data())
-                            .set_buffer_offset(0)
-                            .set_size(sizeof(rect_vertices));
-    auto index_write = BufferWriteDescriptor{index_buffer}
-                           .set_data(rect_indices.data())
-                           .set_buffer_offset(0)
-                           .set_size(sizeof(rect_indices));
-    buffer_writer.write_data(vertex_write, this->m_allocator,
-                             this->m_handles.value());
-    buffer_writer.write_data(index_write, this->m_allocator,
-                             this->m_handles.value());
+    auto mesh = MeshBuilder{}
+                    .set_indices(rect_indices)
+                    .set_vertices(rect_vertices)
+                    .build(this->m_handles.value(), this->m_allocator);
 
     return Renderer{this->m_handles.value(),
                     this->m_command_pool.value(),
@@ -249,8 +203,5 @@ Renderer RendererBuilder::build() {
                     this->m_allocator,
                     this->m_draw_image.value(),
                     this->m_pipeline.value(),
-                    vertex_buffer,
-                    index_buffer,
-                    address,
-                    buffer_writer};
+                    mesh};
 }

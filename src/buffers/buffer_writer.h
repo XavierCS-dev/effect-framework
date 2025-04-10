@@ -29,16 +29,13 @@ struct BufferWriteDescriptor {
 // For now, I will ignore the staging buffer
 class BufferWriter {
   public:
-    BufferWriter(Buffer staging_buffer) : m_staging_buffer{staging_buffer} {}
-
     // Copies data to a staging buffer before the GPU
-    void write_data(BufferWriteDescriptor write, VmaAllocator allocator,
-                    VulkanHandles& handles);
+    static void write_data(BufferWriteDescriptor write, VmaAllocator allocator,
+                           VulkanHandles& handles);
 
   private:
-    void resize_buffer(Buffer& buffer, VmaAllocator allocator,
-                       VulkanHandles& handles, uint32_t new_size);
-    Buffer m_staging_buffer;
+    static void resize_buffer(Buffer& buffer, VmaAllocator allocator,
+                              VulkanHandles& handles, uint32_t new_size);
 };
 
 } // namespace effect

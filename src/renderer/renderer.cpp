@@ -47,11 +47,12 @@ EffectError Renderer::draw() {
 
         auto push_constants = PushConstants{};
         push_constants.projection_matrix = glm::mat4{1.f};
-        push_constants.vertex_buffer_address = this->m_rectangle_vertex_address;
+        push_constants.vertex_buffer_address =
+            this->m_toy_mesh.vertex_buffer_address;
         cmd.pushConstants(this->m_graphics_pipeline.layout(),
                           vk::ShaderStageFlagBits::eVertex, 0,
                           sizeof(PushConstants), &push_constants);
-        cmd.bindIndexBuffer(this->m_rectangle_indices.buffer(), 0,
+        cmd.bindIndexBuffer(this->m_toy_mesh.index_buffer.buffer(), 0,
                             vk::IndexType::eUint32);
 
         cmd.setViewport(0, 1, &viewport);
@@ -81,6 +82,7 @@ EffectError Renderer::draw() {
 }
 
 void Renderer::destroy() {
+    this->m_toy_mesh.destroy(this->m_allocator);
     this->m_command_pool.reset_buffers(
         this->m_handles); // Ensure semaphores etc aren't in use
     this->m_graphics_pipeline.destroy(this->m_handles);

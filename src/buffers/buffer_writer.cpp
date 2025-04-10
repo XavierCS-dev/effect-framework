@@ -2,8 +2,6 @@
 #include "allocation_create_info.h"
 #include "buffer.h"
 #include "buffer_builder.h"
-#include "command_pool.h"
-#include "effect_debug.h"
 #include "vma.h"
 #include "vulkan_handles.h"
 #include <print>
@@ -25,7 +23,7 @@ void BufferWriter::write_data(BufferWriteDescriptor write,
         }
 #endif
         auto size = write.dst.m_allocation_info.size * 2;
-        this->resize_buffer(write.dst, allocator, handles, size);
+        BufferWriter::resize_buffer(write.dst, allocator, handles, size);
     }
     vmaCopyMemoryToAllocation(allocator, write.data, write.dst.allocation(),
                               write.buffer_offset, write.size);
