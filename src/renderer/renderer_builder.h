@@ -16,6 +16,7 @@ namespace effect {
 class RendererBuilder {
   public:
     SETTER(PresentMode, present_mode, mode)
+    SETTER(BlendMode, blend_mode, mode)
     SETTER(std::string, app_name, name)
     SETTER(vk::SurfaceKHR, surface, surface)
     SETTER(std::array<uint32_t COMMA 2>, window_dimensions, dimensions)
@@ -24,6 +25,7 @@ class RendererBuilder {
 
     Renderer build();
     PresentMode present_mode{PresentMode::UNLOCKED};
+    BlendMode blend_mode{BlendMode::ALPHA};
     std::string app_name{};
     vk::SurfaceKHR surface{nullptr};
     std::array<uint32_t, 2> window_dimensions{1280, 720};

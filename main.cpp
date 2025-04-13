@@ -1,5 +1,6 @@
 #include "SDL3/SDL_events.h"
 #include "SDL3/SDL_init.h"
+#include "SDL3/SDL_surface.h"
 #include "SDL3/SDL_video.h"
 #include "SDL3/SDL_vulkan.h"
 #include "command_pool_builder.h"
@@ -28,6 +29,7 @@ int main(void) {
             .set_window_dimensions({1280, 720})
             .set_render_dimensions({1280, 720})
             .set_app_name("Hoi")
+            .set_blend_mode(effect::BlendMode::ADDITIVE)
             .set_present_mode(effect::PresentMode::UNLOCKED);
     vk::SurfaceKHR surface;
     SDL_Vulkan_CreateSurface(window, renderer_builder.init_instance(), nullptr,

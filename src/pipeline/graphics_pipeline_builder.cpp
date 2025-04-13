@@ -1,6 +1,7 @@
 #include "graphics_pipeline_builder.h"
 #include "pipeline.h"
 #include "pipeline_builder.h"
+#include "renderer_descriptors.h"
 #include "util.h"
 #include "vertex.h"
 #include "vulkan_handles.h"
@@ -59,6 +60,23 @@ void GraphicsPipelineBuilder::init_colour_blend_attachment() {
                                vk::ColorComponentFlagBits::eB |
                                vk::ColorComponentFlagBits::eA)
             .setBlendEnable(false);
+    if (this->blend_mode == BlendMode::ADDITIVE) {
+        this->m_attachment_state.setBlendEnable(true)
+            .setSrcAlphaBlendFactor(vk::BlendFactor::eOne)
+            .setDstAlphaBlendFactor(vk::BlendFactor::eZero)
+            .setAlphaBlendOp(vk::BlendOp::eAdd)
+            .setSrcColorBlendFactor(vk::BlendFactor::eSrcAlpha)
+            .setDstColorBlendFactor(vk::BlendFactor::eOne)
+            .setColorBlendOp(vk::BlendOp::eAdd);
+    } else if (this->blend_mode == BlendMode::ALPHA) {
+        this->m_attachment_state.setBlendEnable(true)
+            .setSrcAlphaBlendFactor(vk::BlendFactor::eOne)
+            .setDstAlphaBlendFactor(vk::BlendFactor::eZero)
+            .setAlphaBlendOp(vk::BlendOp::eAdd)
+            .setSrcColorBlendFactor(vk::BlendFactor::eSrcAlpha)
+            .setDstColorBlendFactor(vk::BlendFactor::eOneMinusSrcAlpha)
+            .setColorBlendOp(vk::BlendOp::eAdd);
+    }
 }
 
 void GraphicsPipelineBuilder::init_colour_blend_state() {

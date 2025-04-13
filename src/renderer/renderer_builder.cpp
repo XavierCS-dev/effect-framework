@@ -149,6 +149,7 @@ void RendererBuilder::init_graphics_pipeline() {
             .set_pipeline_layout(layout)
             .set_depth_attachment_format(vk::Format::eUndefined)
             .set_colour_attachment_format(this->m_draw_image.value().format())
+            .set_blend_mode(this->blend_mode)
             .add_shader_stage(vertex_stage)
             .add_shader_stage(fragment_stage)
             .build(this->m_handles.value());

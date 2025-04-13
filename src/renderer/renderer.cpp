@@ -1,5 +1,6 @@
 #include "renderer.h"
 #include "effect_debug.h"
+#include "image.h"
 #include "image_descriptors.h"
 #include "image_writer.h"
 #include "push_constants.h"
@@ -89,5 +90,6 @@ void Renderer::destroy() {
     this->m_draw_image.destroy(this->m_handles, this->m_allocator);
     this->m_command_pool.destroy(this->m_handles);
     this->m_swapchain.destroy(this->m_handles);
+    vmaDestroyAllocator(this->m_allocator);
     this->m_handles.destroy();
 }

@@ -1,5 +1,6 @@
 #include "buffer_builder.h"
 #include "allocation_create_info.h"
+#include <cstdio>
 
 using namespace effect;
 

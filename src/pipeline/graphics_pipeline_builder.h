@@ -3,6 +3,7 @@
 
 #include "pipeline.h"
 #include "pipeline_descriptors.h"
+#include "renderer_descriptors.h"
 #include "util_macros.h"
 #include "vulkan_handles.h"
 #include <vulkan/vulkan.hpp>
@@ -22,6 +23,7 @@ class GraphicsPipelineBuilder {
                    shader_stage)
     SETTER(vk::PrimitiveTopology, primitive_topology, topology)
     SETTER(vk::PolygonMode, polygon_mode, mode)
+    SETTER(BlendMode, blend_mode, blend_mode)
     SETTER(vk::PipelineLayout, pipeline_layout, layout)
 
     vk::Format colour_attachment_format{};
@@ -32,6 +34,7 @@ class GraphicsPipelineBuilder {
     vk::PrimitiveTopology primitive_topology{
         vk::PrimitiveTopology::eTriangleList};
     vk::PolygonMode polygon_mode{vk::PolygonMode::eFill};
+    BlendMode blend_mode{BlendMode::ALPHA};
     vk::PipelineLayout pipeline_layout{nullptr};
 
   private:
