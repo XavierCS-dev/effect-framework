@@ -3,7 +3,7 @@
 
 using namespace effect;
 
-void Mesh::destroy(VmaAllocator allocator) {
+void MeshBuffers::destroy(VmaAllocator allocator) {
     this->vertex_buffer.destroy(allocator);
     this->index_buffer.destroy(allocator);
 }

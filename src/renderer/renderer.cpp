@@ -32,9 +32,10 @@ EffectError Renderer::draw() {
             .setColorAttachments(colour_attachment);
     auto viewport = vk::Viewport{}
                         .setX(0)
-                        .setY(0)
+                        .setY(this->m_draw_image.extent().height)
                         .setWidth(this->m_draw_image.extent().width)
-                        .setHeight(this->m_draw_image.extent().height)
+                        .setHeight(-static_cast<int32_t>(
+                            this->m_draw_image.extent().height))
                         .setMinDepth(0)
                         .setMaxDepth(1);
     auto scissor = vk::Rect2D{}.setOffset({0, 0}).setExtent(

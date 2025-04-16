@@ -1,0 +1,4 @@
+#ifndef EFFECT_GLTF_LOADER_H
+#define EFFECT_GLTF_LOADER_H
+
+#endif

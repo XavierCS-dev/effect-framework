@@ -10,7 +10,7 @@
 
 namespace effect {
 
-class MeshBuilder {
+class MeshBuffersBuilder {
   public:
     SETTER(std::span<Vertex>, vertices, vertices)
     SETTER(std::span<uint32_t>, indices, indices)
@@ -18,7 +18,7 @@ class MeshBuilder {
     std::span<Vertex> vertices{};
     std::span<uint32_t> indices{};
 
-    Mesh build(VulkanHandles& handles, VmaAllocator allocator);
+    MeshBuffers build(VulkanHandles& handles, VmaAllocator allocator);
 };
 
 } // namespace effect

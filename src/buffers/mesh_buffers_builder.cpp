@@ -10,7 +10,8 @@
 
 using namespace effect;
 
-Mesh MeshBuilder::build(VulkanHandles& handles, VmaAllocator allocator) {
+MeshBuffers MeshBuffersBuilder::build(VulkanHandles& handles,
+                                      VmaAllocator allocator) {
     std::array<uint32_t, 1> queue_family = {
         handles.graphics_queue.queue_family};
     auto vertex_buffer =
@@ -54,5 +55,5 @@ Mesh MeshBuilder::build(VulkanHandles& handles, VmaAllocator allocator) {
                            .set_size(sizeof(uint32_t) * this->indices.size());
     BufferWriter::write_data(vertex_write, allocator, handles);
     BufferWriter::write_data(index_write, allocator, handles);
-    return Mesh{vertex_buffer, index_buffer, address};
+    return MeshBuffers{vertex_buffer, index_buffer, address};
 }

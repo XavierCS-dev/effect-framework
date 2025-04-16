@@ -17,7 +17,7 @@ class Renderer {
   public:
     Renderer(VulkanHandles handles, CommandPool pool, Swapchain swapchain,
              VmaAllocator allocator, DrawImage draw_image,
-             effect::Pipeline pipeline, Mesh toy_mesh)
+             effect::Pipeline pipeline, MeshBuffers toy_mesh)
         : m_handles{handles}, m_command_pool{pool}, m_swapchain{swapchain},
           m_allocator{allocator}, m_draw_image{draw_image},
           m_graphics_pipeline{pipeline},
@@ -35,7 +35,7 @@ class Renderer {
     DrawImage m_draw_image;
     uint64_t m_frame{};
     effect::Pipeline m_graphics_pipeline;
-    Mesh m_toy_mesh;
+    MeshBuffers m_toy_mesh;
 };
 
 } // namespace effect

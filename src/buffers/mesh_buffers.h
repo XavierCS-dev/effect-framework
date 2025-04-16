@@ -7,7 +7,7 @@
 #include <vulkan/vulkan.hpp>
 
 namespace effect {
-struct Mesh {
+struct MeshBuffers {
     Buffer vertex_buffer;
     Buffer index_buffer;
     vk::DeviceAddress vertex_buffer_address;

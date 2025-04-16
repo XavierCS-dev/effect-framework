@@ -173,10 +173,10 @@ Renderer RendererBuilder::build() {
 
     std::array<Vertex, 4> rect_vertices;
 
-    rect_vertices[0].position = {0.5, -0.5, 0.0};
-    rect_vertices[1].position = {0.5, 0.5, 0.0};
+    rect_vertices[0].position = {0.5, 0.5, 0.0};
+    rect_vertices[1].position = {-0.5, 0.5, 0.0};
     rect_vertices[2].position = {-0.5, -0.5, 0.0};
-    rect_vertices[3].position = {-0.5, 0.5, 0.0};
+    rect_vertices[3].position = {0.5, -0.5, 0.0};
 
     rect_vertices[0].colour = {1, 0, 0, 1};
     rect_vertices[1].colour = {0, 1, 0, 1};
@@ -186,14 +186,14 @@ Renderer RendererBuilder::build() {
     std::array<uint32_t, 6> rect_indices;
 
     rect_indices[0] = 0;
-    rect_indices[1] = 2;
-    rect_indices[2] = 1;
+    rect_indices[1] = 1;
+    rect_indices[2] = 2;
 
-    rect_indices[3] = 2;
-    rect_indices[4] = 3;
-    rect_indices[5] = 1;
+    rect_indices[3] = 0;
+    rect_indices[4] = 2;
+    rect_indices[5] = 3;
 
-    auto mesh = MeshBuilder{}
+    auto mesh = MeshBuffersBuilder{}
                     .set_indices(rect_indices)
                     .set_vertices(rect_vertices)
                     .build(this->m_handles.value(), this->m_allocator);
