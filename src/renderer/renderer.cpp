@@ -48,7 +48,7 @@ EffectError Renderer::draw() {
                          this->m_graphics_pipeline.pipeline());
 
         auto push_constants = PushConstants{};
-        push_constants.projection_matrix = glm::mat4{1.f};
+        push_constants.camera_matrix = m_camera.projection() * m_camera.view();
         push_constants.vertex_buffer_address =
             this->m_toy_mesh.vertex_buffer_address;
         cmd.pushConstants(this->m_graphics_pipeline.layout(),
@@ -59,7 +59,7 @@ EffectError Renderer::draw() {
 
         cmd.setViewport(0, 1, &viewport);
         cmd.setScissor(0, 1, &scissor);
-        cmd.drawIndexed(6, 1, 0, 0, 0);
+        cmd.drawIndexed(36, 1, 0, 0, 0);
         cmd.endRendering();
         return EffectError::Success;
     });

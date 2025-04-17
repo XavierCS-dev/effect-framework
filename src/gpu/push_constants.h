@@ -7,7 +7,7 @@
 namespace effect {
 
 struct PushConstants {
-    glm::mat4 projection_matrix;
+    glm::mat4 camera_matrix;
     vk::DeviceAddress vertex_buffer_address;
 };
 

@@ -2,6 +2,7 @@
 #define EFFECT_RENDERER_BUILDER_H
 
 #include "VkBootstrap.h"
+#include "camera.h"
 #include "command_pool.h"
 #include "pipeline.h"
 #include "renderer.h"
@@ -38,6 +39,7 @@ class RendererBuilder {
     void init_allocator();
     void init_draw_image();
     void init_graphics_pipeline();
+    void init_camera();
 
     bool m_instance_initialised{false};
 
@@ -48,6 +50,7 @@ class RendererBuilder {
     VmaAllocator m_allocator{};
     std::optional<Image> m_draw_image{};
     std::optional<effect::Pipeline> m_pipeline{};
+    std::optional<effect::Camera> m_camera{};
 };
 
 } // namespace effect

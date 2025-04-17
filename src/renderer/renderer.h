@@ -2,6 +2,7 @@
 #define EFFECT_RENDERER_H
 
 #include "buffer_writer.h"
+#include "camera.h"
 #include "command_pool.h"
 #include "draw_image.h"
 #include "effect_debug.h"
@@ -17,12 +18,12 @@ class Renderer {
   public:
     Renderer(VulkanHandles handles, CommandPool pool, Swapchain swapchain,
              VmaAllocator allocator, DrawImage draw_image,
-             effect::Pipeline pipeline, MeshBuffers toy_mesh)
+             effect::Pipeline pipeline, MeshBuffers toy_mesh, Camera camera)
         : m_handles{handles}, m_command_pool{pool}, m_swapchain{swapchain},
           m_allocator{allocator}, m_draw_image{draw_image},
           m_graphics_pipeline{pipeline},
 
-          m_toy_mesh{toy_mesh} {}
+          m_toy_mesh{toy_mesh}, m_camera{camera} {}
 
     EffectError draw();
     void destroy();
@@ -36,6 +37,7 @@ class Renderer {
     uint64_t m_frame{};
     effect::Pipeline m_graphics_pipeline;
     MeshBuffers m_toy_mesh;
+    Camera m_camera;
 };
 
 } // namespace effect

@@ -58,6 +58,8 @@ set(VMA_VER "3.1.0")
 set(VKBOOTSTRAP_VER "1.3.289")
 set(FASTGLTF_VER "0.8.0")
 
+add_compile_definitions(GLM_FORCE_LEFT_HANDED GLM_FORCE_DEPTH_ZERO_TO_ONE)
+
 add_subdirectory("deps/imgui-${IMGUI_VER}")
 add_subdirectory("deps/glm-${GLM_VER}")
 add_subdirectory("deps/vk-bootstrap-${VKBOOTSTRAP_VER}")

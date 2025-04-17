@@ -1,4 +1,5 @@
 #include "renderer_builder.h"
+#include "camera_builder.h"
 #include "command_pool_builder.h"
 #include "graphics_pipeline_builder.h"
 #include "image.h"
@@ -157,6 +158,13 @@ void RendererBuilder::init_graphics_pipeline() {
     this->m_handles.value().device.destroyShaderModule(fragment_module);
 }
 
+void RendererBuilder::init_camera() {
+    m_camera =
+        CameraBuilder{}
+            .set_window_dimensions({render_dimensions[0], render_dimensions[1]})
+            .build();
+}
+
 Renderer RendererBuilder::build() {
     if (!this->m_instance_initialised) {
         std::println("RendererBuilder::build(): init_instance() must be called "
@@ -170,28 +178,73 @@ Renderer RendererBuilder::build() {
     init_allocator();
     init_draw_image();
     init_graphics_pipeline();
+    init_camera();
 
-    std::array<Vertex, 4> rect_vertices;
+    std::array<Vertex, 8> rect_vertices;
 
-    rect_vertices[0].position = {0.5, 0.5, 0.0};
-    rect_vertices[1].position = {-0.5, 0.5, 0.0};
-    rect_vertices[2].position = {-0.5, -0.5, 0.0};
-    rect_vertices[3].position = {0.5, -0.5, 0.0};
+    rect_vertices[0].position = {-1.0, -0.5, 0.0};
+    rect_vertices[1].position = {-2.0, -0.5, 0.0};
+    rect_vertices[2].position = {-2.0, -1.5, 0.0};
+    rect_vertices[3].position = {-1.0, -1.5, 0.0};
 
     rect_vertices[0].colour = {1, 0, 0, 1};
-    rect_vertices[1].colour = {0, 1, 0, 1};
-    rect_vertices[2].colour = {0, 0, 1, 1};
-    rect_vertices[3].colour = {0.5, 0, 0.5, 1};
+    rect_vertices[1].colour = {1, 0, 0, 1};
+    rect_vertices[2].colour = {1, 0, 0, 1};
+    rect_vertices[3].colour = {1, 0, 0, 1};
 
-    std::array<uint32_t, 6> rect_indices;
+    rect_vertices[4].position = {-1.0, -0.5, 1.0};
+    rect_vertices[5].position = {-2.0, -0.5, 1.0};
+    rect_vertices[6].position = {-2.0, -1.5, 1.0};
+    rect_vertices[7].position = {-1.0, -1.5, 1.0};
+
+    rect_vertices[4].colour = {0, 1, 0, 1};
+    rect_vertices[5].colour = {0, 1, 0, 1};
+    rect_vertices[6].colour = {0, 1, 0, 1};
+    rect_vertices[7].colour = {0, 1, 0, 1};
+
+    std::array<uint32_t, 36> rect_indices;
 
     rect_indices[0] = 0;
     rect_indices[1] = 1;
     rect_indices[2] = 2;
-
     rect_indices[3] = 0;
     rect_indices[4] = 2;
     rect_indices[5] = 3;
+
+    rect_indices[6] = 4;
+    rect_indices[7] = 0;
+    rect_indices[8] = 3;
+    rect_indices[9] = 4;
+    rect_indices[10] = 3;
+    rect_indices[11] = 7;
+
+    rect_indices[12] = 1;
+    rect_indices[13] = 5;
+    rect_indices[14] = 6;
+    rect_indices[15] = 1;
+    rect_indices[16] = 6;
+    rect_indices[17] = 2;
+
+    rect_indices[18] = 4;
+    rect_indices[19] = 5;
+    rect_indices[20] = 1;
+    rect_indices[21] = 4;
+    rect_indices[22] = 1;
+    rect_indices[23] = 0;
+
+    rect_indices[24] = 3;
+    rect_indices[25] = 2;
+    rect_indices[26] = 6;
+    rect_indices[27] = 3;
+    rect_indices[28] = 6;
+    rect_indices[29] = 7;
+
+    rect_indices[30] = 5;
+    rect_indices[31] = 4;
+    rect_indices[32] = 7;
+    rect_indices[33] = 5;
+    rect_indices[34] = 7;
+    rect_indices[35] = 6;
 
     auto mesh = MeshBuffersBuilder{}
                     .set_indices(rect_indices)
@@ -204,5 +257,6 @@ Renderer RendererBuilder::build() {
                     this->m_allocator,
                     this->m_draw_image.value(),
                     this->m_pipeline.value(),
-                    mesh};
+                    mesh,
+                    m_camera.value()};
 }
