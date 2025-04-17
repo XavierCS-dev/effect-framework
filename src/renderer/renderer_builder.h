@@ -38,6 +38,7 @@ class RendererBuilder {
     void init_swapchain();
     void init_allocator();
     void init_draw_image();
+    void init_depth_image();
     void init_graphics_pipeline();
     void init_camera();
 
@@ -49,6 +50,7 @@ class RendererBuilder {
     std::optional<Swapchain> m_swapchain{};
     VmaAllocator m_allocator{};
     std::optional<Image> m_draw_image{};
+    std::optional<Image> m_depth_image{};
     std::optional<effect::Pipeline> m_pipeline{};
     std::optional<effect::Camera> m_camera{};
 };

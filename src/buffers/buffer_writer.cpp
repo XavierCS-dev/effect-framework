@@ -5,6 +5,7 @@
 #include "vma.h"
 #include "vulkan_handles.h"
 #include <print>
+#include <unistd.h>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>

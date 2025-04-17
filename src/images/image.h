@@ -13,6 +13,7 @@ namespace effect {
 
 class ImageWriter;
 class DrawImage;
+class DepthImage;
 
 class Image {
   public:
@@ -45,6 +46,7 @@ class Image {
 
     friend class ImageWriter;
     friend class DrawImage;
+    friend class DepthImage;
 
   private:
     vk::Image m_image;

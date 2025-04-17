@@ -4,6 +4,7 @@
 #include "buffer_writer.h"
 #include "camera.h"
 #include "command_pool.h"
+#include "depth_image.h"
 #include "draw_image.h"
 #include "effect_debug.h"
 #include "image.h"
@@ -18,12 +19,14 @@ class Renderer {
   public:
     Renderer(VulkanHandles handles, CommandPool pool, Swapchain swapchain,
              VmaAllocator allocator, DrawImage draw_image,
-             effect::Pipeline pipeline, MeshBuffers toy_mesh, Camera camera)
+             effect::Pipeline pipeline, MeshBuffers toy_mesh, Camera camera,
+             DepthImage depth_image, MeshBuffers toy_mesh_two)
         : m_handles{handles}, m_command_pool{pool}, m_swapchain{swapchain},
           m_allocator{allocator}, m_draw_image{draw_image},
           m_graphics_pipeline{pipeline},
 
-          m_toy_mesh{toy_mesh}, m_camera{camera} {}
+          m_toy_mesh{toy_mesh}, m_camera{camera}, m_depth_image{depth_image},
+          m_toy_mesh_two{toy_mesh_two} {}
 
     EffectError draw();
     void destroy();
@@ -38,6 +41,8 @@ class Renderer {
     effect::Pipeline m_graphics_pipeline;
     MeshBuffers m_toy_mesh;
     Camera m_camera;
+    DepthImage m_depth_image;
+    MeshBuffers m_toy_mesh_two;
 };
 
 } // namespace effect

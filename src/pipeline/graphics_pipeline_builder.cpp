@@ -128,14 +128,15 @@ void GraphicsPipelineBuilder::init_multisample_state() {
 }
 
 void ::GraphicsPipelineBuilder::init_depth_stencil_state() {
-    this->m_depth_stencil_state = vk::PipelineDepthStencilStateCreateInfo{}
-                                      .setDepthTestEnable(false)
-                                      .setDepthWriteEnable(false)
-                                      .setDepthCompareOp(vk::CompareOp::eNever)
-                                      .setDepthBoundsTestEnable(false)
-                                      .setStencilTestEnable(false)
-                                      .setFront({})
-                                      .setBack({})
-                                      .setMinDepthBounds(0.0)
-                                      .setMaxDepthBounds(1.0);
+    this->m_depth_stencil_state =
+        vk::PipelineDepthStencilStateCreateInfo{}
+            .setDepthTestEnable(true)
+            .setDepthWriteEnable(true)
+            .setDepthCompareOp(vk::CompareOp::eGreaterOrEqual)
+            .setDepthBoundsTestEnable(false)
+            .setStencilTestEnable(false)
+            .setFront({})
+            .setBack({})
+            .setMinDepthBounds(0.0)
+            .setMaxDepthBounds(1.0);
 }

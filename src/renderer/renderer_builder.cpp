@@ -121,6 +121,23 @@ void RendererBuilder::init_draw_image() {
                                           this->m_command_pool.value());
 }
 
+void RendererBuilder::init_depth_image() {
+    this->m_depth_image =
+        effect::ImageBuilder{}
+            .set_access_flags(vk::AccessFlagBits2::eDepthStencilAttachmentRead |
+                              vk::AccessFlagBits2::eDepthStencilAttachmentWrite)
+            .set_stage_flags(vk::PipelineStageFlagBits2::eEarlyFragmentTests |
+                             vk::PipelineStageFlagBits2::eLateFragmentTests)
+            .set_usage_flags(vk::ImageUsageFlagBits::eDepthStencilAttachment)
+            .set_extent({render_dimensions[0], render_dimensions[1], 1})
+            .set_format(vk::Format::eD32Sfloat)
+            .set_sample_flags(vk::SampleCountFlagBits::e1)
+            .set_aspect_mask(vk::ImageAspectFlagBits::eDepth)
+            .set_queue_family_index(
+                m_handles.value().graphics_queue.queue_family)
+            .build(m_handles.value(), m_allocator);
+}
+
 void RendererBuilder::init_graphics_pipeline() {
     auto vertex_module = ShaderModuleBuilder{}
                              .set_code_path("vertex.spv")
@@ -150,6 +167,7 @@ void RendererBuilder::init_graphics_pipeline() {
             .set_pipeline_layout(layout)
             .set_depth_attachment_format(vk::Format::eUndefined)
             .set_colour_attachment_format(this->m_draw_image.value().format())
+            .set_depth_attachment_format(m_depth_image.value().format())
             .set_blend_mode(this->blend_mode)
             .add_shader_stage(vertex_stage)
             .add_shader_stage(fragment_stage)
@@ -177,6 +195,7 @@ Renderer RendererBuilder::build() {
     init_swapchain();
     init_allocator();
     init_draw_image();
+    init_depth_image();
     init_graphics_pipeline();
     init_camera();
 
@@ -201,6 +220,28 @@ Renderer RendererBuilder::build() {
     rect_vertices[5].colour = {0, 1, 0, 1};
     rect_vertices[6].colour = {0, 1, 0, 1};
     rect_vertices[7].colour = {0, 1, 0, 1};
+
+    std::array<Vertex, 8> rect_two_vertices;
+
+    rect_two_vertices[0].position = {-1.0, -0.5, 2.0};
+    rect_two_vertices[1].position = {-2.0, -0.5, 2.0};
+    rect_two_vertices[2].position = {-2.0, -1.5, 2.0};
+    rect_two_vertices[3].position = {-1.0, -1.5, 2.0};
+
+    rect_two_vertices[0].colour = {1, 0, 0, 1};
+    rect_two_vertices[1].colour = {1, 0, 0, 1};
+    rect_two_vertices[2].colour = {1, 0, 0, 1};
+    rect_two_vertices[3].colour = {1, 0, 0, 1};
+
+    rect_two_vertices[4].position = {-1.0, -0.5, 3.0};
+    rect_two_vertices[5].position = {-2.0, -0.5, 3.0};
+    rect_two_vertices[6].position = {-2.0, -1.5, 3.0};
+    rect_two_vertices[7].position = {-1.0, -1.5, 3.0};
+
+    rect_two_vertices[4].colour = {0, 1, 0, 1};
+    rect_two_vertices[5].colour = {0, 1, 0, 1};
+    rect_two_vertices[6].colour = {0, 1, 0, 1};
+    rect_two_vertices[7].colour = {0, 1, 0, 1};
 
     std::array<uint32_t, 36> rect_indices;
 
@@ -250,6 +291,10 @@ Renderer RendererBuilder::build() {
                     .set_indices(rect_indices)
                     .set_vertices(rect_vertices)
                     .build(this->m_handles.value(), this->m_allocator);
+    auto mesh_two = MeshBuffersBuilder{}
+                        .set_indices(rect_indices)
+                        .set_vertices(rect_two_vertices)
+                        .build(m_handles.value(), m_allocator);
 
     return Renderer{this->m_handles.value(),
                     this->m_command_pool.value(),
@@ -258,5 +303,7 @@ Renderer RendererBuilder::build() {
                     this->m_draw_image.value(),
                     this->m_pipeline.value(),
                     mesh,
-                    m_camera.value()};
+                    m_camera.value(),
+                    m_depth_image.value(),
+                    mesh_two};
 }
