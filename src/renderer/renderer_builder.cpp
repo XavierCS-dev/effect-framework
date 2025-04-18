@@ -171,6 +171,7 @@ void RendererBuilder::init_graphics_pipeline() {
             .set_blend_mode(this->blend_mode)
             .add_shader_stage(vertex_stage)
             .add_shader_stage(fragment_stage)
+            .set_blend_mode(BlendMode::ALPHA)
             .build(this->m_handles.value());
     this->m_handles.value().device.destroyShaderModule(vertex_module);
     this->m_handles.value().device.destroyShaderModule(fragment_module);
@@ -216,10 +217,10 @@ Renderer RendererBuilder::build() {
     rect_vertices[6].position = {-2.0, -1.5, 1.0};
     rect_vertices[7].position = {-1.0, -1.5, 1.0};
 
-    rect_vertices[4].colour = {0, 1, 0, 1};
-    rect_vertices[5].colour = {0, 1, 0, 1};
-    rect_vertices[6].colour = {0, 1, 0, 1};
-    rect_vertices[7].colour = {0, 1, 0, 1};
+    rect_vertices[4].colour = {0, 1, 0, 1.0};
+    rect_vertices[5].colour = {0, 1, 0, 1.0};
+    rect_vertices[6].colour = {0, 1, 0, 1.0};
+    rect_vertices[7].colour = {0, 1, 0, 1.0};
 
     std::array<Vertex, 8> rect_two_vertices;
 
@@ -238,10 +239,10 @@ Renderer RendererBuilder::build() {
     rect_two_vertices[6].position = {-2.0, -1.5, 3.0};
     rect_two_vertices[7].position = {-1.0, -1.5, 3.0};
 
-    rect_two_vertices[4].colour = {0, 1, 0, 1};
-    rect_two_vertices[5].colour = {0, 1, 0, 1};
-    rect_two_vertices[6].colour = {0, 1, 0, 1};
-    rect_two_vertices[7].colour = {0, 1, 0, 1};
+    rect_two_vertices[4].colour = {0, 1, 0, 1.0};
+    rect_two_vertices[5].colour = {0, 1, 0, 1.0};
+    rect_two_vertices[6].colour = {0, 1, 0, 1.0};
+    rect_two_vertices[7].colour = {0, 1, 0, 1.0};
 
     std::array<uint32_t, 36> rect_indices;
 

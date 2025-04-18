@@ -63,20 +63,21 @@ EffectError Renderer::draw() {
         auto push_constants = PushConstants{};
         push_constants.camera_matrix = m_camera.projection() * m_camera.view();
         push_constants.vertex_buffer_address =
-            this->m_toy_mesh_two.vertex_buffer_address;
-        cmd.pushConstants(this->m_graphics_pipeline.layout(),
-                          vk::ShaderStageFlagBits::eVertex, 0,
-                          sizeof(PushConstants), &push_constants);
-        cmd.bindIndexBuffer(this->m_toy_mesh_two.index_buffer.buffer(), 0,
-                            vk::IndexType::eUint32);
-
-        cmd.drawIndexed(36, 1, 0, 0, 0);
-
-        push_constants.vertex_buffer_address = m_toy_mesh.vertex_buffer_address;
+            this->m_toy_mesh.vertex_buffer_address;
         cmd.pushConstants(this->m_graphics_pipeline.layout(),
                           vk::ShaderStageFlagBits::eVertex, 0,
                           sizeof(PushConstants), &push_constants);
         cmd.bindIndexBuffer(this->m_toy_mesh.index_buffer.buffer(), 0,
+                            vk::IndexType::eUint32);
+
+        cmd.drawIndexed(36, 1, 0, 0, 0);
+
+        push_constants.vertex_buffer_address =
+            m_toy_mesh_two.vertex_buffer_address;
+        cmd.pushConstants(this->m_graphics_pipeline.layout(),
+                          vk::ShaderStageFlagBits::eVertex, 0,
+                          sizeof(PushConstants), &push_constants);
+        cmd.bindIndexBuffer(this->m_toy_mesh_two.index_buffer.buffer(), 0,
                             vk::IndexType::eUint32);
         cmd.drawIndexed(36, 1, 0, 0, 0);
 
