@@ -22,9 +22,17 @@
 using namespace effect;
 
 vk::Instance RendererBuilder::init_instance() {
-    auto features12 = vk::PhysicalDeviceVulkan12Features{}
-                          .setTimelineSemaphore(true)
-                          .setBufferDeviceAddress(true);
+    auto features12 =
+        vk::PhysicalDeviceVulkan12Features{}
+            .setTimelineSemaphore(true)
+            .setBufferDeviceAddress(true)
+            .setDescriptorIndexing(true)
+            .setShaderSampledImageArrayNonUniformIndexing(true)
+            .setDescriptorBindingSampledImageUpdateAfterBind(true)
+            .setShaderUniformBufferArrayNonUniformIndexing(true)
+            .setDescriptorBindingUniformBufferUpdateAfterBind(true)
+            .setShaderStorageBufferArrayNonUniformIndexing(true)
+            .setDescriptorBindingStorageBufferUpdateAfterBind(true);
     auto features13 = vk::PhysicalDeviceVulkan13Features{}
                           .setSynchronization2(true)
                           .setDynamicRendering(true);

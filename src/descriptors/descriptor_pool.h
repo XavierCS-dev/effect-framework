@@ -1,60 +1,20 @@
 #ifndef EFFECT_DESCRIPTOR_POOL_H
 #define EFFECT_DESCRIPTOR_POOL_H
 
-#include "descriptor_set.h"
-#include "effect_debug.h"
-#include "util.h"
 #include "util_macros.h"
-#include <climits>
 #include <vulkan/vulkan.hpp>
-#include <vulkan/vulkan_enums.hpp>
+#include <vulkan/vulkan_handles.hpp>
 
 namespace effect {
 
-struct PoolSizeRatio {
-    vk::DescriptorType type;
-    float ratio;
-};
-
-// Descriptor sets will be externally managed
-// Multiple pools will be managed, a new one should be created when this one
-// fails to allocate. FYI: DescriptorSetLayouts must be known ahead of time...
-// DescriptorSets do not, as long as they use the layouts
-// DO NOT CLEAR POOLS EVERY FRAME, IT DECIMATES PERFORMANCE, only update
-// specific descriptors, this may require descriptor indexing, ie boundless
-// descriptors
 class DescriptorPool {
   public:
-    DescriptorPool(vk::DescriptorPool pool, uint32_t max_sets)
-        : m_max_sets{max_sets}, m_pool{pool} {}
-
-    std::expected<std::vector<vk::DescriptorSet>, EffectError>
-    allocate_descriptor_sets(vk::Device device,
-                             std::span<DescriptorSetLayout> layouts,
-                             void* pnext = nullptr);
-    void reset_pool(vk::Device device);
-
     GETTER(pool)
-    GETTER(max_sets)
+
+    DescriptorPool(vk::DescriptorPool pool) : m_pool{pool} {}
 
   private:
-    uint32_t m_max_sets;
     vk::DescriptorPool m_pool;
-};
-
-class DescriptorPoolBuilder {
-  public:
-    SETTER(void*, next, next)
-    SETTER(vk::DescriptorPoolCreateFlags, flags, flags)
-    SETTER(uint32_t, max_sets, max_sets)
-    SETTER(std::vector<PoolSizeRatio>, pool_ratios, pool_ratios)
-
-    DescriptorPool build(vk::Device device);
-
-    void* next{nullptr};
-    vk::DescriptorPoolCreateFlags flags{};
-    uint32_t max_sets{};
-    std::vector<PoolSizeRatio> pool_ratios{};
 };
 
 } // namespace effect

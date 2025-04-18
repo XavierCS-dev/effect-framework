@@ -1,67 +1,35 @@
-#ifndef EFFECT_DESCRIPTOR_SET
-#define EFFECT_DESCRIPTOR_SET
+#ifndef EFFECT_DESCRIPTOR_SET_H
+#define EFFECT_DESCRIPTOR_SET_H
 
+#include "descriptor_pool.h"
+#include "image.h"
 #include "util_macros.h"
-#include <cstdint>
-#include <vector>
+#include "vulkan_handles.h"
 #include <vulkan/vulkan.hpp>
-#include <vulkan/vulkan_enums.hpp>
+#include <vulkan/vulkan_handles.hpp>
+#include <vulkan/vulkan_structs.hpp>
 
 namespace effect {
 
-class DescriptorPool;
-
-class ResourceDescriptor {
-  public:
-    uint32_t binding;
-    uint32_t descriptor_count;
-    vk::DescriptorType type;
-    vk::ShaderStageFlags shader_stage;
-
-    ResourceDescriptor& set_binding(uint32_t binding);
-    ResourceDescriptor& set_descriptor_count(uint32_t descriptor_count);
-    ResourceDescriptor& set_type(vk::DescriptorType type);
-    ResourceDescriptor& set_shader_stages(vk::ShaderStageFlags shader_stages);
-};
-
-struct DescriptorSetLayout {
-    vk::DescriptorSetLayout layout;
-    std::vector<ResourceDescriptor> bindings;
-    vk::DescriptorSetLayoutCreateFlags flags;
-};
-
-class DescriptorSetLayoutBuilder {
-  public:
-    SETTER(std::vector<ResourceDescriptor>, descriptors, descriptors)
-    SETTER(void*, next, next)
-    SETTER(vk::DescriptorSetLayoutCreateFlags, flags, flags)
-
-    DescriptorSetLayout build(vk::Device device);
-
-    void* next{nullptr};
-    vk::DescriptorSetLayoutCreateFlags flags{};
-    std::vector<ResourceDescriptor> descriptors{};
-};
-
-// having a pointer to the pool like this may cause issues...watch out when
-// multithreading
 class DescriptorSet {
   public:
-    DescriptorSet() = delete;
+    GETTER(layout)
 
-    DescriptorSet(vk::DescriptorSet set, DescriptorSetLayout layout,
-                  effect::DescriptorPool* pool)
-        : m_pool{pool}, m_set{set}, m_layout{layout} {}
+    DescriptorSet(vk::DescriptorSet set, vk::DescriptorSetLayout layout)
+        : m_set{set}, m_layout{layout} {}
 
-    GETTER(pool)
-    GETTER(set)
-    GETTER_REF(layout)
+    // Change this to take a texture, which will contain and image and a sampler
+    void write_image(uint32_t binding, Image& image, vk::Sampler sampler);
+    void update(VulkanHandles& handles);
+
+    void destroy(VulkanHandles& handles, DescriptorPool& pool);
 
   private:
-    effect::DescriptorPool* m_pool{nullptr};
-    vk::DescriptorSet m_set{nullptr};
-    DescriptorSetLayout m_layout;
+    vk::DescriptorSet m_set;
+    vk::DescriptorSetLayout m_layout;
+    std::vector<vk::WriteDescriptorSet> m_descriptor_writes{};
 };
 
-}; // namespace effect
+} // namespace effect
+
 #endif
