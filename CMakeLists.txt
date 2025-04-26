@@ -8,18 +8,21 @@ file(GLOB SRC
   main.cpp
   src/*.cpp
   src/*/*.cpp
+  src/*/*/*.cpp
 )
 
 file(GLOB SRC_LIB
   main.c
   src/*.cpp
   src/*/*.cpp
+  src/*/*/*.cpp
 )
 
 
 file(GLOB MODULES_SRC
-  src/*.cppm
-  src/*/*.cppm
+  src/*.ixx
+  src/*/*.ixx
+  src/*/*/*.ixx
 )
 
 

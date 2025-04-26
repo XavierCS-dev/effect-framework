@@ -1,3 +1,4 @@
+/*
 #include "SDL3/SDL_events.h"
 #include "SDL3/SDL_init.h"
 #include "SDL3/SDL_surface.h"
@@ -20,8 +21,12 @@
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
+*/
+
+import EffectRenderer.effect.device;
 
 int main(void) {
+    /*
     SDL_Init(SDL_INIT_VIDEO);
     auto window = SDL_CreateWindow("Memes", 1280, 720, SDL_WINDOW_VULKAN);
     auto renderer_builder =
@@ -49,4 +54,5 @@ int main(void) {
     renderer.destroy();
     SDL_DestroyWindow(window);
     SDL_Quit();
+    */
 }
