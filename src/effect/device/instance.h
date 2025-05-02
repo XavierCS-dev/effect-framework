@@ -1,0 +1,31 @@
+#ifndef EFFECT_EFFECT_INSTANCE_H
+#define EFFECT_EFFECT_INSTANCE_H
+
+#include "effect/descriptors/descriptors.h"
+#include "effect/device/instance_concept.h"
+#include "effect/util/util_macros.h"
+#include <memory>
+
+namespace effect {
+
+template <InstanceType T> class Instance {
+  public:
+    GETTER_REF(instance)
+    Instance(T instance, GraphicsAPI graphics_api)
+        : m_instance{instance}, m_api{graphics_api} {}
+
+    GETTER(api)
+    void destroy();
+
+  private:
+    T m_instance;
+    GraphicsAPI m_api{};
+};
+
+// Choice between defining here.. or in cpp file with template class
+// Instance<api::vulkan::Instance>; at the bottom
+// if in here..can possibly automate the code generation....
+
+} // namespace effect
+
+#endif

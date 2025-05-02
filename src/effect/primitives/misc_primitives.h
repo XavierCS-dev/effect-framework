@@ -1,10 +1,8 @@
-module;
+#ifndef EFFECT_EFFECT_MISC_PRIMITIVES_H
+#define EFFECT_EFFECT_MISC_PRIMITIVES_H
 
 #include <cstdint>
-
-export module EffectRenderer.effect.misc_primitives;
-
-export namespace effect {
+namespace effect {
 
 struct Extent2D {
     uint32_t x{};
@@ -18,3 +16,5 @@ struct Extent3D {
 };
 
 } // namespace effect
+
+#endif

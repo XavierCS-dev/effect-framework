@@ -1,8 +1,7 @@
-module;
+#ifndef EFFECT_EFFECT_PIPELINE_PRIMITIVES_H
+#define EFFECT_EFFECT_PIPELINE_PRIMITIVES_H
 
-export module EffectRenderer.effect.pipeline_primitives;
-
-export namespace effect {
+namespace effect {
 
 enum PrimitiveTopology {
     TriangleList,
@@ -21,3 +20,5 @@ enum PolygonMode {
 };
 
 } // namespace effect
+
+#endif

@@ -3,14 +3,14 @@
 
 #define COMMA ,
 
-#define SETTER(type, long_name, short_name)                                    \
-    auto& set_##long_name(type short_name) {                                   \
+#define SETTER(long_name, short_name)                                          \
+    auto& set_##long_name(auto short_name) {                                   \
         this->long_name = short_name;                                          \
         return *this;                                                          \
     }
 
-#define SETTER_EMPLACE(type, long_name, short_name)                            \
-    auto& add_##short_name(type short_name) {                                  \
+#define SETTER_EMPLACE(long_name, short_name)                                  \
+    auto& add_##short_name(auto short_name) {                                  \
         this->long_name.emplace_back(short_name);                              \
         return *this;                                                          \
     }

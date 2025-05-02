@@ -82,10 +82,8 @@ set_target_properties(EffectRenderer PROPERTIES EXPORT_COMPILE_COMMANDS ON)
 
 target_link_libraries(EffectRenderer PUBLIC ${LIBS})
 
-file(GLOB SRC_INCLUDE_DIRS "${PROJECT_SOURCE_DIR}/src/*")
-
 target_include_directories(EffectRenderer PUBLIC
-                           ${SRC_INCLUDE_DIRS}
+                           "${PROJECT_SOURCE_DIR}/src/"
                            "${PROJECT_SOURCE_DIR}/deps/stb"
 )
 
@@ -99,7 +97,7 @@ endif()
 target_link_libraries(EffectRendererLib PRIVATE ${LIBS})
 
 target_include_directories(EffectRendererLib PUBLIC
-                           ${SRC_INCLUDE_DIRS}
+                           "${PROJECT_SOURCE_DIR}/src/"
                            "${PROJECT_SOURCE_DIR}/deps/stb"
 )
 

@@ -23,9 +23,18 @@
 #include <vulkan/vulkan_structs.hpp>
 */
 
-import EffectRenderer.effect.device;
-
+#include "effect/descriptors/descriptors.h"
+#include "effect/device/instance.h"
+#include "effect/device/instance_builder.h"
+#include <print>
 int main(void) {
+    auto instance_variant = effect::InstanceBuilder{}
+                                .set_app_name("Memes")
+                                .set_debug_enable(true)
+                                .set_graphics_api(effect::GraphicsAPI::Vulkan)
+                                .build();
+    auto instance = std::move(std::get<0>(instance_variant));
+    instance.destroy();
     /*
     SDL_Init(SDL_INIT_VIDEO);
     auto window = SDL_CreateWindow("Memes", 1280, 720, SDL_WINDOW_VULKAN);

@@ -1,8 +1,7 @@
-module;
+#ifndef EFFECT_EFFECT_DESCRIPTORS_H
+#define EFFECT_EFFECT_DESCRIPTORS_H
 
-export module EffectRenderer.effect.descriptors;
-
-export namespace effect {
+namespace effect {
 
 enum Format {
     R16G16B16A16Sfloat,
@@ -15,4 +14,11 @@ enum PresentMode {
     Vsync,
 };
 
+enum GraphicsAPI {
+    WebGPU,
+    Vulkan,
+};
+
 } // namespace effect
+
+#endif
