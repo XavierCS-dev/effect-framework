@@ -2,23 +2,26 @@
 #define EFFECT_EFFECT_INSTANCE_H
 
 #include "effect/descriptors/descriptors.h"
+#include "effect/device/device.h"
+#include "effect/device/device_concept.h"
 #include "effect/device/instance_concept.h"
 #include "effect/util/util_macros.h"
 #include <memory>
 
 namespace effect {
 
-template <InstanceType T> class Instance {
+template <InstanceType I, DeviceType D> class Instance {
   public:
     GETTER_REF(instance)
-    Instance(T instance, GraphicsAPI graphics_api)
+    Instance(I instance, GraphicsAPI graphics_api)
         : m_instance{instance}, m_api{graphics_api} {}
 
     GETTER(api)
+    Device<D> create_device();
     void destroy();
 
   private:
-    T m_instance;
+    I m_instance;
     GraphicsAPI m_api{};
 };
 

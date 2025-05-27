@@ -4,6 +4,7 @@
 #include "effect/descriptors/descriptors.h"
 #include "effect/device/instance.h"
 #include "effect/util/util_macros.h"
+#include "effect_vulkan/device/device.h"
 #include "effect_vulkan/device/instance.h"
 #include <variant>
 namespace effect {
@@ -17,7 +18,7 @@ class InstanceBuilder {
     std::string app_name{};
     bool debug_enable{};
     GraphicsAPI graphics_api{};
-    std::variant<Instance<api::vulkan::Instance>> build();
+    std::variant<Instance<api::vulkan::Instance, api::vulkan::Device>> build();
 
   private:
     api::vulkan::Instance init_vulkan_instance();

@@ -5,21 +5,36 @@
 #include "vma.h"
 #include <VkBootstrap.h>
 #include <vulkan/vulkan.hpp>
+#include <vulkan/vulkan_handles.hpp>
 
 namespace effect::api::vulkan {
 
 class Device {
-  private:
-    vk::Device device;
-    vk::DebugUtilsMessengerEXT debug_messenger;
-    vk::PhysicalDevice physical_device;
-    vk::SurfaceKHR surface;
-    vkb::Device vkb_device;
-    QueueData graphics_queue;
-    VmaAllocator allocator;
-
   public:
+    Device(vk::Device device, vk::PhysicalDevice physical_device,
+           vkb::Device vkb_device, VmaAllocator allocator,
+           vk::SurfaceKHR surface)
+        : m_device{device}, m_physical_device{physical_device},
+          m_vkb_device{vkb_device}, m_allocator{allocator}, m_surface{surface} {
+    }
+
+    void create_pipeline();
+    void create_swapchain();
+    void create_queue();
+    void create_texture();
+    void create_pipeline_layout();
+    void create_buffer();
+
     void destroy();
+    void destroy_swapchain();
+    void destroy_queue();
+
+  private:
+    vk::Device m_device;
+    vk::PhysicalDevice m_physical_device;
+    vkb::Device m_vkb_device;
+    VmaAllocator m_allocator;
+    std::optional<vk::SurfaceKHR> m_surface{};
 };
 
 } // namespace effect::api::vulkan

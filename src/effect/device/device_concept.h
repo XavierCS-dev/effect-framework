@@ -3,11 +3,17 @@
 
 namespace effect {
 
-template <typename DeviceType> class DeviceTemplate {
-  public:
-    void destroy();
-
-  private:
+template <typename T>
+concept DeviceType = requires(T a) {
+    a.create_pipeline();
+    a.create_swapchain();
+    a.create_queue();
+    a.create_texture();
+    a.create_pipeline_layout();
+    a.create_buffer();
+    a.destroy();
+    a.destroy_swapchain();
+    a.destroy_queue();
 };
 
 } // namespace effect

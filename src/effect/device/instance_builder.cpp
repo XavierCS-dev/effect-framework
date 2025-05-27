@@ -2,6 +2,7 @@
 #include "effect/descriptors/descriptors.h"
 #include "effect/device/instance.h"
 #include "effect/device/instance_concept.h"
+#include "effect_vulkan/device/device.h"
 #include "effect_vulkan/device/instance.h"
 #include "effect_vulkan/device/instance_builder.h"
 #include <cstdlib>
@@ -10,11 +11,12 @@
 
 using namespace effect;
 
-std::variant<Instance<api::vulkan::Instance>> InstanceBuilder::build() {
+std::variant<Instance<api::vulkan::Instance, api::vulkan::Device>>
+InstanceBuilder::build() {
     switch (graphics_api) {
     case GraphicsAPI::Vulkan:
-        return Instance<api::vulkan::Instance>{init_vulkan_instance(),
-                                               graphics_api};
+        return Instance<api::vulkan::Instance, api::vulkan::Device>{
+            init_vulkan_instance(), graphics_api};
     case GraphicsAPI::WebGPU:
         std::println("API NOT SUPPORTED");
         std::abort();
