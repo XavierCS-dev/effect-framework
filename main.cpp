@@ -1,37 +1,18 @@
-#include "SDL3/SDL_events.h"
 #include "SDL3/SDL_init.h"
-#include "SDL3/SDL_surface.h"
 #include "SDL3/SDL_video.h"
 #include "SDL3/SDL_vulkan.h"
-/*
-#include "command_pool_builder.h"
-#include "image.h"
-#include "image_builder.h"
-#include "image_descriptors.h"
-#include "image_writer.h"
-#include "src/renderer/renderer_builder.h"
-#include "src/renderer/renderer_descriptors.h"
-#include "swapchain.h"
-#include "swapchain_builder.h"
-#include "vma.h"
-#include "vulkan_handles.h"
-#include <print>
-#include <unistd.h>
-#include <vulkan/vulkan.hpp>
-#include <vulkan/vulkan_enums.hpp>
-#include <vulkan/vulkan_handles.hpp>
-#include <vulkan/vulkan_structs.hpp>
-*/
 
 #include "effect/descriptors/descriptors.h"
 #include "effect/device/instance.h"
 #include "effect/device/instance_builder.h"
+#include "effect/pipeline/pipeline_descriptor.h"
+#include "effect/swapchain/swapchain_desc.h"
 
 int main(void) {
     auto instance_variant = effect::InstanceBuilder{}
                                 .set_app_name("Memes")
                                 .set_debug_enable(true)
-                                .set_graphics_api(effect::GraphicsAPI::Vulkan)
+                                .set_graphics_api(effect::GraphicsAPI::VULKAN)
                                 .build();
     auto instance = std::move(std::get<0>(instance_variant));
     SDL_Init(SDL_INIT_VIDEO);
@@ -41,22 +22,40 @@ int main(void) {
                              reinterpret_cast<VkSurfaceKHR*>(&surface));
     instance.instance().set_m_surface(surface);
     auto device = instance.create_device();
-    /*
+
     auto queue = device.create_queue({});
-    auto swapchain_desc = SwapchainDesc{}
+    auto swapchain_desc = effect::SwapchainDesc{}
                               .set_window_extent({1920, 1080})
                               .set_draw_extent({1920, 1080})
-                              .set_colour_space(ColourSpace::SRGB)
-                              .set_present_mode(PresentMode::FIFO);
+                              .set_format(effect::Format::R16G16B16A16SFLOAT)
+                              .set_present_mode(effect::PresentMode::VSYNC);
     auto swapchain = device.create_swapchain(swapchain_desc);
-    auto layout_desc = PipelineLayoutDesc{};
-    auto layout = device.create_pipeline_layout(layout_desc)
-    auto pipeline_desc = PipelineDesc{}.set_layout(layout);
-    auto pipeline = device.create_pipeline(pipeline_desc);
-    */
+    auto layout_desc = effect::PipelineLayoutDesc{};
+    auto pipeline_desc = effect::PipelineDesc{}.set_layout(layout_desc);
+    // auto pipeline = device.create_pipeline(pipeline_desc);
+    while (false) {
+        /*
+        auto render_image = swapchain.next_frame();
+        auto render_pass = queue.create_renderpass({});
+        render_pass.set_pipeline(pipeline);
+        render_pass.set_descriptors({});
+        render_pass.push_constants({});
+        render_pass.set_viewport(effect::Extent2D{1920, 1080}, 0, 0);
+        render_pass.set_scissor(effect::Extent2D{1920, 1080}, 0, 0);
+        render_pass.set_index_buffer();
+        render_pass.set_vertex_buffer();
+        render_pass.draw_indexed(6, 1, 0, 0, 0);
+        queue.consume_renderpass(std::move(render_pass));
+        queue.submit();
+        swapchain.present();
+        */
+    }
 
     device.destroy();
     instance.destroy();
+
+    // GAP HERE, everything below..ignore
+
     /*
     SDL_Init(SDL_INIT_VIDEO);
     auto window = SDL_CreateWindow("Memes", 1280, 720, SDL_WINDOW_VULKAN);
@@ -68,9 +67,9 @@ int main(void) {
             .set_blend_mode(effect::BlendMode::ADDITIVE)
             .set_present_mode(effect::PresentMode::UNLOCKED);
     vk::SurfaceKHR surface;
-    SDL_Vulkan_CreateSurface(window, renderer_builder.init_instance(), nullptr,
-                             reinterpret_cast<VkSurfaceKHR*>(&surface));
-    auto renderer = renderer_builder.set_surface(surface).build();
+    SDL_Vulkan_CreateSurface(window, renderer_builder.init_instance(),
+    nullptr, reinterpret_cast<VkSurfaceKHR*>(&surface)); auto renderer =
+    renderer_builder.set_surface(surface).build();
 
     auto running = true;
     while (running) {

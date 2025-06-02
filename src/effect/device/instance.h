@@ -5,19 +5,20 @@
 #include "effect/device/device.h"
 #include "effect/device/device_concept.h"
 #include "effect/device/instance_concept.h"
+#include "effect/swapchain/swapchain_concept.h"
 #include "effect/util/util_macros.h"
 #include <memory>
 
 namespace effect {
 
-template <InstanceType I, DeviceType D> class Instance {
+template <InstanceType I, DeviceType D, SwapchainType S> class Instance {
   public:
     GETTER_REF(instance)
     Instance(I instance, GraphicsAPI graphics_api)
         : m_instance{instance}, m_api{graphics_api} {}
 
     GETTER(api)
-    Device<D> create_device();
+    Device<D, S> create_device();
     void destroy();
 
   private:

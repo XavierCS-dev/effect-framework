@@ -14,7 +14,7 @@ namespace effect::api::vulkan {
 
 class Instance {
   public:
-    SETTER(m_surface, surface)
+    SETTER(vk::SurfaceKHR, m_surface, surface)
     GETTER(instance)
 
     Instance(vk::Instance instance, vkb::Instance vkb_instance,

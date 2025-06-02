@@ -6,19 +6,22 @@
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/device/instance.h"
+#include "effect_vulkan/swapchain/swapchain.h"
 #include <variant>
 namespace effect {
 
 class InstanceBuilder {
   public:
-    SETTER(app_name, name)
-    SETTER(debug_enable, enable)
-    SETTER(graphics_api, api)
+    SETTER(std::string, app_name, name)
+    SETTER(bool, debug_enable, enable)
+    SETTER(GraphicsAPI, graphics_api, api)
 
     std::string app_name{};
     bool debug_enable{};
     GraphicsAPI graphics_api{};
-    std::variant<Instance<api::vulkan::Instance, api::vulkan::Device>> build();
+    std::variant<Instance<api::vulkan::Instance, api::vulkan::Device,
+                          api::vulkan::Swapchain>>
+    build();
 
   private:
     api::vulkan::Instance init_vulkan_instance();

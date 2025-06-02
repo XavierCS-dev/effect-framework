@@ -1,12 +1,13 @@
 #ifndef EFFECT_EFFECT_DEVICE_CONCEPT_H
 #define EFFECT_EFFECT_DEVICE_CONCEPT_H
 
+#include "effect/swapchain/swapchain_desc.h"
 namespace effect {
 
 template <typename T>
-concept DeviceType = requires(T a) {
+concept DeviceType = requires(T a, SwapchainDesc swapchain_desc) {
     a.create_pipeline();
-    a.create_swapchain();
+    a.create_swapchain(swapchain_desc);
     a.create_queue();
     a.create_texture();
     a.create_pipeline_layout();

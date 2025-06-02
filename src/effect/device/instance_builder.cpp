@@ -5,19 +5,22 @@
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/device/instance.h"
 #include "effect_vulkan/device/instance_builder.h"
+#include "effect_vulkan/swapchain/swapchain.h"
 #include <cstdlib>
 #include <print>
 #include <vulkan/vulkan_structs.hpp>
 
 using namespace effect;
 
-std::variant<Instance<api::vulkan::Instance, api::vulkan::Device>>
+std::variant<Instance<api::vulkan::Instance, api::vulkan::Device,
+                      api::vulkan::Swapchain>>
 InstanceBuilder::build() {
     switch (graphics_api) {
-    case GraphicsAPI::Vulkan:
-        return Instance<api::vulkan::Instance, api::vulkan::Device>{
-            init_vulkan_instance(), graphics_api};
-    case GraphicsAPI::WebGPU:
+    case GraphicsAPI::VULKAN:
+        return Instance<api::vulkan::Instance, api::vulkan::Device,
+                        api::vulkan::Swapchain>{init_vulkan_instance(),
+                                                graphics_api};
+    case GraphicsAPI::WEBGPU:
         std::println("API NOT SUPPORTED");
         std::abort();
     };

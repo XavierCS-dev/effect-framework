@@ -1,6 +1,7 @@
 #ifndef EFFECT_VULKAN_DEVICE_H
 #define EFFECT_VULKAN_DEVICE_H
 
+#include "effect/swapchain/swapchain_desc.h"
 #include "effect_vulkan/queue/queue_data.h"
 #include "vma.h"
 #include <VkBootstrap.h>
@@ -19,7 +20,7 @@ class Device {
     }
 
     void create_pipeline();
-    void create_swapchain();
+    void create_swapchain(SwapchainDesc swapchain_desc);
     void create_queue();
     void create_texture();
     void create_pipeline_layout();

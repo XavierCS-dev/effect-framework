@@ -14,7 +14,7 @@ struct QueueData {
 
 class QueueDataBuilder {
   public:
-    SETTER(queue_type, queue_type)
+    SETTER(vkb::QueueType, queue_type, queue_type)
     vkb::QueueType queue_type{vkb::QueueType::graphics};
     QueueData build(vkb::Device& vkb_device);
 };

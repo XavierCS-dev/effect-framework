@@ -1,22 +1,34 @@
 #ifndef EFFECT_EFFECT_DESCRIPTORS_H
 #define EFFECT_EFFECT_DESCRIPTORS_H
 
+#include <cstdint>
 namespace effect {
 
 enum Format {
-    R16G16B16A16Sfloat,
-    R8G8B8A8Srgb,
-    D32Sfloat,
+    R16G16B16A16SFLOAT,
+    R8G8B8A8SRGB,
+    D32SFLOAT,
 };
 
 enum PresentMode {
-    Unlocked,
-    Vsync,
+    UNLOCKED,
+    VSYNC,
 };
 
 enum GraphicsAPI {
-    WebGPU,
-    Vulkan,
+    WEBGPU,
+    VULKAN,
+};
+
+struct Extent2D {
+    uint32_t x;
+    uint32_t y;
+};
+
+enum ColourSpace {
+    SRGB,
+    HDR,
+    DEPTH,
 };
 
 } // namespace effect
