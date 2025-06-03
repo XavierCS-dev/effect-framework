@@ -77,22 +77,20 @@ Swapchain SwapchainBuilder::build(vk::Device device,
     std::transform(c_image_views.begin(), c_image_views.end(),
                    image_views.begin(), convert_image_view);
     auto semaphore_info = vk::SemaphoreCreateInfo{};
-    std::vector<vk::Semaphore> acquire_semaphores{};
-    acquire_semaphores.reserve(images.size());
-    for (size_t i = 0; i < images.size(); ++i) {
-        acquire_semaphores.emplace_back(device.createSemaphore(semaphore_info));
-    }
+    auto acquire_semaphore = device.createSemaphore(semaphore_info);
+    auto render_semaphore = device.createSemaphore(semaphore_info);
     auto fence_info =
         vk::FenceCreateInfo{}.setFlags(vk::FenceCreateFlagBits::eSignaled);
-    auto render_fence = device.createFence(fence_info);
+    auto present_fence = device.createFence(fence_info);
 
     return {swapchain,
             swapchain_format,
             surface_format,
             images,
             image_views,
-            acquire_semaphores,
-            render_fence,
+            acquire_semaphore,
+            render_semaphore,
+            present_fence,
             {desc.extent.x, desc.extent.y},
             static_cast<vk::PresentModeKHR>(present_mode),
             device};
