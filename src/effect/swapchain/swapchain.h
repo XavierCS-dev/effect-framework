@@ -2,11 +2,12 @@
 #define EFFECT_EFFECT_SWAPCHAIN_H
 
 #include "effect/device/device_concept.h"
+#include "effect/queue/queue_concept.h"
 #include "effect/swapchain/render_attachment.h"
 #include "effect/swapchain/swapchain_concept.h"
 namespace effect {
 
-template <DeviceType D, SwapchainType ST> class Device;
+template <DeviceType D, SwapchainType ST, QueueType Q> class Device;
 
 template <SwapchainType S> class Swapchain {
   public:
@@ -17,7 +18,7 @@ template <SwapchainType S> class Swapchain {
 
   private:
     S m_swapchain;
-    template <DeviceType D, SwapchainType ST> friend class Device;
+    template <DeviceType D, SwapchainType ST, QueueType Q> friend class Device;
 };
 } // namespace effect
 

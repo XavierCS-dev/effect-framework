@@ -6,6 +6,7 @@
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/device/instance.h"
+#include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include <variant>
 namespace effect {
@@ -20,7 +21,7 @@ class InstanceBuilder {
     bool debug_enable{};
     GraphicsAPI graphics_api{};
     std::variant<Instance<api::vulkan::Instance, api::vulkan::Device,
-                          api::vulkan::Swapchain>>
+                          api::vulkan::Swapchain, api::vulkan::Queue>>
     build();
 
   private:

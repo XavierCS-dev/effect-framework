@@ -21,13 +21,15 @@ int main(void) {
     vk::SurfaceKHR surface;
     SDL_Vulkan_CreateSurface(window, instance.instance().instance(), nullptr,
                              reinterpret_cast<VkSurfaceKHR*>(&surface));
+    // There is no real way to get around this, SDL is exposing vulkan specific
+    // code..unavoidable
     instance.instance().set_m_surface(surface);
     auto device = instance.create_device();
 
     auto queue = device.create_queue({});
     auto swapchain_desc =
         effect::SwapchainDesc{}
-            .set_extent({1920, 1080})
+            .set_extent({1280, 720})
             .set_swapchain_format(effect::Format::B8G8R8A8SRGB)
             .set_present_mode(effect::PresentMode::VSYNC);
     auto swapchain = device.create_swapchain(swapchain_desc);

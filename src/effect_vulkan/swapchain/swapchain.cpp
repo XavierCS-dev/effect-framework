@@ -6,9 +6,7 @@ void Swapchain::destroy() {
     for (auto semaphore : m_acquire_semaphores) {
         m_device.destroySemaphore(semaphore);
     }
-    for (auto semaphore : m_render_semaphores) {
-        m_device.destroySemaphore(semaphore);
-    }
+    m_device.destroyFence(m_render_fence);
     for (auto view : m_image_views) {
         m_device.destroyImageView(view);
     }
