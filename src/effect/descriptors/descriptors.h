@@ -7,6 +7,7 @@ namespace effect {
 enum Format {
     R16G16B16A16SFLOAT,
     R8G8B8A8SRGB,
+    B8G8R8A8SRGB,
     D32SFLOAT,
 };
 

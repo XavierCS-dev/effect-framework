@@ -6,7 +6,14 @@
 
 using namespace effect::api::vulkan;
 
-void Instance::destroy() { vkb::destroy_instance(m_vkb_instance); }
+void Instance::destroy() {
+    if (!m_surface.has_value()) {
+        std::println("EFFECT VULKAN: SURFACE IS MISSING");
+    } else {
+        m_instance.destroySurfaceKHR(m_surface.value());
+    }
+    vkb::destroy_instance(m_vkb_instance);
+}
 
 Device Instance::create_device() {
     if (!m_surface.has_value()) {

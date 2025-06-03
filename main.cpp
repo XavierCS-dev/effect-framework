@@ -1,4 +1,5 @@
 #include "SDL3/SDL_init.h"
+#include "SDL3/SDL_surface.h"
 #include "SDL3/SDL_video.h"
 #include "SDL3/SDL_vulkan.h"
 
@@ -24,11 +25,11 @@ int main(void) {
     auto device = instance.create_device();
 
     auto queue = device.create_queue({});
-    auto swapchain_desc = effect::SwapchainDesc{}
-                              .set_window_extent({1920, 1080})
-                              .set_draw_extent({1920, 1080})
-                              .set_format(effect::Format::R16G16B16A16SFLOAT)
-                              .set_present_mode(effect::PresentMode::VSYNC);
+    auto swapchain_desc =
+        effect::SwapchainDesc{}
+            .set_extent({1920, 1080})
+            .set_swapchain_format(effect::Format::B8G8R8A8SRGB)
+            .set_present_mode(effect::PresentMode::VSYNC);
     auto swapchain = device.create_swapchain(swapchain_desc);
     auto layout_desc = effect::PipelineLayoutDesc{};
     auto pipeline_desc = effect::PipelineDesc{}.set_layout(layout_desc);
@@ -51,8 +52,11 @@ int main(void) {
         */
     }
 
+    device.destroy_swapchain(swapchain);
     device.destroy();
     instance.destroy();
+    SDL_DestroyWindow(window);
+    SDL_Quit();
 
     // GAP HERE, everything below..ignore
 

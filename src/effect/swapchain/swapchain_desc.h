@@ -7,14 +7,12 @@
 namespace effect {
 
 struct SwapchainDesc {
-    SETTER(Extent2D, window_extent, extent)
-    SETTER(Extent2D, draw_extent, extent)
-    SETTER(Format, format, format)
+    SETTER(Extent2D, extent, extent)
+    SETTER(Format, swapchain_format, format)
     SETTER(PresentMode, present_mode, present_mode)
 
-    Extent2D window_extent;
-    Extent2D draw_extent;
-    Format format;
+    Extent2D extent;
+    Format swapchain_format;
     PresentMode present_mode;
 };
 

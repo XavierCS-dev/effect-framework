@@ -2,11 +2,12 @@
 #define EFFECT_VULKAN_DEVICE_H
 
 #include "effect/swapchain/swapchain_desc.h"
-#include "effect_vulkan/queue/queue_data.h"
+#include "effect_vulkan/swapchain/swapchain.h"
 #include "vma.h"
 #include <VkBootstrap.h>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
+#include <vulkan/vulkan_structs.hpp>
 
 namespace effect::api::vulkan {
 
@@ -20,7 +21,7 @@ class Device {
     }
 
     void create_pipeline();
-    void create_swapchain(SwapchainDesc swapchain_desc);
+    Swapchain create_swapchain(SwapchainDesc swapchain_desc);
     void create_queue();
     void create_texture();
     void create_pipeline_layout();

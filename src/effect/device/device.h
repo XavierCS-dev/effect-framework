@@ -2,6 +2,7 @@
 #define EFFECT_EFFECT_DEVICE_H
 
 #include "effect/device/device_concept.h"
+#include "effect/device/instance_concept.h"
 #include "effect/pipeline/pipeline.h"
 #include "effect/pipeline/pipeline_descriptor.h"
 #include "effect/queue/queue.h"
@@ -22,7 +23,7 @@ template <DeviceType D, SwapchainType S> class Device {
     void create_texture();
     void create_buffer();
     void destroy();
-    void destroy_swapchain();
+    void destroy_swapchain(Swapchain<S>& swapchain);
     void destroy_queue();
 
   private:
