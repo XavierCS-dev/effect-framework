@@ -13,6 +13,8 @@ concept QueueType = requires(T a) {
     { a.create_renderpass() } -> RenderPassType;
     a.consume_renderpass();
     a.submit();
+    a.instant_submit();
+    a.destroy();
 };
 
 } // namespace effect

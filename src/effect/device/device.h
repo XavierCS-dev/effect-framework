@@ -25,7 +25,7 @@ template <DeviceType D, SwapchainType S, QueueType Q> class Device {
     void create_buffer();
     void destroy();
     void destroy_swapchain(Swapchain<S>& swapchain);
-    void destroy_queue();
+    void destroy_queue(Queue<Q>& queue);
 
   private:
     D m_device;

@@ -1,21 +1,25 @@
 #ifndef EFFECT_EFFECT_DEVICE_CONCEPT_H
 #define EFFECT_EFFECT_DEVICE_CONCEPT_H
 
+#include "effect/queue/queue_concept.h"
+#include "effect/queue/queue_descriptor.h"
+#include "effect/swapchain/swapchain_concept.h"
 #include "effect/swapchain/swapchain_desc.h"
 namespace effect {
 
 template <typename T>
-concept DeviceType = requires(T a, SwapchainDesc swapchain_desc) {
-    a.create_pipeline();
-    a.create_swapchain(swapchain_desc);
-    a.create_queue();
-    a.create_texture();
-    a.create_pipeline_layout();
-    a.create_buffer();
-    a.destroy();
-    a.destroy_swapchain();
-    a.destroy_queue();
-};
+concept DeviceType =
+    requires(T a, SwapchainDesc swapchain_desc, QueueDesc queue_desc) {
+        a.create_pipeline();
+        { a.create_swapchain(swapchain_desc) } -> SwapchainType;
+        { a.create_queue(queue_desc) } -> QueueType;
+        a.create_texture();
+        a.create_pipeline_layout();
+        a.create_buffer();
+        a.destroy();
+        a.destroy_swapchain();
+        a.destroy_queue();
+    };
 
 } // namespace effect
 

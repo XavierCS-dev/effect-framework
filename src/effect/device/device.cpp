@@ -29,9 +29,15 @@ Swapchain<S> Device<D, S, Q>::create_swapchain(SwapchainDesc desc) {
 
 template <DeviceType D, SwapchainType S, QueueType Q>
 Queue<Q> Device<D, S, Q>::create_queue(QueueDesc desc) {
-    auto _ = desc;
-    return {};
+
+    return m_device.create_queue(desc);
 }
+
+template <DeviceType D, SwapchainType S, QueueType Q>
+void Device<D, S, Q>::destroy_queue(Queue<Q>& queue) {
+    queue.destroy();
+}
+
 namespace effect {
 
 template class Device<api::vulkan::Device, api::vulkan::Swapchain,

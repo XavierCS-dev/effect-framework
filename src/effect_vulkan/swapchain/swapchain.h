@@ -48,7 +48,6 @@ class Swapchain {
     vk::Semaphore m_render_semaphore;
     vk::Fence
         m_present_fence; // One for now. can add more for reducing latency later
-    std::vector<vk::Semaphore> m_render_semaphores;
     vk::Extent2D m_extent;
     vk::PresentModeKHR m_present_mode;
     vk::Device m_device;

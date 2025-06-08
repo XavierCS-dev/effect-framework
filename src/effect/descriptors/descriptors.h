@@ -32,6 +32,11 @@ enum ColourSpace {
     DEPTH,
 };
 
+enum GPUQueueType {
+    GRAPHICS,
+    COMPUTE,
+};
+
 } // namespace effect
 
 #endif

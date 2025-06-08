@@ -7,6 +7,7 @@
 #include "effect/device/instance.h"
 #include "effect/device/instance_builder.h"
 #include "effect/pipeline/pipeline_descriptor.h"
+#include "effect/queue/queue_descriptor.h"
 #include "effect/swapchain/swapchain_desc.h"
 
 int main(void) {
@@ -26,7 +27,8 @@ int main(void) {
     instance.instance().set_m_surface(surface);
     auto device = instance.create_device();
 
-    auto queue = device.create_queue({});
+    auto queue =
+        device.create_queue(effect::QueueDesc{}.set_graphics_queue(true));
     auto swapchain_desc =
         effect::SwapchainDesc{}
             .set_extent({1280, 720})
@@ -54,6 +56,7 @@ int main(void) {
         */
     }
 
+    device.destroy_queue(queue);
     device.destroy_swapchain(swapchain);
     device.destroy();
     instance.destroy();
