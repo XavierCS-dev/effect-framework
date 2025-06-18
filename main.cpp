@@ -30,7 +30,7 @@ int main(void) {
             .set_extent({1280, 720})
             .set_swapchain_format(effect::Format::B8G8R8A8SRGB)
             .set_present_mode(effect::PresentMode::VSYNC);
-    auto swapchain = device.create_swapchain(swapchain_desc);
+    auto swapchain = device.create_swapchain(swapchain_desc, queue);
     // auto layout_desc = effect::PipelineLayoutDesc{};
     // auto pipeline_desc = effect::PipelineDesc{}.set_layout(layout_desc);
     // auto pipeline = device.create_pipeline(pipeline_desc);
@@ -52,8 +52,8 @@ int main(void) {
         */
     }
 
-    // device.destroy_queue(queue);
-    // device.destroy_swapchain(swapchain);
+    device.destroy_queue(queue);
+    device.destroy_swapchain(swapchain);
     device.destroy();
     instance.destroy();
     SDL_DestroyWindow(window);

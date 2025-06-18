@@ -9,30 +9,26 @@
 
 using namespace effect::api::vulkan;
 
-void Device::destroy() {
-    vmaDestroyAllocator(m_allocator);
-    m_device.destroy();
-}
-
-Swapchain Device::create_swapchain(effect::SwapchainDesc desc) {
+Swapchain Device::create_swapchain(effect::SwapchainDesc desc, Queue& queue) {
     if (!m_surface.has_value()) {
         std::println("effect::api::vulkan::Device::create_swapchain(): Tried "
                      "to create swapchain without a surface! Aborting");
         std::abort();
     }
-    if (!m_queue.has_value()) {
-        std::println("effect::api::vulkan::Device::create_swapchain(): Tried "
-                     "to create a swapchain without a queue! Aborting");
-        std::abort();
-    }
     return SwapchainBuilder{}
         .set_desc(desc)
         .set_surface(m_surface.value())
-        .build(m_device, m_physical_device, m_queue.value());
+        .build(m_device, m_physical_device, queue.queue());
 }
 
 Queue Device::create_queue(effect::QueueDesc desc) {
-    auto queue = QueueBuilder{}.set_desc(desc).build(m_device, m_vkb_device);
-    m_queue = queue.queue();
-    return queue;
+    return QueueBuilder{}.set_desc(desc).build(m_device, m_vkb_device);
+}
+
+void Device::destroy_swapchain(Swapchain& swapchain) { swapchain.destroy(); }
+void Device::destroy_queue(Queue& queue) { queue.destroy(); }
+
+void Device::destroy() {
+    vmaDestroyAllocator(m_allocator);
+    m_device.destroy();
 }

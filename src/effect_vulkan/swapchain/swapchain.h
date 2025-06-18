@@ -55,7 +55,7 @@ class Swapchain {
     vk::PresentModeKHR m_present_mode;
     vk::Device m_device;
     uint32_t m_current_image{0};
-    vk::Queue m_queue{nullptr};
+    vk::Queue m_queue;
 };
 } // namespace effect::api::vulkan
 

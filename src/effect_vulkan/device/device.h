@@ -23,15 +23,15 @@ class Device {
     }
 
     void create_pipeline();
-    Swapchain create_swapchain(SwapchainDesc swapchain_desc);
+    Swapchain create_swapchain(SwapchainDesc swapchain_desc, Queue& queue);
     Queue create_queue(QueueDesc desc);
     void create_texture();
     void create_pipeline_layout();
     void create_buffer();
 
     void destroy();
-    void destroy_swapchain();
-    void destroy_queue();
+    void destroy_swapchain(Swapchain& swapchain);
+    void destroy_queue(Queue& queue);
 
   private:
     vk::Device m_device;
@@ -39,7 +39,6 @@ class Device {
     vkb::Device m_vkb_device;
     VmaAllocator m_allocator;
     std::optional<vk::SurfaceKHR> m_surface{};
-    std::optional<vk::Queue> m_queue{};
 };
 
 } // namespace effect::api::vulkan
