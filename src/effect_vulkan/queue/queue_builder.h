@@ -2,7 +2,7 @@
 #define EFFECT_VULKAN_QUEUE_BUILDER_H
 
 #include "VkBootstrap.h"
-#include "effect/queue/queue_descriptor.h"
+#include "effect/descriptors/queue_descriptors.h"
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/queue/queue.h"
 #include <vulkan/vulkan_handles.hpp>

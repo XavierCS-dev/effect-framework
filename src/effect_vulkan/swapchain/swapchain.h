@@ -1,6 +1,7 @@
 #ifndef EFFECT_VULKAN_SWAPCHAIN_H
 #define EFFECT_VULKAN_SWAPCHAIN_H
 
+#include "effect_vulkan/swapchain/render_attachment.h"
 #include "vulkan/vulkan.hpp"
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
@@ -24,18 +25,20 @@ class Swapchain {
               std::vector<vk::ImageView> image_views,
               vk::Semaphore acquire_semaphore, vk::Semaphore render_semaphore,
               vk::Fence present_fence, vk::Extent2D extent,
-              vk::PresentModeKHR present_mode, vk::Device device)
+              vk::PresentModeKHR present_mode, vk::Device device,
+              vk::Queue queue)
         : m_swapchain{swapchain}, m_format{format},
           m_surface_format{surface_format}, m_images{images},
           m_image_views{image_views}, m_acquire_semaphore{acquire_semaphore},
           m_render_semaphore{render_semaphore}, m_present_fence{present_fence},
-          m_extent{extent}, m_present_mode{present_mode}, m_device{device} {}
+          m_extent{extent}, m_present_mode{present_mode}, m_device{device},
+          m_queue{queue} {}
 
     void destroy();
     // USE FENCE AS SIGNAL FENCE WHEN PRESENTING, this fence will be waited on
     // before acquiring next image.
     void present();
-    void next_image();
+    RenderAttachment next_image();
     void resize();
 
   private:
@@ -51,6 +54,8 @@ class Swapchain {
     vk::Extent2D m_extent;
     vk::PresentModeKHR m_present_mode;
     vk::Device m_device;
+    uint32_t m_current_image{0};
+    vk::Queue m_queue{nullptr};
 };
 } // namespace effect::api::vulkan
 

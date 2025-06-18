@@ -1,9 +1,10 @@
 #ifndef EFFECT_VULKAN_QUEUE_H
 #define EFFECT_VULKAN_QUEUE_H
 
-#include "effect/descriptors/descriptors.h"
-#include "effect_vulkan/queue/queue_descriptors.h"
+#include "effect/util/util_macros.h"
 #include "effect_vulkan/renderpass/renderpass.h"
+#include "effect_vulkan/swapchain/render_attachment.h"
+#include <vector>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
 
@@ -35,6 +36,8 @@ lag
 */
 class Queue {
   public:
+    GETTER_PRIVATE(queue)
+
     Queue(vk::CommandPool cmd_pool, std::vector<vk::CommandBuffer> cmd_buffers,
           std::vector<vk::CommandBuffer> staged_cmd_buffers,
           std::vector<vk::CommandBuffer> submitted_cmd_buffers,
@@ -69,6 +72,7 @@ class Queue {
     vk::Queue m_queue{};
     uint32_t m_queue_family{};
     vk::Device m_device{};
+    RenderAttachment m_current_attachment{};
 };
 
 } // namespace effect::api::vulkan

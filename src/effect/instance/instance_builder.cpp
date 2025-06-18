@@ -1,34 +1,13 @@
-#include "effect/device/instance_builder.h"
-#include "effect/descriptors/descriptors.h"
-#include "effect/device/instance.h"
-#include "effect/device/instance_concept.h"
-#include "effect_vulkan/device/device.h"
+#include "effect/instance/instance_builder.h"
 #include "effect_vulkan/device/instance.h"
 #include "effect_vulkan/device/instance_builder.h"
-#include "effect_vulkan/queue/queue.h"
-#include "effect_vulkan/swapchain/swapchain.h"
 #include <cstdlib>
-#include <print>
 #include <vulkan/vulkan_structs.hpp>
 
 using namespace effect;
 
-std::variant<Instance<api::vulkan::Instance, api::vulkan::Device,
-                      api::vulkan::Swapchain, api::vulkan::Queue>>
-InstanceBuilder::build() {
-    switch (graphics_api) {
-    case GraphicsAPI::VULKAN:
-        return Instance<api::vulkan::Instance, api::vulkan::Device,
-                        api::vulkan::Swapchain, api::vulkan::Queue>{
-            init_vulkan_instance(), graphics_api};
-    case GraphicsAPI::WEBGPU:
-        std::println("API NOT SUPPORTED");
-        std::abort();
-    };
-    std::abort();
-}
-
-api::vulkan::Instance InstanceBuilder::init_vulkan_instance() {
+template <>
+api::vulkan::Instance InstanceBuilder<api::vulkan::Instance>::build() {
     std::array<uint32_t, 3> api_version = {1, 3, 0};
     auto features12 =
         vk::PhysicalDeviceVulkan12Features{}

@@ -10,7 +10,8 @@
 using namespace effect::api::vulkan;
 
 Swapchain SwapchainBuilder::build(vk::Device device,
-                                  vk::PhysicalDevice physical_device) {
+                                  vk::PhysicalDevice physical_device,
+                                  vk::Queue queue) {
     vk::Format swapchain_format;
     vk::SurfaceFormatKHR surface_format;
     switch (desc.swapchain_format) {
@@ -93,5 +94,6 @@ Swapchain SwapchainBuilder::build(vk::Device device,
             present_fence,
             {desc.extent.x, desc.extent.y},
             static_cast<vk::PresentModeKHR>(present_mode),
-            device};
+            device,
+            queue};
 }

@@ -1,8 +1,8 @@
 #ifndef EFFECT_VULKAN_DEVICE_H
 #define EFFECT_VULKAN_DEVICE_H
 
-#include "effect/queue/queue_descriptor.h"
-#include "effect/swapchain/swapchain_desc.h"
+#include "effect/descriptors/queue_descriptors.h"
+#include "effect/descriptors/swapchain_descriptors.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "vma.h"
@@ -24,7 +24,7 @@ class Device {
 
     void create_pipeline();
     Swapchain create_swapchain(SwapchainDesc swapchain_desc);
-    Queue create_queue(QueueDesc dec);
+    Queue create_queue(QueueDesc desc);
     void create_texture();
     void create_pipeline_layout();
     void create_buffer();
@@ -39,6 +39,7 @@ class Device {
     vkb::Device m_vkb_device;
     VmaAllocator m_allocator;
     std::optional<vk::SurfaceKHR> m_surface{};
+    std::optional<vk::Queue> m_queue{};
 };
 
 } // namespace effect::api::vulkan

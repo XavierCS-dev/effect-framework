@@ -9,6 +9,12 @@
         return *this;                                                          \
     }
 
+#define SETTER_PRIVATE(type, long_name, short_name)                            \
+    auto& set_##long_name(type short_name) {                                   \
+        this->m_##long_name = short_name;                                      \
+        return *this;                                                          \
+    }
+
 #define SETTER_EMPLACE(type, long_name, short_name)                            \
     auto& add_##short_name(type short_name) {                                  \
         this->long_name.emplace_back(short_name);                              \
@@ -47,6 +53,9 @@
 
 #define GETTER_EMBEDDED(member, variable)                                      \
     auto variable() { return this->m_##member.variable(); }
+
+#define GETTER_PRIVATE(member)                                                 \
+    auto member() { return this->m_##member; }
 
 #define GETTER_VEC(member)                                                     \
     auto member(uint32_t index) { return this->m_##member[index]; }

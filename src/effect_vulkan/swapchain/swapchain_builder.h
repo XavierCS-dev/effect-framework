@@ -1,8 +1,7 @@
 #ifndef EFFECT_VULKAN_SWAPCHAIN_BUILDER_H
 #define EFFECT_VULKAN_SWAPCHAIN_BUILDER_H
 
-#include "effect/descriptors/descriptors.h"
-#include "effect/swapchain/swapchain_desc.h"
+#include "effect/descriptors/swapchain_descriptors.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
@@ -15,7 +14,8 @@ class SwapchainBuilder {
     SwapchainDesc desc{};
     vk::SurfaceKHR surface{};
 
-    Swapchain build(vk::Device device, vk::PhysicalDevice physical_device);
+    Swapchain build(vk::Device device, vk::PhysicalDevice physical_device,
+                    vk::Queue queue);
 };
 
 } // namespace effect::api::vulkan

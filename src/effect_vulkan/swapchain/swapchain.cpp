@@ -1,4 +1,11 @@
 #include "effect_vulkan/swapchain/swapchain.h"
+#include "effect/util/util.h"
+#include "effect_vulkan/image/image.h"
+#include "effect_vulkan/swapchain/render_attachment.h"
+#include "effect_vulkan/util/util.h"
+#include <cstdlib>
+#include <print>
+#include <vulkan/vulkan_enums.hpp>
 
 using namespace effect::api::vulkan;
 
@@ -10,4 +17,36 @@ void Swapchain::destroy() {
         m_device.destroyImageView(view);
     }
     m_device.destroySwapchainKHR(m_swapchain);
+}
+
+RenderAttachment Swapchain::next_image() {
+    auto wait_res = m_device.waitForFences(m_present_fence, true, 999999999);
+    effect::api::vulkan::check_result(wait_res, "Swapchain::next_image()",
+                                      true);
+    m_device.resetFences(m_present_fence);
+    auto next_img_res = m_device.acquireNextImageKHR(m_swapchain, 999999999,
+                                                     nullptr, m_present_fence);
+    effect::api::vulkan::check_result(next_img_res.result,
+                                      "Swapchain::next_image()", true);
+    auto next_img = next_img_res.value;
+    m_current_image = next_img;
+    auto image = m_images[next_img];
+    auto image_view = m_image_views[next_img];
+    auto image_layout = vk::ImageLayout::eColorAttachmentOptimal;
+    return RenderAttachment{}
+        .set_render_image(
+            {.image = image, .view = image_view, .layout = image_layout})
+        .set_render_semaphore(m_render_semaphore);
+}
+
+void Swapchain::present() {
+
+    // I think this may not be done, check it carefully
+    auto present_info = vk::PresentInfoKHR{}
+                            .setWaitSemaphores(m_render_semaphore)
+                            .setSwapchains(m_swapchain)
+                            .setImageIndices(m_current_image);
+    auto present_result = m_queue.presentKHR(&present_info);
+    effect::api::vulkan::check_result(present_result, "Swapchain::next_image()",
+                                      false);
 }

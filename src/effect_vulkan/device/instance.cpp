@@ -1,5 +1,6 @@
 #include "effect_vulkan/device/instance.h"
 #include "VkBootstrap.h"
+#include "effect/descriptors/device_descriptors.h"
 #include "effect_vulkan/device/device.h"
 #include <print>
 #include <vulkan/vulkan_core.h>
@@ -15,7 +16,7 @@ void Instance::destroy() {
     vkb::destroy_instance(m_vkb_instance);
 }
 
-Device Instance::create_device() {
+Device Instance::create_device(effect::DeviceDesc _) {
     if (!m_surface.has_value()) {
         std::println("Attemped to create Vulkan device without setting an "
                      "instance surface!");

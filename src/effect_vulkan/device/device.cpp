@@ -1,6 +1,6 @@
 #include "effect_vulkan/device/device.h"
-#include "effect/queue/queue_descriptor.h"
-#include "effect/swapchain/swapchain_desc.h"
+#include "effect/descriptors/queue_descriptors.h"
+#include "effect/descriptors/swapchain_descriptors.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/queue/queue_builder.h"
 #include "effect_vulkan/swapchain/swapchain.h"
@@ -17,15 +17,22 @@ void Device::destroy() {
 Swapchain Device::create_swapchain(effect::SwapchainDesc desc) {
     if (!m_surface.has_value()) {
         std::println("effect::api::vulkan::Device::create_swapchain(): Tried "
-                     "to create second swapchain! Aborting");
+                     "to create swapchain without a surface! Aborting");
+        std::abort();
+    }
+    if (!m_queue.has_value()) {
+        std::println("effect::api::vulkan::Device::create_swapchain(): Tried "
+                     "to create a swapchain without a queue! Aborting");
         std::abort();
     }
     return SwapchainBuilder{}
         .set_desc(desc)
         .set_surface(m_surface.value())
-        .build(m_device, m_physical_device);
+        .build(m_device, m_physical_device, m_queue.value());
 }
 
 Queue Device::create_queue(effect::QueueDesc desc) {
-    return QueueBuilder{}.set_desc(desc).build(m_device, m_vkb_device);
+    auto queue = QueueBuilder{}.set_desc(desc).build(m_device, m_vkb_device);
+    m_queue = queue.queue();
+    return queue;
 }

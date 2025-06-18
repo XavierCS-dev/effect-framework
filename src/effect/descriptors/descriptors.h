@@ -1,6 +1,7 @@
 #ifndef EFFECT_EFFECT_DESCRIPTORS_H
 #define EFFECT_EFFECT_DESCRIPTORS_H
 
+#include <cmath>
 #include <cstdint>
 namespace effect {
 
@@ -35,6 +36,13 @@ enum ColourSpace {
 enum GPUQueueType {
     GRAPHICS,
     COMPUTE,
+};
+
+struct Colour {
+    double_t r{};
+    double_t g{};
+    double_t b{};
+    double_t a{};
 };
 
 } // namespace effect

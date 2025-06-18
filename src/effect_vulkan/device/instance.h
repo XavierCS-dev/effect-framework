@@ -1,6 +1,7 @@
 #ifndef EFFECT_VULKAN_INSTANCE_H
 #define EFFECT_VULKAN_INSTANCE_H
 
+#include "effect/descriptors/device_descriptors.h"
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/device/device.h"
 #include <VkBootstrap.h>
@@ -14,7 +15,7 @@ namespace effect::api::vulkan {
 
 class Instance {
   public:
-    SETTER(vk::SurfaceKHR, m_surface, surface)
+    SETTER_PRIVATE(vk::SurfaceKHR, surface, surface)
     GETTER(instance)
 
     Instance(vk::Instance instance, vkb::Instance vkb_instance,
@@ -30,7 +31,7 @@ class Instance {
           m_vulkan_14_features{vulkan_14_features}, m_api_version{api_version} {
     }
 
-    Device create_device();
+    Device create_device(DeviceDesc desc);
     void destroy();
 
   private:
