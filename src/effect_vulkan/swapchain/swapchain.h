@@ -1,6 +1,7 @@
 #ifndef EFFECT_VULKAN_SWAPCHAIN_H
 #define EFFECT_VULKAN_SWAPCHAIN_H
 
+#include "effect_vulkan/image/colour_attachment.h"
 #include "effect_vulkan/swapchain/render_attachment.h"
 #include "vulkan/vulkan.hpp"
 #include <vulkan/vulkan_enums.hpp>
@@ -38,7 +39,7 @@ class Swapchain {
     // USE FENCE AS SIGNAL FENCE WHEN PRESENTING, this fence will be waited on
     // before acquiring next image.
     void present();
-    RenderAttachment next_image();
+    ColourAttachment next_image();
     void resize();
 
   private:

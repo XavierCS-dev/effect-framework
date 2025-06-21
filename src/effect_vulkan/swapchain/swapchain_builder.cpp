@@ -2,6 +2,7 @@
 #include "VkBootstrap.h"
 #include "effect/descriptors/descriptors.h"
 #include "effect_vulkan/swapchain/swapchain.h"
+#include "effect_vulkan/util/util.h"
 #include <print>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
@@ -14,24 +15,11 @@ Swapchain SwapchainBuilder::build(vk::Device device,
                                   vk::Queue queue) {
     vk::Format swapchain_format;
     vk::SurfaceFormatKHR surface_format;
-    switch (desc.swapchain_format) {
-    case R16G16B16A16SFLOAT:
-    case R8G8B8A8SRGB:
-    case B8G8R8A8SRGB:
-    case D32SFLOAT:
-        swapchain_format = vk::Format::eB8G8R8A8Srgb;
-        surface_format = vk::SurfaceFormatKHR{
-            swapchain_format, vk::ColorSpaceKHR::eSrgbNonlinear};
-    }
-    VkPresentModeKHR present_mode{};
-    switch (desc.present_mode) {
-    case VSYNC:
-        present_mode = VK_PRESENT_MODE_FIFO_KHR;
-        break;
-    case UNLOCKED:
-        present_mode = VK_PRESENT_MODE_MAILBOX_KHR;
-        break;
-    }
+    swapchain_format = effect::api::vulkan::as_vulkan(desc.swapchain_format);
+    surface_format = vk::SurfaceFormatKHR{swapchain_format,
+                                          vk::ColorSpaceKHR::eSrgbNonlinear};
+    VkPresentModeKHR present_mode =
+        effect::api::vulkan::as_vulkan(desc.present_mode);
 
     auto swapchain_builder =
         vkb::SwapchainBuilder{physical_device, device, surface}

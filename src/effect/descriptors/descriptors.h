@@ -1,48 +1,78 @@
 #ifndef EFFECT_EFFECT_DESCRIPTORS_H
 #define EFFECT_EFFECT_DESCRIPTORS_H
 
+#include "effect/util/util_macros.h"
 #include <cmath>
 #include <cstdint>
 namespace effect {
 
-enum Format {
+enum class Format {
     R16G16B16A16SFLOAT,
     R8G8B8A8SRGB,
     B8G8R8A8SRGB,
     D32SFLOAT,
 };
 
-enum PresentMode {
+enum class PresentMode {
     UNLOCKED,
     VSYNC,
 };
 
-enum GraphicsAPI {
+enum class GraphicsAPI {
     WEBGPU,
     VULKAN,
 };
 
 struct Extent2D {
-    uint32_t x;
-    uint32_t y;
+    SETTER(uint32_t, x, x)
+    SETTER(uint32_t, y, y)
+    uint32_t x{};
+    uint32_t y{};
 };
 
-enum ColourSpace {
+enum class ColourSpace {
     SRGB,
     HDR,
     DEPTH,
 };
 
-enum GPUQueueType {
+enum class GPUQueueType {
     GRAPHICS,
     COMPUTE,
 };
 
 struct Colour {
-    double_t r{};
-    double_t g{};
-    double_t b{};
-    double_t a{};
+    SETTER(float_t, r, r);
+    SETTER(float_t, g, g);
+    SETTER(float_t, b, b);
+    SETTER(float_t, a, a);
+    float_t r{};
+    float_t g{};
+    float_t b{};
+    float_t a{};
+};
+
+enum class AttachmentLoadOps {
+    LOAD,
+    CLEAR,
+};
+
+enum class AttachmentStoreOps {
+    STORE,
+};
+
+struct Offset2D {
+    SETTER(int32_t, x, x)
+    SETTER(int32_t, y, y)
+    int32_t x{};
+    int32_t y{};
+};
+
+struct Rect2D {
+    SETTER(Offset2D, offset, offset)
+    SETTER(Extent2D, extent, extent)
+    Offset2D offset{};
+    Extent2D extent{};
 };
 
 } // namespace effect

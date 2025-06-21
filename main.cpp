@@ -3,6 +3,7 @@
 #include "SDL3/SDL_vulkan.h"
 
 #include "effect/descriptors/descriptors.h"
+#include "effect/descriptors/renderpass_descriptors.h"
 #include "effect/instance/instance_builder.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/device/instance.h"
@@ -34,7 +35,19 @@ int main(void) {
     // auto layout_desc = effect::PipelineLayoutDesc{};
     // auto pipeline_desc = effect::PipelineDesc{}.set_layout(layout_desc);
     // auto pipeline = device.create_pipeline(pipeline_desc);
-    while (false) {
+    while (true) {
+        auto colour_attachment = swapchain.next_image();
+        auto renderpass = queue.create_renderpass(
+            effect::RenderPassDesc{}.set_render_area(
+                effect::Rect2D{}
+                    .set_extent(effect::Extent2D{}.set_x(1280).set_y(720))
+                    .set_offset(effect::Offset2D{}.set_x(0).set_x(0))),
+            colour_attachment);
+        // renderpass.set_scissor();
+        // renderpass.set_viewport();
+        queue.consume_renderpass(std::move(renderpass));
+        queue.submit();
+        swapchain.present();
         /*
         auto render_image = swapchain.next_frame();
         auto render_pass = queue.create_renderpass({});

@@ -1,7 +1,10 @@
 #ifndef EFFECT_VULKAN_QUEUE_H
 #define EFFECT_VULKAN_QUEUE_H
 
+#include "effect/descriptors/renderpass_descriptors.h"
 #include "effect/util/util_macros.h"
+#include "effect_vulkan/image/colour_attachment.h"
+#include "effect_vulkan/image/depth_attachment.h"
 #include "effect_vulkan/renderpass/renderpass.h"
 #include "effect_vulkan/swapchain/render_attachment.h"
 #include <vector>
@@ -54,8 +57,9 @@ class Queue {
     // fixed when multithrading introduced
     void write_buffer();
     void write_texture();
-    RenderPass create_renderpass();
-    void consume_renderpass();
+    RenderPass create_renderpass(RenderPassDesc desc,
+                                 ColourAttachment& colour_attachment);
+    void consume_renderpass(RenderPass&& renderpass);
     void instant_submit(); // instantly submit a command buffer recording, stall
                            // until done
     void submit();
@@ -68,11 +72,11 @@ class Queue {
     std::vector<vk::CommandBuffer> m_staged_cmd_buffers{};
     std::vector<vk::CommandBuffer> m_submitted_cmd_buffers{};
     vk::Semaphore m_timeline_semaphore{};
+    vk::Semaphore m_render_semaphore{nullptr};
     uint64_t m_semaphore_target{};
     vk::Queue m_queue{};
     uint32_t m_queue_family{};
     vk::Device m_device{};
-    RenderAttachment m_current_attachment{};
 };
 
 } // namespace effect::api::vulkan
