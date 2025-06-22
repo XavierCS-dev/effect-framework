@@ -13,11 +13,7 @@
 using namespace effect::api::vulkan;
 
 void Queue::destroy() {
-    auto wait_info = vk::SemaphoreWaitInfo{}
-                         .setSemaphores(m_timeline_semaphore)
-                         .setValues(m_semaphore_target);
-    auto wait_res = m_device.waitSemaphores(&wait_info, 999999999);
-    effect::api::vulkan::check_result(wait_res, "Queue::destroy()", false);
+    m_queue.waitIdle();
     m_device.destroyCommandPool(m_cmd_pool);
     m_device.destroySemaphore(m_timeline_semaphore);
 }

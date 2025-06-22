@@ -1,3 +1,4 @@
+#include "SDL3/SDL_events.h"
 #include "SDL3/SDL_init.h"
 #include "SDL3/SDL_video.h"
 #include "SDL3/SDL_vulkan.h"
@@ -35,7 +36,14 @@ int main(void) {
     // auto layout_desc = effect::PipelineLayoutDesc{};
     // auto pipeline_desc = effect::PipelineDesc{}.set_layout(layout_desc);
     // auto pipeline = device.create_pipeline(pipeline_desc);
-    while (true) {
+    auto running = true;
+    while (running) {
+        SDL_Event event;
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_EVENT_QUIT) {
+                running = false;
+            }
+        }
         auto colour_attachment = swapchain.next_image();
         auto renderpass = queue.create_renderpass(
             effect::RenderPassDesc{}.set_render_area(
