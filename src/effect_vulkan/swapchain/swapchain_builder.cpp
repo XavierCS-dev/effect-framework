@@ -68,8 +68,7 @@ Swapchain SwapchainBuilder::build(vk::Device device,
     auto semaphore_info = vk::SemaphoreCreateInfo{};
     auto acquire_semaphore = device.createSemaphore(semaphore_info);
     auto render_semaphore = device.createSemaphore(semaphore_info);
-    auto fence_info =
-        vk::FenceCreateInfo{}.setFlags(vk::FenceCreateFlagBits::eSignaled);
+    auto fence_info = vk::FenceCreateInfo{};
     auto present_fence = device.createFence(fence_info);
 
     return {swapchain,

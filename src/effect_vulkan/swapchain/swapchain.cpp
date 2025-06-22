@@ -7,6 +7,7 @@
 #include "effect_vulkan/util/util.h"
 #include <cstdlib>
 #include <print>
+#include <unistd.h>
 #include <vulkan/vulkan_enums.hpp>
 
 using namespace effect::api::vulkan;
@@ -22,12 +23,13 @@ void Swapchain::destroy() {
 }
 
 ColourAttachment Swapchain::next_image() {
-    auto wait_res = m_device.waitForFences(m_present_fence, true, 999999999);
-    effect::api::vulkan::check_result(wait_res, "Swapchain::next_image()",
-                                      true);
-    m_device.resetFences(m_present_fence);
     auto next_img_res = m_device.acquireNextImageKHR(m_swapchain, 999999999,
                                                      nullptr, m_present_fence);
+    auto wait_res = m_device.waitForFences(m_present_fence, true, 999999999);
+    m_device.resetFences(m_present_fence);
+    effect::api::vulkan::check_result(wait_res, "Swapchain::next_image()",
+                                      true);
+
     effect::api::vulkan::check_result(next_img_res.result,
                                       "Swapchain::next_image()", true);
     auto next_img = next_img_res.value;
@@ -40,7 +42,8 @@ ColourAttachment Swapchain::next_image() {
         .set_load_op(effect::AttachmentLoadOps::CLEAR)
         .set_store_op(effect::AttachmentStoreOps::STORE)
         .set_render_semaphore(m_render_semaphore)
-        .set_clear_colour(Colour{}.set_r(1.0).set_g(1.0).set_b(1.0).set_a(1.0));
+        .set_clear_colour(Colour{}.set_r(1.0).set_g(1.0).set_b(1.0).set_a(1.0))
+        .set_image(m_images[next_img]);
 }
 
 void Swapchain::present() {

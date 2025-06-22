@@ -11,6 +11,7 @@ namespace effect::api::vulkan {
 struct ColourAttachment {
     SETTER(vk::ImageView, view, view)
     SETTER(vk::ImageLayout, layout, layout)
+    SETTER(vk::Image, image, image)
     SETTER(vk::Semaphore, render_semaphore, semphore)
     SETTER(effect::AttachmentLoadOps, load_op, op)
     SETTER(effect::AttachmentStoreOps, store_op, op)
@@ -18,6 +19,7 @@ struct ColourAttachment {
 
     vk::ImageView view{};
     vk::ImageLayout layout{};
+    vk::Image image{};
     vk::Semaphore render_semaphore{nullptr};
     effect::AttachmentLoadOps load_op{effect::AttachmentLoadOps::LOAD};
     effect::AttachmentStoreOps store_op{effect::AttachmentStoreOps::STORE};

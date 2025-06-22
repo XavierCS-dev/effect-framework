@@ -49,7 +49,7 @@ class Swapchain {
     std::vector<vk::Image> m_images;
     std::vector<vk::ImageView> m_image_views;
     vk::Semaphore m_acquire_semaphore;
-    vk::Semaphore m_render_semaphore;
+    vk::Semaphore m_render_semaphore{nullptr};
     vk::Fence
         m_present_fence; // One for now. can add more for reducing latency later
     vk::Extent2D m_extent;

@@ -11,7 +11,8 @@ class Queue;
 
 class RenderPass {
   public:
-    RenderPass(vk::CommandBuffer cmd) : m_cmd{cmd} {}
+    RenderPass(vk::CommandBuffer cmd, vk::Image image)
+        : m_cmd{cmd}, m_image{image} {}
     void set_render_attachment(RenderAttachment render_attachment);
     void set_scissor();
     void set_viewport();
@@ -25,6 +26,7 @@ class RenderPass {
   private:
     friend effect::api::vulkan::Queue;
     vk::CommandBuffer m_cmd{};
+    vk::Image m_image{};
 };
 
 } // namespace effect::api::vulkan

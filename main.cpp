@@ -30,7 +30,7 @@ int main(void) {
         effect::SwapchainDesc{}
             .set_extent({1280, 720})
             .set_swapchain_format(effect::Format::B8G8R8A8SRGB)
-            .set_present_mode(effect::PresentMode::VSYNC);
+            .set_present_mode(effect::PresentMode::UNLOCKED);
     auto swapchain = device.create_swapchain(swapchain_desc, queue);
     // auto layout_desc = effect::PipelineLayoutDesc{};
     // auto pipeline_desc = effect::PipelineDesc{}.set_layout(layout_desc);
@@ -48,21 +48,6 @@ int main(void) {
         queue.consume_renderpass(std::move(renderpass));
         queue.submit();
         swapchain.present();
-        /*
-        auto render_image = swapchain.next_frame();
-        auto render_pass = queue.create_renderpass({});
-        render_pass.set_pipeline(pipeline);
-        render_pass.set_descriptors({});
-        render_pass.push_constants({});
-        render_pass.set_viewport(effect::Extent2D{1920, 1080}, 0, 0);
-        render_pass.set_scissor(effect::Extent2D{1920, 1080}, 0, 0);
-        render_pass.set_index_buffer();
-        render_pass.set_vertex_buffer();
-        render_pass.draw_indexed(6, 1, 0, 0, 0);
-        queue.consume_renderpass(std::move(render_pass));
-        queue.submit();
-        swapchain.present();
-        */
     }
 
     device.destroy_queue(queue);
