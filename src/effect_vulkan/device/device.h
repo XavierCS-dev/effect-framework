@@ -1,6 +1,7 @@
 #ifndef EFFECT_VULKAN_DEVICE_H
 #define EFFECT_VULKAN_DEVICE_H
 
+#include "effect/descriptors/image_descriptors.h"
 #include "effect/descriptors/queue_descriptors.h"
 #include "effect/descriptors/swapchain_descriptors.h"
 #include "effect_vulkan/queue/queue.h"
@@ -25,13 +26,14 @@ class Device {
     void create_pipeline();
     Swapchain create_swapchain(SwapchainDesc swapchain_desc, Queue& queue);
     Queue create_queue(QueueDesc desc);
-    void create_texture();
+    Image create_image(ImageDesc desc);
     void create_pipeline_layout();
     void create_buffer();
 
     void destroy();
     void destroy_swapchain(Swapchain& swapchain);
     void destroy_queue(Queue& queue);
+    void destroy_image(Image& image);
 
   private:
     vk::Device m_device;

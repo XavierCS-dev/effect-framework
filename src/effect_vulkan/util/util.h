@@ -19,6 +19,10 @@ vk::Format as_vulkan(effect::Format format);
 
 VkPresentModeKHR as_vulkan(effect::PresentMode mode);
 
+vk::Extent3D as_vulkan(effect::Extent3D extent);
+
+vk::ImageUsageFlags as_vulkan(effect::ImageUsage usage);
+
 } // namespace effect::api::vulkan
 
 #endif

@@ -30,6 +30,15 @@ struct Extent2D {
     uint32_t y{};
 };
 
+struct Extent3D {
+    SETTER(uint32_t, x, x)
+    SETTER(uint32_t, y, y)
+    SETTER(uint32_t, z, z)
+    uint32_t x{};
+    uint32_t y{};
+    uint32_t z{};
+};
+
 enum class ColourSpace {
     SRGB,
     HDR,
@@ -74,6 +83,8 @@ struct Rect2D {
     Offset2D offset{};
     Extent2D extent{};
 };
+
+enum class ImageUsage { TEXTURE, DRAW_IMAGE, DEPTH };
 
 } // namespace effect
 

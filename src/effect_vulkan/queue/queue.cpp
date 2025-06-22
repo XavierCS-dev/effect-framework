@@ -13,6 +13,8 @@
 using namespace effect::api::vulkan;
 
 void Queue::destroy() {
+    // Using wait idle otherwise the swapchain rendersemaphore will be destroyed
+    // early I have a bad feeling about this
     m_queue.waitIdle();
     m_device.destroyCommandPool(m_cmd_pool);
     m_device.destroySemaphore(m_timeline_semaphore);

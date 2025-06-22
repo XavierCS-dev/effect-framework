@@ -88,3 +88,24 @@ VkPresentModeKHR effect::api::vulkan::as_vulkan(effect::PresentMode mode) {
                  "present mode selected");
     std::abort();
 }
+
+vk::Extent3D effect::api::vulkan::as_vulkan(effect::Extent3D extent) {
+    return vk::Extent3D{extent.x, extent.y, extent.z};
+}
+
+vk::ImageUsageFlags effect::api::vulkan::as_vulkan(effect::ImageUsage usage) {
+    switch (usage) {
+    case effect::ImageUsage::DRAW_IMAGE:
+        return vk::ImageUsageFlagBits::eColorAttachment |
+               vk::ImageUsageFlagBits::eSampled;
+    case effect::ImageUsage::TEXTURE:
+        return vk::ImageUsageFlagBits::eColorAttachment |
+               vk::ImageUsageFlagBits::eSampled |
+               vk::ImageUsageFlagBits::eTransferDst;
+    case effect::ImageUsage::DEPTH:
+        return vk::ImageUsageFlagBits::eDepthStencilAttachment;
+    }
+    std::println("EFFECT VULKAN (effect::api::vulkan::as_vulkan()): Invalid "
+                 "image usage selected");
+    std::abort();
+}

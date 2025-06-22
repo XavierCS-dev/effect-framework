@@ -1,6 +1,8 @@
 #include "effect_vulkan/device/device.h"
 #include "effect/descriptors/queue_descriptors.h"
 #include "effect/descriptors/swapchain_descriptors.h"
+#include "effect_vulkan/image/image.h"
+#include "effect_vulkan/image/image_builder.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/queue/queue_builder.h"
 #include "effect_vulkan/swapchain/swapchain.h"
@@ -25,6 +27,10 @@ Queue Device::create_queue(effect::QueueDesc desc) {
     return QueueBuilder{}.set_desc(desc).build(m_device, m_vkb_device);
 }
 
+Image Device::create_image(ImageDesc desc) {
+    return ImageBuilder{}.set_desc(desc).build(m_device, m_allocator);
+}
+
 void Device::destroy_swapchain(Swapchain& swapchain) { swapchain.destroy(); }
 void Device::destroy_queue(Queue& queue) { queue.destroy(); }
 
@@ -32,3 +38,5 @@ void Device::destroy() {
     vmaDestroyAllocator(m_allocator);
     m_device.destroy();
 }
+
+void Device::destroy_image(Image& image) { image.destroy(); }

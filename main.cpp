@@ -4,6 +4,7 @@
 #include "SDL3/SDL_vulkan.h"
 
 #include "effect/descriptors/descriptors.h"
+#include "effect/descriptors/image_descriptors.h"
 #include "effect/descriptors/renderpass_descriptors.h"
 #include "effect/instance/instance_builder.h"
 #include "effect_vulkan/device/device.h"
@@ -33,6 +34,11 @@ int main(void) {
             .set_swapchain_format(effect::Format::B8G8R8A8SRGB)
             .set_present_mode(effect::PresentMode::UNLOCKED);
     auto swapchain = device.create_swapchain(swapchain_desc, queue);
+    auto image = device.create_image(
+        effect::ImageDesc{}
+            .set_usage(effect::ImageUsage::DRAW_IMAGE)
+            .set_extent(effect::Extent3D{}.set_x(1280).set_y(720).set_z(1))
+            .set_format(effect::Format::R16G16B16A16SFLOAT));
     // auto layout_desc = effect::PipelineLayoutDesc{};
     // auto pipeline_desc = effect::PipelineDesc{}.set_layout(layout_desc);
     // auto pipeline = device.create_pipeline(pipeline_desc);
@@ -58,6 +64,7 @@ int main(void) {
         swapchain.present();
     }
 
+    device.destroy_image(image);
     device.destroy_queue(queue);
     device.destroy_swapchain(swapchain);
     device.destroy();
