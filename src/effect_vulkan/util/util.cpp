@@ -25,7 +25,7 @@ vk::Rect2D effect::api::vulkan::as_vulkan(Rect2D rect) {
             rect.offset.x,
             rect.offset.y,
         },
-        vk::Extent2D{rect.extent.x, rect.extent.y},
+        vk::Extent2D{rect.extent.width, rect.extent.height},
     };
 }
 
@@ -90,7 +90,11 @@ VkPresentModeKHR effect::api::vulkan::as_vulkan(effect::PresentMode mode) {
 }
 
 vk::Extent3D effect::api::vulkan::as_vulkan(effect::Extent3D extent) {
-    return vk::Extent3D{extent.x, extent.y, extent.z};
+    return vk::Extent3D{extent.width, extent.height, extent.depth};
+}
+
+vk::Extent2D effect::api::vulkan::as_vulkan(effect::Extent2D extent) {
+    return vk::Extent2D{extent.width, extent.height};
 }
 
 vk::ImageUsageFlags effect::api::vulkan::as_vulkan(effect::ImageUsage usage) {

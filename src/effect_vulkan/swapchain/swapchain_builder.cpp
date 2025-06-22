@@ -25,7 +25,7 @@ Swapchain SwapchainBuilder::build(vk::Device device,
         vkb::SwapchainBuilder{physical_device, device, surface}
             .set_desired_format(surface_format)
             .set_desired_present_mode(present_mode)
-            .set_desired_extent(desc.extent.x, desc.extent.y)
+            .set_desired_extent(desc.extent.width, desc.extent.height)
             .add_image_usage_flags(VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT)
             .build();
     if (!swapchain_builder.has_value()) {
@@ -79,7 +79,7 @@ Swapchain SwapchainBuilder::build(vk::Device device,
             acquire_semaphore,
             render_semaphore,
             present_fence,
-            {desc.extent.x, desc.extent.y},
+            effect::api::vulkan::as_vulkan(desc.extent),
             static_cast<vk::PresentModeKHR>(present_mode),
             device,
             queue};
