@@ -16,7 +16,8 @@ void Instance::destroy() {
     vkb::destroy_instance(m_vkb_instance);
 }
 
-Device Instance::create_device(effect::DeviceDesc _) {
+Device Instance::create_device(effect::DeviceDesc desc) {
+    auto _ = desc;
     if (!m_surface.has_value()) {
         std::println("Attemped to create Vulkan device without setting an "
                      "instance surface!");

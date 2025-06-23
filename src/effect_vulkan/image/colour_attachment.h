@@ -21,8 +21,8 @@ struct ColourAttachment {
     vk::ImageLayout layout{};
     vk::Image image{};
     vk::Semaphore render_semaphore{nullptr};
-    effect::AttachmentLoadOps load_op{effect::AttachmentLoadOps::LOAD};
-    effect::AttachmentStoreOps store_op{effect::AttachmentStoreOps::STORE};
+    effect::AttachmentLoadOps load_op{effect::AttachmentLoadOps::Load};
+    effect::AttachmentStoreOps store_op{effect::AttachmentStoreOps::Store};
     Colour clear_colour{};
 
     vk::RenderingAttachmentInfo as_vulkan();

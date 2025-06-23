@@ -39,8 +39,8 @@ ColourAttachment Swapchain::next_image() {
     return ColourAttachment{}
         .set_view(image_view)
         .set_layout(image_layout)
-        .set_load_op(effect::AttachmentLoadOps::CLEAR)
-        .set_store_op(effect::AttachmentStoreOps::STORE)
+        .set_load_op(effect::AttachmentLoadOps::Clear)
+        .set_store_op(effect::AttachmentStoreOps::Store)
         .set_render_semaphore(m_render_semaphore)
         .set_clear_colour(Colour{}.set_r(1.0).set_g(1.0).set_b(1.0).set_a(1.0))
         .set_image(m_images[next_img]);

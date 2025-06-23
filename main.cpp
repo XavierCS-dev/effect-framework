@@ -31,15 +31,15 @@ int main(void) {
     auto swapchain_desc =
         effect::SwapchainDesc{}
             .set_extent({1280, 720})
-            .set_swapchain_format(effect::Format::B8G8R8A8SRGB)
-            .set_present_mode(effect::PresentMode::UNLOCKED);
+            .set_swapchain_format(effect::Format::B8G8R8A8Srgb)
+            .set_present_mode(effect::PresentMode::Unlocked);
     auto swapchain = device.create_swapchain(swapchain_desc, queue);
     auto draw_image = device.create_image(
         effect::ImageDesc{}
-            .set_usage(effect::ImageUsage::DRAW_IMAGE)
+            .set_usage(effect::ImageUsage::DrawImage)
             .set_extent(
                 effect::Extent3D{}.set_width(1280).set_height(720).set_depth(1))
-            .set_format(effect::Format::R16G16B16A16SFLOAT));
+            .set_format(effect::Format::R16G16B16A16Sfloat));
     // auto layout_desc = effect::PipelineLayoutDesc{};
     // auto pipeline_desc = effect::PipelineDesc{}.set_layout(layout_desc);
     // auto pipeline = device.create_pipeline(pipeline_desc);

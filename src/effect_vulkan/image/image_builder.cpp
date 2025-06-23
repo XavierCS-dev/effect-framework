@@ -43,7 +43,7 @@ Image ImageBuilder::build(vk::Device device, VmaAllocator allocator) {
                                .setR(vk::ComponentSwizzle::eR))
             .setSubresourceRange(
                 vk::ImageSubresourceRange{}
-                    .setAspectMask(desc.usage == effect::ImageUsage::DEPTH
+                    .setAspectMask(desc.usage == effect::ImageUsage::Depth
                                        ? vk::ImageAspectFlagBits::eDepth
                                        : vk::ImageAspectFlagBits::eColor)
                     .setBaseMipLevel(0)

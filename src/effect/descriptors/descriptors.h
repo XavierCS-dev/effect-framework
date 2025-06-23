@@ -4,23 +4,23 @@
 #include "effect/util/util_macros.h"
 #include <cmath>
 #include <cstdint>
+#include <string>
 namespace effect {
 
 enum class Format {
-    R16G16B16A16SFLOAT,
-    R8G8B8A8SRGB,
-    B8G8R8A8SRGB,
-    D32SFLOAT,
+    R16G16B16A16Sfloat,
+    R8G8B8A8Srgb,
+    B8G8R8A8Srgb,
+    D32Sfloat,
 };
 
 enum class PresentMode {
-    UNLOCKED,
-    VSYNC,
+    Unlocked,
+    Locked,
 };
 
 enum class GraphicsAPI {
-    WEBGPU,
-    VULKAN,
+    Vulkan,
 };
 
 struct Extent2D {
@@ -40,14 +40,14 @@ struct Extent3D {
 };
 
 enum class ColourSpace {
-    SRGB,
-    HDR,
-    DEPTH,
+    Srgb,
+    Hdr,
+    Depth,
 };
 
 enum class GPUQueueType {
-    GRAPHICS,
-    COMPUTE,
+    Graphics,
+    Compute,
 };
 
 struct Colour {
@@ -62,12 +62,12 @@ struct Colour {
 };
 
 enum class AttachmentLoadOps {
-    LOAD,
-    CLEAR,
+    Load,
+    Clear,
 };
 
 enum class AttachmentStoreOps {
-    STORE,
+    Store,
 };
 
 struct Offset2D {
@@ -84,7 +84,44 @@ struct Rect2D {
     Extent2D extent{};
 };
 
-enum class ImageUsage { TEXTURE, DRAW_IMAGE, DEPTH };
+enum class ImageUsage { Texture, DrawImage, Depth };
+
+enum class ShaderStage {
+    Vertex,
+    Fragment,
+    Compute,
+};
+
+struct ShaderDesc {
+    SETTER(std::string, entry_point, name)
+    SETTER(ShaderStage, stage, stage)
+    SETTER(std ::string, shader_path, path)
+
+    std::string entry_point{};
+    ShaderStage stage{};
+    std::string shader_path{};
+};
+
+enum class PrimitiveTopology {
+    TriangleList,
+};
+
+enum class PolygonMode {
+    Line,
+    Fill,
+    Point,
+};
+
+enum class FrontFace {
+    Clockwise,
+    CounterClockwise,
+};
+
+enum class BlendMode {
+    Alpha,
+    Additive,
+    None,
+};
 
 } // namespace effect
 

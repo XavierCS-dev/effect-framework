@@ -25,6 +25,14 @@ vk::Extent3D as_vulkan(effect::Extent3D extent);
 
 vk::ImageUsageFlags as_vulkan(effect::ImageUsage usage);
 
+vk::ShaderStageFlagBits as_vulkan(effect::ShaderStage stage);
+
+vk::PrimitiveTopology as_vulkan(effect::PrimitiveTopology topolgy);
+
+vk::PolygonMode as_vulkan(effect::PolygonMode mode);
+
+vk::FrontFace as_vulkan(effect::FrontFace face);
+
 } // namespace effect::api::vulkan
 
 #endif

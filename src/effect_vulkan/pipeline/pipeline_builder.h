@@ -1,0 +1,21 @@
+#ifndef EFFECT_VULKAN_PIPELINE_BUILDER_H
+#define EFFECT_VULKAN_PIPELINE_BUILDER_H
+
+#include "effect/descriptors/pipeline_descriptors.h"
+#include "effect/util/util_macros.h"
+#include "effect_vulkan/pipeline/pipeline.h"
+#include <vulkan/vulkan_enums.hpp>
+namespace effect::api::vulkan {
+class PipelineBuilder {
+  public:
+    SETTER(effect::PipelineDesc, desc, desc)
+
+    effect::PipelineDesc desc{};
+
+    Pipeline build(vk::Device device);
+
+  private:
+};
+} // namespace effect::api::vulkan
+
+#endif
