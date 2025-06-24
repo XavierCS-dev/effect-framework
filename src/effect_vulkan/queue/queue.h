@@ -63,6 +63,7 @@ class Queue {
     void instant_submit(); // instantly submit a command buffer recording, stall
                            // until done
     void submit();
+    void idle();
 
     void destroy();
 

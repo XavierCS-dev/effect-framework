@@ -13,9 +13,6 @@
 using namespace effect::api::vulkan;
 
 void Queue::destroy() {
-    // Using wait idle otherwise the swapchain rendersemaphore will be destroyed
-    // early I have a bad feeling about this
-    m_queue.waitIdle();
     m_device.destroyCommandPool(m_cmd_pool);
     m_device.destroySemaphore(m_timeline_semaphore);
 }
@@ -102,8 +99,9 @@ RenderPass Queue::create_renderpass(effect::RenderPassDesc desc,
 
     auto image_memory_barrier =
         vk::ImageMemoryBarrier2{}
-            .setSrcStageMask(vk::PipelineStageFlagBits2::eTopOfPipe)
-            .setDstStageMask(vk::PipelineStageFlagBits2::eVertexInput)
+            .setSrcStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput)
+            .setDstStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput)
+            .setDstAccessMask(vk::AccessFlagBits2::eColorAttachmentWrite)
             .setOldLayout(vk::ImageLayout::eUndefined)
             .setNewLayout(vk::ImageLayout::eColorAttachmentOptimal)
             .setImage(colour_attachment.image)
@@ -140,7 +138,8 @@ void Queue::consume_renderpass(RenderPass&& renderpass) {
     renderpass.m_cmd.endRendering();
     auto image_memory_barrier =
         vk::ImageMemoryBarrier2{}
-            .setSrcStageMask(vk::PipelineStageFlagBits2::eVertexInput)
+            .setSrcStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput)
+            .setSrcAccessMask(vk::AccessFlagBits2::eColorAttachmentWrite)
             .setDstStageMask(vk::PipelineStageFlagBits2::eBottomOfPipe)
             .setOldLayout(vk::ImageLayout::eColorAttachmentOptimal)
             .setNewLayout(vk::ImageLayout::ePresentSrcKHR)
@@ -159,3 +158,5 @@ void Queue::consume_renderpass(RenderPass&& renderpass) {
     renderpass.m_cmd.end();
     m_staged_cmd_buffers.emplace_back(renderpass.m_cmd);
 }
+
+void Queue::idle() { m_queue.waitIdle(); }

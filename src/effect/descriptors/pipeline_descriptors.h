@@ -6,9 +6,14 @@
 #include <vector>
 namespace effect {
 
+enum class PipelineBindPoint {
+    Compute,
+    Graphics,
+};
+
 struct PipelineLayoutDesc {};
 
-struct PipelineDesc {
+struct GraphicsPipelineDesc {
 
     SETTER(PipelineLayoutDesc, layout, layout)
     SETTER_EMPLACE(ShaderDesc, shaders, shader)

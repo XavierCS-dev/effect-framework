@@ -66,19 +66,17 @@ Swapchain SwapchainBuilder::build(vk::Device device,
     std::transform(c_image_views.begin(), c_image_views.end(),
                    image_views.begin(), convert_image_view);
     auto semaphore_info = vk::SemaphoreCreateInfo{};
-    auto acquire_semaphore = device.createSemaphore(semaphore_info);
     auto render_semaphore = device.createSemaphore(semaphore_info);
     auto fence_info = vk::FenceCreateInfo{};
-    auto present_fence = device.createFence(fence_info);
+    auto acquire_fence = device.createFence(fence_info);
 
     return {swapchain,
             swapchain_format,
             surface_format,
             images,
             image_views,
-            acquire_semaphore,
             render_semaphore,
-            present_fence,
+            acquire_fence,
             effect::api::vulkan::as_vulkan(desc.extent),
             static_cast<vk::PresentModeKHR>(present_mode),
             device,

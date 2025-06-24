@@ -14,6 +14,8 @@ Instance InstanceBuilder::build() {
             .use_default_debug_messenger()
             .require_api_version(api_version.at(0), api_version.at(1),
                                  api_version.at(2))
+            .add_validation_feature_enable(
+                VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT)
             .build();
     auto vkb_instance = vkb_instance_res.value();
     return api::vulkan::Instance{vkb_instance.instance,

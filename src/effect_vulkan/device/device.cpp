@@ -3,6 +3,7 @@
 #include "effect/descriptors/swapchain_descriptors.h"
 #include "effect_vulkan/image/image.h"
 #include "effect_vulkan/image/image_builder.h"
+#include "effect_vulkan/pipeline/pipeline_builder.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/queue/queue_builder.h"
 #include "effect_vulkan/swapchain/swapchain.h"
@@ -40,3 +41,9 @@ void Device::destroy() {
 }
 
 void Device::destroy_image(Image& image) { image.destroy(); }
+
+Pipeline Device::create_pipeline(GraphicsPipelineDesc desc) {
+    return GraphicsPipelineBuilder{}.set_desc(desc).build(m_device);
+}
+
+void Device::destroy_pipeline(Pipeline& pipeline) { pipeline.destroy(); }

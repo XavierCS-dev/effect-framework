@@ -1,5 +1,6 @@
 #include "effect_vulkan/util/util.h"
 #include "effect/descriptors/descriptors.h"
+#include "effect/descriptors/pipeline_descriptors.h"
 #include "effect_vulkan/image/colour_attachment.h"
 #include <print>
 #include <vulkan/vulkan_core.h>
@@ -162,4 +163,21 @@ vk::FrontFace effect::api::vulkan::as_vulkan(effect::FrontFace face) {
         return vk::FrontFace::eCounterClockwise;
     }
     invalid_selection("front face");
+}
+
+vk::Viewport effect::api::vulkan::as_vulkan(effect::Viewport viewport) {
+    return vk::Viewport{viewport.x,         viewport.y,
+                        viewport.width,     viewport.height,
+                        viewport.min_depth, viewport.max_depth};
+}
+
+vk::PipelineBindPoint
+effect::api::vulkan::as_vulkan(effect::PipelineBindPoint stage) {
+    switch (stage) {
+    case effect::PipelineBindPoint::Compute:
+        return vk::PipelineBindPoint::eCompute;
+    case effect::PipelineBindPoint::Graphics:
+        return vk::PipelineBindPoint::eGraphics;
+    }
+    invalid_selection("pipeline bind point");
 }

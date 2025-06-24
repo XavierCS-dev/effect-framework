@@ -2,8 +2,10 @@
 #define EFFECT_VULKAN_DEVICE_H
 
 #include "effect/descriptors/image_descriptors.h"
+#include "effect/descriptors/pipeline_descriptors.h"
 #include "effect/descriptors/queue_descriptors.h"
 #include "effect/descriptors/swapchain_descriptors.h"
+#include "effect_vulkan/pipeline/pipeline.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "vma.h"
@@ -23,17 +25,17 @@ class Device {
           m_vkb_device{vkb_device}, m_allocator{allocator}, m_surface{surface} {
     }
 
-    void create_pipeline();
+    Pipeline create_pipeline(GraphicsPipelineDesc desc);
     Swapchain create_swapchain(SwapchainDesc swapchain_desc, Queue& queue);
     Queue create_queue(QueueDesc desc);
     Image create_image(ImageDesc desc);
-    void create_pipeline_layout();
     void create_buffer();
 
     void destroy();
     void destroy_swapchain(Swapchain& swapchain);
     void destroy_queue(Queue& queue);
     void destroy_image(Image& image);
+    void destroy_pipeline(Pipeline& pipeline);
 
   private:
     vk::Device m_device;

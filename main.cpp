@@ -5,6 +5,7 @@
 
 #include "effect/descriptors/descriptors.h"
 #include "effect/descriptors/image_descriptors.h"
+#include "effect/descriptors/pipeline_descriptors.h"
 #include "effect/descriptors/renderpass_descriptors.h"
 #include "effect/instance/instance_builder.h"
 #include "effect_vulkan/device/device.h"
@@ -40,9 +41,22 @@ int main(void) {
             .set_extent(
                 effect::Extent3D{}.set_width(1280).set_height(720).set_depth(1))
             .set_format(effect::Format::R16G16B16A16Sfloat));
-    // auto layout_desc = effect::PipelineLayoutDesc{};
-    // auto pipeline_desc = effect::PipelineDesc{}.set_layout(layout_desc);
-    // auto pipeline = device.create_pipeline(pipeline_desc);
+    auto pipeline_desc =
+        effect::GraphicsPipelineDesc{}
+            .set_depth_test_enable(false)
+            .set_front_face(effect::FrontFace::CounterClockwise)
+            .set_polygon_mode(effect::PolygonMode::Fill)
+            .set_primitive_topology(effect::PrimitiveTopology::TriangleList)
+            .add_shader(effect::ShaderDesc{}
+                            .set_shader_path("triangle_vert.spv")
+                            .set_entry_point("main")
+                            .set_stage(effect::ShaderStage::Vertex))
+            .add_shader(effect::ShaderDesc{}
+                            .set_shader_path("triangle_frag.spv")
+                            .set_entry_point("main")
+                            .set_stage(effect::ShaderStage::Fragment))
+            .set_layout(effect::PipelineLayoutDesc{});
+    auto pipeline = device.create_pipeline(pipeline_desc);
     auto running = true;
     while (running) {
         SDL_Event event;
@@ -59,13 +73,28 @@ int main(void) {
                         effect::Extent2D{}.set_width(1280).set_height(720))
                     .set_offset(effect::Offset2D{}.set_x(0).set_y(0))),
             colour_attachment);
-        // renderpass.set_scissor();
-        // renderpass.set_viewport();
+
+        renderpass.bind_pipeline(pipeline, effect::PipelineBindPoint::Graphics);
+        renderpass.set_scissor(
+            effect::Rect2D{}
+                .set_offset(effect::Offset2D{}.set_x(0).set_y(0))
+                .set_extent(
+                    effect::Extent2D{}.set_width(1280).set_height(720)));
+        renderpass.set_viewport(effect::Viewport{}
+                                    .set_width(1280)
+                                    .set_height(720)
+                                    .set_max_depth(1.0)
+                                    .set_min_depth(0.0)
+                                    .set_x(0)
+                                    .set_y(0));
+        renderpass.draw(3, 1, 0, 0);
         queue.consume_renderpass(std::move(renderpass));
         queue.submit();
         swapchain.present();
     }
 
+    queue.idle();
+    device.destroy_pipeline(pipeline);
     device.destroy_image(draw_image);
     device.destroy_queue(queue);
     device.destroy_swapchain(swapchain);

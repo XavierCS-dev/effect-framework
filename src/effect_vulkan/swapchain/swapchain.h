@@ -24,16 +24,15 @@ class Swapchain {
               vk::SurfaceFormatKHR surface_format,
               std::vector<vk::Image> images,
               std::vector<vk::ImageView> image_views,
-              vk::Semaphore acquire_semaphore, vk::Semaphore render_semaphore,
-              vk::Fence present_fence, vk::Extent2D extent,
-              vk::PresentModeKHR present_mode, vk::Device device,
-              vk::Queue queue)
+
+              vk::Semaphore render_semaphore, vk::Fence acquire_fence,
+              vk::Extent2D extent, vk::PresentModeKHR present_mode,
+              vk::Device device, vk::Queue queue)
         : m_swapchain{swapchain}, m_format{format},
           m_surface_format{surface_format}, m_images{images},
-          m_image_views{image_views}, m_acquire_semaphore{acquire_semaphore},
-          m_render_semaphore{render_semaphore}, m_present_fence{present_fence},
-          m_extent{extent}, m_present_mode{present_mode}, m_device{device},
-          m_queue{queue} {}
+          m_image_views{image_views}, m_render_semaphore{render_semaphore},
+          m_acquire_fence{acquire_fence}, m_extent{extent},
+          m_present_mode{present_mode}, m_device{device}, m_queue{queue} {}
 
     void destroy();
     // USE FENCE AS SIGNAL FENCE WHEN PRESENTING, this fence will be waited on
@@ -48,10 +47,8 @@ class Swapchain {
     vk::SurfaceFormatKHR m_surface_format;
     std::vector<vk::Image> m_images;
     std::vector<vk::ImageView> m_image_views;
-    vk::Semaphore m_acquire_semaphore;
     vk::Semaphore m_render_semaphore{nullptr};
-    vk::Fence
-        m_present_fence; // One for now. can add more for reducing latency later
+    vk::Fence m_acquire_fence;
     vk::Extent2D m_extent;
     vk::PresentModeKHR m_present_mode;
     vk::Device m_device;

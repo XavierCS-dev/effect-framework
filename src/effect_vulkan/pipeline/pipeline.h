@@ -1,6 +1,7 @@
 #ifndef EFFECT_VULKAN_PIPELINE_H
 #define EFFECT_VULKAN_PIPELINE_H
 
+#include "effect/descriptors/pipeline_descriptors.h"
 #include "effect/util/util_macros.h"
 #include <cmath>
 #include <vulkan/vulkan.hpp>

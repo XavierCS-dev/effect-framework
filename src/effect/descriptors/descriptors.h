@@ -123,6 +123,22 @@ enum class BlendMode {
     None,
 };
 
+struct Viewport {
+    SETTER(float, x, x)
+    SETTER(float, y, y)
+    SETTER(float, width, width)
+    SETTER(float, height, height)
+    SETTER(float, min_depth, depth)
+    SETTER(float, max_depth, depth)
+
+    float x{};
+    float y{};
+    float width{};
+    float height{};
+    float min_depth{};
+    float max_depth{};
+};
+
 } // namespace effect
 
 #endif

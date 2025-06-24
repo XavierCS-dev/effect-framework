@@ -2,6 +2,7 @@
 #define EFFECT_VULKAN_UTIL_H
 
 #include "effect/descriptors/descriptors.h"
+#include "effect/descriptors/pipeline_descriptors.h"
 #include "effect_vulkan/image/colour_attachment.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_core.h>
@@ -32,6 +33,10 @@ vk::PrimitiveTopology as_vulkan(effect::PrimitiveTopology topolgy);
 vk::PolygonMode as_vulkan(effect::PolygonMode mode);
 
 vk::FrontFace as_vulkan(effect::FrontFace face);
+
+vk::Viewport as_vulkan(effect::Viewport viewport);
+
+vk::PipelineBindPoint as_vulkan(effect::PipelineBindPoint stage);
 
 } // namespace effect::api::vulkan
 

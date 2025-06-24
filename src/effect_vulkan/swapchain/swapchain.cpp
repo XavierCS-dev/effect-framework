@@ -13,9 +13,8 @@
 using namespace effect::api::vulkan;
 
 void Swapchain::destroy() {
-    m_device.destroySemaphore(m_acquire_semaphore);
     m_device.destroySemaphore(m_render_semaphore);
-    m_device.destroyFence(m_present_fence);
+    m_device.destroyFence(m_acquire_fence);
     for (auto view : m_image_views) {
         m_device.destroyImageView(view);
     }
@@ -23,12 +22,14 @@ void Swapchain::destroy() {
 }
 
 ColourAttachment Swapchain::next_image() {
+    m_queue.waitIdle();
+
     auto next_img_res = m_device.acquireNextImageKHR(m_swapchain, 999999999,
-                                                     nullptr, m_present_fence);
-    auto wait_res = m_device.waitForFences(m_present_fence, true, 999999999);
-    m_device.resetFences(m_present_fence);
+                                                     nullptr, m_acquire_fence);
+    auto wait_res = m_device.waitForFences(m_acquire_fence, true, 999999999);
     effect::api::vulkan::check_result(wait_res, "Swapchain::next_image()",
                                       true);
+    m_device.resetFences(m_acquire_fence);
 
     effect::api::vulkan::check_result(next_img_res.result,
                                       "Swapchain::next_image()", true);
@@ -43,7 +44,7 @@ ColourAttachment Swapchain::next_image() {
         .set_store_op(effect::AttachmentStoreOps::Store)
         .set_render_semaphore(m_render_semaphore)
         .set_clear_colour(Colour{}.set_r(1.0).set_g(1.0).set_b(1.0).set_a(1.0))
-        .set_image(m_images[next_img]);
+        .set_image(m_images[m_current_image]);
 }
 
 void Swapchain::present() {
