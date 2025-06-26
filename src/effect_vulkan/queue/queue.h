@@ -1,10 +1,12 @@
 #ifndef EFFECT_VULKAN_QUEUE_H
 #define EFFECT_VULKAN_QUEUE_H
 
+#include "effect/descriptors/descriptors.h"
 #include "effect/descriptors/renderpass_descriptors.h"
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/image/colour_attachment.h"
 #include "effect_vulkan/image/depth_attachment.h"
+#include "effect_vulkan/queue/frame.h"
 #include "effect_vulkan/renderpass/renderpass.h"
 #include "effect_vulkan/swapchain/render_attachment.h"
 #include <vector>
@@ -41,17 +43,10 @@ class Queue {
   public:
     GETTER_PRIVATE(queue)
 
-    Queue(vk::CommandPool cmd_pool, std::vector<vk::CommandBuffer> cmd_buffers,
-          std::vector<vk::CommandBuffer> staged_cmd_buffers,
-          std::vector<vk::CommandBuffer> submitted_cmd_buffers,
-          vk::Semaphore timeline_semaphore, uint64_t semaphore_target,
-          vk::Queue queue, uint32_t queue_family, vk::Device device)
-        : m_cmd_pool{cmd_pool}, m_cmd_buffers{cmd_buffers},
-          m_staged_cmd_buffers{staged_cmd_buffers},
-          m_submitted_cmd_buffers{submitted_cmd_buffers},
-          m_timeline_semaphore{timeline_semaphore},
-          m_semaphore_target{semaphore_target}, m_queue{queue},
-          m_queue_family{queue_family}, m_device{device} {}
+    Queue(std::array<Frame, MAX_FRAMES> frames, vk::Queue queue,
+          uint32_t queue_family, vk::Device device)
+        : m_frames{frames}, m_queue{queue}, m_queue_family{queue_family},
+          m_device{device} {}
 
     // Will stall as this will directly copy to host visibly memory, can be
     // fixed when multithrading introduced
@@ -62,19 +57,20 @@ class Queue {
     void consume_renderpass(RenderPass&& renderpass);
     void instant_submit(); // instantly submit a command buffer recording, stall
                            // until done
+
+    Frame& m_current_frame();
+
     void submit();
     void idle();
 
     void destroy();
 
   private:
-    vk::CommandPool m_cmd_pool{};
-    std::vector<vk::CommandBuffer> m_cmd_buffers{};
-    std::vector<vk::CommandBuffer> m_staged_cmd_buffers{};
-    std::vector<vk::CommandBuffer> m_submitted_cmd_buffers{};
-    vk::Semaphore m_timeline_semaphore{};
+    // Frames in flight
+    std::array<Frame, MAX_FRAMES> m_frames{};
+    uint64_t m_frame{};
     vk::Semaphore m_render_semaphore{nullptr};
-    uint64_t m_semaphore_target{};
+    vk::Semaphore m_acquire_semaphore{nullptr};
     vk::Queue m_queue{};
     uint32_t m_queue_family{};
     vk::Device m_device{};

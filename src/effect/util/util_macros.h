@@ -4,15 +4,17 @@
 #define COMMA ,
 
 #define SETTER(type, long_name, short_name)                                    \
-    auto& set_##long_name(type short_name) {                                   \
-        this->long_name = short_name;                                          \
-        return *this;                                                          \
+    template <typename Self>                                                   \
+    Self&& set_##long_name(this Self&& self, type short_name) {                \
+        self.long_name = short_name;                                           \
+        return self;                                                           \
     }
 
 #define SETTER_PRIVATE(type, long_name, short_name)                            \
-    auto& set_##long_name(type short_name) {                                   \
-        this->m_##long_name = short_name;                                      \
-        return *this;                                                          \
+    template <typename Self>                                                   \
+    Self&& set_##long_name(this Self&& self, type short_name) {                \
+        self.m_##long_name = short_name;                                       \
+        return self;                                                           \
     }
 
 #define SETTER_EMPLACE(type, long_name, short_name)                            \

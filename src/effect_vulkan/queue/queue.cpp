@@ -1,4 +1,5 @@
 #include "effect_vulkan/queue/queue.h"
+#include "effect/descriptors/descriptors.h"
 #include "effect/descriptors/renderpass_descriptors.h"
 #include "effect/util/util.h"
 #include "effect_vulkan/image/colour_attachment.h"
@@ -13,39 +14,50 @@
 using namespace effect::api::vulkan;
 
 void Queue::destroy() {
-    m_device.destroyCommandPool(m_cmd_pool);
-    m_device.destroySemaphore(m_timeline_semaphore);
+    for (auto frame : m_frames) {
+        m_device.destroyCommandPool(frame.pool);
+        m_device.destroySemaphore(frame.timeline_semaphore);
+    }
 }
+
+Frame& Queue::m_current_frame() { return m_frames[m_frame % MAX_FRAMES]; }
 
 void Queue::submit() {
 
-    std::vector<vk::CommandBufferSubmitInfo> cmd_infos{};
-    cmd_infos.reserve(m_staged_cmd_buffers.size());
-    for (auto cmd : m_staged_cmd_buffers) {
-        cmd_infos.emplace_back(
-            vk::CommandBufferSubmitInfo{}.setCommandBuffer(cmd).setDeviceMask(
-                0));
-    }
+    auto& frame = m_current_frame();
+    auto cmd_info = vk::CommandBufferSubmitInfo{}
+                        .setCommandBuffer(frame.renderpass_cmd)
+                        .setDeviceMask(0);
+
+    // INFO: You are working rewriting the code to submit only the renderpass
+    // cmd for now, and use the FiF
+
+    auto semaphore_wait_info =
+        vk::SemaphoreSubmitInfo{}
+            .setSemaphore(m_acquire_semaphore)
+            .setDeviceIndex(0)
+            .setStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput);
 
     auto semaphore_signal_info =
         vk::SemaphoreSubmitInfo{}
-            .setSemaphore(m_render_semaphore != nullptr ? m_render_semaphore
-                                                        : nullptr)
+            .setSemaphore(m_render_semaphore)
             .setDeviceIndex(0)
             .setStageMask(vk::PipelineStageFlagBits2::eAllCommands);
 
-    ++m_semaphore_target;
+    frame.semaphore_target += 1;
+
     auto semaphore_signal_info_timeline =
         vk::SemaphoreSubmitInfo{}
-            .setSemaphore(m_timeline_semaphore)
-            .setValue(m_semaphore_target)
+            .setSemaphore(frame.timeline_semaphore)
+            .setValue(frame.semaphore_target)
             .setDeviceIndex(0)
             .setStageMask(vk::PipelineStageFlagBits2::eAllCommands);
 
     auto signal_infos = {semaphore_signal_info, semaphore_signal_info_timeline};
 
     auto submit_info = vk::SubmitInfo2{}
-                           .setCommandBufferInfos(cmd_infos)
+                           .setWaitSemaphoreInfos(semaphore_wait_info)
+                           .setCommandBufferInfos(cmd_info)
                            .setSignalSemaphoreInfos(signal_infos);
 
     try {
@@ -53,49 +65,28 @@ void Queue::submit() {
     } catch (vk::Result error) {
         effect::api::vulkan::check_result(error, "Queue::submit()", false);
     }
-    for (auto cmd_buffer : m_staged_cmd_buffers) {
-        m_submitted_cmd_buffers.emplace_back(cmd_buffer);
-    }
-    m_staged_cmd_buffers.clear();
 }
 
 RenderPass Queue::create_renderpass(effect::RenderPassDesc desc,
                                     ColourAttachment& colour_attachment) {
     // WARNING: THIS WILL WORK FOR NOW BUT WILL BREAK SOON AS IT RELIES US ONLY
     // USING CMD BUFFER FOR RENDERPASS ONLY
+
+    m_frame = colour_attachment.frame;
+    auto& frame = m_current_frame();
     auto wait_info = vk::SemaphoreWaitInfo{}
-                         .setSemaphores(m_timeline_semaphore)
-                         .setValues(m_semaphore_target);
+                         .setSemaphores(frame.timeline_semaphore)
+                         .setValues(frame.semaphore_target);
     auto wait_res = m_device.waitSemaphores(&wait_info, 999999999);
     effect::api::vulkan::check_result(wait_res, "Queue::submit()", true);
 
-    for (auto cmd_buffer : m_submitted_cmd_buffers) {
-        m_cmd_buffers.emplace_back(cmd_buffer);
-    }
-    m_submitted_cmd_buffers.clear();
-    m_device.resetCommandPool(m_cmd_pool);
+    m_device.resetCommandPool(frame.pool);
+    m_render_semaphore = colour_attachment.render_semaphore;
+    m_acquire_semaphore = colour_attachment.acquire_semaphore;
 
     auto function_source = "EFFECT VULKAN (Queue::create_renderpass())";
-    vk::CommandBuffer cmd;
-    if (m_cmd_buffers.size() == 0) {
-        auto allocate_info = vk::CommandBufferAllocateInfo{}
-                                 .setCommandPool(m_cmd_pool)
-                                 .setCommandBufferCount(1)
-                                 .setLevel(vk::CommandBufferLevel::ePrimary);
-        std::vector<vk::CommandBuffer> cmd_buffers;
-        try {
-            cmd_buffers = m_device.allocateCommandBuffers(allocate_info);
-
-        } catch (vk::Result error) {
-            api::vulkan::check_result(error, function_source, true);
-        }
-        auto cmd = cmd_buffers[0];
-        m_cmd_buffers.emplace_back(cmd);
-    } else {
-        cmd = m_cmd_buffers[m_cmd_buffers.size() - 1];
-    }
     auto begin_info = vk::CommandBufferBeginInfo{};
-    auto begin_res = cmd.begin(&begin_info);
+    auto begin_res = frame.renderpass_cmd.begin(&begin_info);
 
     auto image_memory_barrier =
         vk::ImageMemoryBarrier2{}
@@ -114,7 +105,7 @@ RenderPass Queue::create_renderpass(effect::RenderPassDesc desc,
                     .setLevelCount(1));
     auto dependency_info =
         vk::DependencyInfo{}.setImageMemoryBarriers(image_memory_barrier);
-    cmd.pipelineBarrier2(dependency_info);
+    frame.renderpass_cmd.pipelineBarrier2(dependency_info);
 
     api::vulkan::check_result(begin_res, function_source, true);
     auto colour_info = effect::api::vulkan::as_vulkan(colour_attachment);
@@ -125,13 +116,15 @@ RenderPass Queue::create_renderpass(effect::RenderPassDesc desc,
             .setViewMask(0)
             .setColorAttachments(colour_info);
 
-    cmd.beginRendering(rendering_info);
+    frame.renderpass_cmd.beginRendering(rendering_info);
 
-    m_cmd_buffers.pop_back();
     if (colour_attachment.render_semaphore != nullptr) {
         m_render_semaphore = colour_attachment.render_semaphore;
+    } else {
+        std::println("Render semaphore invalid!");
+        std::abort();
     }
-    return RenderPass{cmd, colour_attachment.image};
+    return RenderPass{frame.renderpass_cmd, colour_attachment.image};
 }
 
 void Queue::consume_renderpass(RenderPass&& renderpass) {
@@ -156,7 +149,6 @@ void Queue::consume_renderpass(RenderPass&& renderpass) {
     renderpass.m_cmd.pipelineBarrier2(dependency_info);
 
     renderpass.m_cmd.end();
-    m_staged_cmd_buffers.emplace_back(renderpass.m_cmd);
 }
 
 void Queue::idle() { m_queue.waitIdle(); }

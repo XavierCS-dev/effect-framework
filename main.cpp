@@ -7,6 +7,7 @@
 #include "effect/descriptors/image_descriptors.h"
 #include "effect/descriptors/pipeline_descriptors.h"
 #include "effect/descriptors/renderpass_descriptors.h"
+#include "effect/descriptors/swapchain_descriptors.h"
 #include "effect/instance/instance_builder.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/device/instance.h"
@@ -66,6 +67,8 @@ int main(void) {
             }
         }
         auto colour_attachment = swapchain.next_image();
+        // Creating and using renderpass twice will currently cause problems as
+        // only one command buffer is currently supported
         auto renderpass = queue.create_renderpass(
             effect::RenderPassDesc{}.set_render_area(
                 effect::Rect2D{}

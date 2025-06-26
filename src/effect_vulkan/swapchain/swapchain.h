@@ -1,9 +1,11 @@
 #ifndef EFFECT_VULKAN_SWAPCHAIN_H
 #define EFFECT_VULKAN_SWAPCHAIN_H
 
+#include "effect/descriptors/descriptors.h"
 #include "effect_vulkan/image/colour_attachment.h"
 #include "effect_vulkan/swapchain/render_attachment.h"
 #include "vulkan/vulkan.hpp"
+#include <array>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -25,13 +27,14 @@ class Swapchain {
               std::vector<vk::Image> images,
               std::vector<vk::ImageView> image_views,
 
-              vk::Semaphore render_semaphore, vk::Fence acquire_fence,
+              std::vector<vk::Semaphore> render_semaphores,
+              std::array<vk::Semaphore, MAX_FRAMES> acquire_semaphores,
               vk::Extent2D extent, vk::PresentModeKHR present_mode,
               vk::Device device, vk::Queue queue)
         : m_swapchain{swapchain}, m_format{format},
           m_surface_format{surface_format}, m_images{images},
-          m_image_views{image_views}, m_render_semaphore{render_semaphore},
-          m_acquire_fence{acquire_fence}, m_extent{extent},
+          m_image_views{image_views}, m_render_semaphores{render_semaphores},
+          m_acquire_semaphores{acquire_semaphores}, m_extent{extent},
           m_present_mode{present_mode}, m_device{device}, m_queue{queue} {}
 
     void destroy();
@@ -47,11 +50,13 @@ class Swapchain {
     vk::SurfaceFormatKHR m_surface_format;
     std::vector<vk::Image> m_images;
     std::vector<vk::ImageView> m_image_views;
-    vk::Semaphore m_render_semaphore{nullptr};
-    vk::Fence m_acquire_fence;
+    // As many as there are swapcha images
+    std::vector<vk::Semaphore> m_render_semaphores{nullptr};
+    std::array<vk::Semaphore, MAX_FRAMES> m_acquire_semaphores;
     vk::Extent2D m_extent;
     vk::PresentModeKHR m_present_mode;
     vk::Device m_device;
+    uint64_t m_frame{0};
     uint32_t m_current_image{0};
     vk::Queue m_queue;
 };

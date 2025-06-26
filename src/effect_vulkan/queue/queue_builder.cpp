@@ -1,6 +1,7 @@
 #include "effect_vulkan/queue/queue_builder.h"
 #include "VkBootstrap.h"
 #include "effect/descriptors/descriptors.h"
+#include "effect_vulkan/queue/frame.h"
 #include "effect_vulkan/queue/queue.h"
 #include <print>
 #include <unordered_map>
@@ -36,58 +37,61 @@ Queue QueueBuilder::build(vk::Device device, vkb::Device vkb_device) {
     }
 
     // TODO: Create rest of queue structure
+    //
 
-    auto pool_info =
-        vk::CommandPoolCreateInfo{}.setQueueFamilyIndex(queue_family);
-    vk::CommandPool pool;
-    try {
-        pool = device.createCommandPool(pool_info);
-    } catch (vk::Result error) {
-        std::println("EFFECT VULKAN (QueueBuilder::build): Failed to create "
-                     "command pool: {}",
-                     vk::to_string(error));
-        std::abort();
-    }
-
-    auto buffer_info = vk::CommandBufferAllocateInfo{}
-                           .setCommandPool(pool)
-                           .setLevel(vk::CommandBufferLevel::ePrimary)
-                           .setCommandBufferCount(3);
-    std::vector<vk::CommandBuffer> cmd_buffers;
-    try {
-        cmd_buffers = device.allocateCommandBuffers(buffer_info);
-    } catch (vk::Result error) {
-        std::println("EFFECT VULKAN (QueueBuilder::build): Failed to allocate "
-                     "command buffers, {}",
-                     vk::to_string(error));
-    }
-
+    std::array<Frame, MAX_FRAMES> frames{};
     uint64_t semaphore_init_value = 0;
-    auto semaphore_type_info =
-        vk::SemaphoreTypeCreateInfo{}
-            .setInitialValue(semaphore_init_value)
-            .setSemaphoreType(vk::SemaphoreType::eTimeline);
-    auto semaphore_info =
-        vk::SemaphoreCreateInfo{}.setPNext(&semaphore_type_info);
-    vk::Semaphore timeline_semaphore;
-    try {
-        timeline_semaphore = device.createSemaphore(semaphore_info);
-    } catch (vk::Result error) {
-        std::println("Effect Vulkan (QueueBuilder::build): Failed to create "
-                     "timeline semaphore: {}",
-                     vk::to_string(error));
-        std::abort();
+    for (uint64_t i = 0; i < MAX_FRAMES; ++i) {
+        auto pool_info =
+            vk::CommandPoolCreateInfo{}.setQueueFamilyIndex(queue_family);
+        vk::CommandPool pool;
+        try {
+            pool = device.createCommandPool(pool_info);
+        } catch (vk::Result error) {
+            std::println(
+                "EFFECT VULKAN (QueueBuilder::build): Failed to create "
+                "command pool: {}",
+                vk::to_string(error));
+            std::abort();
+        }
+
+        auto buffer_info = vk::CommandBufferAllocateInfo{}
+                               .setCommandPool(pool)
+                               .setLevel(vk::CommandBufferLevel::ePrimary)
+                               .setCommandBufferCount(1);
+        std::vector<vk::CommandBuffer> cmd_buffers;
+        try {
+            cmd_buffers = device.allocateCommandBuffers(buffer_info);
+        } catch (vk::Result error) {
+            std::println(
+                "EFFECT VULKAN (QueueBuilder::build): Failed to allocate "
+                "command buffers, {}",
+                vk::to_string(error));
+        }
+
+        auto semaphore_type_info =
+            vk::SemaphoreTypeCreateInfo{}
+                .setInitialValue(semaphore_init_value)
+                .setSemaphoreType(vk::SemaphoreType::eTimeline);
+        auto semaphore_info =
+            vk::SemaphoreCreateInfo{}.setPNext(&semaphore_type_info);
+        vk::Semaphore timeline_semaphore;
+        try {
+            timeline_semaphore = device.createSemaphore(semaphore_info);
+        } catch (vk::Result error) {
+            std::println(
+                "Effect Vulkan (QueueBuilder::build): Failed to create "
+                "timeline semaphore: {}",
+                vk::to_string(error));
+            std::abort();
+        }
+
+        frames[i] = Frame{}
+                        .set_renderpass_cmd(cmd_buffers[0])
+                        .set_pool(pool)
+                        .set_timeline_semaphore(timeline_semaphore)
+                        .set_semaphore_target(semaphore_init_value);
     }
-    std::vector<vk::CommandBuffer> staged_cmd_buffers{};
-    std::vector<vk::CommandBuffer> submitted_cmd_buffers{};
-    uint64_t semaphore_target = semaphore_init_value;
-    return {pool,
-            cmd_buffers,
-            staged_cmd_buffers,
-            submitted_cmd_buffers,
-            timeline_semaphore,
-            semaphore_target,
-            queue,
-            queue_family,
-            device};
+
+    return Queue{frames, queue, queue_family, device};
 }
