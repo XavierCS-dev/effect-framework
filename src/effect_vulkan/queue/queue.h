@@ -67,7 +67,7 @@ class Queue {
 
   private:
     // Frames in flight
-    std::array<Frame, MAX_FRAMES> m_frames{};
+    std::array<Frame, MAX_FRAMES> m_frames;
     uint64_t m_frame{};
     vk::Semaphore m_render_semaphore{nullptr};
     vk::Semaphore m_acquire_semaphore{nullptr};

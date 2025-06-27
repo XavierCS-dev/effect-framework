@@ -15,8 +15,7 @@ using namespace effect::api::vulkan;
 
 void Queue::destroy() {
     for (auto frame : m_frames) {
-        m_device.destroyCommandPool(frame.pool);
-        m_device.destroySemaphore(frame.timeline_semaphore);
+        frame.destroy();
     }
 }
 
@@ -25,9 +24,13 @@ Frame& Queue::m_current_frame() { return m_frames[m_frame % MAX_FRAMES]; }
 void Queue::submit() {
 
     auto& frame = m_current_frame();
-    auto cmd_info = vk::CommandBufferSubmitInfo{}
-                        .setCommandBuffer(frame.renderpass_cmd)
-                        .setDeviceMask(0);
+    std::vector<vk::CommandBufferSubmitInfo> cmd_infos{};
+    for (auto cmd : frame.recorded_cmds()) {
+
+        cmd_infos.emplace_back(
+            vk::CommandBufferSubmitInfo{}.setCommandBuffer(cmd).setDeviceMask(
+                0));
+    }
 
     // INFO: You are working rewriting the code to submit only the renderpass
     // cmd for now, and use the FiF
@@ -44,12 +47,10 @@ void Queue::submit() {
             .setDeviceIndex(0)
             .setStageMask(vk::PipelineStageFlagBits2::eAllCommands);
 
-    frame.semaphore_target += 1;
-
     auto semaphore_signal_info_timeline =
         vk::SemaphoreSubmitInfo{}
-            .setSemaphore(frame.timeline_semaphore)
-            .setValue(frame.semaphore_target)
+            .setSemaphore(frame.timeline_semaphore())
+            .setValue(frame.increment_semaphore())
             .setDeviceIndex(0)
             .setStageMask(vk::PipelineStageFlagBits2::eAllCommands);
 
@@ -57,7 +58,7 @@ void Queue::submit() {
 
     auto submit_info = vk::SubmitInfo2{}
                            .setWaitSemaphoreInfos(semaphore_wait_info)
-                           .setCommandBufferInfos(cmd_info)
+                           .setCommandBufferInfos(cmd_infos)
                            .setSignalSemaphoreInfos(signal_infos);
 
     try {
@@ -74,20 +75,27 @@ RenderPass Queue::create_renderpass(effect::RenderPassDesc desc,
 
     m_frame = colour_attachment.frame;
     auto& frame = m_current_frame();
+    vk::Semaphore current_semaphore = frame.timeline_semaphore();
+    uint64_t semaphore_target = frame.semaphore_target();
     auto wait_info = vk::SemaphoreWaitInfo{}
-                         .setSemaphores(frame.timeline_semaphore)
-                         .setValues(frame.semaphore_target);
+                         .setSemaphores(current_semaphore)
+                         .setValues(semaphore_target);
     auto wait_res = m_device.waitSemaphores(&wait_info, 999999999);
     effect::api::vulkan::check_result(wait_res, "Queue::submit()", true);
 
-    m_device.resetCommandPool(frame.pool);
+    frame.reset();
+
     m_render_semaphore = colour_attachment.render_semaphore;
     m_acquire_semaphore = colour_attachment.acquire_semaphore;
 
-    auto function_source = "EFFECT VULKAN (Queue::create_renderpass())";
-    auto begin_info = vk::CommandBufferBeginInfo{};
-    auto begin_res = frame.renderpass_cmd.begin(&begin_info);
+    auto renderpass_cmd = frame.begin_recording();
 
+    auto subresource_range = vk::ImageSubresourceRange{}
+                                 .setAspectMask(vk::ImageAspectFlagBits::eColor)
+                                 .setBaseArrayLayer(0)
+                                 .setBaseMipLevel(0)
+                                 .setLayerCount(1)
+                                 .setLevelCount(1);
     auto image_memory_barrier =
         vk::ImageMemoryBarrier2{}
             .setSrcStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput)
@@ -96,18 +104,11 @@ RenderPass Queue::create_renderpass(effect::RenderPassDesc desc,
             .setOldLayout(vk::ImageLayout::eUndefined)
             .setNewLayout(vk::ImageLayout::eColorAttachmentOptimal)
             .setImage(colour_attachment.image)
-            .setSubresourceRange(
-                vk::ImageSubresourceRange{}
-                    .setAspectMask(vk::ImageAspectFlagBits::eColor)
-                    .setBaseArrayLayer(0)
-                    .setBaseMipLevel(0)
-                    .setLayerCount(1)
-                    .setLevelCount(1));
+            .setSubresourceRange(subresource_range);
     auto dependency_info =
         vk::DependencyInfo{}.setImageMemoryBarriers(image_memory_barrier);
-    frame.renderpass_cmd.pipelineBarrier2(dependency_info);
+    renderpass_cmd.pipelineBarrier2(dependency_info);
 
-    api::vulkan::check_result(begin_res, function_source, true);
     auto colour_info = effect::api::vulkan::as_vulkan(colour_attachment);
     auto rendering_info =
         vk::RenderingInfo{}
@@ -116,7 +117,7 @@ RenderPass Queue::create_renderpass(effect::RenderPassDesc desc,
             .setViewMask(0)
             .setColorAttachments(colour_info);
 
-    frame.renderpass_cmd.beginRendering(rendering_info);
+    renderpass_cmd.beginRendering(rendering_info);
 
     if (colour_attachment.render_semaphore != nullptr) {
         m_render_semaphore = colour_attachment.render_semaphore;
@@ -124,11 +125,17 @@ RenderPass Queue::create_renderpass(effect::RenderPassDesc desc,
         std::println("Render semaphore invalid!");
         std::abort();
     }
-    return RenderPass{frame.renderpass_cmd, colour_attachment.image};
+    return RenderPass{renderpass_cmd, colour_attachment.image};
 }
 
 void Queue::consume_renderpass(RenderPass&& renderpass) {
     renderpass.m_cmd.endRendering();
+    auto subresource_range = vk::ImageSubresourceRange{}
+                                 .setAspectMask(vk::ImageAspectFlagBits::eColor)
+                                 .setBaseArrayLayer(0)
+                                 .setBaseMipLevel(0)
+                                 .setLayerCount(1)
+                                 .setLevelCount(1);
     auto image_memory_barrier =
         vk::ImageMemoryBarrier2{}
             .setSrcStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput)
@@ -137,18 +144,13 @@ void Queue::consume_renderpass(RenderPass&& renderpass) {
             .setOldLayout(vk::ImageLayout::eColorAttachmentOptimal)
             .setNewLayout(vk::ImageLayout::ePresentSrcKHR)
             .setImage(renderpass.m_image)
-            .setSubresourceRange(
-                vk::ImageSubresourceRange{}
-                    .setAspectMask(vk::ImageAspectFlagBits::eColor)
-                    .setBaseArrayLayer(0)
-                    .setBaseMipLevel(0)
-                    .setLayerCount(1)
-                    .setLevelCount(1));
+            .setSubresourceRange(subresource_range);
     auto dependency_info =
         vk::DependencyInfo{}.setImageMemoryBarriers(image_memory_barrier);
     renderpass.m_cmd.pipelineBarrier2(dependency_info);
 
-    renderpass.m_cmd.end();
+    auto& frame = m_current_frame();
+    frame.end_recording();
 }
 
 void Queue::idle() { m_queue.waitIdle(); }
