@@ -19,7 +19,7 @@ Frame FrameBuilder::build(vk::Device device) {
     auto buffer_info = vk::CommandBufferAllocateInfo{}
                            .setCommandPool(pool)
                            .setLevel(vk::CommandBufferLevel::ePrimary)
-                           .setCommandBufferCount(2);
+                           .setCommandBufferCount(1);
     std::vector<vk::CommandBuffer> cmd_buffers;
     try {
         cmd_buffers = device.allocateCommandBuffers(buffer_info);
@@ -43,5 +43,5 @@ Frame FrameBuilder::build(vk::Device device) {
                      vk::to_string(error));
         std::abort();
     }
-    return Frame{pool, device, cmd_buffers, timeline_semaphore};
+    return Frame{pool, device, cmd_buffers[0], timeline_semaphore};
 }

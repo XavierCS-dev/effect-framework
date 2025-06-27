@@ -8,15 +8,15 @@ namespace effect::api::vulkan {
 
 class Frame {
   public:
-    Frame(vk::CommandPool pool, vk::Device device,
-          std::vector<vk::CommandBuffer> buffers,
+    Frame(vk::CommandPool pool, vk::Device device, vk::CommandBuffer buffer,
           vk::Semaphore timeline_semaphore)
-        : m_pool{pool}, m_device{device}, m_free_cmds{buffers},
+        : m_pool{pool}, m_device{device}, m_command_buffer{buffer},
           m_timeline_semaphore{timeline_semaphore} {}
 
-    GETTER_PRIVATE(recorded_cmds)
-    GETTER_PRIVATE(current_cmd_buffer) GETTER_PRIVATE(timeline_semaphore)
-        GETTER_PRIVATE(semaphore_target) vk::CommandBuffer begin_recording();
+    GETTER_PRIVATE(command_buffer)
+    GETTER_PRIVATE(timeline_semaphore)
+    GETTER_PRIVATE(semaphore_target)
+    vk::CommandBuffer begin_recording();
     void end_recording();
     void reset();
     uint64_t increment_semaphore();
@@ -25,9 +25,7 @@ class Frame {
   private:
     vk::CommandPool m_pool{};
     vk::Device m_device{};
-    std::vector<vk::CommandBuffer> m_free_cmds{};
-    std::vector<vk::CommandBuffer> m_recorded_cmds{};
-    vk::CommandBuffer m_current_cmd_buffer{};
+    vk::CommandBuffer m_command_buffer{};
     vk::Semaphore m_timeline_semaphore{};
     uint64_t m_semaphore_target{0};
 };

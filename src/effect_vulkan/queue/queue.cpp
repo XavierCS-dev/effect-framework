@@ -24,13 +24,9 @@ Frame& Queue::m_current_frame() { return m_frames[m_frame % MAX_FRAMES]; }
 void Queue::submit() {
 
     auto& frame = m_current_frame();
-    std::vector<vk::CommandBufferSubmitInfo> cmd_infos{};
-    for (auto cmd : frame.recorded_cmds()) {
-
-        cmd_infos.emplace_back(
-            vk::CommandBufferSubmitInfo{}.setCommandBuffer(cmd).setDeviceMask(
-                0));
-    }
+    auto cmd_info = vk::CommandBufferSubmitInfo{}
+                        .setCommandBuffer(frame.command_buffer())
+                        .setDeviceMask(0);
 
     // INFO: You are working rewriting the code to submit only the renderpass
     // cmd for now, and use the FiF
@@ -58,7 +54,7 @@ void Queue::submit() {
 
     auto submit_info = vk::SubmitInfo2{}
                            .setWaitSemaphoreInfos(semaphore_wait_info)
-                           .setCommandBufferInfos(cmd_infos)
+                           .setCommandBufferInfos(cmd_info)
                            .setSignalSemaphoreInfos(signal_infos);
 
     try {
