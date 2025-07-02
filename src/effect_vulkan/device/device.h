@@ -5,6 +5,7 @@
 #include "effect/descriptors/pipeline_descriptors.h"
 #include "effect/descriptors/queue_descriptors.h"
 #include "effect/descriptors/swapchain_descriptors.h"
+#include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/pipeline/pipeline.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/swapchain/swapchain.h"
@@ -20,10 +21,10 @@ class Device {
   public:
     Device(vk::Device device, vk::PhysicalDevice physical_device,
            vkb::Device vkb_device, VmaAllocator allocator,
-           vk::SurfaceKHR surface)
+           vk::SurfaceKHR surface, DescriptorPool descriptor_pool)
         : m_device{device}, m_physical_device{physical_device},
-          m_vkb_device{vkb_device}, m_allocator{allocator}, m_surface{surface} {
-    }
+          m_vkb_device{vkb_device}, m_allocator{allocator}, m_surface{surface},
+          m_descriptor_pool{descriptor_pool} {}
 
     Pipeline create_pipeline(GraphicsPipelineDesc desc);
     Swapchain create_swapchain(SwapchainDesc swapchain_desc, Queue& queue);
@@ -43,6 +44,7 @@ class Device {
     vkb::Device m_vkb_device;
     VmaAllocator m_allocator;
     std::optional<vk::SurfaceKHR> m_surface{};
+    DescriptorPool m_descriptor_pool;
 };
 
 } // namespace effect::api::vulkan

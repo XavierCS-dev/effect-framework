@@ -56,7 +56,8 @@ int main(void) {
                             .set_shader_path("triangle_frag.spv")
                             .set_entry_point("main")
                             .set_stage(effect::ShaderStage::Fragment))
-            .set_layout(effect::PipelineLayoutDesc{});
+            .set_layout(effect::PipelineLayoutDesc{})
+            .set_pipeline_type(effect::PipelineType::Draw);
     auto pipeline = device.create_pipeline(pipeline_desc);
     auto running = true;
     while (running) {
@@ -92,6 +93,7 @@ int main(void) {
                                     .set_y(0));
         renderpass.draw(3, 1, 0, 0);
         queue.consume_renderpass(std::move(renderpass));
+
         queue.submit();
         swapchain.present();
     }

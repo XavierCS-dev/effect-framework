@@ -21,5 +21,13 @@ void RenderPass::bind_pipeline(Pipeline& pipeline,
 
 void RenderPass::draw(uint32_t vertex_count, uint32_t instance_count,
                       uint32_t first_vertex, uint32_t first_instance) {
+    // TODO: going to need pipeline barrier here to stop the image being
+    // accessed early
     m_cmd.draw(vertex_count, instance_count, first_vertex, first_instance);
+}
+
+void RenderPass::bind_descriptors(std::vector<vk::DescriptorSet>& descriptors,
+                                  vk::PipelineLayout layout) {
+    m_cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics, layout, 0,
+                             descriptors, nullptr);
 }

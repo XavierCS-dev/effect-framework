@@ -24,6 +24,7 @@ Frame& Queue::m_current_frame() { return m_frames[m_frame % MAX_FRAMES]; }
 void Queue::submit() {
 
     auto& frame = m_current_frame();
+    frame.end_recording();
     auto cmd_info = vk::CommandBufferSubmitInfo{}
                         .setCommandBuffer(frame.command_buffer())
                         .setDeviceMask(0);
@@ -62,6 +63,7 @@ void Queue::submit() {
     } catch (vk::Result error) {
         effect::api::vulkan::check_result(error, "Queue::submit()", false);
     }
+    m_frame = (m_frame + 1) % MAX_FRAMES;
 }
 
 RenderPass Queue::create_renderpass(effect::RenderPassDesc desc,
@@ -69,7 +71,6 @@ RenderPass Queue::create_renderpass(effect::RenderPassDesc desc,
     // WARNING: THIS WILL WORK FOR NOW BUT WILL BREAK SOON AS IT RELIES US ONLY
     // USING CMD BUFFER FOR RENDERPASS ONLY
 
-    m_frame = colour_attachment.frame;
     auto& frame = m_current_frame();
     vk::Semaphore current_semaphore = frame.timeline_semaphore();
     uint64_t semaphore_target = frame.semaphore_target();
@@ -144,9 +145,6 @@ void Queue::consume_renderpass(RenderPass&& renderpass) {
     auto dependency_info =
         vk::DependencyInfo{}.setImageMemoryBarriers(image_memory_barrier);
     renderpass.m_cmd.pipelineBarrier2(dependency_info);
-
-    auto& frame = m_current_frame();
-    frame.end_recording();
 }
 
 void Queue::idle() { m_queue.waitIdle(); }

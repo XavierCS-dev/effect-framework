@@ -51,7 +51,9 @@ Device Instance::create_device(effect::DeviceDesc desc) {
         */
     VmaAllocator allocator{};
     vmaCreateAllocator(&allocator_info, &allocator);
+    auto descriptor_pool = DescriptorPoolBuilder{}.build(device);
 
-    return Device{device, vkb_physical_device.physical_device, vkb_device,
-                  allocator, std::move(m_surface.value())};
+    return Device{
+        device,    vkb_physical_device.physical_device, vkb_device,
+        allocator, std::move(m_surface.value()),        descriptor_pool};
 }

@@ -3,6 +3,7 @@
 
 #include "effect/descriptors/pipeline_descriptors.h"
 #include "effect/util/util_macros.h"
+#include "effect_vulkan/descriptors/descriptor_pool.h"
 #include <cmath>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>

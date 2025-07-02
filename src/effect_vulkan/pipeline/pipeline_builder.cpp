@@ -1,5 +1,7 @@
 #include "effect_vulkan/pipeline/pipeline_builder.h"
+#include "effect/descriptors/descriptors.h"
 #include "effect/descriptors/pipeline_descriptors.h"
+#include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/pipeline/pipeline.h"
 #include "effect_vulkan/pipeline/shader_builder.h"
 #include "effect_vulkan/util/util.h"
@@ -89,9 +91,10 @@ Pipeline GraphicsPipelineBuilder::build(vk::Device device) {
                               .setColorAttachmentCount(1)
                               .setColorAttachmentFormats(colour_format);
 
+    auto pipeline_layout_info =
+        vk::PipelineLayoutCreateInfo{}.setSetLayouts(descriptor_layouts);
     // Not passing anything to the shaders for now
-    auto pipeline_layout =
-        device.createPipelineLayout(vk::PipelineLayoutCreateInfo{});
+    auto pipeline_layout = device.createPipelineLayout(pipeline_layout_info);
 
     auto graphics_pipeline_info =
         vk::GraphicsPipelineCreateInfo{}

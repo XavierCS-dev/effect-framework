@@ -9,8 +9,10 @@ namespace effect::api::vulkan {
 class GraphicsPipelineBuilder {
   public:
     SETTER(effect::GraphicsPipelineDesc, desc, desc)
+    SETTER(std::vector<vk::DescriptorSetLayout>, descriptor_layouts, layouts)
 
     effect::GraphicsPipelineDesc desc{};
+    std::vector<vk::DescriptorSetLayout> descriptor_layouts{};
 
     Pipeline build(vk::Device device);
 

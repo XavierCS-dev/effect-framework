@@ -21,6 +21,7 @@ struct GraphicsPipelineDesc {
     SETTER(FrontFace, front_face, face)
     SETTER(PolygonMode, polygon_mode, mode)
     SETTER(bool, depth_test_enable, enable)
+    SETTER(PipelineType, pipeline_type, type)
 
     PipelineLayoutDesc layout{};
     std::vector<ShaderDesc> shaders{};
@@ -28,6 +29,7 @@ struct GraphicsPipelineDesc {
     FrontFace front_face{};
     PolygonMode polygon_mode{};
     bool depth_test_enable{};
+    PipelineType pipeline_type{};
 };
 
 } // namespace effect

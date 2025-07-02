@@ -3,6 +3,7 @@
 
 #include "effect/descriptors/descriptors.h"
 #include "effect/descriptors/pipeline_descriptors.h"
+#include "effect_vulkan/image/input_attachment.h"
 #include "effect_vulkan/pipeline/pipeline.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -17,7 +18,7 @@ class RenderPass {
         : m_cmd{cmd}, m_image{image} {}
     void set_scissor(effect::Rect2D scissor);
     void set_viewport(effect::Viewport viewport);
-    void bind_descripttors();
+    void set_input_attachments(std::vector<InputAttachment> attachments);
     void bind_vertex_buffer();
     void bind_index_buffer();
     void draw_indexed();
@@ -28,6 +29,10 @@ class RenderPass {
 
   private:
     friend effect::api::vulkan::Queue;
+    void bind_descriptors(std::vector<vk::DescriptorSet>& descriptors,
+                          vk::PipelineLayout layout);
+
+    vk::PipelineLayout m_current_layout{};
     vk::CommandBuffer m_cmd{};
     vk::Image m_image{};
 };

@@ -15,7 +15,8 @@ DescriptorPool DescriptorPoolBuilder::build(vk::Device device) {
         vk::DescriptorPoolCreateInfo{}
             .setPoolSizes(pool_sizes)
             .setMaxSets(3)
-            .setFlags(vk::DescriptorPoolCreateFlagBits::eUpdateAfterBind);
+            .setFlags(vk::DescriptorPoolCreateFlagBits::eUpdateAfterBind |
+                      vk::DescriptorPoolCreateFlagBits::eFreeDescriptorSet);
     auto pool = device.createDescriptorPool(pool_info);
 
     auto draw_image_binding =

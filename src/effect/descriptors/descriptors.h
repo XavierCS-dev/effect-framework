@@ -141,6 +141,11 @@ struct Viewport {
     float max_depth{};
 };
 
+enum class PipelineType {
+    Draw,
+    PostProcess,
+};
+
 } // namespace effect
 
 #endif

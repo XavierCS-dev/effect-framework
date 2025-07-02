@@ -1,4 +1,5 @@
 #include "effect_vulkan/device/device.h"
+#include "effect/descriptors/descriptors.h"
 #include "effect/descriptors/queue_descriptors.h"
 #include "effect/descriptors/swapchain_descriptors.h"
 #include "effect_vulkan/image/image.h"
@@ -36,6 +37,7 @@ void Device::destroy_swapchain(Swapchain& swapchain) { swapchain.destroy(); }
 void Device::destroy_queue(Queue& queue) { queue.destroy(); }
 
 void Device::destroy() {
+    m_descriptor_pool.destroy();
     vmaDestroyAllocator(m_allocator);
     m_device.destroy();
 }
@@ -43,7 +45,15 @@ void Device::destroy() {
 void Device::destroy_image(Image& image) { image.destroy(); }
 
 Pipeline Device::create_pipeline(GraphicsPipelineDesc desc) {
-    return GraphicsPipelineBuilder{}.set_desc(desc).build(m_device);
+    switch (desc.pipeline_type) {
+    case effect::PipelineType::PostProcess:
+        return GraphicsPipelineBuilder{}
+            .set_desc(desc)
+            .set_descriptor_layouts({m_descriptor_pool.draw_image_set().layout})
+            .build(m_device);
+    case effect::PipelineType::Draw:
+        return GraphicsPipelineBuilder{}.set_desc(desc).build(m_device);
+    }
 }
 
 void Device::destroy_pipeline(Pipeline& pipeline) { pipeline.destroy(); }

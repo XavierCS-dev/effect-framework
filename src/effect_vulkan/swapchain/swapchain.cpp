@@ -50,7 +50,6 @@ ColourAttachment Swapchain::next_image() {
         .set_store_op(effect::AttachmentStoreOps::Store)
         .set_render_semaphore(render_semaphore)
         .set_acquire_semaphore(acquire_semaphore)
-        .set_frame(current_frame)
         .set_clear_colour(Colour{}.set_r(1.0).set_g(1.0).set_b(1.0).set_a(1.0))
         .set_image(image);
 }
