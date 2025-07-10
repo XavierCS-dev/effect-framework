@@ -59,6 +59,24 @@ int main(void) {
             .set_layout(effect::PipelineLayoutDesc{})
             .set_pipeline_type(effect::PipelineType::Draw);
     auto pipeline = device.create_pipeline(pipeline_desc);
+    auto post_desc =
+        effect::GraphicsPipelineDesc{}
+            .set_depth_test_enable(false)
+            .set_front_face(effect::FrontFace::Clockwise)
+            .set_polygon_mode(effect::PolygonMode::Fill)
+            .set_primitive_topology(effect::PrimitiveTopology::TriangleList)
+            .add_shader(effect::ShaderDesc{}
+                            .set_shader_path("fulllscreen_triangle_vert.spv")
+                            .set_entry_point("main")
+                            .set_stage(effect::ShaderStage::Vertex))
+            .add_shader(effect::ShaderDesc{}
+                            .set_shader_path("fulllscreen_triangle_frag.spv")
+                            .set_entry_point("main")
+                            .set_stage(effect::ShaderStage::Fragment))
+            .set_layout(effect::PipelineLayoutDesc{})
+            .set_pipeline_type(effect::PipelineType::PostProcess);
+
+    auto post_pipeline = device.create_pipeline(post_desc);
     auto running = true;
     while (running) {
         SDL_Event event;
@@ -99,6 +117,7 @@ int main(void) {
     }
 
     queue.idle();
+    device.destroy_pipeline(post_pipeline);
     device.destroy_pipeline(pipeline);
     device.destroy_image(draw_image);
     device.destroy_queue(queue);

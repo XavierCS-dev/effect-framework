@@ -9,7 +9,7 @@
 #include <vulkan/vulkan_structs.hpp>
 
 namespace effect::api::vulkan {
-struct ColourAttachment {
+struct RenderingAttachment {
     SETTER(vk::ImageView, view, view)
     SETTER(vk::ImageLayout, layout, layout)
     SETTER(vk::Image, image, image)
@@ -18,6 +18,7 @@ struct ColourAttachment {
     SETTER(effect::AttachmentLoadOps, load_op, op)
     SETTER(effect::AttachmentStoreOps, store_op, op)
     SETTER(Colour, clear_colour, colour)
+    SETTER(RenderingAttachmentUsage, usage, usage)
 
     vk::ImageView view{};
     vk::ImageLayout layout{};
@@ -27,6 +28,7 @@ struct ColourAttachment {
     effect::AttachmentLoadOps load_op{effect::AttachmentLoadOps::Load};
     effect::AttachmentStoreOps store_op{effect::AttachmentStoreOps::Store};
     Colour clear_colour{};
+    RenderingAttachmentUsage usage{};
 
     vk::RenderingAttachmentInfo as_vulkan();
 };

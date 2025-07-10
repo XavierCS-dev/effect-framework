@@ -39,7 +39,7 @@ vk::Rect2D effect::api::vulkan::as_vulkan(Rect2D rect) {
 }
 
 vk::RenderingAttachmentInfo
-effect::api::vulkan::as_vulkan(ColourAttachment attachment) {
+effect::api::vulkan::as_vulkan(RenderingAttachment attachment) {
     auto clear_value =
         vk::ClearValue{}.setColor(vk::ClearColorValue{}.setFloat32(
             {attachment.clear_colour.r, attachment.clear_colour.b,

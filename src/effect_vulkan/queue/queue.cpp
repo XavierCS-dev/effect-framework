@@ -67,7 +67,7 @@ void Queue::submit() {
 }
 
 RenderPass Queue::create_renderpass(effect::RenderPassDesc desc,
-                                    ColourAttachment& colour_attachment) {
+                                    RenderingAttachment& colour_attachment) {
     // WARNING: THIS WILL WORK FOR NOW BUT WILL BREAK SOON AS IT RELIES US ONLY
     // USING CMD BUFFER FOR RENDERPASS ONLY
 
@@ -122,7 +122,8 @@ RenderPass Queue::create_renderpass(effect::RenderPassDesc desc,
         std::println("Render semaphore invalid!");
         std::abort();
     }
-    return RenderPass{renderpass_cmd, colour_attachment.image};
+    return RenderPass{renderpass_cmd, colour_attachment.image,
+                      colour_attachment.usage};
 }
 
 void Queue::consume_renderpass(RenderPass&& renderpass) {
@@ -133,15 +134,37 @@ void Queue::consume_renderpass(RenderPass&& renderpass) {
                                  .setBaseMipLevel(0)
                                  .setLayerCount(1)
                                  .setLevelCount(1);
-    auto image_memory_barrier =
-        vk::ImageMemoryBarrier2{}
-            .setSrcStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput)
-            .setSrcAccessMask(vk::AccessFlagBits2::eColorAttachmentWrite)
-            .setDstStageMask(vk::PipelineStageFlagBits2::eBottomOfPipe)
-            .setOldLayout(vk::ImageLayout::eColorAttachmentOptimal)
-            .setNewLayout(vk::ImageLayout::ePresentSrcKHR)
-            .setImage(renderpass.m_image)
-            .setSubresourceRange(subresource_range);
+    // Perhaps have a switch here that checks some value somewhere..to determine
+    // if the colour attachment will be presented, as well as if it will be used
+    // as an input
+    vk::ImageMemoryBarrier2 image_memory_barrier;
+    switch (renderpass.m_attachment_usage) {
+    case effect::RenderingAttachmentUsage::Present:
+        image_memory_barrier =
+            vk::ImageMemoryBarrier2{}
+                .setSrcStageMask(
+                    vk::PipelineStageFlagBits2::eColorAttachmentOutput)
+                .setSrcAccessMask(vk::AccessFlagBits2::eColorAttachmentWrite)
+                .setDstStageMask(vk::PipelineStageFlagBits2::eBottomOfPipe)
+                .setOldLayout(vk::ImageLayout::eColorAttachmentOptimal)
+                .setNewLayout(vk::ImageLayout::ePresentSrcKHR)
+                .setImage(renderpass.m_image)
+                .setSubresourceRange(subresource_range);
+        break;
+    case effect::RenderingAttachmentUsage::InputAttachment:
+        image_memory_barrier =
+            vk::ImageMemoryBarrier2{}
+                .setSrcStageMask(
+                    vk::PipelineStageFlagBits2::eColorAttachmentOutput)
+                .setSrcAccessMask(vk::AccessFlagBits2::eColorAttachmentWrite)
+                .setDstStageMask(vk::PipelineStageFlagBits2::eFragmentShader)
+                .setDstAccessMask(vk::AccessFlagBits2::eColorAttachmentRead)
+                .setOldLayout(vk::ImageLayout::eColorAttachmentOptimal)
+                .setNewLayout(vk::ImageLayout::eShaderReadOnlyOptimal)
+                .setImage(renderpass.m_image)
+                .setSubresourceRange(subresource_range);
+        break;
+    }
     auto dependency_info =
         vk::DependencyInfo{}.setImageMemoryBarriers(image_memory_barrier);
     renderpass.m_cmd.pipelineBarrier2(dependency_info);

@@ -17,6 +17,11 @@ Instance InstanceBuilder::build() {
             .add_validation_feature_enable(
                 VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT)
             .build();
+
+    if (!vkb_instance_res.has_value()) {
+        std::println("{}", vkb_instance_res.error().message());
+        std::abort();
+    }
     auto vkb_instance = vkb_instance_res.value();
     return api::vulkan::Instance{vkb_instance.instance,
                                  vkb_instance,

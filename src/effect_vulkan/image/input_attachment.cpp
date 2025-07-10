@@ -4,8 +4,8 @@
 
 using namespace effect::api::vulkan;
 
-ColourAttachment InputAttachment::as_colour_attachment() {
-    return ColourAttachment{}
+RenderingAttachment InputAttachment::as_colour_attachment() {
+    return RenderingAttachment{}
         .set_view(m_image.view())
         .set_layout(m_image.layout())
         .set_image(m_image.image())

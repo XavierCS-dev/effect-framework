@@ -146,6 +146,13 @@ enum class PipelineType {
     PostProcess,
 };
 
+enum class RenderingAttachmentUsage { Present, InputAttachment };
+
+enum class InputAttachmentType {
+    Depth,
+    Colour,
+};
+
 } // namespace effect
 
 #endif

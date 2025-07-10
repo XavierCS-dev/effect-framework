@@ -41,7 +41,7 @@ class Swapchain {
     // USE FENCE AS SIGNAL FENCE WHEN PRESENTING, this fence will be waited on
     // before acquiring next image.
     void present();
-    ColourAttachment next_image();
+    RenderingAttachment next_image();
     void resize();
 
   private:

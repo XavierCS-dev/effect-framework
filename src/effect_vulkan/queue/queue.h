@@ -53,7 +53,7 @@ class Queue {
     void write_buffer();
     void write_texture();
     RenderPass create_renderpass(RenderPassDesc desc,
-                                 ColourAttachment& colour_attachment);
+                                 RenderingAttachment& colour_attachment);
     void consume_renderpass(RenderPass&& renderpass);
     void instant_submit(); // instantly submit a command buffer recording, stall
                            // until done

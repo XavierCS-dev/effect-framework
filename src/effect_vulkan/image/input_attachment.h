@@ -13,7 +13,7 @@ class InputAttachment {
     InputAttachment(Image image, vk::DescriptorSet descriptor_set)
         : m_image(image), m_descriptor_set{descriptor_set} {}
 
-    ColourAttachment as_colour_attachment();
+    RenderingAttachment as_colour_attachment();
 
   private:
     Image m_image;

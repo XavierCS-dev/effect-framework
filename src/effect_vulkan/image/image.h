@@ -7,6 +7,7 @@
 #include <vulkan/vulkan_enums.hpp>
 
 namespace effect::api::vulkan {
+
 class Image {
   public:
     GETTER_PRIVATE(allocation)

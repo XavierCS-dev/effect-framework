@@ -2,10 +2,13 @@
 #define EFFECT_VULKAN_DEVICE_H
 
 #include "effect/descriptors/image_descriptors.h"
+#include "effect/descriptors/input_attachment_descriptor.h"
 #include "effect/descriptors/pipeline_descriptors.h"
 #include "effect/descriptors/queue_descriptors.h"
 #include "effect/descriptors/swapchain_descriptors.h"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
+#include "effect_vulkan/image/image.h"
+#include "effect_vulkan/image/input_attachment.h"
 #include "effect_vulkan/pipeline/pipeline.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/swapchain/swapchain.h"
@@ -30,6 +33,8 @@ class Device {
     Swapchain create_swapchain(SwapchainDesc swapchain_desc, Queue& queue);
     Queue create_queue(QueueDesc desc);
     Image create_image(ImageDesc desc);
+    InputAttachment create_input_attachment(Image image,
+                                            InputAttachmentDesc desc);
     void create_buffer();
 
     void destroy();

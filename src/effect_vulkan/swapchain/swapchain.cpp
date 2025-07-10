@@ -26,7 +26,7 @@ void Swapchain::destroy() {
     m_device.destroySwapchainKHR(m_swapchain);
 }
 
-ColourAttachment Swapchain::next_image() {
+RenderingAttachment Swapchain::next_image() {
     m_queue.waitIdle();
 
     auto current_frame = m_frame % MAX_FRAMES;
@@ -43,7 +43,7 @@ ColourAttachment Swapchain::next_image() {
 
     auto render_semaphore = m_render_semaphores[next_img];
     auto acquire_semaphore = m_acquire_semaphores[current_frame];
-    return ColourAttachment{}
+    return RenderingAttachment{}
         .set_view(image_view)
         .set_layout(image_layout)
         .set_load_op(effect::AttachmentLoadOps::Clear)
@@ -51,6 +51,7 @@ ColourAttachment Swapchain::next_image() {
         .set_render_semaphore(render_semaphore)
         .set_acquire_semaphore(acquire_semaphore)
         .set_clear_colour(Colour{}.set_r(1.0).set_g(1.0).set_b(1.0).set_a(1.0))
+        .set_usage(effect::RenderingAttachmentUsage::Present)
         .set_image(image);
 }
 

@@ -14,8 +14,9 @@ class Queue;
 
 class RenderPass {
   public:
-    RenderPass(vk::CommandBuffer cmd, vk::Image image)
-        : m_cmd{cmd}, m_image{image} {}
+    RenderPass(vk::CommandBuffer cmd, vk::Image image,
+               RenderingAttachmentUsage attachment_usage)
+        : m_cmd{cmd}, m_image{image}, m_attachment_usage{attachment_usage} {}
     void set_scissor(effect::Rect2D scissor);
     void set_viewport(effect::Viewport viewport);
     void set_input_attachments(std::vector<InputAttachment> attachments);
@@ -35,6 +36,7 @@ class RenderPass {
     vk::PipelineLayout m_current_layout{};
     vk::CommandBuffer m_cmd{};
     vk::Image m_image{};
+    RenderingAttachmentUsage m_attachment_usage;
 };
 
 } // namespace effect::api::vulkan

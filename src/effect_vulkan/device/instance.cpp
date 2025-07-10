@@ -4,6 +4,7 @@
 #include "effect_vulkan/device/device.h"
 #include <print>
 #include <vulkan/vulkan_core.h>
+#include <vulkan/vulkan_structs.hpp>
 
 using namespace effect::api::vulkan;
 
@@ -24,12 +25,15 @@ Device Instance::create_device(effect::DeviceDesc desc) {
     }
 
     vkb::PhysicalDeviceSelector selector{m_vkb_instance};
+    auto local_read = vk::PhysicalDeviceDynamicRenderingLocalReadFeatures{}
+                          .setDynamicRenderingLocalRead(true);
     auto vkb_physical_device_res =
         selector.set_minimum_version(m_api_version.at(0), m_api_version.at(1))
             .set_required_features_13(m_vulkan_13_features)
             .set_required_features_12(m_vulkan_12_features)
             .set_required_features_11(m_vulkan_11_features)
             .set_surface(m_surface.value())
+            .add_required_extension_features(local_read)
             .select();
     if (!vkb_physical_device_res.has_value()) {
         std::println("{}", vkb_physical_device_res.error().message());

@@ -14,7 +14,7 @@ void check_result(vk::Result result, std::string src, bool fatal);
 
 vk::Rect2D as_vulkan(Rect2D rect);
 
-vk::RenderingAttachmentInfo as_vulkan(ColourAttachment attachment);
+vk::RenderingAttachmentInfo as_vulkan(RenderingAttachment attachment);
 
 vk::Format as_vulkan(effect::Format format);
 
