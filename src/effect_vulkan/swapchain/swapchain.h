@@ -3,7 +3,6 @@
 
 #include "effect/descriptors/descriptors.h"
 #include "effect_vulkan/image/colour_attachment.h"
-#include "effect_vulkan/swapchain/render_attachment.h"
 #include "vulkan/vulkan.hpp"
 #include <array>
 #include <vulkan/vulkan_enums.hpp>

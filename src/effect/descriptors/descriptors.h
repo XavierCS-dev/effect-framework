@@ -2,6 +2,7 @@
 #define EFFECT_EFFECT_DESCRIPTORS_H
 
 #include "effect/util/util_macros.h"
+#include <bitset>
 #include <cmath>
 #include <cstdint>
 #include <string>
@@ -146,7 +147,12 @@ enum class PipelineType {
     PostProcess,
 };
 
-enum class RenderingAttachmentUsage { Present, InputAttachment };
+enum class RenderAttachmentUsage {
+    Present = 0b001,
+    InputAttachment = 0b010,
+    OutputAttachment = 0b100
+};
+BIT_FLAGS(3, RenderAttachmentUsage)
 
 enum class InputAttachmentType {
     Depth,

@@ -62,4 +62,14 @@
 #define GETTER_VEC(member)                                                     \
     auto member(uint32_t index) { return this->m_##member[index]; }
 
+#define BIT_FLAGS(size, name)                                                  \
+    typedef std::bitset<size> name##s;                                         \
+    inline name##s operator|(name left, name right) {                          \
+        return std::bitset<3>{static_cast<uint64_t>(left) |                    \
+                              static_cast<uint64_t>(right)};                   \
+    }                                                                          \
+    inline name##s operator|(name##s left, name right) {                       \
+        return left.set(static_cast<uint64_t>(right));                         \
+    }
+
 #endif
