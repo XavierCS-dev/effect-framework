@@ -1,9 +1,8 @@
-#include "effect_vulkan/swapchain/swapchain.h"
 #include "effect/descriptors/descriptors.h"
 #include "effect/util/util.h"
-#include "effect_vulkan/image/colour_attachment.h"
 #include "effect_vulkan/image/image.h"
-#include "effect_vulkan/swapchain/render_attachment.h"
+#include "effect_vulkan/image/render_attachment.h"
+#include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/util/util.h"
 #include <cstdlib>
 #include <print>
@@ -26,7 +25,7 @@ void Swapchain::destroy() {
     m_device.destroySwapchainKHR(m_swapchain);
 }
 
-RenderingAttachment Swapchain::next_image() {
+RenderAttachment Swapchain::next_image() {
     m_queue.waitIdle();
 
     auto current_frame = m_frame % MAX_FRAMES;
@@ -43,16 +42,14 @@ RenderingAttachment Swapchain::next_image() {
 
     auto render_semaphore = m_render_semaphores[next_img];
     auto acquire_semaphore = m_acquire_semaphores[current_frame];
-    return RenderingAttachment{}
-        .set_view(image_view)
-        .set_layout(image_layout)
-        .set_load_op(effect::AttachmentLoadOps::Clear)
-        .set_store_op(effect::AttachmentStoreOps::Store)
-        .set_render_semaphore(render_semaphore)
-        .set_acquire_semaphore(acquire_semaphore)
-        .set_clear_colour(Colour{}.set_r(1.0).set_g(1.0).set_b(1.0).set_a(1.0))
-        .set_usage(effect::RenderingAttachmentUsage::Present)
-        .set_image(image);
+    return RenderAttachment{
+        Image{image, image_view, image_layout},
+        render_semaphore,
+        acquire_semaphore,
+        effect::AttachmentLoadOps::Clear,
+        effect::AttachmentStoreOps::Store,
+        Colour{}.set_r(1.0).set_g(1.0).set_b(1.0).set_a(1.0),
+        RenderAttachmentUsage::OutputAttachment};
 }
 
 void Swapchain::present() {

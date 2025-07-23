@@ -28,6 +28,8 @@ class RenderAttachment {
           m_store_op{store_op}, m_clear_colour{clear_colour}, m_usages{usages} {
     }
 
+    void destroy();
+
   private:
     Image m_image;
     vk::Semaphore m_render_semaphore{nullptr};  // Optional

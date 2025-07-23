@@ -152,6 +152,7 @@ enum class RenderAttachmentUsage {
     InputAttachment = 0b010,
     OutputAttachment = 0b100
 };
+
 BIT_FLAGS(3, RenderAttachmentUsage)
 
 enum class InputAttachmentType {

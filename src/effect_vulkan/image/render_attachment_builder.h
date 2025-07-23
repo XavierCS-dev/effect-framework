@@ -3,7 +3,7 @@
 
 #include "effect/descriptors/render_attachment_descriptors.h"
 #include "effect/util/util_macros.h"
-#include "effect_vulkan/swapchain/render_attachment.h"
+#include "effect_vulkan/image/render_attachment.h"
 #include <vulkan/vulkan_handles.hpp>
 namespace effect::api::vulkan {
 

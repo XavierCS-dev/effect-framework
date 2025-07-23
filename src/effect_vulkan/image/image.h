@@ -22,6 +22,10 @@ class Image {
         : m_allocation{allocation}, m_allocation_info{allocation_info},
           m_allocator{allocator}, m_device{device}, m_image{image},
           m_view{view}, m_layout{layout} {}
+
+    Image(vk::Image image, vk::ImageView view, vk::ImageLayout layout)
+        : m_image{image}, m_view{view}, m_layout{layout} {}
+
     void destroy();
 
   private:
