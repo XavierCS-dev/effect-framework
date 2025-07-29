@@ -1,6 +1,7 @@
 #ifndef EFFECT_EFFECT_DESCRIPTORS_H
 #define EFFECT_EFFECT_DESCRIPTORS_H
 
+#include "effect/util/bitflags.h"
 #include "effect/util/util_macros.h"
 #include <bitset>
 #include <cmath>
@@ -148,12 +149,14 @@ enum class PipelineType {
 };
 
 enum class RenderAttachmentUsage {
-    Present = 0b001,
-    InputAttachment = 0b010,
-    OutputAttachment = 0b100
+    Present = 0,
+    InputAttachment = 1,
+    OutputAttachment = 2
 };
 
-BIT_FLAGS(3, RenderAttachmentUsage)
+using RenderAttachmentUsages = BitFlags<RenderAttachmentUsage>;
+
+// BIT_FLAGS(3, RenderAttachmentUsage)
 
 enum class InputAttachmentType {
     Depth,

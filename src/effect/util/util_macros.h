@@ -24,10 +24,10 @@
     }
 
 #define GETTER(member)                                                         \
-    auto member() { return this->m_##member; }
+    auto member() const { return this->m_##member; }
 
 #define GETTER_REF(member)                                                     \
-    auto& member() { return this->m_##member; }
+    auto& member() const { return this->m_##member; }
 
 #define SETTER_PTR(type, long_name, short_name)                                \
     auto& set_##long_name(type& short_name) {                                  \
@@ -54,28 +54,12 @@
     }
 
 #define GETTER_EMBEDDED(member, variable)                                      \
-    auto variable() { return this->m_##member.variable(); }
+    auto variable() const { return this->m_##member.variable(); }
 
 #define GETTER_PRIVATE(member)                                                 \
-    auto member() { return this->m_##member; }
+    auto member() const { return this->m_##member; }
 
 #define GETTER_VEC(member)                                                     \
     auto member(uint32_t index) { return this->m_##member[index]; }
-
-#define BIT_FLAGS(size, name)                                                  \
-    struct name##s : std::bitset<size> {                                       \
-        name##s() : std::bitset<size>{} {}                                     \
-        name##s(name enum_flag)                                                \
-            : std::bitset<size>{static_cast<uint64_t>(enum_flag)} {}           \
-        name##s(std::bitset<size>& usage) : std::bitset<size>{usage} {}        \
-        name##s(std::bitset<size>&& usage) : std::bitset<size>{usage} {}       \
-    };                                                                         \
-    inline name##s operator|(name left, name right) {                          \
-        return std::bitset<size>{static_cast<uint64_t>(left) |                 \
-                                 static_cast<uint64_t>(right)};                \
-    }                                                                          \
-    inline name##s operator|(name##s left, name right) {                       \
-        return left.set(static_cast<uint64_t>(right));                         \
-    }
 
 #endif

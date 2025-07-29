@@ -6,7 +6,7 @@
 #include "effect/util/util_macros.h"
 namespace effect {
 
-struct RenderAttachmentDescriptor {
+struct RenderAttachmentDesc {
     SETTER(ImageDesc, image_desc, desc)
     SETTER(effect::AttachmentLoadOps, load_op, op)
     SETTER(effect::AttachmentStoreOps, store_op, op)

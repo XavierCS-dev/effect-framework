@@ -6,11 +6,21 @@
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
+#include <vulkan/vulkan_structs.hpp>
 
 namespace effect::api::vulkan {
 
 class RenderAttachment {
   public:
+    GETTER(image)
+    GETTER(render_semaphore)
+    GETTER(acquire_semaphore)
+    GETTER(set)
+    GETTER(load_op)
+    GETTER(store_op)
+    GETTER(clear_colour)
+    GETTER(usages)
+
     RenderAttachment(Image image, vk::DescriptorSet set,
                      effect::AttachmentLoadOps load_op,
                      effect::AttachmentStoreOps store_op, Colour clear_colour,
@@ -27,6 +37,8 @@ class RenderAttachment {
           m_acquire_semaphore{acquire_semaphore}, m_load_op{load_op},
           m_store_op{store_op}, m_clear_colour{clear_colour}, m_usages{usages} {
     }
+
+    explicit operator vk::RenderingAttachmentInfo() const;
 
     void destroy();
 

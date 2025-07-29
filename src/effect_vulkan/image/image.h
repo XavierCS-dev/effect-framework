@@ -29,9 +29,9 @@ class Image {
     void destroy();
 
   private:
-    VmaAllocation m_allocation;
-    VmaAllocationInfo m_allocation_info;
-    VmaAllocator m_allocator;
+    VmaAllocation m_allocation{nullptr};
+    VmaAllocationInfo m_allocation_info{};
+    VmaAllocator m_allocator{nullptr};
     vk::Device m_device;
     vk::Image m_image;
     vk::ImageView m_view;

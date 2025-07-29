@@ -12,9 +12,10 @@ namespace effect::api::vulkan {
 // together itself
 class RenderAttachmentBuilder {
   public:
-    SETTER(RenderAttachmentDescriptor, desc, desc)
+    SETTER(RenderAttachmentDesc, desc, desc)
+    SETTER(vk::DescriptorSet, set, set)
 
-    RenderAttachmentDescriptor desc{};
+    RenderAttachmentDesc desc{};
     vk::DescriptorSet set{};
 
     RenderAttachment build(vk::Device device, VmaAllocator allocator);

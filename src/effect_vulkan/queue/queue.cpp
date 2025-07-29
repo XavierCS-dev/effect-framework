@@ -1,9 +1,8 @@
-#include "effect_vulkan/queue/queue.h"
 #include "effect/descriptors/descriptors.h"
 #include "effect/descriptors/renderpass_descriptors.h"
 #include "effect/util/util.h"
-#include "effect_vulkan/image/colour_attachment.h"
 #include "effect_vulkan/image/depth_attachment.h"
+#include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/renderpass/renderpass.h"
 #include "effect_vulkan/util/util.h"
 #include <print>
@@ -67,9 +66,18 @@ void Queue::submit() {
 }
 
 RenderPass Queue::create_renderpass(effect::RenderPassDesc desc,
-                                    RenderingAttachment& colour_attachment) {
+                                    RenderAttachment& colour_attachment) {
     // WARNING: THIS WILL WORK FOR NOW BUT WILL BREAK SOON AS IT RELIES US ONLY
-    // USING CMD BUFFER FOR RENDERPASS ONLY
+    // USING CMD BUFFER FOR RENDERPASS ONL
+
+#ifndef NDEBGUG
+    if (!colour_attachment.usages().test(
+            static_cast<uint64_t>(RenderAttachmentUsage::OutputAttachment))) {
+        std::println("Queue::create_renderpass(): Render Attachment missing "
+                     "OutputAttachment usage bit!");
+        std::abort();
+    }
+#endif
 
     auto& frame = m_current_frame();
     vk::Semaphore current_semaphore = frame.timeline_semaphore();
@@ -82,8 +90,8 @@ RenderPass Queue::create_renderpass(effect::RenderPassDesc desc,
 
     frame.reset();
 
-    m_render_semaphore = colour_attachment.render_semaphore;
-    m_acquire_semaphore = colour_attachment.acquire_semaphore;
+    m_render_semaphore = colour_attachment.render_semaphore();
+    m_acquire_semaphore = colour_attachment.acquire_semaphore();
 
     auto renderpass_cmd = frame.begin_recording();
 
@@ -100,13 +108,15 @@ RenderPass Queue::create_renderpass(effect::RenderPassDesc desc,
             .setDstAccessMask(vk::AccessFlagBits2::eColorAttachmentWrite)
             .setOldLayout(vk::ImageLayout::eUndefined)
             .setNewLayout(vk::ImageLayout::eColorAttachmentOptimal)
-            .setImage(colour_attachment.image)
+            .setImage(colour_attachment.image().image())
             .setSubresourceRange(subresource_range);
     auto dependency_info =
         vk::DependencyInfo{}.setImageMemoryBarriers(image_memory_barrier);
     renderpass_cmd.pipelineBarrier2(dependency_info);
 
-    auto colour_info = effect::api::vulkan::as_vulkan(colour_attachment);
+    auto colour_info =
+        static_cast<vk::RenderingAttachmentInfo>(colour_attachment);
+
     auto rendering_info =
         vk::RenderingInfo{}
             .setRenderArea(effect::api::vulkan::as_vulkan(desc.render_area))
@@ -116,14 +126,13 @@ RenderPass Queue::create_renderpass(effect::RenderPassDesc desc,
 
     renderpass_cmd.beginRendering(rendering_info);
 
-    if (colour_attachment.render_semaphore != nullptr) {
-        m_render_semaphore = colour_attachment.render_semaphore;
+    if (colour_attachment.render_semaphore() != nullptr) {
+        m_render_semaphore = colour_attachment.render_semaphore();
     } else {
         std::println("Render semaphore invalid!");
         std::abort();
     }
-    return RenderPass{renderpass_cmd, colour_attachment.image,
-                      colour_attachment.usage};
+    return RenderPass{renderpass_cmd, colour_attachment.image().image()};
 }
 
 void Queue::consume_renderpass(RenderPass&& renderpass) {

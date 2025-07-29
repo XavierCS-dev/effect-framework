@@ -3,7 +3,6 @@
 
 #include "effect/descriptors/descriptors.h"
 #include "effect/descriptors/pipeline_descriptors.h"
-#include "effect_vulkan/image/colour_attachment.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
@@ -12,17 +11,9 @@
 namespace effect::api::vulkan {
 void check_result(vk::Result result, std::string src, bool fatal);
 
-vk::Rect2D as_vulkan(Rect2D rect);
-
-vk::RenderingAttachmentInfo as_vulkan(RenderingAttachment attachment);
-
 vk::Format as_vulkan(effect::Format format);
 
 VkPresentModeKHR as_vulkan(effect::PresentMode mode);
-
-vk::Extent2D as_vulkan(effect::Extent2D extent);
-
-vk::Extent3D as_vulkan(effect::Extent3D extent);
 
 vk::ImageUsageFlags as_vulkan(effect::ImageUsage usage);
 
@@ -37,6 +28,10 @@ vk::FrontFace as_vulkan(effect::FrontFace face);
 vk::Viewport as_vulkan(effect::Viewport viewport);
 
 vk::PipelineBindPoint as_vulkan(effect::PipelineBindPoint stage);
+
+vk::AttachmentLoadOp as_vulkan(effect::AttachmentLoadOps op);
+
+vk::AttachmentStoreOp as_vulkan(effect::AttachmentStoreOps op);
 
 } // namespace effect::api::vulkan
 

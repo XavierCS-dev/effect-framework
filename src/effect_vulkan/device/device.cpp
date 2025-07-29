@@ -1,11 +1,14 @@
-#include "effect_vulkan/device/device.h"
 #include "effect/descriptors/descriptors.h"
 #include "effect/descriptors/input_attachment_descriptor.h"
 #include "effect/descriptors/queue_descriptors.h"
+#include "effect/descriptors/render_attachment_descriptors.h"
+#include "effect/descriptors/renderpass_descriptors.h"
 #include "effect/descriptors/swapchain_descriptors.h"
+#include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/image.h"
 #include "effect_vulkan/image/image_builder.h"
-#include "effect_vulkan/image/input_attachment_builder.h"
+#include "effect_vulkan/image/render_attachment.h"
+#include "effect_vulkan/image/render_attachment_builder.h"
 #include "effect_vulkan/pipeline/pipeline_builder.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/queue/queue_builder.h"
@@ -44,8 +47,6 @@ void Device::destroy() {
     m_device.destroy();
 }
 
-void Device::destroy_image(Image& image) { image.destroy(); }
-
 Pipeline Device::create_pipeline(GraphicsPipelineDesc desc) {
     switch (desc.pipeline_type) {
     case effect::PipelineType::PostProcess:
@@ -60,19 +61,12 @@ Pipeline Device::create_pipeline(GraphicsPipelineDesc desc) {
 
 void Device::destroy_pipeline(Pipeline& pipeline) { pipeline.destroy(); }
 
-InputAttachment Device::create_input_attachment(Image image,
-                                                InputAttachmentDesc desc) {
-    vk::DescriptorSet attachment_set;
-    switch (desc.type) {
-    case effect::InputAttachmentType::Colour:
-        attachment_set = m_descriptor_pool.draw_image_set().set;
-        break;
-    case effect::InputAttachmentType::Depth:
-        std::println("Depth Input attachment unimplemented");
-        std::abort();
-        break;
-    }
-    return InputAttachmentBuilder{image}
-        .set_set(attachment_set)
-        .build(m_device);
+RenderAttachment
+Device::create_render_attachment(effect::RenderAttachmentDesc desc) {
+    // Check for depth usage later
+
+    return RenderAttachmentBuilder{}
+        .set_desc(desc)
+        .set_set(m_descriptor_pool.draw_image_set().set)
+        .build(m_device, m_allocator);
 }

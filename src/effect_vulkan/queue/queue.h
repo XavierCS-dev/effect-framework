@@ -4,11 +4,10 @@
 #include "effect/descriptors/descriptors.h"
 #include "effect/descriptors/renderpass_descriptors.h"
 #include "effect/util/util_macros.h"
-#include "effect_vulkan/image/colour_attachment.h"
 #include "effect_vulkan/image/depth_attachment.h"
+#include "effect_vulkan/image/render_attachment.h"
 #include "effect_vulkan/queue/frame.h"
 #include "effect_vulkan/renderpass/renderpass.h"
-#include "effect_vulkan/swapchain/render_attachment.h"
 #include <vector>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
@@ -53,7 +52,7 @@ class Queue {
     void write_buffer();
     void write_texture();
     RenderPass create_renderpass(RenderPassDesc desc,
-                                 RenderingAttachment& colour_attachment);
+                                 RenderAttachment& colour_attachment);
     void consume_renderpass(RenderPass&& renderpass);
     void instant_submit(); // instantly submit a command buffer recording, stall
                            // until done
