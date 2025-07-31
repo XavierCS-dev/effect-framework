@@ -148,13 +148,16 @@ enum class PipelineType {
     PostProcess,
 };
 
-enum class RenderAttachmentUsage {
-    Present = 0,
-    InputAttachment = 1,
-    OutputAttachment = 2
+enum class RenderAttachmentUsage : uint64_t {
+    Present,
+    InputAttachment,
+    OutputAttachment,
+    BIT_FLAGS
 };
 
 using RenderAttachmentUsages = BitFlags<RenderAttachmentUsage>;
+
+// using RenderAttachmentUsages = BitFlags<RenderAttachmentUsage>;
 
 // BIT_FLAGS(3, RenderAttachmentUsage)
 
