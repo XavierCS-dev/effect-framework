@@ -27,6 +27,8 @@ template <typename T> struct BitFlags {
         bitflags |= right.bitflags;
         return *this;
     }
+
+    bool test(size_t position) { return bitflags.test(position); }
 };
 
 struct FlagBitsType {

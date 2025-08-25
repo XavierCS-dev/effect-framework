@@ -114,8 +114,7 @@ RenderPass Queue::create_renderpass(effect::RenderPassDesc desc,
         vk::DependencyInfo{}.setImageMemoryBarriers(image_memory_barrier);
     renderpass_cmd.pipelineBarrier2(dependency_info);
 
-    auto colour_info =
-        static_cast<vk::RenderingAttachmentInfo>(colour_attachment);
+    auto colour_info = colour_attachment.vulkan_info();
 
     auto rendering_info =
         vk::RenderingInfo{}
@@ -148,7 +147,7 @@ void Queue::consume_renderpass(RenderPass&& renderpass) {
     // as an input
     vk::ImageMemoryBarrier2 image_memory_barrier;
     switch (renderpass.m_attachment_usage) {
-    case effect::RenderingAttachmentUsage::Present:
+    case effect::RenderAttachmentUsage::Present:
         image_memory_barrier =
             vk::ImageMemoryBarrier2{}
                 .setSrcStageMask(
@@ -160,7 +159,7 @@ void Queue::consume_renderpass(RenderPass&& renderpass) {
                 .setImage(renderpass.m_image)
                 .setSubresourceRange(subresource_range);
         break;
-    case effect::RenderingAttachmentUsage::InputAttachment:
+    case effect::RenderAttachmentUsage::InputAttachment:
         image_memory_barrier =
             vk::ImageMemoryBarrier2{}
                 .setSrcStageMask(

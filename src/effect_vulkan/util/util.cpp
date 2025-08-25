@@ -1,9 +1,11 @@
 #include "effect/descriptors/descriptors.h"
 #include "effect/descriptors/pipeline_descriptors.h"
+#include "effect_vulkan/image/render_attachment.h"
 #include "effect_vulkan/util/util.h"
 #include <print>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
+#include <vulkan/vulkan_structs.hpp>
 
 // Using a macro here as with a function, the compiler doesn't realise the abort
 // will prevent a null return
@@ -127,6 +129,42 @@ effect::api::vulkan::as_vulkan(effect::PipelineBindPoint stage) {
     invalid_selection("pipeline bind point");
 }
 
-vk::AttachmentLoadOp as_vulkan(effect::AttachmentLoadOps op);
+vk::Extent2D as_vulkan(effect::Extent2D extent) {
+    return vk::Extent2D{extent.width, extent.height};
+}
 
-vk::AttachmentStoreOp as_vulkan(effect::AttachmentStoreOps op);
+vk::Extent3D as_vulkan(effect::Extent3D extent) {
+    return vk::Extent3D{extent.width, extent.height, extent.depth};
+}
+
+vk::Offset2D as_vulkan(effect::Offset2D offset) {
+    return vk::Offset2D{offset.x, offset.y};
+}
+
+vk::Rect2D as_vulkan(effect::Rect2D rect) {
+    return vk::Rect2D{
+        effect::api::vulkan::as_vulkan(rect.offset),
+        effect::api::vulkan::as_vulkan(rect.extent),
+    };
+}
+
+vk::AttachmentLoadOp as_vulkan(effect::AttachmentLoadOps op) {
+    switch (op) {
+    case effect::AttachmentLoadOps::Load:
+        return vk::AttachmentLoadOp::eLoad;
+    case effect::AttachmentLoadOps::Clear:
+        return vk::AttachmentLoadOp::eClear;
+    }
+}
+
+vk::AttachmentStoreOp as_vulkan(effect::AttachmentStoreOps op) {
+    switch (op) {
+    case effect::AttachmentStoreOps::Store:
+        return vk::AttachmentStoreOp::eStore;
+    }
+}
+
+vk::ClearColorValue as_vulkan(effect::Colour colour) {
+    return vk::ClearColorValue{}.setFloat32(
+        {colour.r, colour.g, colour.b, colour.a});
+}

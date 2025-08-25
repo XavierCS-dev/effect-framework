@@ -2,7 +2,6 @@
 #define EFFECT_VULKAN_DEVICE_H
 
 #include "effect/descriptors/image_descriptors.h"
-#include "effect/descriptors/input_attachment_descriptor.h"
 #include "effect/descriptors/pipeline_descriptors.h"
 #include "effect/descriptors/queue_descriptors.h"
 #include "effect/descriptors/render_attachment_descriptors.h"
@@ -33,7 +32,6 @@ class Device {
     Pipeline create_pipeline(GraphicsPipelineDesc desc);
     Swapchain create_swapchain(SwapchainDesc swapchain_desc, Queue& queue);
     Queue create_queue(QueueDesc desc);
-    Image create_image(ImageDesc desc);
     RenderAttachment create_render_attachment(RenderAttachmentDesc desc);
     void create_buffer();
 

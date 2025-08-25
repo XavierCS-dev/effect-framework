@@ -13,7 +13,7 @@
 #include "effect_vulkan/device/instance.h"
 
 int main(void) {
-
+    /*
     auto instance = effect::InstanceBuilder<effect::api::vulkan::Instance>{}
                         .set_app_name("Memes")
                         .set_debug_enable(true)
@@ -35,7 +35,7 @@ int main(void) {
             .set_extent({1280, 720})
             .set_swapchain_format(effect::Format::B8G8R8A8Srgb)
             .set_present_mode(effect::PresentMode::Unlocked);
-    auto swapchain = device.create_swapchain(swapchain_desc, queue);
+    auto swapchain = device.create_swapchain(swapchain_desc, queue)
     auto draw_image = device.create_image(
         effect::ImageDesc{}
             .set_usage(effect::ImageUsage::DrawImage)
@@ -126,4 +126,5 @@ int main(void) {
     instance.destroy();
     SDL_DestroyWindow(window);
     SDL_Quit();
+    */
 }

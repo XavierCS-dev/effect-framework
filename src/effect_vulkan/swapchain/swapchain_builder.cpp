@@ -1,7 +1,7 @@
-#include "effect_vulkan/swapchain/swapchain_builder.h"
 #include "VkBootstrap.h"
 #include "effect/descriptors/descriptors.h"
 #include "effect_vulkan/swapchain/swapchain.h"
+#include "effect_vulkan/swapchain/swapchain_builder.h"
 #include "effect_vulkan/util/util.h"
 #include <print>
 #include <vulkan/vulkan_core.h>
@@ -82,7 +82,7 @@ Swapchain SwapchainBuilder::build(vk::Device device,
             image_views,
             render_semaphores,
             acquire_semaphores,
-            effect::api::vulkan::as_vulkan(desc.extent),
+            api::vulkan::as_vulkan(desc.extent),
             static_cast<vk::PresentModeKHR>(present_mode),
             device,
             queue};

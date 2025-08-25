@@ -4,11 +4,9 @@
 #include "effect/descriptors/descriptors.h"
 #include "effect/descriptors/renderpass_descriptors.h"
 #include "effect/util/util_macros.h"
-#include "effect_vulkan/image/depth_attachment.h"
 #include "effect_vulkan/image/render_attachment.h"
 #include "effect_vulkan/queue/frame.h"
 #include "effect_vulkan/renderpass/renderpass.h"
-#include <vector>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
 

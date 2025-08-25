@@ -2,6 +2,7 @@
 #define EFFECT_EFFECT_IMAGE_DESCRIPTORS_H
 
 #include "effect/descriptors/descriptors.h"
+#include "effect/primitives/dimensions.h"
 #include "effect/util/util_macros.h"
 namespace effect {
 

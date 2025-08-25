@@ -38,7 +38,7 @@ class RenderAttachment {
           m_store_op{store_op}, m_clear_colour{clear_colour}, m_usages{usages} {
     }
 
-    explicit operator vk::RenderingAttachmentInfo() const;
+    vk::RenderingAttachmentInfo vulkan_info();
 
     void destroy();
 
