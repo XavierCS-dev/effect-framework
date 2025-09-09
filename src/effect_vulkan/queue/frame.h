@@ -16,8 +16,7 @@ class Frame {
     GETTER_PRIVATE(command_buffer)
     GETTER_PRIVATE(timeline_semaphore)
     GETTER_PRIVATE(semaphore_target)
-    vk::CommandBuffer begin_recording();
-    void end_recording();
+    vk::CommandBuffer get_cmd();
     void reset();
     uint64_t increment_semaphore();
     void destroy();

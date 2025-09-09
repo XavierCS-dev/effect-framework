@@ -65,19 +65,7 @@ void Queue::submit() {
     m_frame = (m_frame + 1) % MAX_FRAMES;
 }
 
-RenderPass Queue::create_renderpass(effect::RenderPassDesc desc,
-                                    RenderAttachment& colour_attachment) {
-    // WARNING: THIS WILL WORK FOR NOW BUT WILL BREAK SOON AS IT RELIES US ONLY
-    // USING CMD BUFFER FOR RENDERPASS ONL
-
-#ifndef NDEBGUG
-    if (!colour_attachment.usages().test(
-            static_cast<uint64_t>(RenderAttachmentUsage::OutputAttachment))) {
-        std::println("Queue::create_renderpass(): Render Attachment missing "
-                     "OutputAttachment usage bit!");
-        std::abort();
-    }
-#endif
+RenderPass Queue::create_renderpass(effect::RenderPassDesc desc) {
 
     auto& frame = m_current_frame();
     vk::Semaphore current_semaphore = frame.timeline_semaphore();
@@ -90,48 +78,7 @@ RenderPass Queue::create_renderpass(effect::RenderPassDesc desc,
 
     frame.reset();
 
-    m_render_semaphore = colour_attachment.render_semaphore();
-    m_acquire_semaphore = colour_attachment.acquire_semaphore();
-
-    auto renderpass_cmd = frame.begin_recording();
-
-    auto subresource_range = vk::ImageSubresourceRange{}
-                                 .setAspectMask(vk::ImageAspectFlagBits::eColor)
-                                 .setBaseArrayLayer(0)
-                                 .setBaseMipLevel(0)
-                                 .setLayerCount(1)
-                                 .setLevelCount(1);
-    auto image_memory_barrier =
-        vk::ImageMemoryBarrier2{}
-            .setSrcStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput)
-            .setDstStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput)
-            .setDstAccessMask(vk::AccessFlagBits2::eColorAttachmentWrite)
-            .setOldLayout(vk::ImageLayout::eUndefined)
-            .setNewLayout(vk::ImageLayout::eColorAttachmentOptimal)
-            .setImage(colour_attachment.image().image())
-            .setSubresourceRange(subresource_range);
-    auto dependency_info =
-        vk::DependencyInfo{}.setImageMemoryBarriers(image_memory_barrier);
-    renderpass_cmd.pipelineBarrier2(dependency_info);
-
-    auto colour_info = colour_attachment.vulkan_info();
-
-    auto rendering_info =
-        vk::RenderingInfo{}
-            .setRenderArea(effect::api::vulkan::as_vulkan(desc.render_area))
-            .setLayerCount(1)
-            .setViewMask(0)
-            .setColorAttachments(colour_info);
-
-    renderpass_cmd.beginRendering(rendering_info);
-
-    if (colour_attachment.render_semaphore() != nullptr) {
-        m_render_semaphore = colour_attachment.render_semaphore();
-    } else {
-        std::println("Render semaphore invalid!");
-        std::abort();
-    }
-    return RenderPass{renderpass_cmd, colour_attachment.image().image()};
+    return RenderPass{frame.get_cmd(), desc.render_area};
 }
 
 void Queue::consume_renderpass(RenderPass&& renderpass) {
@@ -146,6 +93,9 @@ void Queue::consume_renderpass(RenderPass&& renderpass) {
     // if the colour attachment will be presented, as well as if it will be used
     // as an input
     vk::ImageMemoryBarrier2 image_memory_barrier;
+
+    // TODO: previously I had this as part of renderpass, but.. this is a code
+    // smell. Will figure out tomorrow.
     switch (renderpass.m_attachment_usage) {
     case effect::RenderAttachmentUsage::Present:
         image_memory_barrier =

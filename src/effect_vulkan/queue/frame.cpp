@@ -6,14 +6,7 @@
 
 using namespace effect::api::vulkan;
 
-vk::CommandBuffer Frame::begin_recording() {
-    auto begin_info = vk::CommandBufferBeginInfo{};
-    effect::api::vulkan::check_result(m_command_buffer.begin(&begin_info),
-                                      "Frame::begin_recording()", true);
-    return m_command_buffer;
-}
-
-void Frame::end_recording() { m_command_buffer.end(); }
+vk::CommandBuffer Frame::get_cmd() { return m_command_buffer; }
 
 void Frame::reset() { m_device.resetCommandPool(m_pool); }
 

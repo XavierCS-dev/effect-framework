@@ -25,7 +25,7 @@ void Swapchain::destroy() {
     m_device.destroySwapchainKHR(m_swapchain);
 }
 
-RenderAttachment Swapchain::next_image() {
+SwapchainAttachment Swapchain::next_image() {
     m_queue.waitIdle();
 
     auto current_frame = m_frame % MAX_FRAMES;
@@ -42,7 +42,7 @@ RenderAttachment Swapchain::next_image() {
 
     auto render_semaphore = m_render_semaphores[next_img];
     auto acquire_semaphore = m_acquire_semaphores[current_frame];
-    return RenderAttachment{
+    return SwapchainAttachment{
         Image{image, image_view, image_layout},
         render_semaphore,
         acquire_semaphore,

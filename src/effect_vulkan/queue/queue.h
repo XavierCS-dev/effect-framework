@@ -49,14 +49,8 @@ class Queue {
     // fixed when multithrading introduced
     void write_buffer();
     void write_texture();
-    RenderPass create_renderpass(RenderPassDesc desc,
-                                 RenderAttachment& colour_attachment);
-    void consume_renderpass(RenderPass&& renderpass);
-    void instant_submit(); // instantly submit a command buffer recording, stall
-                           // until done
-
+    RenderPass create_renderpass(RenderPassDesc desc);
     Frame& m_current_frame();
-
     void submit();
     void idle();
 
