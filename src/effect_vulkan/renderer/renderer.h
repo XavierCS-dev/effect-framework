@@ -1,0 +1,31 @@
+#ifndef EFFECT_VULKAN_RENDERER_H
+#define EFFECT_VULKAN_RENDERER_H
+
+#include "effect_vulkan/device/device.h"
+#include "effect_vulkan/device/instance.h"
+#include "effect_vulkan/queue/queue.h"
+#include "effect_vulkan/swapchain/swapchain.h"
+#include <cstdint>
+const uint64_t MAX_FRAMES = 2;
+
+#include "effect_vulkan/queue/frame.h"
+namespace effect::api::vulkan {
+class Renderer {
+  public:
+    Renderer(Instance instance, Device device, Queue queue, Swapchain swapchain,
+             std::vector<Frame> frames)
+        : m_instance{instance}, m_device{device}, m_queue{queue},
+          m_swapchain{swapchain}, m_frames{frames} {};
+
+    void draw();
+
+  private:
+    Instance m_instance;
+    Device m_device;
+    Queue m_queue;
+    Swapchain m_swapchain;
+    std::vector<Frame> m_frames;
+};
+} // namespace effect::api::vulkan
+
+#endif

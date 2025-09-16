@@ -42,14 +42,7 @@ SwapchainAttachment Swapchain::next_image() {
 
     auto render_semaphore = m_render_semaphores[next_img];
     auto acquire_semaphore = m_acquire_semaphores[current_frame];
-    return SwapchainAttachment{
-        Image{image, image_view, image_layout},
-        render_semaphore,
-        acquire_semaphore,
-        effect::AttachmentLoadOps::Clear,
-        effect::AttachmentStoreOps::Store,
-        Colour{}.set_r(1.0).set_g(1.0).set_b(1.0).set_a(1.0),
-        RenderAttachmentUsage::OutputAttachment};
+    // Return semaphores and image
 }
 
 void Swapchain::present() {

@@ -8,9 +8,9 @@ namespace effect::api::vulkan {
 
 class Frame {
   public:
-    Frame(vk::CommandPool pool, vk::Device device, vk::CommandBuffer buffer,
+    Frame(vk::CommandPool pool, vk::CommandBuffer buffer,
           vk::Semaphore timeline_semaphore)
-        : m_pool{pool}, m_device{device}, m_command_buffer{buffer},
+        : m_pool{pool}, m_command_buffer{buffer},
           m_timeline_semaphore{timeline_semaphore} {}
 
     GETTER_PRIVATE(command_buffer)
@@ -23,9 +23,10 @@ class Frame {
 
   private:
     vk::CommandPool m_pool{};
-    vk::Device m_device{};
     vk::CommandBuffer m_command_buffer{};
     vk::Semaphore m_timeline_semaphore{};
+    vk::Semaphore m_acquire_semaphore{};
+    vk::Semaphore m_render_semaphore{};
     uint64_t m_semaphore_target{0};
 };
 

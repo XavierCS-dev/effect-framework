@@ -39,6 +39,7 @@ lag
 class Queue {
   public:
     GETTER_PRIVATE(queue)
+    GETTER_PRIVATE(queue_family)
 
     Queue(std::array<Frame, MAX_FRAMES> frames, vk::Queue queue,
           uint32_t queue_family, vk::Device device)

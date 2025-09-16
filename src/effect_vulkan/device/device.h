@@ -6,6 +6,7 @@
 #include "effect/descriptors/queue_descriptors.h"
 #include "effect/descriptors/render_attachment_descriptors.h"
 #include "effect/descriptors/swapchain_descriptors.h"
+#include "effect/util/util_macros.h"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/image/image.h"
 #include "effect_vulkan/image/render_attachment.h"
@@ -22,6 +23,8 @@ namespace effect::api::vulkan {
 
 class Device {
   public:
+    GETTER_PRIVATE(device)
+
     Device(vk::Device device, vk::PhysicalDevice physical_device,
            vkb::Device vkb_device, VmaAllocator allocator,
            vk::SurfaceKHR surface, DescriptorPool descriptor_pool)
