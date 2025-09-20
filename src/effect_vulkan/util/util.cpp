@@ -155,6 +155,7 @@ vk::AttachmentLoadOp as_vulkan(effect::AttachmentLoadOps op) {
     case effect::AttachmentLoadOps::Clear:
         return vk::AttachmentLoadOp::eClear;
     }
+    invalid_selection("Attachment load op")
 }
 
 vk::AttachmentStoreOp as_vulkan(effect::AttachmentStoreOps op) {
@@ -162,6 +163,7 @@ vk::AttachmentStoreOp as_vulkan(effect::AttachmentStoreOps op) {
     case effect::AttachmentStoreOps::Store:
         return vk::AttachmentStoreOp::eStore;
     }
+    invalid_selection("Attachment load op")
 }
 
 vk::ClearColorValue as_vulkan(effect::Colour colour) {

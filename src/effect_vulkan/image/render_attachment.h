@@ -10,6 +10,9 @@
 
 namespace effect::api::vulkan {
 
+// NOT the swapchain image
+// pipeline barriers should ensure the draw and transition of this is done
+// before needing to do the swapchain image
 class RenderAttachment {
   public:
     GETTER(image)

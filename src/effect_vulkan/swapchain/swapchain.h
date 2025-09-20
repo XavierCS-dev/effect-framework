@@ -3,21 +3,40 @@
 
 #include "effect/descriptors/descriptors.h"
 #include "effect_vulkan/image/render_attachment.h"
+#include "effect_vulkan/queue/frame.h"
 #include "vulkan/vulkan.hpp"
 #include <array>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
-namespace effect::api::vulkan {
+// Render semaphores: As many as there are swapchain images because the
+// rendering is to that particular swapchain image, and there is no way to know
+// if it has been presented, ie swapchain images don't necessarly match frames
+// in flight
+// Acquire / present complete semaphore: as many as there are frames
+// in flight, to stop the CPU getting ahead
 
 /*
-1. Wait for Fence A.
-2. Acquire next image, signal semaphore A
-3. Reset Fence A.
-4. Render to image, wait semaphore A, signal semaphore B.
-5. Present Image, wait semaphore B, signal Fence A
+Steps (swapchain image only):
+1. wait on timeline semaphore
+2. acquire image, set acquire semaphore
+3. transition image with memory barrier to colour attachment optimal
+4. draw image, and set wait semaphore to acquire semaphore, and signal semaphore
+to render semaphore
+5. transition image to present optimal
+6. call present, and wait on render semaphore.
+
+Barrier for the swapchain image can be round in the guide or sasche willems
+vulkan 1.3 examples. Barriers for swapchain image can be done within the
+swapchain.
+
+The render image, will transition between colour attachment optimal and input
+attachment (texture source for swapchain image) will have to come up with own
+barriers
 */
+
+namespace effect::api::vulkan {
 
 class Swapchain {
   public:
@@ -28,20 +47,17 @@ class Swapchain {
 
               std::vector<vk::Semaphore> render_semaphores,
               std::array<vk::Semaphore, MAX_FRAMES> acquire_semaphores,
-              vk::Extent2D extent, vk::PresentModeKHR present_mode,
-              vk::Device device, vk::Queue queue)
+              vk::Extent2D extent, vk::PresentModeKHR present_mode)
         : m_swapchain{swapchain}, m_format{format},
           m_surface_format{surface_format}, m_images{images},
           m_image_views{image_views}, m_render_semaphores{render_semaphores},
           m_acquire_semaphores{acquire_semaphores}, m_extent{extent},
-          m_present_mode{present_mode}, m_device{device}, m_queue{queue} {}
+          m_present_mode{present_mode} {}
 
-    void destroy();
-    // USE FENCE AS SIGNAL FENCE WHEN PRESENTING, this fence will be waited on
-    // before acquiring next image.
-    void present();
-    SwapchainAttachment next_image();
-    void resize();
+    void destroy(vk::Device device);
+    void present(vk::Queue queue);
+    void next_image(Frame& frame);
+    void resize(); // possibly requires vk device
 
   private:
     vk::SwapchainKHR m_swapchain;
@@ -49,15 +65,13 @@ class Swapchain {
     vk::SurfaceFormatKHR m_surface_format;
     std::vector<vk::Image> m_images;
     std::vector<vk::ImageView> m_image_views;
-    // As many as there are swapcha images
+    // As many as there are swapchan images
     std::vector<vk::Semaphore> m_render_semaphores{nullptr};
     std::array<vk::Semaphore, MAX_FRAMES> m_acquire_semaphores;
     vk::Extent2D m_extent;
     vk::PresentModeKHR m_present_mode;
-    vk::Device m_device;
     uint64_t m_frame{0};
     uint32_t m_current_image{0};
-    vk::Queue m_queue;
 };
 } // namespace effect::api::vulkan
 

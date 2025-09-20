@@ -3,7 +3,6 @@
 #include "effect/util/util.h"
 #include "effect_vulkan/image/depth_attachment.h"
 #include "effect_vulkan/queue/queue.h"
-#include "effect_vulkan/renderpass/renderpass.h"
 #include "effect_vulkan/util/util.h"
 #include <print>
 #include <vulkan/vulkan_enums.hpp>
@@ -65,6 +64,7 @@ void Queue::submit() {
     m_frame = (m_frame + 1) % MAX_FRAMES;
 }
 
+/*
 RenderPass Queue::create_renderpass(effect::RenderPassDesc desc) {
 
     auto& frame = m_current_frame();
@@ -127,5 +127,6 @@ void Queue::consume_renderpass(RenderPass&& renderpass) {
         vk::DependencyInfo{}.setImageMemoryBarriers(image_memory_barrier);
     renderpass.m_cmd.pipelineBarrier2(dependency_info);
 }
+*/
 
 void Queue::idle() { m_queue.waitIdle(); }

@@ -3,15 +3,8 @@
 #include "SDL3/SDL_video.h"
 #include "SDL3/SDL_vulkan.h"
 
-#include "effect/descriptors/descriptors.h"
-#include "effect/descriptors/image_descriptors.h"
-#include "effect/descriptors/pipeline_descriptors.h"
-#include "effect/descriptors/renderpass_descriptors.h"
-#include "effect/descriptors/swapchain_descriptors.h"
 #include "effect/instance/instance_builder.h"
-#include "effect_vulkan/device/device.h"
 #include "effect_vulkan/device/instance.h"
-#include "effect_vulkan/renderer/renderer.h"
 #include "effect_vulkan/renderer/renderer_builder.h"
 
 int main(void) {
@@ -30,4 +23,25 @@ int main(void) {
                                       .set_app_name("My Renderer")
                                       .set_window_dimensions({1920, 1080}))
                         .build();
+
+    auto running = true;
+
+    while (running) {
+        SDL_Event event;
+        while (SDL_PollEvent(&event)) {
+            switch (event.type) {
+            case SDL_EVENT_QUIT:
+                running = false;
+                break;
+            default:
+                break;
+            }
+            renderer.draw();
+        }
+    }
+
+    renderer.destroy();
+    SDL_DestroyWindowSurface(window);
+    SDL_DestroyWindowSurface(window);
+    SDL_Quit();
 }

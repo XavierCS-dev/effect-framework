@@ -37,6 +37,8 @@ class Device {
     Queue create_queue(QueueDesc desc);
     RenderAttachment create_render_attachment(RenderAttachmentDesc desc);
     void create_buffer();
+    // textures will just basically be an image with a sampler.
+    void create_texture();
 
     void destroy();
     void destroy_swapchain(Swapchain& swapchain);

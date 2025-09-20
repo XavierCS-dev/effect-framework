@@ -18,6 +18,7 @@ class Renderer {
           m_swapchain{swapchain}, m_frames{frames} {};
 
     void draw();
+    void destroy();
 
   private:
     Instance m_instance;

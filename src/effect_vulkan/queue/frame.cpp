@@ -6,14 +6,12 @@
 
 using namespace effect::api::vulkan;
 
-vk::CommandBuffer Frame::get_cmd() { return m_command_buffer; }
-
-void Frame::reset() { m_device.resetCommandPool(m_pool); }
+void Frame::reset(vk::Device device) { device.resetCommandPool(m_pool); }
 
 uint64_t Frame::increment_semaphore() { return ++m_semaphore_target; }
 
-void Frame::destroy() {
-    reset();
-    m_device.destroyCommandPool(m_pool);
-    m_device.destroySemaphore(m_timeline_semaphore);
+void Frame::destroy(vk::Device device) {
+    reset(device);
+    device.destroyCommandPool(m_pool);
+    device.destroySemaphore(m_timeline_semaphore);
 }

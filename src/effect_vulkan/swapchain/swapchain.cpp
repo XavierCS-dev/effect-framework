@@ -11,20 +11,21 @@
 
 using namespace effect::api::vulkan;
 
-void Swapchain::destroy() {
+void Swapchain::destroy(vk::Device device) {
     for (auto semaphore : m_render_semaphores) {
-        m_device.destroySemaphore(semaphore);
+        device.destroySemaphore(semaphore);
     }
 
     for (auto semaphore : m_acquire_semaphores) {
-        m_device.destroySemaphore(semaphore);
+        device.destroySemaphore(semaphore);
     }
     for (auto view : m_image_views) {
-        m_device.destroyImageView(view);
+        device.destroyImageView(view);
     }
-    m_device.destroySwapchainKHR(m_swapchain);
+    device.destroySwapchainKHR(m_swapchain);
 }
 
+/*
 SwapchainAttachment Swapchain::next_image() {
     m_queue.waitIdle();
 
@@ -44,8 +45,9 @@ SwapchainAttachment Swapchain::next_image() {
     auto acquire_semaphore = m_acquire_semaphores[current_frame];
     // Return semaphores and image
 }
+*/
 
-void Swapchain::present() {
+void Swapchain::present(vk::Queue queue) {
 
     // I think this may not be done, check it carefully
     auto present_info =
@@ -53,7 +55,7 @@ void Swapchain::present() {
             .setWaitSemaphores(m_render_semaphores[m_current_image])
             .setSwapchains(m_swapchain)
             .setImageIndices(m_current_image);
-    auto present_result = m_queue.presentKHR(&present_info);
+    auto present_result = queue.presentKHR(&present_info);
     effect::api::vulkan::check_result(present_result, "Swapchain::next_image()",
                                       false);
     ++m_frame;

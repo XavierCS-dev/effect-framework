@@ -11,22 +11,21 @@ class Frame {
     Frame(vk::CommandPool pool, vk::CommandBuffer buffer,
           vk::Semaphore timeline_semaphore)
         : m_pool{pool}, m_command_buffer{buffer},
-          m_timeline_semaphore{timeline_semaphore} {}
+          timeline_semaphore{timeline_semaphore} {}
 
     GETTER_PRIVATE(command_buffer)
-    GETTER_PRIVATE(timeline_semaphore)
-    GETTER_PRIVATE(semaphore_target)
-    vk::CommandBuffer get_cmd();
-    void reset();
+
+    void reset(vk::Device device);
     uint64_t increment_semaphore();
-    void destroy();
+    void destroy(vk::Device device);
+    vk::Semaphore timeline_semaphore{};
+    vk::Semaphore acquire_semaphore{};
+    vk::Semaphore render_semaphore{};
+    vk::ImageView swapchain_image_view();
 
   private:
     vk::CommandPool m_pool{};
     vk::CommandBuffer m_command_buffer{};
-    vk::Semaphore m_timeline_semaphore{};
-    vk::Semaphore m_acquire_semaphore{};
-    vk::Semaphore m_render_semaphore{};
     uint64_t m_semaphore_target{0};
 };
 
