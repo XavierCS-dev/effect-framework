@@ -53,13 +53,19 @@ void Swapchain::next_image(vk::Device device, Frame& frame,
 
 void Swapchain::present(vk::Queue queue) {
 
-    // I think this may not be done, check it carefully
+    // Cannot transition the image here, as it must be in a cmd buffer which
+    // needs to be submitted!
+
     auto present_info =
         vk::PresentInfoKHR{}
             .setWaitSemaphores(m_render_semaphores[m_current_image])
             .setSwapchains(m_swapchain)
             .setImageIndices(m_current_image);
     auto present_result = queue.presentKHR(&present_info);
-    effect::api::vulkan::check_result(present_result, "Swapchain::next_image()",
-                                      false);
+
+    // Suboptimal khr handled in next image
+    if (present_result != vk::Result::eSuboptimalKHR) {
+        effect::api::vulkan::check_result(present_result,
+                                          "Swapchain::next_image()", true);
+    }
 }
