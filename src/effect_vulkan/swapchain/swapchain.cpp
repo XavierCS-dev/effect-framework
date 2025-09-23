@@ -7,6 +7,7 @@
 #include <cstdlib>
 #include <print>
 #include <unistd.h>
+#include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 
 using namespace effect::api::vulkan;
@@ -25,27 +26,29 @@ void Swapchain::destroy(vk::Device device) {
     device.destroySwapchainKHR(m_swapchain);
 }
 
-/*
-SwapchainAttachment Swapchain::next_image() {
-    m_queue.waitIdle();
+// Incrementing the current frame is the responsiblity of the renderer
+void Swapchain::next_image(vk::Device device, Frame& frame,
+                           uint64_t current_frame) {
+    current_frame %= FRAMES_IN_FLIGHT;
 
-    auto current_frame = m_frame % MAX_FRAMES;
-    auto next_img_res = m_device.acquireNextImageKHR(
-        m_swapchain, 999999999, m_acquire_semaphores[current_frame], nullptr);
+    // Won't wait on the timeline semaphore here..not the responsibility of the
+    // swapchain!
 
-    effect::api::vulkan::check_result(next_img_res.result,
-                                      "Swapchain::next_image()", true);
-    auto next_img = next_img_res.value;
-    auto image_view = m_image_views[next_img];
-    auto image = m_images[next_img];
-    auto image_layout = vk::ImageLayout::eColorAttachmentOptimal;
-    m_current_image = next_img;
+    auto next_img = device.acquireNextImageKHR(
+        m_swapchain, 1000000000, m_acquire_semaphores[current_frame]);
+    if (next_img.result == vk::Result::eErrorOutOfDateKHR) {
+        recreate_swapchain();
+    } else {
+        api::vulkan::check_result(next_img.result, "Swapchain::next_image",
+                                  true);
+    }
 
-    auto render_semaphore = m_render_semaphores[next_img];
-    auto acquire_semaphore = m_acquire_semaphores[current_frame];
-    // Return semaphores and image
+    m_current_image = next_img.value;
+
+    frame.acquire_semaphore = m_acquire_semaphores[current_frame];
+    frame.render_semaphore = m_render_semaphores[m_current_image];
+    frame.swapchain_image_view = m_image_views[m_current_image];
 }
-*/
 
 void Swapchain::present(vk::Queue queue) {
 
@@ -58,5 +61,4 @@ void Swapchain::present(vk::Queue queue) {
     auto present_result = queue.presentKHR(&present_info);
     effect::api::vulkan::check_result(present_result, "Swapchain::next_image()",
                                       false);
-    ++m_frame;
 }

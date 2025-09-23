@@ -38,6 +38,8 @@ barriers
 
 namespace effect::api::vulkan {
 
+const uint64_t FRAMES_IN_FLIGHT = 2;
+
 class Swapchain {
   public:
     Swapchain(vk::SwapchainKHR swapchain, vk::Format format,
@@ -56,8 +58,8 @@ class Swapchain {
 
     void destroy(vk::Device device);
     void present(vk::Queue queue);
-    void next_image(Frame& frame);
-    void resize(); // possibly requires vk device
+    void next_image(vk::Device device, Frame& frame, uint64_t current_frame);
+    void recreate_swapchain(); // possibly requires vk device
 
   private:
     vk::SwapchainKHR m_swapchain;
@@ -70,7 +72,6 @@ class Swapchain {
     std::array<vk::Semaphore, MAX_FRAMES> m_acquire_semaphores;
     vk::Extent2D m_extent;
     vk::PresentModeKHR m_present_mode;
-    uint64_t m_frame{0};
     uint32_t m_current_image{0};
 };
 } // namespace effect::api::vulkan
