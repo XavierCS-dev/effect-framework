@@ -26,17 +26,17 @@ void Swapchain::destroy(vk::Device device) {
     device.destroySwapchainKHR(m_swapchain);
 }
 
-// Incrementing the current frame is the responsiblity of the renderer
+// Incrementing the current frame and performing modulo is the responsiblity of
+// the renderer
 void Swapchain::next_image(vk::Device device, Frame& frame,
                            uint64_t current_frame) {
-    current_frame %= FRAMES_IN_FLIGHT;
-
     // Won't wait on the timeline semaphore here..not the responsibility of the
     // swapchain!
 
     auto next_img = device.acquireNextImageKHR(
         m_swapchain, 1000000000, m_acquire_semaphores[current_frame]);
-    if (next_img.result == vk::Result::eErrorOutOfDateKHR) {
+    if (next_img.result == vk::Result::eErrorOutOfDateKHR ||
+        next_img.result == vk::Result::eSuboptimalKHR) {
         recreate_swapchain();
     } else {
         api::vulkan::check_result(next_img.result, "Swapchain::next_image",
