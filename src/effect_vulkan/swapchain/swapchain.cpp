@@ -4,6 +4,7 @@
 #include "effect_vulkan/image/render_attachment.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/util/util.h"
+#include <cstdint>
 #include <cstdlib>
 #include <print>
 #include <unistd.h>
@@ -34,7 +35,7 @@ void Swapchain::next_image(vk::Device device, Frame& frame,
     // swapchain!
 
     auto next_img = device.acquireNextImageKHR(
-        m_swapchain, 1000000000, m_acquire_semaphores[current_frame]);
+        m_swapchain, UINT64_MAX, m_acquire_semaphores[current_frame]);
     if (next_img.result == vk::Result::eErrorOutOfDateKHR ||
         next_img.result == vk::Result::eSuboptimalKHR) {
         recreate_swapchain();
