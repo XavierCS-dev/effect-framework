@@ -43,7 +43,7 @@ const uint64_t FRAMES_IN_FLIGHT = 2;
 class Swapchain {
   public:
     Swapchain(vk::SwapchainKHR swapchain, vk::Format format,
-              vk::SurfaceFormatKHR surface_format,
+              vk::SurfaceFormatKHR surface_format, vk::SurfaceKHR surface,
               std::vector<vk::Image> images,
               std::vector<vk::ImageView> image_views,
 
@@ -51,20 +51,24 @@ class Swapchain {
               std::array<vk::Semaphore, MAX_FRAMES> acquire_semaphores,
               vk::Extent2D extent, vk::PresentModeKHR present_mode)
         : m_swapchain{swapchain}, m_format{format},
-          m_surface_format{surface_format}, m_images{images},
-          m_image_views{image_views}, m_render_semaphores{render_semaphores},
+          m_surface_format{surface_format}, m_surface{surface},
+          m_images{images}, m_image_views{image_views},
+          m_render_semaphores{render_semaphores},
           m_acquire_semaphores{acquire_semaphores}, m_extent{extent},
           m_present_mode{present_mode} {}
 
     void destroy(vk::Device device);
     void present(vk::Queue queue);
-    void next_image(vk::Device device, Frame& frame, uint64_t current_frame);
-    void recreate_swapchain(); // possibly requires vk device
+    void next_image(vk::Device device, vk::PhysicalDevice physical_device,
+                    Frame& frame, uint64_t current_frame);
+    void recreate_swapchain(vk::Device device,
+                            vk::PhysicalDevice physical_device);
 
   private:
     vk::SwapchainKHR m_swapchain;
     vk::Format m_format;
     vk::SurfaceFormatKHR m_surface_format;
+    vk::SurfaceKHR m_surface;
     std::vector<vk::Image> m_images;
     std::vector<vk::ImageView> m_image_views;
     // As many as there are swapchan images

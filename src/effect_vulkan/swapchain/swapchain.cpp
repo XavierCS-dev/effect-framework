@@ -1,3 +1,4 @@
+#include "VkBootstrap.h"
 #include "effect/descriptors/descriptors.h"
 #include "effect/util/util.h"
 #include "effect_vulkan/image/image.h"
@@ -9,7 +10,9 @@
 #include <print>
 #include <unistd.h>
 #include <vulkan/vulkan.hpp>
+#include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
+#include <vulkan/vulkan_handles.hpp>
 
 using namespace effect::api::vulkan;
 
@@ -29,7 +32,8 @@ void Swapchain::destroy(vk::Device device) {
 
 // Incrementing the current frame and performing modulo is the responsiblity of
 // the renderer
-void Swapchain::next_image(vk::Device device, Frame& frame,
+void Swapchain::next_image(vk::Device device,
+                           vk::PhysicalDevice physical_device, Frame& frame,
                            uint64_t current_frame) {
     // Won't wait on the timeline semaphore here..not the responsibility of the
     // swapchain!
@@ -38,7 +42,7 @@ void Swapchain::next_image(vk::Device device, Frame& frame,
         m_swapchain, UINT64_MAX, m_acquire_semaphores[current_frame]);
     if (next_img.result == vk::Result::eErrorOutOfDateKHR ||
         next_img.result == vk::Result::eSuboptimalKHR) {
-        recreate_swapchain();
+        recreate_swapchain(device, physical_device);
     } else {
         api::vulkan::check_result(next_img.result, "Swapchain::next_image",
                                   true);
@@ -67,5 +71,58 @@ void Swapchain::present(vk::Queue queue) {
     if (present_result != vk::Result::eSuboptimalKHR) {
         effect::api::vulkan::check_result(present_result,
                                           "Swapchain::next_image()", true);
+    }
+}
+
+void Swapchain::recreate_swapchain(vk::Device device,
+                                   vk::PhysicalDevice physical_device) {
+    // will handle resizing later
+    device.waitIdle();
+    for (auto view : m_image_views) {
+        device.destroyImageView(view);
+    }
+    device.destroySwapchainKHR(m_swapchain);
+    auto swapchain_builder =
+        vkb::SwapchainBuilder{physical_device, device, m_surface}
+            .set_desired_format(m_surface_format)
+            .set_desired_present_mode(
+                static_cast<VkPresentModeKHR>(m_present_mode))
+            .set_desired_extent(m_extent.width, m_extent.height)
+            .add_image_usage_flags(VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT)
+            .build();
+    if (!swapchain_builder.has_value()) {
+        std::println("EFFECT VULKAN: Failed to recreate swapchain! {}",
+                     swapchain_builder.error().message());
+        std::abort();
+    }
+    auto vkb_swapchain = swapchain_builder.value();
+    auto swapchain = vkb_swapchain.swapchain;
+    auto r_image_views = vkb_swapchain.get_image_views();
+    if (!r_image_views.has_value()) {
+        std::println(
+            "EFFECT VULKAN: Failed to recreate swapchain image views: {}",
+            r_image_views.error().message());
+        std::abort();
+    }
+    auto r_images = vkb_swapchain.get_images();
+    if (!r_images.has_value()) {
+        std::println("EFFECT VULKAN: Failed to recreate swapchain imags: {}",
+                     r_images.error().message());
+        std::abort();
+    }
+    auto c_image_views = r_image_views.value();
+    auto c_images = r_images.value();
+
+    m_images.clear();
+    m_image_views.clear();
+    m_images.reserve(c_images.size());
+    m_image_views.reserve(c_image_views.size());
+
+    for (auto image : c_images) {
+        m_images.push_back(static_cast<vk::Image>(image));
+    }
+
+    for (auto view : c_image_views) {
+        m_image_views.push_back(static_cast<vk::ImageView>(view));
     }
 }
