@@ -57,8 +57,8 @@ VmaLib
 
 set(IMGUI_VER "1.90.9")
 set(GLM_VER "1.0.1")
-set(VMA_VER "3.1.0")
-set(VKBOOTSTRAP_VER "1.3.289")
+set(VMA_VER "3.3.0")
+set(VKBOOTSTRAP_VER "1.4.327")
 set(FASTGLTF_VER "0.8.0")
 
 add_compile_definitions(GLM_FORCE_LEFT_HANDED GLM_FORCE_DEPTH_ZERO_TO_ONE)
