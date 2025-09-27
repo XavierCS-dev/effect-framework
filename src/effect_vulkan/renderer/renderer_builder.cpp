@@ -1,5 +1,6 @@
 #include "effect/descriptors/queue_descriptors.h"
 #include "effect_vulkan/constants.h"
+#include "effect_vulkan/device/device_builder.h"
 #include "effect_vulkan/device/instance_builder.h"
 #include "effect_vulkan/queue/frame.h"
 #include "effect_vulkan/renderer/renderer.h"
@@ -13,17 +14,11 @@
 
 using namespace effect::api::vulkan;
 
-Renderer RendererBuilder::build() {
+Renderer RendererBuilder::build(Instance&& instance) {
 
-    auto instance = InstanceBuilder{}
-                        .set_app_name(desc.app_name)
-                        .set_api_version({1, 4, 0})
-#ifndef NDEBUG
-                        .set_debug_enable(true)
-#endif
-                        .build();
+    auto device =
+        DeviceBuilder{}.set_surface(surface).build(instance.vkb_instance());
 
-    auto device = instance.create_device({});
     auto queue = device.create_queue(QueueDesc{}.set_graphics_queue(true));
     auto swapchain =
         device.create_swapchain(SwapchainDesc{}

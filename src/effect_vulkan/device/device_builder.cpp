@@ -9,7 +9,7 @@
 
 using namespace effect::api::vulkan;
 
-Device DeviceBuilder::build(vkb::Instance& instance) {
+Device DeviceBuilder::build(const vkb::Instance& instance) {
     vkb::PhysicalDeviceSelector selector{instance};
     auto features11 = vk::PhysicalDeviceVulkan11Features{};
     auto features12 = vk::PhysicalDeviceVulkan12Features{}
