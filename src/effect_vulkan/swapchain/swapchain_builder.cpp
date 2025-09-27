@@ -78,12 +78,11 @@ Swapchain SwapchainBuilder::build(vk::Device device,
     return {swapchain,
             swapchain_format,
             surface_format,
+            surface,
             images,
             image_views,
             render_semaphores,
             acquire_semaphores,
             api::vulkan::as_vulkan(desc.extent),
-            static_cast<vk::PresentModeKHR>(present_mode),
-            device,
-            queue};
+            static_cast<vk::PresentModeKHR>(present_mode)};
 }

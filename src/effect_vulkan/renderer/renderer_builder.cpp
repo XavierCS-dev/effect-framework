@@ -1,4 +1,5 @@
 #include "effect/descriptors/queue_descriptors.h"
+#include "effect_vulkan/constants.h"
 #include "effect_vulkan/device/instance_builder.h"
 #include "effect_vulkan/queue/frame.h"
 #include "effect_vulkan/renderer/renderer.h"
@@ -32,7 +33,7 @@ Renderer RendererBuilder::build() {
     auto pool_info =
         vk::CommandPoolCreateInfo{}.setQueueFamilyIndex(queue.queue_family());
     std::vector<Frame> frames{};
-    for (auto i = 0; i < MAX_FRAMES; ++i) {
+    for (auto i = 0; i < FRAMES_IN_FLIGHT; ++i) {
         auto pool = device.device().createCommandPool(pool_info);
         auto cmd_info = vk::CommandBufferAllocateInfo{}
                             .setCommandBufferCount(1)

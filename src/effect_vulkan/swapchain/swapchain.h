@@ -2,6 +2,7 @@
 #define EFFECT_VULKAN_SWAPCHAIN_H
 
 #include "effect/descriptors/descriptors.h"
+#include "effect_vulkan/constants.h"
 #include "effect_vulkan/image/render_attachment.h"
 #include "effect_vulkan/queue/frame.h"
 #include "vulkan/vulkan.hpp"
@@ -38,8 +39,6 @@ barriers
 
 namespace effect::api::vulkan {
 
-const uint64_t FRAMES_IN_FLIGHT = 2;
-
 class Swapchain {
   public:
     Swapchain(vk::SwapchainKHR swapchain, vk::Format format,
@@ -48,7 +47,7 @@ class Swapchain {
               std::vector<vk::ImageView> image_views,
 
               std::vector<vk::Semaphore> render_semaphores,
-              std::array<vk::Semaphore, MAX_FRAMES> acquire_semaphores,
+              std::array<vk::Semaphore, FRAMES_IN_FLIGHT> acquire_semaphores,
               vk::Extent2D extent, vk::PresentModeKHR present_mode)
         : m_swapchain{swapchain}, m_format{format},
           m_surface_format{surface_format}, m_surface{surface},
@@ -63,6 +62,8 @@ class Swapchain {
                     Frame& frame, uint64_t current_frame);
     void recreate_swapchain(vk::Device device,
                             vk::PhysicalDevice physical_device);
+    void resize_swapchain(vk::Device device, vk::PhysicalDevice physical_device,
+                          vk::Extent2D extent);
 
   private:
     vk::SwapchainKHR m_swapchain;
@@ -73,7 +74,7 @@ class Swapchain {
     std::vector<vk::ImageView> m_image_views;
     // As many as there are swapchan images
     std::vector<vk::Semaphore> m_render_semaphores{nullptr};
-    std::array<vk::Semaphore, MAX_FRAMES> m_acquire_semaphores;
+    std::array<vk::Semaphore, FRAMES_IN_FLIGHT> m_acquire_semaphores;
     vk::Extent2D m_extent;
     vk::PresentModeKHR m_present_mode;
     uint32_t m_current_image{0};

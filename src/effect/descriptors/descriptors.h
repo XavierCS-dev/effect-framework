@@ -9,8 +9,6 @@
 #include <string>
 namespace effect {
 
-const uint64_t MAX_FRAMES = 2;
-
 enum class Format {
     R16G16B16A16Sfloat,
     R8G8B8A8Srgb,

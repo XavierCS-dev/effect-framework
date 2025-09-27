@@ -1,8 +1,4 @@
 #include "VkBootstrap.h"
-#include "effect/descriptors/descriptors.h"
-#include "effect/util/util.h"
-#include "effect_vulkan/image/image.h"
-#include "effect_vulkan/image/render_attachment.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/util/util.h"
 #include <cstdint>
@@ -77,6 +73,9 @@ void Swapchain::present(vk::Queue queue) {
 void Swapchain::recreate_swapchain(vk::Device device,
                                    vk::PhysicalDevice physical_device) {
     // will handle resizing later
+    // does not account for the format changing...
+    // note: minimising needs to be handled by whoever owns the window and event
+    // loop
     device.waitIdle();
     for (auto view : m_image_views) {
         device.destroyImageView(view);
@@ -125,4 +124,11 @@ void Swapchain::recreate_swapchain(vk::Device device,
     for (auto view : c_image_views) {
         m_image_views.push_back(static_cast<vk::ImageView>(view));
     }
+}
+
+void Swapchain::resize_swapchain(vk::Device device,
+                                 vk::PhysicalDevice physical_device,
+                                 vk::Extent2D extent) {
+    m_extent = extent;
+    recreate_swapchain(device, physical_device);
 }
