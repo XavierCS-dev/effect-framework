@@ -26,8 +26,8 @@ class SwapchainAttachment {
     Image m_image;
     vk::Semaphore m_render_semaphore{};
     vk::Semaphore m_acquire_semaphore{};
-    effect::AttachmentLoadOps m_load_op{effect::AttachmentLoadOps::Load};
-    effect::AttachmentStoreOps m_store_op{effect::AttachmentStoreOps::Store};
+    effect::AttachmentLoadOps m_load_op{};
+    effect::AttachmentStoreOps m_store_op{};
     Colour m_clear_colour{};
 };
 

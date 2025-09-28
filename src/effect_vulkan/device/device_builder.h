@@ -13,7 +13,7 @@ class DeviceBuilder {
     SETTER(vk::SurfaceKHR, surface, surface)
     Device build(const vkb::Instance& instance);
 
-    vk::SurfaceKHR surface;
+    vk::SurfaceKHR surface{};
 };
 
 } // namespace effect::api::vulkan

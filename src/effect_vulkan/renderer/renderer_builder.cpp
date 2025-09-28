@@ -5,6 +5,7 @@
 #include "effect_vulkan/queue/frame.h"
 #include "effect_vulkan/renderer/renderer.h"
 #include "effect_vulkan/renderer/renderer_builder.h"
+#include "effect_vulkan/swapchain/swapchain_builder.h"
 #include "effect_vulkan/util/util.h"
 
 #include <array>
@@ -20,11 +21,15 @@ Renderer RendererBuilder::build(Instance&& instance) {
         DeviceBuilder{}.set_surface(surface).build(instance.vkb_instance());
 
     auto queue = device.create_queue(QueueDesc{}.set_graphics_queue(true));
+
     auto swapchain =
-        device.create_swapchain(SwapchainDesc{}
-                                    .set_extent(desc.window_dimensions)
-                                    .set_present_mode(desc.present_mode),
-                                queue);
+        SwapchainBuilder{}
+            .set_extent(window_dimensions)
+            .set_swapchain_format(vk::Format::eR16G16B16A16Sfloat)
+            .set_present_mode(present_mode)
+            .set_surface(surface)
+            .build(device.device(), device.physical_device(), queue.queue());
+
     auto pool_info =
         vk::CommandPoolCreateInfo{}.setQueueFamilyIndex(queue.queue_family());
     std::vector<Frame> frames{};

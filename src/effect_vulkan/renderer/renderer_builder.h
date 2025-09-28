@@ -14,9 +14,8 @@ class RendererBuilder {
     SETTER(vk::PresentModeKHR, present_mode, present_mode)
     SETTER(vk::Extent2D, window_dimensions, window_dimensions)
 
-    vk::Extent2D window_dimensions{1280, 720};
-    vk::PresentModeKHR present_mode{
-        vk::PresentModeKHR::eFifo}; // guaranteed to be supported..I think
+    vk::Extent2D window_dimensions{};
+    vk::PresentModeKHR present_mode{};
     vk::SurfaceKHR surface{};
 
     Renderer build(Instance&& instance);

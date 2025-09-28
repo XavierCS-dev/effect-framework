@@ -14,8 +14,9 @@ namespace effect::api::vulkan {
 
 class Device {
   public:
-    GETTER_PRIVATE(device)
-    GETTER_PRIVATE(allocator)
+    GETTER(device)
+    GETTER(allocator)
+    GETTER(physical_device)
 
     Device(vk::Device device, vk::PhysicalDevice physical_device,
            vkb::Device vkb_device, VmaAllocator allocator)

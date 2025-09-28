@@ -1,4 +1,5 @@
 #ifndef EFFECT_VULKAN_CONSTANTS_H
+#define EFFECT_VULKAN_CONSTANTS_H
 
 #include <cstdint>
 

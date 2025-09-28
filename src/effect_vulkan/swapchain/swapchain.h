@@ -1,11 +1,8 @@
 #ifndef EFFECT_VULKAN_SWAPCHAIN_H
 #define EFFECT_VULKAN_SWAPCHAIN_H
 
-#include "effect/descriptors/descriptors.h"
 #include "effect_vulkan/constants.h"
-#include "effect_vulkan/image/render_attachment.h"
 #include "effect_vulkan/queue/frame.h"
-#include "vulkan/vulkan.hpp"
 #include <array>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>

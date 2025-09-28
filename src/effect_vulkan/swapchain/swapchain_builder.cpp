@@ -1,8 +1,7 @@
 #include "VkBootstrap.h"
-#include "effect/descriptors/descriptors.h"
+#include "effect_vulkan/constants.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/swapchain/swapchain_builder.h"
-#include "effect_vulkan/util/util.h"
 #include <print>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
@@ -15,17 +14,14 @@ Swapchain SwapchainBuilder::build(vk::Device device,
                                   vk::Queue queue) {
     vk::Format swapchain_format;
     vk::SurfaceFormatKHR surface_format;
-    swapchain_format = effect::api::vulkan::as_vulkan(desc.swapchain_format);
     surface_format = vk::SurfaceFormatKHR{swapchain_format,
                                           vk::ColorSpaceKHR::eSrgbNonlinear};
-    VkPresentModeKHR present_mode =
-        effect::api::vulkan::as_vulkan(desc.present_mode);
-
     auto swapchain_builder =
         vkb::SwapchainBuilder{physical_device, device, surface}
             .set_desired_format(surface_format)
-            .set_desired_present_mode(present_mode)
-            .set_desired_extent(desc.extent.width, desc.extent.height)
+            .set_desired_present_mode(
+                static_cast<VkPresentModeKHR>(present_mode))
+            .set_desired_extent(extent.width, extent.height)
             .add_image_usage_flags(VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT)
             .build();
     if (!swapchain_builder.has_value()) {
@@ -70,19 +66,12 @@ Swapchain SwapchainBuilder::build(vk::Device device,
     for (size_t i = 0; i < images.size(); ++i) {
         render_semaphores.emplace_back(device.createSemaphore(semaphore_info));
     }
-    std::array<vk::Semaphore, MAX_FRAMES> acquire_semaphores{};
-    for (uint64_t i = 0; i < MAX_FRAMES; ++i) {
+    std::array<vk::Semaphore, FRAMES_IN_FLIGHT> acquire_semaphores{};
+    for (uint64_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
         acquire_semaphores[i] = device.createSemaphore(semaphore_info);
     }
 
-    return {swapchain,
-            swapchain_format,
-            surface_format,
-            surface,
-            images,
-            image_views,
-            render_semaphores,
-            acquire_semaphores,
-            api::vulkan::as_vulkan(desc.extent),
-            static_cast<vk::PresentModeKHR>(present_mode)};
+    return {swapchain, swapchain_format, surface_format,    surface,
+            images,    image_views,      render_semaphores, acquire_semaphores,
+            extent,    present_mode};
 }
