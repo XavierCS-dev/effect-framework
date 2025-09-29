@@ -23,11 +23,8 @@ class Queue {
     void submit(Frame& frame);
     void idle();
 
-    void destroy(vk::Device device);
-
   private:
-    // Frames in flight
-    uint64_t m_frame{0};
+    // These semaphores are stored in the frames
     vk::Semaphore m_render_semaphore{nullptr};
     vk::Semaphore m_acquire_semaphore{nullptr};
     vk::Queue m_queue{};

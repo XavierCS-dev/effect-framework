@@ -1,22 +1,17 @@
-#include "effect_vulkan/queue/queue_builder.h"
 #include "VkBootstrap.h"
-#include "effect/descriptors/descriptors.h"
-#include "effect_vulkan/queue/frame.h"
-#include "effect_vulkan/queue/frame_builder.h"
 #include "effect_vulkan/queue/queue.h"
-#include <algorithm>
+#include "effect_vulkan/queue/queue_builder.h"
 #include <print>
-#include <unordered_map>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
 #include <vulkan/vulkan_to_string.hpp>
 
 using namespace effect::api::vulkan;
 
-Queue QueueBuilder::build(vk::Device device, vkb::Device vkb_device) {
+Queue QueueBuilder::build(vk::Device device, vkb::Device& vkb_device) {
     vk::Queue queue{};
     uint32_t queue_family{};
-    if (desc.graphics_queue == true) {
+    if (graphics_queue == true) {
         auto r_queue = vkb_device.get_queue(vkb::QueueType::graphics);
         if (!r_queue.has_value()) {
             std::println("EFFECT VULKAN: Failed to get graphics queue: {}",
@@ -34,20 +29,9 @@ Queue QueueBuilder::build(vk::Device device, vkb::Device vkb_device) {
         }
         queue_family = r_queue_family.value();
     } else {
-        std::println("EFFECT VULKAN: No queue types declared!");
+        std::println("EFFECT VULKAN: Only graphics queues are supported!");
         std::abort();
     }
 
-    // TODO: Create rest of queue structure
-    //
-
-    std::array<Frame, MAX_FRAMES> frames{
-        FrameBuilder{}
-            .set_desc(FrameDesc{}.set_queue_family(queue_family))
-            .build(device),
-        FrameBuilder{}
-            .set_desc(FrameDesc{}.set_queue_family(queue_family))
-            .build(device)};
-
-    return Queue{frames, queue, queue_family, device};
+    return Queue{queue, queue_family};
 }

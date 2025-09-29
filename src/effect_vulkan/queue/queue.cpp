@@ -11,122 +11,38 @@
 
 using namespace effect::api::vulkan;
 
-void Queue::destroy() {
-    for (auto frame : m_frames) {
-        frame.destroy();
-    }
-}
+void Queue::submit(Frame& frame) {
 
-Frame& Queue::m_current_frame() { return m_frames[m_frame % MAX_FRAMES]; }
+    // WARNING: According to vulkan guide by khronos, all should have the colour
+    // attachment output stage mask
+    //
+    // WARNING: ending the command buffer is up to the frame, and not the
+    // responsibility of queue
 
-void Queue::submit() {
-
-    auto& frame = m_current_frame();
-    frame.end_recording();
-    auto cmd_info = vk::CommandBufferSubmitInfo{}
-                        .setCommandBuffer(frame.command_buffer())
-                        .setDeviceMask(0);
-
-    // INFO: You are working rewriting the code to submit only the renderpass
-    // cmd for now, and use the FiF
-
-    auto semaphore_wait_info =
+    auto wait_semaphore_info =
         vk::SemaphoreSubmitInfo{}
-            .setSemaphore(m_acquire_semaphore)
-            .setDeviceIndex(0)
+            .setSemaphore(frame.acquire_semaphore)
             .setStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput);
 
-    auto semaphore_signal_info =
-        vk::SemaphoreSubmitInfo{}
-            .setSemaphore(m_render_semaphore)
-            .setDeviceIndex(0)
-            .setStageMask(vk::PipelineStageFlagBits2::eAllCommands);
-
-    auto semaphore_signal_info_timeline =
+    // timeline semaphore is waited on by the frame cpu side at the start of the
+    // frame, and the current value should have already been waited on by now,
+    // so this should be okay
+    frame.semaphore_target += 1;
+    auto signal_semaphore_infos = {
         vk::SemaphoreSubmitInfo{}
             .setSemaphore(frame.timeline_semaphore())
-            .setValue(frame.increment_semaphore())
-            .setDeviceIndex(0)
-            .setStageMask(vk::PipelineStageFlagBits2::eAllCommands);
-
-    auto signal_infos = {semaphore_signal_info, semaphore_signal_info_timeline};
-
+            .setValue(frame.semaphore_target)
+            .setStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput),
+        vk::SemaphoreSubmitInfo{}
+            .setSemaphore(frame.render_semaphore)
+            .setStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput)};
+    auto cmd_submit_info =
+        vk::CommandBufferSubmitInfo{}.setCommandBuffer(frame.command_buffer());
     auto submit_info = vk::SubmitInfo2{}
-                           .setWaitSemaphoreInfos(semaphore_wait_info)
-                           .setCommandBufferInfos(cmd_info)
-                           .setSignalSemaphoreInfos(signal_infos);
-
-    try {
-        m_queue.submit2(submit_info);
-    } catch (vk::Result error) {
-        effect::api::vulkan::check_result(error, "Queue::submit()", false);
-    }
-    m_frame = (m_frame + 1) % MAX_FRAMES;
+                           .setCommandBufferInfos(cmd_submit_info)
+                           .setSignalSemaphoreInfos(signal_semaphore_infos)
+                           .setWaitSemaphoreInfos(wait_semaphore_info);
+    m_queue.submit2(submit_info);
 }
-
-/*
-RenderPass Queue::create_renderpass(effect::RenderPassDesc desc) {
-
-    auto& frame = m_current_frame();
-    vk::Semaphore current_semaphore = frame.timeline_semaphore();
-    uint64_t semaphore_target = frame.semaphore_target();
-    auto wait_info = vk::SemaphoreWaitInfo{}
-                         .setSemaphores(current_semaphore)
-                         .setValues(semaphore_target);
-    auto wait_res = m_device.waitSemaphores(&wait_info, 999999999);
-    effect::api::vulkan::check_result(wait_res, "Queue::submit()", true);
-
-    frame.reset();
-
-    return RenderPass{frame.get_cmd(), desc.render_area};
-}
-
-void Queue::consume_renderpass(RenderPass&& renderpass) {
-    renderpass.m_cmd.endRendering();
-    auto subresource_range = vk::ImageSubresourceRange{}
-                                 .setAspectMask(vk::ImageAspectFlagBits::eColor)
-                                 .setBaseArrayLayer(0)
-                                 .setBaseMipLevel(0)
-                                 .setLayerCount(1)
-                                 .setLevelCount(1);
-    // Perhaps have a switch here that checks some value somewhere..to determine
-    // if the colour attachment will be presented, as well as if it will be used
-    // as an input
-    vk::ImageMemoryBarrier2 image_memory_barrier;
-
-    // TODO: previously I had this as part of renderpass, but.. this is a code
-    // smell. Will figure out tomorrow.
-    switch (renderpass.m_attachment_usage) {
-    case effect::RenderAttachmentUsage::Present:
-        image_memory_barrier =
-            vk::ImageMemoryBarrier2{}
-                .setSrcStageMask(
-                    vk::PipelineStageFlagBits2::eColorAttachmentOutput)
-                .setSrcAccessMask(vk::AccessFlagBits2::eColorAttachmentWrite)
-                .setDstStageMask(vk::PipelineStageFlagBits2::eBottomOfPipe)
-                .setOldLayout(vk::ImageLayout::eColorAttachmentOptimal)
-                .setNewLayout(vk::ImageLayout::ePresentSrcKHR)
-                .setImage(renderpass.m_image)
-                .setSubresourceRange(subresource_range);
-        break;
-    case effect::RenderAttachmentUsage::InputAttachment:
-        image_memory_barrier =
-            vk::ImageMemoryBarrier2{}
-                .setSrcStageMask(
-                    vk::PipelineStageFlagBits2::eColorAttachmentOutput)
-                .setSrcAccessMask(vk::AccessFlagBits2::eColorAttachmentWrite)
-                .setDstStageMask(vk::PipelineStageFlagBits2::eFragmentShader)
-                .setDstAccessMask(vk::AccessFlagBits2::eColorAttachmentRead)
-                .setOldLayout(vk::ImageLayout::eColorAttachmentOptimal)
-                .setNewLayout(vk::ImageLayout::eShaderReadOnlyOptimal)
-                .setImage(renderpass.m_image)
-                .setSubresourceRange(subresource_range);
-        break;
-    }
-    auto dependency_info =
-        vk::DependencyInfo{}.setImageMemoryBarriers(image_memory_barrier);
-    renderpass.m_cmd.pipelineBarrier2(dependency_info);
-}
-*/
 
 void Queue::idle() { m_queue.waitIdle(); }

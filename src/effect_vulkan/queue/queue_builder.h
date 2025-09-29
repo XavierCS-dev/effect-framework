@@ -9,12 +9,12 @@
 namespace effect::api::vulkan {
 class QueueBuilder {
   public:
-    SETTER(QueueDesc, desc, desc)
+    SETTER(bool, graphics_queue, enable)
 
-    QueueDesc desc{};
+    bool graphics_queue{};
 
   public:
-    Queue build(vk::Device device, vkb::Device vkb_device);
+    Queue build(vk::Device device, vkb::Device& vkb_device);
 };
 } // namespace effect::api::vulkan
 
