@@ -42,7 +42,11 @@ void Queue::submit(Frame& frame) {
                            .setCommandBufferInfos(cmd_submit_info)
                            .setSignalSemaphoreInfos(signal_semaphore_infos)
                            .setWaitSemaphoreInfos(wait_semaphore_info);
-    m_queue.submit2(submit_info);
+    try {
+        m_queue.submit2(submit_info);
+    } catch (vk::Result result) {
+        api::vulkan::check_result(result, "Queue::submit", true);
+    }
 }
 
 void Queue::idle() { m_queue.waitIdle(); }
