@@ -5,6 +5,7 @@
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/util/util.h"
 #include <print>
+#include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
 #include <vulkan/vulkan_to_string.hpp>
@@ -44,8 +45,9 @@ void Queue::submit(Frame& frame) {
                            .setWaitSemaphoreInfos(wait_semaphore_info);
     try {
         m_queue.submit2(submit_info);
-    } catch (vk::Result result) {
-        api::vulkan::check_result(result, "Queue::submit", true);
+    } catch (const vk::SystemError error) {
+        std::println("{}", error.what());
+        std::abort();
     }
 }
 
