@@ -34,17 +34,16 @@ void Swapchain::next_image(vk::Device device,
     // Won't wait on the timeline semaphore here..not the responsibility of the
     // swapchain!
 
-    auto next_img = device.acquireNextImageKHR(
+    auto [r_next_img, next_img] = device.acquireNextImageKHR(
         m_swapchain, UINT64_MAX, m_acquire_semaphores[current_frame]);
-    if (next_img.result == vk::Result::eErrorOutOfDateKHR ||
-        next_img.result == vk::Result::eSuboptimalKHR) {
+    if (r_next_img == vk::Result::eErrorOutOfDateKHR ||
+        r_next_img == vk::Result::eSuboptimalKHR) {
         recreate_swapchain(device, physical_device);
     } else {
-        api::vulkan::check_result(next_img.result, "Swapchain::next_image",
-                                  true);
+        api::vulkan::check_result(r_next_img, "Swapchain::next_image", true);
     }
 
-    m_current_image = next_img.value;
+    m_current_image = next_img;
 
     frame.acquire_semaphore = m_acquire_semaphores[current_frame];
     frame.render_semaphore = m_render_semaphores[m_current_image];
@@ -96,6 +95,7 @@ void Swapchain::recreate_swapchain(vk::Device device,
     }
     auto vkb_swapchain = swapchain_builder.value();
     auto swapchain = vkb_swapchain.swapchain;
+    // cannot be decomposed
     auto r_image_views = vkb_swapchain.get_image_views();
     if (!r_image_views.has_value()) {
         std::println(

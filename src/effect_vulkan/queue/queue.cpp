@@ -45,7 +45,7 @@ void Queue::submit(Frame& frame) {
                            .setWaitSemaphoreInfos(wait_semaphore_info);
     try {
         m_queue.submit2(submit_info);
-    } catch (const vk::SystemError error) {
+    } catch (std::exception const& error) {
         std::println("{}", error.what());
         std::abort();
     }
