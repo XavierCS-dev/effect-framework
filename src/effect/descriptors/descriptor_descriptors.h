@@ -1,6 +1,0 @@
-#ifndef EFFECT_EFFECT_DESCRIPTOR_DESCRIPTORS_H
-#define EFFECT_EFFECT_DESCRIPTOR_DESCRIPTORS_H
-
-namespace effect {}
-
-#endif
