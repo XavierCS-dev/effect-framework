@@ -14,7 +14,7 @@ class QueueBuilder {
     bool graphics_queue{};
 
   public:
-    Queue build(vk::Device device, vkb::Device& vkb_device);
+    Queue build(vk::Device device, const vkb::Device& vkb_device);
 };
 } // namespace effect::api::vulkan
 

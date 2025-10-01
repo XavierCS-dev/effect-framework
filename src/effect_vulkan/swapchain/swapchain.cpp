@@ -50,7 +50,7 @@ void Swapchain::next_image(vk::Device device,
     frame.swapchain_image_view = m_image_views[m_current_image];
 }
 
-void Swapchain::present(vk::Queue queue) {
+void Swapchain::present(vk::Queue queue) const {
 
     // Cannot transition the image here, as it must be in a cmd buffer which
     // needs to be submitted!

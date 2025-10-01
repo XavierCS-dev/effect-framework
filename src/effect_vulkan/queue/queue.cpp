@@ -12,7 +12,7 @@
 
 using namespace effect::api::vulkan;
 
-void Queue::submit(Frame& frame) {
+void Queue::submit(Frame& frame) const {
 
     // WARNING: According to vulkan guide by khronos, all should have the colour
     // attachment output stage mask
@@ -29,7 +29,8 @@ void Queue::submit(Frame& frame) {
     // frame, and the current value should have already been waited on by now,
     // so this should be okay
     frame.semaphore_target += 1;
-    auto signal_semaphore_infos = {
+    // Ensure copies are stored and not dangling lvalue references
+    std::vector<vk::SemaphoreSubmitInfo> signal_semaphore_infos = {
         vk::SemaphoreSubmitInfo{}
             .setSemaphore(frame.timeline_semaphore())
             .setValue(frame.semaphore_target)
@@ -51,4 +52,4 @@ void Queue::submit(Frame& frame) {
     }
 }
 
-void Queue::idle() { m_queue.waitIdle(); }
+void Queue::idle() const { m_queue.waitIdle(); }

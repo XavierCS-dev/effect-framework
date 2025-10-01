@@ -3,6 +3,7 @@
 #include "effect_vulkan/device/device_builder.h"
 #include "effect_vulkan/device/instance_builder.h"
 #include "effect_vulkan/queue/frame.h"
+#include "effect_vulkan/queue/queue_builder.h"
 #include "effect_vulkan/renderer/renderer.h"
 #include "effect_vulkan/renderer/renderer_builder.h"
 #include "effect_vulkan/swapchain/swapchain_builder.h"
@@ -20,7 +21,8 @@ Renderer RendererBuilder::build(Instance&& instance) {
     auto device =
         DeviceBuilder{}.set_surface(surface).build(instance.vkb_instance());
 
-    auto queue = device.create_queue(QueueDesc{}.set_graphics_queue(true));
+    auto queue = QueueBuilder{}.set_graphics_queue(true).build(
+        device.device(), device.vkb_device());
 
     auto swapchain =
         SwapchainBuilder{}

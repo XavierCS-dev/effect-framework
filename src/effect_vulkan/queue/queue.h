@@ -20,13 +20,10 @@ class Queue {
 
     void write_buffer();
     void write_texture();
-    void submit(Frame& frame);
-    void idle();
+    void submit(Frame& frame) const;
+    void idle() const;
 
   private:
-    // These semaphores are stored in the frames
-    vk::Semaphore m_render_semaphore{nullptr};
-    vk::Semaphore m_acquire_semaphore{nullptr};
     vk::Queue m_queue{};
     uint32_t m_queue_family{};
 };

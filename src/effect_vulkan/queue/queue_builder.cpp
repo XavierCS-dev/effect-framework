@@ -8,7 +8,7 @@
 
 using namespace effect::api::vulkan;
 
-Queue QueueBuilder::build(vk::Device device, vkb::Device& vkb_device) {
+Queue QueueBuilder::build(vk::Device device, const vkb::Device& vkb_device) {
     vk::Queue queue{};
     uint32_t queue_family{};
     if (graphics_queue == true) {

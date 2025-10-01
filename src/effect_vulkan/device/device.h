@@ -15,6 +15,7 @@ namespace effect::api::vulkan {
 class Device {
   public:
     GETTER(device)
+    GETTER_REF(vkb_device)
     GETTER(allocator)
     GETTER(physical_device)
 
