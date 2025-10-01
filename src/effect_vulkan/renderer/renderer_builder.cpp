@@ -1,6 +1,7 @@
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/device/device_builder.h"
 #include "effect_vulkan/queue/frame.h"
+#include "effect_vulkan/queue/frame_builder.h"
 #include "effect_vulkan/queue/queue_builder.h"
 #include "effect_vulkan/renderer/renderer.h"
 #include "effect_vulkan/renderer/renderer_builder.h"
@@ -28,22 +29,7 @@ Renderer RendererBuilder::build(Instance&& instance) {
         vk::CommandPoolCreateInfo{}.setQueueFamilyIndex(queue.queue_family());
     std::vector<Frame> frames{};
     for (auto i = 0; i < FRAMES_IN_FLIGHT; ++i) {
-        auto pool = device.device().createCommandPool(pool_info);
-        auto cmd_info = vk::CommandBufferAllocateInfo{}
-                            .setCommandBufferCount(1)
-                            .setCommandPool(pool)
-                            .setLevel(vk::CommandBufferLevel::ePrimary);
-        vk::CommandBuffer cmd_buffer =
-            device.device().allocateCommandBuffers(cmd_info).front();
-        auto semapore_type_info =
-            vk::SemaphoreTypeCreateInfo{}
-                .setSemaphoreType(vk::SemaphoreType::eTimeline)
-                .setInitialValue(0);
-        auto semaphore_info =
-            vk::SemaphoreCreateInfo{}.setPNext(&semapore_type_info);
-        auto timeline_semaphore =
-            device.device().createSemaphore(semaphore_info);
-        frames.emplace_back(pool, cmd_buffer, timeline_semaphore);
+        frames.emplace_back(FrameBuilder{}.build(device, queue));
     }
     return Renderer{instance, device, queue, swapchain, frames};
 }

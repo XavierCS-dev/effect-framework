@@ -2,6 +2,7 @@
 #define EFFECT_VULKAN_FRAME_H
 
 #include "effect/util/util_macros.h"
+#include "effect_vulkan/device/device.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
 namespace effect::api::vulkan {
@@ -16,9 +17,11 @@ class Frame {
     GETTER(command_buffer)
     GETTER(timeline_semaphore)
 
-    void reset(vk::Device device);
+    // wait on timeline semaphore then reset command pool
+    void wait_and_reset(const Device& device);
     uint64_t increment_semaphore();
-    void destroy(vk::Device device);
+    void destroy(const Device& device);
+
     vk::Semaphore acquire_semaphore{};
     vk::Semaphore render_semaphore{};
     vk::ImageView swapchain_image_view{};
