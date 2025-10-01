@@ -6,6 +6,8 @@
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
-namespace effect::api::vulkan {} // namespace effect::api::vulkan
+namespace effect::api::vulkan {
+void check_result(vk::Result result, std::string src, bool fatal);
+} // namespace effect::api::vulkan
 
 #endif
