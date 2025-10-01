@@ -1,7 +1,6 @@
 #ifndef EFFECT_VULKAN_INSTANCE_H
 #define EFFECT_VULKAN_INSTANCE_H
 
-#include "effect/descriptors/device_descriptors.h"
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/device/device.h"
 #include <VkBootstrap.h>

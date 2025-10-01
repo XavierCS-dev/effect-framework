@@ -9,15 +9,14 @@
 
 using namespace effect::api::vulkan;
 
-Swapchain SwapchainBuilder::build(vk::Device device,
-                                  vk::PhysicalDevice physical_device,
-                                  vk::Queue queue) {
+Swapchain SwapchainBuilder::build(const Device& device, const Queue& queue) {
     vk::Format swapchain_format;
     vk::SurfaceFormatKHR surface_format;
     surface_format = vk::SurfaceFormatKHR{swapchain_format,
                                           vk::ColorSpaceKHR::eSrgbNonlinear};
     auto swapchain_builder =
-        vkb::SwapchainBuilder{physical_device, device, surface}
+        vkb::SwapchainBuilder{device.physical_device(), device.device(),
+                              surface}
             .set_desired_format(surface_format)
             .set_desired_present_mode(
                 static_cast<VkPresentModeKHR>(present_mode))
@@ -64,11 +63,12 @@ Swapchain SwapchainBuilder::build(vk::Device device,
     auto semaphore_info = vk::SemaphoreCreateInfo{};
     std::vector<vk::Semaphore> render_semaphores{};
     for (size_t i = 0; i < images.size(); ++i) {
-        render_semaphores.emplace_back(device.createSemaphore(semaphore_info));
+        render_semaphores.emplace_back(
+            device.device().createSemaphore(semaphore_info));
     }
     std::array<vk::Semaphore, FRAMES_IN_FLIGHT> acquire_semaphores{};
     for (uint64_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
-        acquire_semaphores[i] = device.createSemaphore(semaphore_info);
+        acquire_semaphores[i] = device.device().createSemaphore(semaphore_info);
     }
 
     return {swapchain, swapchain_format, surface_format,    surface,

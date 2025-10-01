@@ -1,8 +1,6 @@
 #ifndef EFFECT_VULKAN_RENDERER_BUILDER_H
 #define EFFECT_VULKAN_RENDERER_BUILDER_H
 
-#include "effect/descriptors/descriptors.h"
-#include "effect/primitives/dimensions.h"
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/device/instance.h"
 #include "effect_vulkan/renderer/renderer.h"

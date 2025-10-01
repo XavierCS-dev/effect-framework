@@ -2,7 +2,9 @@
 #define EFFECT_VULKAN_SWAPCHAIN_H
 
 #include "effect_vulkan/constants.h"
+#include "effect_vulkan/device/device.h"
 #include "effect_vulkan/queue/frame.h"
+#include "effect_vulkan/queue/queue.h"
 #include <array>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
@@ -53,14 +55,11 @@ class Swapchain {
           m_acquire_semaphores{acquire_semaphores}, m_extent{extent},
           m_present_mode{present_mode} {}
 
-    void destroy(vk::Device device);
-    void present(vk::Queue queue) const;
-    void next_image(vk::Device device, vk::PhysicalDevice physical_device,
-                    Frame& frame, uint64_t current_frame);
-    void recreate_swapchain(vk::Device device,
-                            vk::PhysicalDevice physical_device);
-    void resize_swapchain(vk::Device device, vk::PhysicalDevice physical_device,
-                          vk::Extent2D extent);
+    void destroy(const Device& device);
+    void present(const Queue& queue) const;
+    void next_image(const Device& device, Frame& frame, uint64_t current_frame);
+    void recreate_swapchain(const Device& device);
+    void resize_swapchain(const Device& device, vk::Extent2D extent);
 
   private:
     vk::SwapchainKHR m_swapchain;

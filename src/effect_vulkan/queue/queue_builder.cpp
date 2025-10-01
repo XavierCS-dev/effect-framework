@@ -8,11 +8,11 @@
 
 using namespace effect::api::vulkan;
 
-Queue QueueBuilder::build(vk::Device device, const vkb::Device& vkb_device) {
+Queue QueueBuilder::build(const Device& device) {
     vk::Queue queue{};
     uint32_t queue_family{};
     if (graphics_queue == true) {
-        auto r_queue = vkb_device.get_queue(vkb::QueueType::graphics);
+        auto r_queue = device.vkb_device().get_queue(vkb::QueueType::graphics);
         if (!r_queue.has_value()) {
             std::println("EFFECT VULKAN: Failed to get graphics queue: {}",
                          r_queue.error().message());
@@ -20,7 +20,7 @@ Queue QueueBuilder::build(vk::Device device, const vkb::Device& vkb_device) {
         }
         queue = r_queue.value();
         auto r_queue_family =
-            vkb_device.get_queue_index(vkb::QueueType::graphics);
+            device.vkb_device().get_queue_index(vkb::QueueType::graphics);
         if (!r_queue_family.has_value()) {
             std::println(
                 "EFFECT VULKAN: Failed to get graphics queue family: {}",

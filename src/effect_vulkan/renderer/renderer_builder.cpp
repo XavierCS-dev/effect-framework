@@ -1,16 +1,10 @@
-#include "effect/descriptors/queue_descriptors.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/device/device_builder.h"
-#include "effect_vulkan/device/instance_builder.h"
 #include "effect_vulkan/queue/frame.h"
 #include "effect_vulkan/queue/queue_builder.h"
 #include "effect_vulkan/renderer/renderer.h"
 #include "effect_vulkan/renderer/renderer_builder.h"
 #include "effect_vulkan/swapchain/swapchain_builder.h"
-#include "effect_vulkan/util/util.h"
-
-#include <array>
-#include <ranges>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
@@ -21,16 +15,14 @@ Renderer RendererBuilder::build(Instance&& instance) {
     auto device =
         DeviceBuilder{}.set_surface(surface).build(instance.vkb_instance());
 
-    auto queue = QueueBuilder{}.set_graphics_queue(true).build(
-        device.device(), device.vkb_device());
+    auto queue = QueueBuilder{}.set_graphics_queue(true).build(device);
 
-    auto swapchain =
-        SwapchainBuilder{}
-            .set_extent(window_dimensions)
-            .set_swapchain_format(vk::Format::eR16G16B16A16Sfloat)
-            .set_present_mode(present_mode)
-            .set_surface(surface)
-            .build(device.device(), device.physical_device(), queue.queue());
+    auto swapchain = SwapchainBuilder{}
+                         .set_extent(window_dimensions)
+                         .set_swapchain_format(vk::Format::eR16G16B16A16Sfloat)
+                         .set_present_mode(present_mode)
+                         .set_surface(surface)
+                         .build(device, queue);
 
     auto pool_info =
         vk::CommandPoolCreateInfo{}.setQueueFamilyIndex(queue.queue_family());

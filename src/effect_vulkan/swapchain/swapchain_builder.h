@@ -1,7 +1,8 @@
 #ifndef EFFECT_VULKAN_SWAPCHAIN_BUILDER_H
 #define EFFECT_VULKAN_SWAPCHAIN_BUILDER_H
 
-#include "effect/descriptors/swapchain_descriptors.h"
+#include "effect_vulkan/device/device.h"
+#include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
@@ -20,8 +21,7 @@ class SwapchainBuilder {
     vk::Format swapchain_format{};
     vk::PresentModeKHR present_mode{};
 
-    Swapchain build(vk::Device device, vk::PhysicalDevice physical_device,
-                    vk::Queue queue);
+    Swapchain build(const Device& device, const Queue& queue);
 };
 
 } // namespace effect::api::vulkan

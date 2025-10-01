@@ -12,33 +12,33 @@
 
 using namespace effect::api::vulkan;
 
-void Swapchain::destroy(vk::Device device) {
+void Swapchain::destroy(const Device& device) {
+    auto vk_device = device.device();
     for (auto semaphore : m_render_semaphores) {
-        device.destroySemaphore(semaphore);
+        vk_device.destroySemaphore(semaphore);
     }
 
     for (auto semaphore : m_acquire_semaphores) {
-        device.destroySemaphore(semaphore);
+        vk_device.destroySemaphore(semaphore);
     }
     for (auto view : m_image_views) {
-        device.destroyImageView(view);
+        vk_device.destroyImageView(view);
     }
-    device.destroySwapchainKHR(m_swapchain);
+    vk_device.destroySwapchainKHR(m_swapchain);
 }
 
 // Incrementing the current frame and performing modulo is the responsiblity of
 // the renderer
-void Swapchain::next_image(vk::Device device,
-                           vk::PhysicalDevice physical_device, Frame& frame,
+void Swapchain::next_image(const Device& device, Frame& frame,
                            uint64_t current_frame) {
     // Won't wait on the timeline semaphore here..not the responsibility of the
     // swapchain!
 
-    auto [r_next_img, next_img] = device.acquireNextImageKHR(
+    auto [r_next_img, next_img] = device.device().acquireNextImageKHR(
         m_swapchain, UINT64_MAX, m_acquire_semaphores[current_frame]);
     if (r_next_img == vk::Result::eErrorOutOfDateKHR ||
         r_next_img == vk::Result::eSuboptimalKHR) {
-        recreate_swapchain(device, physical_device);
+        recreate_swapchain(device);
     } else {
         api::vulkan::check_result(r_next_img, "Swapchain::next_image", true);
     }
@@ -50,7 +50,7 @@ void Swapchain::next_image(vk::Device device,
     frame.swapchain_image_view = m_image_views[m_current_image];
 }
 
-void Swapchain::present(vk::Queue queue) const {
+void Swapchain::present(const Queue& queue) const {
 
     // Cannot transition the image here, as it must be in a cmd buffer which
     // needs to be submitted!
@@ -60,7 +60,7 @@ void Swapchain::present(vk::Queue queue) const {
             .setWaitSemaphores(m_render_semaphores[m_current_image])
             .setSwapchains(m_swapchain)
             .setImageIndices(m_current_image);
-    auto present_result = queue.presentKHR(&present_info);
+    auto present_result = queue.queue().presentKHR(&present_info);
 
     // Suboptimal khr handled in next image
     if (present_result != vk::Result::eSuboptimalKHR) {
@@ -69,19 +69,19 @@ void Swapchain::present(vk::Queue queue) const {
     }
 }
 
-void Swapchain::recreate_swapchain(vk::Device device,
-                                   vk::PhysicalDevice physical_device) {
+void Swapchain::recreate_swapchain(const Device& device) {
     // will handle resizing later
     // does not account for the format changing...
     // note: minimising needs to be handled by whoever owns the window and event
     // loop
-    device.waitIdle();
+    auto vk_device = device.device();
+    vk_device.waitIdle();
     for (auto view : m_image_views) {
-        device.destroyImageView(view);
+        vk_device.destroyImageView(view);
     }
-    device.destroySwapchainKHR(m_swapchain);
+    vk_device.destroySwapchainKHR(m_swapchain);
     auto swapchain_builder =
-        vkb::SwapchainBuilder{physical_device, device, m_surface}
+        vkb::SwapchainBuilder{device.physical_device(), vk_device, m_surface}
             .set_desired_format(m_surface_format)
             .set_desired_present_mode(
                 static_cast<VkPresentModeKHR>(m_present_mode))
@@ -126,9 +126,7 @@ void Swapchain::recreate_swapchain(vk::Device device,
     }
 }
 
-void Swapchain::resize_swapchain(vk::Device device,
-                                 vk::PhysicalDevice physical_device,
-                                 vk::Extent2D extent) {
+void Swapchain::resize_swapchain(const Device& device, vk::Extent2D extent) {
     m_extent = extent;
-    recreate_swapchain(device, physical_device);
+    recreate_swapchain(device);
 }
