@@ -41,8 +41,8 @@ int main(void) {
         }
     }
 
+    // Surface may be better destroyed by the SDL provided function
     renderer.destroy();
-    SDL_DestroyWindowSurface(window);
-    SDL_DestroyWindowSurface(window);
+    SDL_DestroyWindow(window);
     SDL_Quit();
 }
