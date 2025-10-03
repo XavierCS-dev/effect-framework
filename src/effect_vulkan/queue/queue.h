@@ -2,7 +2,7 @@
 #define EFFECT_VULKAN_QUEUE_H
 
 #include "effect/util/util_macros.h"
-#include "effect_vulkan/queue/frame.h"
+#include "effect_vulkan/frame/frame.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
 

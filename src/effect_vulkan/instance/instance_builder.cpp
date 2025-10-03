@@ -1,5 +1,5 @@
-#include "effect_vulkan/device/instance.h"
-#include "effect_vulkan/device/instance_builder.h"
+#include "effect_vulkan/instance/instance.h"
+#include "effect_vulkan/instance/instance_builder.h"
 #include <print>
 #include <vulkan/vulkan_core.h>
 
@@ -21,5 +21,5 @@ Instance InstanceBuilder::build() {
         std::abort();
     }
     auto vkb_instance = vkb_instance_res.value();
-    return api::vulkan::Instance { vkb_instance.instance, vkb_instance }
+    return api::vulkan::Instance{vkb_instance.instance, vkb_instance};
 }

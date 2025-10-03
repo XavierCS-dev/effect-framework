@@ -2,10 +2,7 @@
 #define EFFECT_VULKAN_INSTANCE_H
 
 #include "effect/util/util_macros.h"
-#include "effect_vulkan/device/device.h"
 #include <VkBootstrap.h>
-#include <array>
-#include <cstdint>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>

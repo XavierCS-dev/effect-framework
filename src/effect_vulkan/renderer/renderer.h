@@ -2,7 +2,7 @@
 #define EFFECT_VULKAN_RENDERER_H
 
 #include "effect_vulkan/device/device.h"
-#include "effect_vulkan/device/instance.h"
+#include "effect_vulkan/instance/instance.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include <cstdint>

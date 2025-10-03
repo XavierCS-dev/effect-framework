@@ -1,4 +1,4 @@
-#include "effect_vulkan/queue/frame.h"
+#include "effect_vulkan/frame/frame.h"
 #include "effect_vulkan/util/util.h"
 #include <print>
 #include <vulkan/vulkan_handles.hpp>

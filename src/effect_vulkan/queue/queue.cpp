@@ -1,9 +1,4 @@
-#include "effect/descriptors/descriptors.h"
-#include "effect/descriptors/renderpass_descriptors.h"
-#include "effect/util/util.h"
-#include "effect_vulkan/image/depth_attachment.h"
 #include "effect_vulkan/queue/queue.h"
-#include "effect_vulkan/util/util.h"
 #include <print>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>

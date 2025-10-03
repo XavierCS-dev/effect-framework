@@ -1,8 +1,5 @@
 #include "VkBootstrap.h"
-#include "effect/descriptors/device_descriptors.h"
-#include "effect_vulkan/device/device.h"
-#include "effect_vulkan/device/instance.h"
-#include <print>
+#include "effect_vulkan/instance/instance.h"
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_structs.hpp>
 

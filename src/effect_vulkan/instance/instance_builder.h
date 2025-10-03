@@ -2,7 +2,7 @@
 #define EFFECT_VULKAN_INSTANCE_BUILDER_H
 
 #include "effect/util/util_macros.h"
-#include "effect_vulkan/device/instance.h"
+#include "effect_vulkan/instance/instance.h"
 #include <cstdint>
 #include <memory>
 #include <vulkan/vulkan.hpp>

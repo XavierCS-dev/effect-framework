@@ -2,7 +2,7 @@
 #define EFFECT_VULKAN_RENDERER_BUILDER_H
 
 #include "effect/util/util_macros.h"
-#include "effect_vulkan/device/instance.h"
+#include "effect_vulkan/instance/instance.h"
 #include "effect_vulkan/renderer/renderer.h"
 #include <vulkan/vulkan_enums.hpp>
 namespace effect::api::vulkan {

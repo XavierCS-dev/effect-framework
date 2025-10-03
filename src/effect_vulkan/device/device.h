@@ -2,7 +2,6 @@
 #define EFFECT_VULKAN_DEVICE_H
 
 #include "effect/util/util_macros.h"
-#include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/image/image.h"
 #include "vma.h"
 #include <VkBootstrap.h>
