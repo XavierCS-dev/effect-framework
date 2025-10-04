@@ -13,7 +13,7 @@ int main(void) {
                         .set_debug_enable(true)
                         .build();
     SDL_Init(SDL_INIT_VIDEO);
-    auto window = SDL_CreateWindow("Memes", 1280, 720, SDL_WINDOW_VULKAN);
+    auto window = SDL_CreateWindow("Memes", 1920, 1080, SDL_WINDOW_VULKAN);
     vk::SurfaceKHR surface;
     SDL_Vulkan_CreateSurface(window, instance.instance(), nullptr,
                              reinterpret_cast<VkSurfaceKHR*>(&surface));
@@ -41,7 +41,8 @@ int main(void) {
         }
     }
 
-    // Surface may be better destroyed by the SDL provided function
+    renderer.idle();
+    SDL_Vulkan_DestroySurface(renderer.instance(), renderer.surface(), nullptr);
     renderer.destroy();
     SDL_DestroyWindow(window);
     SDL_Quit();

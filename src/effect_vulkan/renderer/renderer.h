@@ -1,6 +1,7 @@
 #ifndef EFFECT_VULKAN_RENDERER_H
 #define EFFECT_VULKAN_RENDERER_H
 
+#include "effect/util/util_macros.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/instance/instance.h"
 #include "effect_vulkan/queue/queue.h"
@@ -8,16 +9,20 @@
 #include <cstdint>
 const uint64_t MAX_FRAMES = 2;
 
-#include "effect_vulkan/queue/frame.h"
+#include "effect_vulkan/frame/frame.h"
 namespace effect::api::vulkan {
 class Renderer {
   public:
+    GETTER_EMBEDDED(instance, instance)
+    GETTER_EMBEDDED(swapchain, surface)
+
     Renderer(Instance instance, Device device, Queue queue, Swapchain swapchain,
              std::vector<Frame> frames)
         : m_instance{instance}, m_device{device}, m_queue{queue},
           m_swapchain{swapchain}, m_frames{frames} {};
 
     void draw();
+    void idle();
     void destroy();
 
   private:

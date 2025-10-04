@@ -2,7 +2,7 @@
 #define EFFECT_VULKAN_FRAME_BUILDER_H
 
 #include "effect_vulkan/device/device.h"
-#include "effect_vulkan/queue/frame.h"
+#include "effect_vulkan/frame/frame.h"
 #include "effect_vulkan/queue/queue.h"
 namespace effect::api::vulkan {
 

@@ -1,9 +1,10 @@
 #ifndef EFFECT_VULKAN_SWAPCHAIN_H
 #define EFFECT_VULKAN_SWAPCHAIN_H
 
+#include "effect/util/util_macros.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/device/device.h"
-#include "effect_vulkan/queue/frame.h"
+#include "effect_vulkan/frame/frame.h"
 #include "effect_vulkan/queue/queue.h"
 #include <array>
 #include <vulkan/vulkan_enums.hpp>
@@ -40,6 +41,8 @@ namespace effect::api::vulkan {
 
 class Swapchain {
   public:
+    GETTER(surface)
+
     Swapchain(vk::SwapchainKHR swapchain, vk::Format format,
               vk::SurfaceFormatKHR surface_format, vk::SurfaceKHR surface,
               std::vector<vk::Image> images,
