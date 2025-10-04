@@ -1,17 +1,26 @@
 #include "effect_vulkan/frame/frame.h"
 #include "effect_vulkan/util/util.h"
-#include <print>
+#include <cstdint>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
 using namespace effect::api::vulkan;
 
-void Frame::reset(vk::Device device) { device.resetCommandPool(m_pool); }
+void Frame::wait_and_reset(const Device& device) {
+    auto semaphore_wait_info = vk::SemaphoreWaitInfo{}
+                                   .setSemaphores(m_timeline_semaphore)
+                                   .setValues(m_semaphore_target);
+    api::vulkan::check_result(
+        device.device().waitSemaphores(&semaphore_wait_info, UINT64_MAX),
+        "Frame::wait_and_reset", true);
+    device.device().resetCommandPool(m_pool);
+}
 
 uint64_t Frame::increment_semaphore() { return ++m_semaphore_target; }
 
-void Frame::destroy(vk::Device device) {
-    reset(device);
-    device.destroyCommandPool(m_pool);
-    device.destroySemaphore(m_timeline_semaphore);
+void Frame::destroy(const Device& device) {
+    auto vk_device = device.device();
+    vk_device.waitIdle();
+    vk_device.destroyCommandPool(m_pool);
+    vk_device.destroySemaphore(m_timeline_semaphore);
 }

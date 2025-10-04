@@ -16,6 +16,7 @@ class Frame {
 
     GETTER(command_buffer)
     GETTER(timeline_semaphore)
+    GETTER(semaphore_target)
 
     // wait on timeline semaphore then reset command pool
     void wait_and_reset(const Device& device);
@@ -25,12 +26,12 @@ class Frame {
     vk::Semaphore acquire_semaphore{};
     vk::Semaphore render_semaphore{};
     vk::ImageView swapchain_image_view{};
-    uint64_t semaphore_target{0};
 
   private:
     vk::CommandPool m_pool{};
     vk::CommandBuffer m_command_buffer{};
     vk::Semaphore m_timeline_semaphore{};
+    uint64_t m_semaphore_target{0};
 };
 
 } // namespace effect::api::vulkan

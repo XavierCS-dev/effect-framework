@@ -23,12 +23,12 @@ void Queue::submit(Frame& frame) const {
     // timeline semaphore is waited on by the frame cpu side at the start of the
     // frame, and the current value should have already been waited on by now,
     // so this should be okay
-    frame.semaphore_target += 1;
+    frame.increment_semaphore();
     // Ensure copies are stored and not dangling lvalue references
     std::vector<vk::SemaphoreSubmitInfo> signal_semaphore_infos = {
         vk::SemaphoreSubmitInfo{}
             .setSemaphore(frame.timeline_semaphore())
-            .setValue(frame.semaphore_target)
+            .setValue(frame.semaphore_target())
             .setStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput),
         vk::SemaphoreSubmitInfo{}
             .setSemaphore(frame.render_semaphore)
