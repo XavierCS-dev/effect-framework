@@ -1,10 +1,12 @@
 #include "VkBootstrap.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/device/device_builder.h"
+#include "effect_vulkan/util/util.h"
 #include "vk_mem_alloc.h"
 #include <cstdlib>
 #include <print>
 #include <vulkan/vulkan_core.h>
+#include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
 using namespace effect::api::vulkan;
@@ -50,7 +52,9 @@ Device DeviceBuilder::build(const vkb::Instance& instance) {
     allocator_info.instance = instance.instance;
     allocator_info.physicalDevice = physical_device.physical_device;
     VmaAllocator allocator;
-    vmaCreateAllocator(&allocator_info, &allocator);
+    api::vulkan::check_result(static_cast<vk::Result>(vmaCreateAllocator(
+                                  &allocator_info, &allocator)),
+                              "DeviceBuilder::build", true);
     return Device{device.device, physical_device.physical_device, device,
                   allocator};
 }

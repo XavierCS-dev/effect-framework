@@ -2,6 +2,8 @@
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/swapchain/swapchain_builder.h"
+#include <cmath>
+#include <exception>
 #include <print>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
@@ -63,12 +65,25 @@ Swapchain SwapchainBuilder::build(const Device& device, const Queue& queue) {
     auto semaphore_info = vk::SemaphoreCreateInfo{};
     std::vector<vk::Semaphore> render_semaphores{};
     for (size_t i = 0; i < images.size(); ++i) {
-        render_semaphores.emplace_back(
-            device.device().createSemaphore(semaphore_info));
+        try {
+            render_semaphores.emplace_back(
+                device.device().createSemaphore(semaphore_info));
+        } catch (const std::exception e) {
+            std::println("EFFECT_VULKAN: Failed to create render semaphore {}",
+                         e.what());
+            std::abort();
+        }
     }
     std::array<vk::Semaphore, FRAMES_IN_FLIGHT> acquire_semaphores{};
     for (uint64_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
-        acquire_semaphores[i] = device.device().createSemaphore(semaphore_info);
+        try {
+            acquire_semaphores[i] =
+                device.device().createSemaphore(semaphore_info);
+        } catch (const std::exception e) {
+            std::println("EFFECT_VULKAN Failed to create acquire semaphore {}",
+                         e.what());
+            std::abort();
+        }
     }
 
     return {swapchain, swapchain_format, surface_format,    surface,
