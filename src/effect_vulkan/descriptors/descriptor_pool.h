@@ -34,7 +34,12 @@ class DescriptorPool {
     // One pool size per type!
     std::unordered_map<vk::DescriptorType, vk::DescriptorPoolSize>
         m_pool_sizes{};
+    // If can't allocate any more, should just crash, as the amount of
+    // descriptors and descriptor sets needed will be carefully managed by
+    // myself
+    // Recreation can come later if needed
     std::unordered_map<vk::DescriptorType, uint32_t> m_usage{};
+    uint32_t m_max_sets{};
 };
 
 } // namespace effect::api::vulkan
