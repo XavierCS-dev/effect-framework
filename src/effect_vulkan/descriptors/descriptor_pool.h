@@ -2,39 +2,39 @@
 #define EFFECT_VULKAN_DESCRIPTOR_POOL_H
 
 #include "effect/util/util_macros.h"
+#include "effect_vulkan/descriptors/descriptor_set.h"
+#include "effect_vulkan/device/device.h"
+#include <unordered_map>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
+#include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 namespace effect::api::vulkan {
 
-struct DescriptorSet {
-    vk::DescriptorSet set{};
-    vk::DescriptorType type{};
-    vk::DescriptorSetLayout layout{};
-};
-
 class DescriptorPool {
   public:
-    GETTER_PRIVATE(draw_image_set)
-    DescriptorPool(vk::Device device, vk::DescriptorPool pool,
-                   DescriptorSet draw_image_set)
-        : m_device{device}, m_pool{pool}, m_draw_image_set{draw_image_set} {}
+    DescriptorPool(vk::Device device, vk::DescriptorPool pool)
+        : m_device{device}, m_pool{pool} {}
 
-    void update_draw_image(vk::DescriptorImageInfo image_info);
+    DescriptorSet
+    allocate_descriptor_set(const Device& device,
+                            vk::DescriptorSetLayoutCreateInfo create_info);
+    void write_descriptor_set(DescriptorSet& set, vk::WriteDescriptorSet write);
 
-    void destroy();
+    // Sets will be destroyed together with the pool. I can't think of a reason
+    // to need to destroy separately
+    void destroy(const Device& device);
 
   private:
     vk::Device m_device;
     vk::DescriptorPool m_pool{};
-    DescriptorSet m_draw_image_set{};
-};
-
-class DescriptorPoolBuilder {
-  public:
-    DescriptorPool build(vk::Device device);
-
-  private:
+    // purely to track the sets and destroy their layouts which aren't destroyed
+    // by the pool automatically
+    std::unordered_map<uint64_t, DescriptorSet> m_sets{};
+    // One pool size per type!
+    std::unordered_map<vk::DescriptorType, vk::DescriptorPoolSize>
+        m_pool_sizes{};
+    std::unordered_map<vk::DescriptorType, uint32_t> m_usage{};
 };
 
 } // namespace effect::api::vulkan
