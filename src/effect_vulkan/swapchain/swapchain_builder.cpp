@@ -11,11 +11,9 @@
 
 using namespace effect::api::vulkan;
 
-Swapchain SwapchainBuilder::build(const Device& device, const Queue& queue) {
-    vk::Format swapchain_format;
-    vk::SurfaceFormatKHR surface_format;
-    surface_format = vk::SurfaceFormatKHR{swapchain_format,
-                                          vk::ColorSpaceKHR::eSrgbNonlinear};
+Swapchain SwapchainBuilder::build(const Device& device) {
+    auto surface_format = vk::SurfaceFormatKHR{
+        swapchain_format, vk::ColorSpaceKHR::eSrgbNonlinear};
     auto swapchain_builder =
         vkb::SwapchainBuilder{device.physical_device(), device.device(),
                               surface}

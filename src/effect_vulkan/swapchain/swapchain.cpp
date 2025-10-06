@@ -94,7 +94,7 @@ void Swapchain::recreate_swapchain(const Device& device) {
         std::abort();
     }
     auto vkb_swapchain = swapchain_builder.value();
-    auto swapchain = vkb_swapchain.swapchain;
+    m_swapchain = vkb_swapchain.swapchain;
     // cannot be decomposed
     auto r_image_views = vkb_swapchain.get_image_views();
     if (!r_image_views.has_value()) {

@@ -27,12 +27,10 @@ Renderer RendererBuilder::build(Instance&& instance) {
                 .set_swapchain_format(vk::Format::eR16G16B16A16Sfloat)
                 .set_present_mode(present_mode)
                 .set_surface(surface)
-                .build(device, queue);
+                .build(device);
 
-        auto pool_info = vk::CommandPoolCreateInfo{}.setQueueFamilyIndex(
-            queue.queue_family());
         std::vector<Frame> frames{};
-        for (auto i = 0; i < FRAMES_IN_FLIGHT; ++i) {
+        for (uint64_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
             frames.emplace_back(FrameBuilder{}.build(device, queue));
         }
         return Renderer{instance, device, queue, swapchain, frames};

@@ -20,6 +20,7 @@ uint64_t Frame::increment_semaphore() { return ++m_semaphore_target; }
 
 void Frame::destroy(const Device& device) {
     auto vk_device = device.device();
+    vk_device.freeCommandBuffers(m_pool, m_command_buffer);
     vk_device.destroyCommandPool(m_pool);
     vk_device.destroySemaphore(m_timeline_semaphore);
 }

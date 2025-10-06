@@ -21,7 +21,7 @@ class SwapchainBuilder {
     vk::Format swapchain_format{};
     vk::PresentModeKHR present_mode{};
 
-    Swapchain build(const Device& device, const Queue& queue);
+    Swapchain build(const Device& device);
 };
 
 } // namespace effect::api::vulkan

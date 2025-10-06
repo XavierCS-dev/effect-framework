@@ -29,6 +29,9 @@
 #define GETTER_REF(member)                                                     \
     auto& member() const { return this->m_##member; }
 
+#define GETTER_REF_MUT(member)                                                 \
+    auto& member() { return this->m_##member; }
+
 #define SETTER_PTR(type, long_name, short_name)                                \
     auto& set_##long_name(type& short_name) {                                  \
         this->long_name = &short_name;                                         \

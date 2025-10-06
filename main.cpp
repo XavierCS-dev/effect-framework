@@ -25,7 +25,7 @@ int main(void) {
                         .set_surface(surface)
                         .build(std::move(instance));
 
-    auto running = true;
+    auto running = false;
 
     while (running) {
         SDL_Event event;
@@ -37,13 +37,15 @@ int main(void) {
             default:
                 break;
             }
-            renderer.draw();
+            // renderer.draw();
         }
     }
 
     renderer.idle();
-    SDL_Vulkan_DestroySurface(renderer.instance(), renderer.surface(), nullptr);
     renderer.destroy();
+    SDL_Vulkan_DestroySurface(renderer.instance().instance(),
+                              renderer.surface(), nullptr);
+    renderer.instance().destroy();
     SDL_DestroyWindow(window);
     SDL_Quit();
 }

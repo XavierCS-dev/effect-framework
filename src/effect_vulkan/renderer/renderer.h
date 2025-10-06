@@ -13,7 +13,7 @@ const uint64_t MAX_FRAMES = 2;
 namespace effect::api::vulkan {
 class Renderer {
   public:
-    GETTER_EMBEDDED(instance, instance)
+    GETTER_REF_MUT(instance)
     GETTER_EMBEDDED(swapchain, surface)
 
     Renderer(Instance instance, Device device, Queue queue, Swapchain swapchain,
