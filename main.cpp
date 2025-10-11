@@ -42,10 +42,9 @@ int main(void) {
     }
 
     renderer.idle();
-    renderer.destroy();
-    SDL_Vulkan_DestroySurface(renderer.instance().instance(),
-                              renderer.surface(), nullptr);
-    renderer.instance().destroy();
+    auto [ninstance, nsurface] = renderer.destroy();
+    SDL_Vulkan_DestroySurface(ninstance.instance(), nsurface, nullptr);
+    ninstance.destroy();
     SDL_DestroyWindow(window);
     SDL_Quit();
 }

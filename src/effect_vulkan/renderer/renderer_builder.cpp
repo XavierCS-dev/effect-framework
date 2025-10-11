@@ -2,6 +2,7 @@
 #include "effect_vulkan/device/device_builder.h"
 #include "effect_vulkan/frame/frame.h"
 #include "effect_vulkan/frame/frame_builder.h"
+#include "effect_vulkan/pipeline/pipeline_builder.h"
 #include "effect_vulkan/queue/queue_builder.h"
 #include "effect_vulkan/renderer/renderer.h"
 #include "effect_vulkan/renderer/renderer_builder.h"
@@ -33,7 +34,18 @@ Renderer RendererBuilder::build(Instance&& instance) {
         for (uint64_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
             frames.emplace_back(FrameBuilder{}.build(device, queue));
         }
-        return Renderer{instance, device, queue, swapchain, frames};
+        auto pipeline =
+            PipelineBuilder{}
+                .add_shader(ShaderStage{}
+                                .set_entry_point("vertMain")
+                                .set_path("triangle.spv")
+                                .set_stage(vk::ShaderStageFlagBits::eVertex))
+                .add_shader(ShaderStage{}
+                                .set_entry_point("fragMain")
+                                .set_path("triangle.spv")
+                                .set_stage(vk::ShaderStageFlagBits::eFragment))
+                .build(device);
+        return Renderer{instance, device, queue, swapchain, frames, pipeline};
     } catch (const std::exception& e) {
         std::println("EFFECT_VULKAN: Failed to create renderer {}", e.what());
         std::abort();

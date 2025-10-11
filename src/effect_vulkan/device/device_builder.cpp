@@ -13,7 +13,9 @@ using namespace effect::api::vulkan;
 
 Device DeviceBuilder::build(const vkb::Instance& instance) {
     vkb::PhysicalDeviceSelector selector{instance};
-    auto features11 = vk::PhysicalDeviceVulkan11Features{};
+    auto features = vk::PhysicalDeviceFeatures{}.setLogicOp(true);
+    auto features11 =
+        vk::PhysicalDeviceVulkan11Features{}.setShaderDrawParameters(true);
     auto features12 = vk::PhysicalDeviceVulkan12Features{}
                           .setBufferDeviceAddress(true)
                           .setTimelineSemaphore(true);
@@ -24,6 +26,7 @@ Device DeviceBuilder::build(const vkb::Instance& instance) {
         vk::PhysicalDeviceVulkan14Features{}.setDynamicRenderingLocalRead(true);
     auto r_physical_device = selector.set_surface(surface)
                                  .set_minimum_version(1, 4)
+                                 .set_required_features(features)
                                  .set_required_features_11(features11)
                                  .set_required_features_12(features12)
                                  .set_required_features_13(features13)

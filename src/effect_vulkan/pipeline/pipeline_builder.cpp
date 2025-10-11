@@ -1,1 +1,103 @@
+#include "effect/util/util.h"
+#include "effect_vulkan/pipeline/pipeline.h"
 #include "effect_vulkan/pipeline/pipeline_builder.h"
+#include "effect_vulkan/util/util.h"
+#include <print>
+#include <vulkan/vulkan_enums.hpp>
+#include <vulkan/vulkan_structs.hpp>
+
+using namespace effect::api::vulkan;
+
+Pipeline PipelineBuilder::build(const Device& device) {
+
+    // Temporary code just to get things working, the pipeline layout is
+    // currently empty, builder will be added later
+    auto layout_info = vk::PipelineLayoutCreateInfo{}
+                           .setSetLayoutCount(0)
+                           .setPushConstantRangeCount(0);
+    pipeline_layout = device.device().createPipelineLayout(layout_info);
+
+    std::vector<vk::PipelineShaderStageCreateInfo> shader_stage_infos{};
+    std::vector<vk::ShaderModule> modules{};
+    for (auto& shader_stage : shaders) {
+        auto shader_data = effect::util::as_bytes(shader_stage.path);
+        auto module_info = vk::ShaderModuleCreateInfo{}.setCode(shader_data);
+        auto module = device.device().createShaderModule(module_info);
+        modules.emplace_back(module);
+        auto shader_info = vk::PipelineShaderStageCreateInfo{}
+                               .setModule(module)
+                               .setStage(shader_stage.stage)
+                               .setPName(shader_stage.entry_point.c_str());
+        shader_stage_infos.emplace_back(shader_info);
+    }
+
+    // Initially hard coding vertex data, so empty for now
+    auto vertex_input_state_info = vk::PipelineVertexInputStateCreateInfo{};
+    auto input_assembly_state_info =
+        vk::PipelineInputAssemblyStateCreateInfo{}.setTopology(
+            vk::PrimitiveTopology::eTriangleList);
+    auto viewport_state_info = vk::PipelineViewportStateCreateInfo{}
+                                   .setViewportCount(1)
+                                   .setScissorCount(1);
+    auto rasterisation_state_info =
+        vk::PipelineRasterizationStateCreateInfo{}
+            .setCullMode(vk::CullModeFlagBits::eBack)
+            .setPolygonMode(vk::PolygonMode::eFill)
+            .setDepthBiasEnable(false)
+            .setDepthClampEnable(false)
+            .setLineWidth(1.0);
+
+    auto multisample_state_info =
+        vk::PipelineMultisampleStateCreateInfo{}
+            .setSampleShadingEnable(false)
+            .setRasterizationSamples(vk::SampleCountFlagBits::e1);
+
+    // Enable alpha blending
+    auto colour_blend_attachment_state =
+        vk::PipelineColorBlendAttachmentState{}
+            .setBlendEnable(true)
+            .setSrcColorBlendFactor(vk::BlendFactor::eSrcAlpha)
+            .setDstColorBlendFactor(vk::BlendFactor::eOneMinusSrcAlpha)
+            .setColorBlendOp(vk::BlendOp::eAdd)
+            .setSrcAlphaBlendFactor(vk::BlendFactor::eOne)
+            .setDstAlphaBlendFactor(vk::BlendFactor::eZero)
+            .setAlphaBlendOp(vk::BlendOp::eAdd);
+    auto colour_blend_state_info =
+        vk::PipelineColorBlendStateCreateInfo{}
+            .setLogicOpEnable(true)
+            .setLogicOp(vk::LogicOp::eCopy)
+            .setAttachments(colour_blend_attachment_state);
+    std::vector<vk::DynamicState> dynamic_states{vk::DynamicState::eViewport,
+                                                 vk::DynamicState::eScissor};
+    auto dynamic_state_info =
+        vk::PipelineDynamicStateCreateInfo{}.setDynamicStates(dynamic_states);
+
+    auto attachment_format = vk::Format::eR16G16B16A16Sfloat;
+    auto pipeline_rendering_info =
+        vk::PipelineRenderingCreateInfo{}
+            .setColorAttachmentCount(1)
+            .setColorAttachmentFormats(attachment_format);
+
+    auto pipeline_info = vk::GraphicsPipelineCreateInfo{}
+                             .setStages(shader_stage_infos)
+                             .setPVertexInputState(&vertex_input_state_info)
+                             .setPInputAssemblyState(&input_assembly_state_info)
+                             .setPTessellationState(nullptr)
+                             .setPViewportState(&viewport_state_info)
+                             .setPRasterizationState(&rasterisation_state_info)
+                             .setPMultisampleState(&multisample_state_info)
+                             .setPDepthStencilState(nullptr)
+                             .setPColorBlendState(&colour_blend_state_info)
+                             .setPDynamicState(&dynamic_state_info)
+                             .setLayout(pipeline_layout)
+                             .setPNext(&pipeline_rendering_info);
+    auto [res, pipelines] =
+        device.device().createGraphicsPipelines(nullptr, pipeline_info);
+    api::vulkan::check_result(res, "PipelineBuilder::Build", true);
+
+    for (auto module : modules) {
+        device.device().destroyShaderModule(module);
+    }
+
+    return Pipeline{pipelines.back(), pipeline_layout};
+}

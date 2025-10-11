@@ -8,7 +8,7 @@
 #include <vulkan/vulkan_structs.hpp>
 
 namespace effect::util {
-std::vector<uint8_t> as_bytes(std::string file_path);
+std::vector<uint32_t> as_bytes(std::string file_path);
 }
 
 #endif
