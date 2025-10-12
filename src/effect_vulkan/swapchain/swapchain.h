@@ -42,6 +42,7 @@ namespace effect::api::vulkan {
 class Swapchain {
   public:
     GETTER(surface)
+    GETTER(extent)
 
     Swapchain(vk::SwapchainKHR swapchain, vk::Format format,
               vk::SurfaceFormatKHR surface_format, vk::SurfaceKHR surface,

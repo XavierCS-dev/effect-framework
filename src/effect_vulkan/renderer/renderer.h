@@ -25,7 +25,7 @@ class Renderer {
     void draw();
     void idle();
     [[nodiscard]]
-    std::pair<Instance&&, vk::SurfaceKHR> destroy();
+    std::pair<Instance, vk::SurfaceKHR> destroy();
 
   private:
     Instance m_instance;
@@ -34,6 +34,7 @@ class Renderer {
     Swapchain m_swapchain;
     std::vector<Frame> m_frames;
     Pipeline m_pipeline;
+    uint64_t m_frame{0};
 };
 } // namespace effect::api::vulkan
 

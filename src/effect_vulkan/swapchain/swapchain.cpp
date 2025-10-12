@@ -48,6 +48,7 @@ void Swapchain::next_image(const Device& device, Frame& frame,
     frame.acquire_semaphore = m_acquire_semaphores[current_frame];
     frame.render_semaphore = m_render_semaphores[m_current_image];
     frame.swapchain_image_view = m_image_views[m_current_image];
+    frame.swapchain_image = m_images[m_current_image];
 }
 
 void Swapchain::present(const Queue& queue) const {

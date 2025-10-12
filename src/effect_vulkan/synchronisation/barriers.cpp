@@ -1,0 +1,74 @@
+#include "effect_vulkan/synchronisation/barriers.h"
+#include <print>
+#include <vulkan/vulkan.hpp>
+#include <vulkan/vulkan_enums.hpp>
+#include <vulkan/vulkan_handles.hpp>
+#include <vulkan/vulkan_structs.hpp>
+
+using namespace effect::api::vulkan;
+
+void swapchain_undefined_to_draw(vk::CommandBuffer cmd, vk::Image image) {
+    auto subresource_range = vk::ImageSubresourceRange{}
+                                 .setAspectMask(vk::ImageAspectFlagBits::eColor)
+                                 .setBaseMipLevel(0)
+                                 .setLevelCount(1)
+                                 .setBaseArrayLayer(0)
+                                 .setLayerCount(1);
+    auto image_barrier =
+        vk::ImageMemoryBarrier2{}
+            .setSrcStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput)
+            .setSrcAccessMask({})
+            .setDstStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput)
+            .setDstAccessMask(vk::AccessFlagBits2::eColorAttachmentWrite)
+            .setOldLayout(vk::ImageLayout::eUndefined)
+            .setNewLayout(vk::ImageLayout::eColorAttachmentOptimal)
+            .setSrcQueueFamilyIndex(vk::QueueFamilyIgnored)
+            .setDstQueueFamilyIndex(vk::QueueFamilyIgnored)
+            .setImage(image)
+            .setSubresourceRange(subresource_range);
+    auto dependency_info =
+        vk::DependencyInfo{}.setImageMemoryBarriers(image_barrier);
+    cmd.pipelineBarrier2(dependency_info);
+}
+
+void swapchain_draw_to_present(vk::CommandBuffer cmd, vk::Image image) {
+    auto subresource_range = vk::ImageSubresourceRange{}
+                                 .setAspectMask(vk::ImageAspectFlagBits::eColor)
+                                 .setBaseMipLevel(0)
+                                 .setLevelCount(1)
+                                 .setBaseArrayLayer(0)
+                                 .setLayerCount(1);
+    auto image_barrier =
+        vk::ImageMemoryBarrier2{}
+            .setSrcStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput)
+            .setSrcAccessMask(vk::AccessFlagBits2::eColorAttachmentWrite)
+            .setDstStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput)
+            .setDstAccessMask({})
+            .setOldLayout(vk::ImageLayout::eColorAttachmentOptimal)
+            .setNewLayout(vk::ImageLayout::ePresentSrcKHR)
+            .setSrcQueueFamilyIndex(vk::QueueFamilyIgnored)
+            .setDstQueueFamilyIndex(vk::QueueFamilyIgnored)
+            .setImage(image)
+            .setSubresourceRange(subresource_range);
+    auto dependency_info =
+        vk::DependencyInfo{}.setImageMemoryBarriers(image_barrier);
+    cmd.pipelineBarrier2(dependency_info);
+}
+
+void effect::api::vulkan::insert_barrier(vk::CommandBuffer cmd,
+                                         BarrierType type, vk::Image image) {
+    switch (type) {
+    case BarrierType::eSwapchainUndefinedToDraw:
+        swapchain_undefined_to_draw(cmd, image);
+        break;
+    case BarrierType::eSwapchainDrawToPresent:
+        swapchain_draw_to_present(cmd, image);
+        break;
+    case BarrierType::eDrawImageInputToOutput:
+        std::println("BarrierType::eDrawImageInputToOutput unsupported");
+        break;
+    case BarrierType::eDrawImageOutputToInput:
+        std::println("BarrierType::eDrawImageOutputToInput unsupported");
+        break;
+    };
+}

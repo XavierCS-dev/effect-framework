@@ -26,6 +26,7 @@ class Frame {
     vk::Semaphore acquire_semaphore{};
     vk::Semaphore render_semaphore{};
     vk::ImageView swapchain_image_view{};
+    vk::Image swapchain_image{};
 
   private:
     vk::CommandPool m_pool{};

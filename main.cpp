@@ -25,7 +25,7 @@ int main(void) {
                         .set_surface(surface)
                         .build(std::move(instance));
 
-    auto running = false;
+    auto running = true;
 
     while (running) {
         SDL_Event event;
@@ -37,8 +37,8 @@ int main(void) {
             default:
                 break;
             }
-            // renderer.draw();
         }
+        renderer.draw();
     }
 
     renderer.idle();

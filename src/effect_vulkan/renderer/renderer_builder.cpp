@@ -22,13 +22,12 @@ Renderer RendererBuilder::build(Instance&& instance) {
 
         auto queue = QueueBuilder{}.set_graphics_queue(true).build(device);
 
-        auto swapchain =
-            SwapchainBuilder{}
-                .set_extent(window_dimensions)
-                .set_swapchain_format(vk::Format::eR16G16B16A16Sfloat)
-                .set_present_mode(present_mode)
-                .set_surface(surface)
-                .build(device);
+        auto swapchain = SwapchainBuilder{}
+                             .set_extent(window_dimensions)
+                             .set_swapchain_format(vk::Format::eB8G8R8A8Srgb)
+                             .set_present_mode(present_mode)
+                             .set_surface(surface)
+                             .build(device);
 
         std::vector<Frame> frames{};
         for (uint64_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {

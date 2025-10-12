@@ -41,6 +41,7 @@ Pipeline PipelineBuilder::build(const Device& device) {
                                    .setScissorCount(1);
     auto rasterisation_state_info =
         vk::PipelineRasterizationStateCreateInfo{}
+            .setFrontFace(vk::FrontFace::eClockwise)
             .setCullMode(vk::CullModeFlagBits::eBack)
             .setPolygonMode(vk::PolygonMode::eFill)
             .setDepthBiasEnable(false)
@@ -61,7 +62,11 @@ Pipeline PipelineBuilder::build(const Device& device) {
             .setColorBlendOp(vk::BlendOp::eAdd)
             .setSrcAlphaBlendFactor(vk::BlendFactor::eOne)
             .setDstAlphaBlendFactor(vk::BlendFactor::eZero)
-            .setAlphaBlendOp(vk::BlendOp::eAdd);
+            .setAlphaBlendOp(vk::BlendOp::eAdd)
+            .setColorWriteMask(vk::ColorComponentFlagBits::eR |
+                               vk::ColorComponentFlagBits::eG |
+                               vk::ColorComponentFlagBits::eB |
+                               vk::ColorComponentFlagBits::eA);
     auto colour_blend_state_info =
         vk::PipelineColorBlendStateCreateInfo{}
             .setLogicOpEnable(true)
@@ -72,7 +77,7 @@ Pipeline PipelineBuilder::build(const Device& device) {
     auto dynamic_state_info =
         vk::PipelineDynamicStateCreateInfo{}.setDynamicStates(dynamic_states);
 
-    auto attachment_format = vk::Format::eR16G16B16A16Sfloat;
+    auto attachment_format = vk::Format::eB8G8R8A8Srgb;
     auto pipeline_rendering_info =
         vk::PipelineRenderingCreateInfo{}
             .setColorAttachmentCount(1)

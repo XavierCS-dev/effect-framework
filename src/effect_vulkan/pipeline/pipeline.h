@@ -1,6 +1,7 @@
 #ifndef EFFECT_VULKAN_PIPELINE_H
 #define EFFECT_VULKAN_PIPELINE_H
 
+#include "effect/util/util_macros.h"
 #include "effect_vulkan/device/device.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
@@ -9,6 +10,8 @@ namespace effect::api::vulkan {
 
 class Pipeline {
   public:
+    GETTER(pipeline)
+    GETTER(layout)
     Pipeline(vk::Pipeline pipeline, vk::PipelineLayout layout)
         : m_pipeline{pipeline}, m_layout{layout} {}
 

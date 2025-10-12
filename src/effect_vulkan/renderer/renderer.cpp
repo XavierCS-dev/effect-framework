@@ -1,10 +1,14 @@
+#include "effect_vulkan/constants.h"
 #include "effect_vulkan/renderer/renderer.h"
+#include "effect_vulkan/synchronisation/barriers.h"
+#include <print>
+#include <vulkan/vulkan_structs.hpp>
 
 using namespace effect::api::vulkan;
 
 void Renderer::idle() { m_device.device().waitIdle(); }
 
-std::pair<Instance&&, vk::SurfaceKHR> Renderer::destroy() {
+std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
     m_pipeline.destroy(m_device);
     for (auto& frame : m_frames) {
         frame.destroy(m_device);
@@ -13,4 +17,49 @@ std::pair<Instance&&, vk::SurfaceKHR> Renderer::destroy() {
     m_swapchain.destroy(m_device);
     m_device.destroy();
     return {std::move(m_instance), surface};
+}
+
+void Renderer::draw() {
+    auto frame_num = m_frame % FRAMES_IN_FLIGHT;
+    auto& current_frame = m_frames.at(frame_num);
+    current_frame.wait_and_reset(m_device);
+    m_swapchain.next_image(m_device, current_frame, frame_num);
+    auto cmd = current_frame.command_buffer();
+    auto begin_info = vk::CommandBufferBeginInfo{};
+    cmd.begin(begin_info);
+    api::vulkan::insert_barrier(cmd, BarrierType::eSwapchainUndefinedToDraw,
+                                current_frame.swapchain_image);
+    auto clear_value = vk::ClearValue{}.setColor({0.0f, 0.0, 0.0, 1.0});
+    auto rendering_attachment_info =
+        vk::RenderingAttachmentInfo{}
+            .setImageView(current_frame.swapchain_image_view)
+            .setImageLayout(vk::ImageLayout::eColorAttachmentOptimal)
+            .setLoadOp(vk::AttachmentLoadOp::eClear)
+            .setStoreOp(vk::AttachmentStoreOp::eStore)
+            .setClearValue(clear_value);
+    auto rendering_info =
+        vk::RenderingInfo{}
+            .setRenderArea(vk::Rect2D{vk::Offset2D{0, 0}, m_swapchain.extent()})
+            .setLayerCount(1)
+            .setColorAttachments(rendering_attachment_info);
+    cmd.beginRendering(rendering_info);
+    cmd.bindPipeline(vk::PipelineBindPoint::eGraphics, m_pipeline.pipeline());
+    cmd.setViewport(0, vk::Viewport{}
+                           .setX(0)
+                           .setY(0)
+                           .setMinDepth(0.0)
+                           .setMaxDepth(1.0)
+                           .setWidth(m_swapchain.extent().width)
+                           .setHeight(m_swapchain.extent().height));
+    cmd.setScissor(0, vk::Rect2D{vk::Offset2D{0, 0}, m_swapchain.extent()});
+
+    cmd.draw(3, 1, 0, 0);
+    cmd.endRendering();
+
+    api::vulkan::insert_barrier(cmd, BarrierType::eSwapchainDrawToPresent,
+                                current_frame.swapchain_image);
+    cmd.end();
+    m_queue.submit(current_frame);
+    m_swapchain.present(m_queue);
+    m_frame += 1;
 }
