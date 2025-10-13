@@ -43,6 +43,7 @@ Renderer RendererBuilder::build(Instance&& instance) {
                                 .set_entry_point("fragMain")
                                 .set_path("triangle.spv")
                                 .set_stage(vk::ShaderStageFlagBits::eFragment))
+                .set_out_attachment_format(swapchain.format())
                 .build(device);
         return Renderer{instance, device, queue, swapchain, frames, pipeline};
     } catch (const std::exception& e) {

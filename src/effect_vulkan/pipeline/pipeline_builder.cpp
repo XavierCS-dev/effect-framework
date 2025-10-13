@@ -77,11 +77,10 @@ Pipeline PipelineBuilder::build(const Device& device) {
     auto dynamic_state_info =
         vk::PipelineDynamicStateCreateInfo{}.setDynamicStates(dynamic_states);
 
-    auto attachment_format = vk::Format::eB8G8R8A8Srgb;
     auto pipeline_rendering_info =
         vk::PipelineRenderingCreateInfo{}
             .setColorAttachmentCount(1)
-            .setColorAttachmentFormats(attachment_format);
+            .setColorAttachmentFormats(out_attachment_format);
 
     auto pipeline_info = vk::GraphicsPipelineCreateInfo{}
                              .setStages(shader_stage_infos)

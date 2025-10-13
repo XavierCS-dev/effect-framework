@@ -24,9 +24,11 @@ struct ShaderStage {
 class PipelineBuilder {
   public:
     SETTER(vk::PipelineLayout, pipeline_layout, layout)
+    SETTER(vk::Format, out_attachment_format, format)
     SETTER_EMPLACE(ShaderStage, shaders, shader)
 
     vk::PipelineLayout pipeline_layout{};
+    vk::Format out_attachment_format{};
     std::vector<ShaderStage> shaders{};
 
     Pipeline build(const Device& device);
