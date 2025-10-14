@@ -10,7 +10,10 @@
 int main(void) {
     auto instance = effect::api::vulkan::InstanceBuilder{}
                         .set_app_name("My Renderer")
+                        .set_debug_enable(false)
+#ifndef NDEBUG
                         .set_debug_enable(true)
+#endif
                         .build();
     SDL_Init(SDL_INIT_VIDEO);
     auto window = SDL_CreateWindow("Memes", 1920, 1080, SDL_WINDOW_VULKAN);
@@ -21,7 +24,7 @@ int main(void) {
     // C wrapper API will have custom present mode, extent etc types
     auto renderer = effect::api::vulkan::RendererBuilder()
                         .set_window_dimensions({1920, 1080})
-                        .set_present_mode(vk::PresentModeKHR::eFifo)
+                        .set_present_mode(vk::PresentModeKHR::eMailbox)
                         .set_surface(surface)
                         .build(std::move(instance));
 
