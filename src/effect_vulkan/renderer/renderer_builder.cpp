@@ -2,6 +2,7 @@
 #include "effect_vulkan/device/device_builder.h"
 #include "effect_vulkan/frame/frame.h"
 #include "effect_vulkan/frame/frame_builder.h"
+#include "effect_vulkan/image/draw_image_builder.h"
 #include "effect_vulkan/pipeline/pipeline_builder.h"
 #include "effect_vulkan/queue/queue_builder.h"
 #include "effect_vulkan/renderer/renderer.h"
@@ -45,7 +46,12 @@ Renderer RendererBuilder::build(Instance&& instance) {
                                 .set_stage(vk::ShaderStageFlagBits::eFragment))
                 .set_out_attachment_format(swapchain.format())
                 .build(device);
-        return Renderer{instance, device, queue, swapchain, frames, pipeline};
+
+        auto draw_image =
+            DrawImageBuilder{}.set_extent(swapchain.extent()).build(device);
+
+        return Renderer{instance, device,   queue,     swapchain,
+                        frames,   pipeline, draw_image};
     } catch (const std::exception& e) {
         std::println("EFFECT_VULKAN: Failed to create renderer {}", e.what());
         std::abort();

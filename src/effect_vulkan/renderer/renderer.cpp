@@ -9,6 +9,7 @@ using namespace effect::api::vulkan;
 void Renderer::idle() { m_device.device().waitIdle(); }
 
 std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
+    m_draw_image.destroy(m_device);
     m_pipeline.destroy(m_device);
     for (auto& frame : m_frames) {
         frame.destroy(m_device);

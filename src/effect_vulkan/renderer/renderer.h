@@ -3,6 +3,7 @@
 
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/device/device.h"
+#include "effect_vulkan/image/draw_image.h"
 #include "effect_vulkan/instance/instance.h"
 #include "effect_vulkan/pipeline/pipeline.h"
 #include "effect_vulkan/queue/queue.h"
@@ -18,9 +19,10 @@ class Renderer {
     GETTER_EMBEDDED(swapchain, surface)
 
     Renderer(Instance instance, Device device, Queue queue, Swapchain swapchain,
-             std::vector<Frame> frames, Pipeline pipeline)
+             std::vector<Frame> frames, Pipeline pipeline, DrawImage draw_image)
         : m_instance{instance}, m_device{device}, m_queue{queue},
-          m_swapchain{swapchain}, m_frames{frames}, m_pipeline{pipeline} {};
+          m_swapchain{swapchain}, m_frames{frames}, m_pipeline{pipeline},
+          m_draw_image{draw_image} {};
 
     void draw();
     void idle();
@@ -34,6 +36,7 @@ class Renderer {
     Swapchain m_swapchain;
     std::vector<Frame> m_frames;
     Pipeline m_pipeline;
+    DrawImage m_draw_image;
     uint64_t m_frame{0};
 };
 } // namespace effect::api::vulkan
