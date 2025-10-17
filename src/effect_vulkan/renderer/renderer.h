@@ -26,6 +26,9 @@ class Renderer {
 
     void draw();
     void idle();
+
+    void resize(uint32_t width, uint32_t height);
+
     [[nodiscard]]
     std::pair<Instance, vk::SurfaceKHR> destroy();
 

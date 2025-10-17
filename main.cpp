@@ -6,6 +6,7 @@
 #include "effect_vulkan/instance/instance.h"
 #include "effect_vulkan/instance/instance_builder.h"
 #include "effect_vulkan/renderer/renderer_builder.h"
+#include <print>
 
 int main(void) {
     auto instance = effect::api::vulkan::InstanceBuilder{}
@@ -16,14 +17,14 @@ int main(void) {
 #endif
                         .build();
     SDL_Init(SDL_INIT_VIDEO);
-    auto window = SDL_CreateWindow("Memes", 1920, 1080, SDL_WINDOW_VULKAN);
+    auto window = SDL_CreateWindow("Memes", 2560, 1440, SDL_WINDOW_VULKAN);
     vk::SurfaceKHR surface;
     SDL_Vulkan_CreateSurface(window, instance.instance(), nullptr,
                              reinterpret_cast<VkSurfaceKHR*>(&surface));
 
     // C wrapper API will have custom present mode, extent etc types
     auto renderer = effect::api::vulkan::RendererBuilder()
-                        .set_window_dimensions({1920, 1080})
+                        .set_window_dimensions({2560, 1440})
                         .set_present_mode(vk::PresentModeKHR::eMailbox)
                         .set_surface(surface)
                         .build(std::move(instance));
@@ -36,6 +37,12 @@ int main(void) {
             switch (event.type) {
             case SDL_EVENT_QUIT:
                 running = false;
+                break;
+            case SDL_EVENT_WINDOW_RESIZED:
+                int width;
+                int height;
+                SDL_GetWindowSizeInPixels(window, &width, &height);
+                renderer.resize(width, height);
                 break;
             default:
                 break;

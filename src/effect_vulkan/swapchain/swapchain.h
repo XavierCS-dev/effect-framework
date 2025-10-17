@@ -61,7 +61,7 @@ class Swapchain {
           m_present_mode{present_mode} {}
 
     void destroy(const Device& device);
-    void present(const Queue& queue) const;
+    void present(const Queue& queue, const Device& device);
     void next_image(const Device& device, Frame& frame, uint64_t current_frame);
     void recreate_swapchain(const Device& device);
     void resize_swapchain(const Device& device, vk::Extent2D extent);

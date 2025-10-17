@@ -1,12 +1,20 @@
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/renderer/renderer.h"
+#include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/synchronisation/barriers.h"
 #include <print>
+
+#include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
 using namespace effect::api::vulkan;
 
 void Renderer::idle() { m_device.device().waitIdle(); }
+
+void Renderer::resize(uint32_t width, uint32_t height) {
+    m_swapchain.resize_swapchain(m_device,
+                                 vk::Extent2D{width = width, height = height});
+}
 
 std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
     m_draw_image.destroy(m_device);
@@ -61,6 +69,6 @@ void Renderer::draw() {
                                 current_frame.swapchain_image);
     cmd.end();
     m_queue.submit(current_frame);
-    m_swapchain.present(m_queue);
+    m_swapchain.present(m_queue, m_device);
     m_frame += 1;
 }

@@ -34,16 +34,21 @@ void Swapchain::next_image(const Device& device, Frame& frame,
     // Won't wait on the timeline semaphore here..not the responsibility of the
     // swapchain!
 
-    auto [r_next_img, next_img] = device.device().acquireNextImageKHR(
-        m_swapchain, UINT64_MAX, m_acquire_semaphores[current_frame]);
-    if (r_next_img == vk::Result::eErrorOutOfDateKHR ||
-        r_next_img == vk::Result::eSuboptimalKHR) {
-        recreate_swapchain(device);
-    } else {
-        api::vulkan::check_result(r_next_img, "Swapchain::next_image", true);
+    while (true) {
+        auto [r_next_img, next_img] = device.device().acquireNextImageKHR(
+            m_swapchain, UINT64_MAX, m_acquire_semaphores[current_frame]);
+        if (r_next_img == vk::Result::eErrorOutOfDateKHR) {
+            recreate_swapchain(device);
+        } else if (r_next_img != vk::Result::eSuboptimalKHR) {
+            api::vulkan::check_result(r_next_img, "Swapchain::next_image",
+                                      true);
+            m_current_image = next_img;
+            break;
+        } else {
+            m_current_image = next_img;
+            break;
+        }
     }
-
-    m_current_image = next_img;
 
     frame.acquire_semaphore = m_acquire_semaphores[current_frame];
     frame.render_semaphore = m_render_semaphores[m_current_image];
@@ -51,7 +56,7 @@ void Swapchain::next_image(const Device& device, Frame& frame,
     frame.swapchain_image = m_images[m_current_image];
 }
 
-void Swapchain::present(const Queue& queue) const {
+void Swapchain::present(const Queue& queue, const Device& device) {
 
     // Cannot transition the image here, as it must be in a cmd buffer which
     // needs to be submitted!
@@ -63,8 +68,9 @@ void Swapchain::present(const Queue& queue) const {
             .setImageIndices(m_current_image);
     auto present_result = queue.queue().presentKHR(&present_info);
 
-    // Suboptimal khr handled in next image
-    if (present_result != vk::Result::eSuboptimalKHR) {
+    if (present_result == vk::Result::eSuboptimalKHR) {
+        recreate_swapchain(device);
+    } else {
         effect::api::vulkan::check_result(present_result,
                                           "Swapchain::next_image()", true);
     }
