@@ -4,14 +4,14 @@ set(CXX_STANDARD_REQUIRED ON)
 set(CXX_STANDARD 26)
 
 # Will need to sort out a for loop or recursive macro at some point for this and target_include_directories
-file(GLOB SRC
+file(GLOB SRC CONFIGURE_DEPENDS 
   main.cpp
   src/*.cpp
   src/*/*.cpp
   src/*/*/*.cpp
 )
 
-file(GLOB SRC_LIB
+file(GLOB SRC_LIB CONFIGURE_DEPENDS 
   main.c
   src/*.cpp
   src/*/*.cpp
@@ -19,7 +19,7 @@ file(GLOB SRC_LIB
 )
 
 
-file(GLOB MODULES_SRC
+file(GLOB MODULES_SRC CONFIGURE_DEPENDS 
   src/*.ixx
   src/*/*.ixx
   src/*/*/*.ixx
