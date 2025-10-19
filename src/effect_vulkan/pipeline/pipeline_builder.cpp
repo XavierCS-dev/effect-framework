@@ -13,7 +13,7 @@ Pipeline PipelineBuilder::build(const Device& device) {
     // Temporary code just to get things working, the pipeline layout is
     // currently empty, builder will be added later
     auto layout_info = vk::PipelineLayoutCreateInfo{}
-                           .setSetLayoutCount(0)
+                           .setSetLayouts(layouts)
                            .setPushConstantRangeCount(0);
     pipeline_layout = device.device().createPipelineLayout(layout_info);
 

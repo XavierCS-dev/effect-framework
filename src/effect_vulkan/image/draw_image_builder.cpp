@@ -69,6 +69,6 @@ DrawImage DrawImageBuilder::build(const Device& device) {
                                .setComponents(vk::ComponentSwizzle::eIdentity)
                                .setSubresourceRange(subresource_range);
     auto view = device.device().createImageView(image_view_info);
-    return DrawImage{image,      view,   sampler,
-                     allocation, extent, subresource_range};
+    return DrawImage{
+        image, view, sampler, allocation, extent, subresource_range, format};
 }

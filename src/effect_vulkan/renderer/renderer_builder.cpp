@@ -1,4 +1,6 @@
 #include "effect_vulkan/constants.h"
+#include "effect_vulkan/descriptors/descriptor_pool_builder.h"
+#include "effect_vulkan/descriptors/descriptor_set_builder.h"
 #include "effect_vulkan/device/device_builder.h"
 #include "effect_vulkan/frame/frame.h"
 #include "effect_vulkan/frame/frame_builder.h"
@@ -11,6 +13,7 @@
 #include <cstdlib>
 #include <exception>
 #include <print>
+#include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
@@ -34,7 +37,47 @@ Renderer RendererBuilder::build(Instance&& instance) {
         for (uint64_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
             frames.emplace_back(FrameBuilder{}.build(device, queue));
         }
-        auto pipeline =
+
+        auto descriptor_pool =
+            DescriptorPoolBuilder{}
+                .add_pool_size(
+                    vk::DescriptorPoolSize{}.setDescriptorCount(1).setType(
+                        vk::DescriptorType::eCombinedImageSampler))
+                .build(device);
+
+        auto draw_image =
+            DrawImageBuilder{}.set_extent(swapchain.extent()).build(device);
+
+        auto binding =
+            vk::DescriptorSetLayoutBinding{}
+                .setBinding(0)
+                .setDescriptorCount(1)
+                .setDescriptorType(vk::DescriptorType::eCombinedImageSampler)
+                .setStageFlags(vk::ShaderStageFlagBits::eFragment)
+                .setImmutableSamplers(draw_image.sampler());
+        auto draw_image_set =
+            DescriptorSetBuilder{}
+                .set_layout_info(
+                    vk::DescriptorSetLayoutCreateInfo{}.setBindings(binding))
+                .build(device);
+        descriptor_pool.allocate_descriptor_set(device, draw_image_set);
+
+        auto image_descriptor_info =
+            vk::DescriptorImageInfo{}
+                .setImageLayout(vk::ImageLayout::eReadOnlyOptimal)
+                .setImageView(draw_image.image_view())
+                .setSampler(draw_image.sampler());
+
+        descriptor_pool.write_descriptor_set(
+            device,
+            vk::WriteDescriptorSet{}
+                .setDescriptorCount(1)
+                .setDescriptorType(vk::DescriptorType::eCombinedImageSampler)
+                .setDstBinding(0)
+                .setDstSet(draw_image_set.set)
+                .setImageInfo(image_descriptor_info));
+
+        auto draw_pipeline =
             PipelineBuilder{}
                 .add_shader(ShaderStage{}
                                 .set_entry_point("vertMain")
@@ -44,14 +87,35 @@ Renderer RendererBuilder::build(Instance&& instance) {
                                 .set_entry_point("fragMain")
                                 .set_path("triangle.spv")
                                 .set_stage(vk::ShaderStageFlagBits::eFragment))
-                .set_out_attachment_format(swapchain.format())
+                .set_out_attachment_format(draw_image.format())
+                .set_pipeline_type(PipelineType::eDraw)
                 .build(device);
 
-        auto draw_image =
-            DrawImageBuilder{}.set_extent(swapchain.extent()).build(device);
+        auto post_process_pipeline =
+            PipelineBuilder{}
+                .add_shader(ShaderStage{}
+                                .set_entry_point("vertMain")
+                                .set_path("post_process.spv")
+                                .set_stage(vk::ShaderStageFlagBits::eVertex))
+                .add_shader(ShaderStage{}
+                                .set_entry_point("fragMain")
+                                .set_path("post_process.spv")
+                                .set_stage(vk::ShaderStageFlagBits::eFragment))
+                .set_out_attachment_format(swapchain.format())
+                .set_pipeline_type(PipelineType::ePostProcess)
+                .add_layout(draw_image_set.layout)
+                .build(device);
 
-        return Renderer{instance, device,   queue,     swapchain,
-                        frames,   pipeline, draw_image};
+        return Renderer{instance,
+                        device,
+                        queue,
+                        swapchain,
+                        frames,
+                        draw_pipeline,
+                        post_process_pipeline,
+                        draw_image_set,
+                        draw_image,
+                        descriptor_pool};
     } catch (const std::exception& e) {
         std::println("EFFECT_VULKAN: Failed to create renderer {}", e.what());
         std::abort();

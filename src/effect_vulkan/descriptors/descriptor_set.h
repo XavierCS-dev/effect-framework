@@ -6,8 +6,7 @@
 
 namespace effect::api::vulkan {
 struct DescriptorSet {
-    uint64_t id{};
-    vk::DescriptorSet set{};
+    vk::DescriptorSet set{nullptr};
     vk::DescriptorSetLayout layout{};
 };
 
