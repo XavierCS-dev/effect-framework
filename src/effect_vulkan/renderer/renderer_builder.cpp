@@ -50,7 +50,7 @@ Renderer RendererBuilder::build(Instance&& instance) {
 
         auto binding =
             vk::DescriptorSetLayoutBinding{}
-                .setBinding(1)
+                .setBinding(0)
                 .setDescriptorCount(1)
                 .setDescriptorType(vk::DescriptorType::eCombinedImageSampler)
                 .setStageFlags(vk::ShaderStageFlagBits::eFragment)
@@ -71,7 +71,7 @@ Renderer RendererBuilder::build(Instance&& instance) {
         descriptor_pool.write_descriptor_set(
             device,
             vk::WriteDescriptorSet{}
-                .setDescriptorCount(1)
+                .setDescriptorCount(0)
                 .setDescriptorType(vk::DescriptorType::eCombinedImageSampler)
                 .setDstBinding(1)
                 .setDstSet(draw_image_set.set)
