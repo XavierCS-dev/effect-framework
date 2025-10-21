@@ -5,6 +5,7 @@
 #include <print>
 
 #include <vulkan/vulkan.hpp>
+#include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
 using namespace effect::api::vulkan;
@@ -39,23 +40,60 @@ void Renderer::draw() {
     auto cmd = current_frame.command_buffer();
     auto begin_info = vk::CommandBufferBeginInfo{};
     cmd.begin(begin_info);
+    auto clear_value = vk::ClearValue{}.setColor({0.0f, 0.0, 0.0, 1.0});
+    api::vulkan::insert_barrier(cmd, BarrierType::eDrawImageUndefinedToDraw,
+                                m_draw_image.image());
+
+    auto rendering_attachment_info =
+        vk::RenderingAttachmentInfo{}
+            .setImageView(m_draw_image.image_view())
+            .setImageLayout(vk::ImageLayout::eColorAttachmentOptimal)
+            .setLoadOp(vk::AttachmentLoadOp::eClear)
+            .setStoreOp(vk::AttachmentStoreOp::eStore)
+            .setClearValue(clear_value);
+    auto rendering_info = vk::RenderingInfo{}
+                              .setRenderArea(vk::Rect2D{vk::Offset2D{0, 0},
+                                                        m_draw_image.extent()})
+                              .setLayerCount(1)
+                              .setColorAttachments(rendering_attachment_info);
+    cmd.beginRendering(rendering_info);
+    cmd.bindPipeline(vk::PipelineBindPoint::eGraphics,
+                     m_draw_pipeline.pipeline());
+    cmd.setViewport(0, vk::Viewport{}
+                           .setX(0)
+                           .setY(0)
+                           .setMinDepth(0.0)
+                           .setMaxDepth(1.0)
+                           .setWidth(m_draw_image.extent().width)
+                           .setHeight(m_draw_image.extent().height));
+    cmd.setScissor(0, vk::Rect2D{vk::Offset2D{0, 0}, m_draw_image.extent()});
+    cmd.draw(3, 1, 0, 0);
+    cmd.endRendering();
+
+    api::vulkan::insert_barrier(cmd, BarrierType::eDrawImageDrawToSampled,
+                                m_draw_image.image());
+
+    // ====================================================================
     api::vulkan::insert_barrier(cmd, BarrierType::eSwapchainUndefinedToDraw,
                                 current_frame.swapchain_image);
-    auto clear_value = vk::ClearValue{}.setColor({0.0f, 0.0, 0.0, 1.0});
-    auto rendering_attachment_info =
+    rendering_attachment_info =
         vk::RenderingAttachmentInfo{}
             .setImageView(current_frame.swapchain_image_view)
             .setImageLayout(vk::ImageLayout::eColorAttachmentOptimal)
             .setLoadOp(vk::AttachmentLoadOp::eClear)
             .setStoreOp(vk::AttachmentStoreOp::eStore)
             .setClearValue(clear_value);
-    auto rendering_info =
+    rendering_info =
         vk::RenderingInfo{}
             .setRenderArea(vk::Rect2D{vk::Offset2D{0, 0}, m_swapchain.extent()})
             .setLayerCount(1)
             .setColorAttachments(rendering_attachment_info);
     cmd.beginRendering(rendering_info);
-    cmd.bindPipeline(vk::PipelineBindPoint::eGraphics, m_pipeline.pipeline());
+    cmd.bindPipeline(vk::PipelineBindPoint::eGraphics,
+                     m_post_process_pipeline.pipeline());
+    cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
+                           m_post_process_pipeline.layout(), 0,
+                           m_draw_image_set.set, {});
     cmd.setViewport(0, vk::Viewport{}
                            .setX(0)
                            .setY(0)

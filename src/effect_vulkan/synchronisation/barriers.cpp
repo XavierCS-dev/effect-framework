@@ -112,11 +112,11 @@ void effect::api::vulkan::insert_barrier(vk::CommandBuffer cmd,
     case BarrierType::eSwapchainDrawToPresent:
         swapchain_draw_to_present(cmd, image);
         break;
-    case BarrierType::eDrawImageSampledToDraw:
-        std::println("BarrierType::eDrawImageSampledToDraw unsupported");
+    case BarrierType::eDrawImageUndefinedToDraw:
+        draw_image_undefined_to_draw(cmd, image);
         break;
     case BarrierType::eDrawImageDrawToSampled:
-        std::println("BarrierType::eDrawImageDrawToSampled unsupported");
+        draw_image_draw_to_sampled(cmd, image);
         break;
     };
 }

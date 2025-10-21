@@ -16,6 +16,7 @@ class DrawImage {
     GETTER(format)
     GETTER(image_view)
     GETTER(image)
+    GETTER(extent)
 
     DrawImage(vk::Image image, vk::ImageView image_view, vk::Sampler sampler,
               VmaAllocation allocation, vk::Extent2D extent,

@@ -73,7 +73,7 @@ Renderer RendererBuilder::build(Instance&& instance) {
             vk::WriteDescriptorSet{}
                 .setDescriptorCount(0)
                 .setDescriptorType(vk::DescriptorType::eCombinedImageSampler)
-                .setDstBinding(1)
+                .setDstBinding(0)
                 .setDstSet(draw_image_set.set)
                 .setImageInfo(image_descriptor_info));
 
