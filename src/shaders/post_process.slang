@@ -23,11 +23,18 @@ VertexOutput vertMain(uint vid : SV_VertexID) {
     return output;
 }
 
-Sampler2D draw_image;
+
+struct PostProcessData {
+    // slang knows to give this a binding because you can bind sampler2Ds in vulkan
+    // if you put a float here, it would be ignored by ParameterBlock, because there is no binding to a float in vulkan
+    Sampler2D draw_image;
+};
+
+ParameterBlock<PostProcessData> post_data;
 
 [shader("fragment")]
 float4 fragMain(VertexOutput inVert) : SV_Target
 {
-    return draw_image.Sample(inVert.uv);
+    return post_data.draw_image.Sample(inVert.uv);
 }
 

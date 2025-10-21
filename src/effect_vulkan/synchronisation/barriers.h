@@ -10,8 +10,8 @@ namespace effect::api::vulkan {
 enum class BarrierType {
     eSwapchainUndefinedToDraw,
     eSwapchainDrawToPresent,
-    eDrawImageOutputToInput,
-    eDrawImageInputToOutput,
+    eDrawImageDrawToSampled,
+    eDrawImageUndefinedToDraw,
 };
 
 void insert_barrier(vk::CommandBuffer cmd, BarrierType type,
