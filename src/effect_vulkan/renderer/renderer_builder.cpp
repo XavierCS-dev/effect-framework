@@ -45,8 +45,10 @@ Renderer RendererBuilder::build(Instance&& instance) {
                         vk::DescriptorType::eCombinedImageSampler))
                 .build(device);
 
-        auto draw_image =
-            DrawImageBuilder{}.set_extent(swapchain.extent()).build(device);
+        auto draw_image = DrawImageBuilder{}
+                              .set_extent(swapchain.extent())
+                              .set_filtering(vk::Filter::eLinear)
+                              .build(device);
 
         auto binding =
             vk::DescriptorSetLayoutBinding{}

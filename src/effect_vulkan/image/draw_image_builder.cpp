@@ -26,9 +26,9 @@ DrawImage DrawImageBuilder::build(const Device& device) {
             .setInitialLayout(vk::ImageLayout::eUndefined);
     auto sampler_info =
         vk::SamplerCreateInfo{} // What to do when more fragments than texels
-            .setMagFilter(vk::Filter::eNearest)
+            .setMagFilter(filtering)
             // what to do when more texels than fragments
-            .setMinFilter(vk::Filter::eNearest)
+            .setMinFilter(filtering)
             .setMipmapMode(vk::SamplerMipmapMode::eNearest)
             .setAddressModeU(vk::SamplerAddressMode::eClampToBorder)
             .setAddressModeV(vk::SamplerAddressMode::eClampToBorder)
