@@ -80,9 +80,8 @@ void Renderer::draw() {
         vk::RenderingAttachmentInfo{}
             .setImageView(current_frame.swapchain_image_view)
             .setImageLayout(vk::ImageLayout::eColorAttachmentOptimal)
-            .setLoadOp(vk::AttachmentLoadOp::eClear)
-            .setStoreOp(vk::AttachmentStoreOp::eStore)
-            .setClearValue(clear_value);
+            .setLoadOp(vk::AttachmentLoadOp::eDontCare)
+            .setStoreOp(vk::AttachmentStoreOp::eStore);
     rendering_info =
         vk::RenderingInfo{}
             .setRenderArea(vk::Rect2D{vk::Offset2D{0, 0}, m_swapchain.extent()})
