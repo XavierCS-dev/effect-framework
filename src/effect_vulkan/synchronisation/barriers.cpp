@@ -8,6 +8,10 @@
 using namespace effect::api::vulkan;
 
 void draw_image_undefined_to_draw(vk::CommandBuffer cmd, vk::Image image) {
+    if (image == nullptr) {
+        std::println("draw_image_undefined_to_draw(): Received nullptr image!");
+        std::abort();
+    }
     auto subresource_range = vk::ImageSubresourceRange{}
                                  .setAspectMask(vk::ImageAspectFlagBits::eColor)
                                  .setBaseMipLevel(0)
@@ -32,6 +36,11 @@ void draw_image_undefined_to_draw(vk::CommandBuffer cmd, vk::Image image) {
 }
 
 void draw_image_draw_to_sampled(vk::CommandBuffer cmd, vk::Image image) {
+    if (image == nullptr) {
+        std::println("draw_image_draw_to_sampled(): Received nullptr image!");
+        std::abort();
+    }
+
     auto subresource_range = vk::ImageSubresourceRange{}
                                  .setAspectMask(vk::ImageAspectFlagBits::eColor)
                                  .setBaseMipLevel(0)
@@ -56,6 +65,12 @@ void draw_image_draw_to_sampled(vk::CommandBuffer cmd, vk::Image image) {
 }
 
 void swapchain_undefined_to_draw(vk::CommandBuffer cmd, vk::Image image) {
+    if (image == nullptr) {
+        std::println(
+            "swapchain_image_undefined_to_draw(): Received nullptr image!");
+        std::abort();
+    }
+
     auto subresource_range = vk::ImageSubresourceRange{}
                                  .setAspectMask(vk::ImageAspectFlagBits::eColor)
                                  .setBaseMipLevel(0)
@@ -80,6 +95,12 @@ void swapchain_undefined_to_draw(vk::CommandBuffer cmd, vk::Image image) {
 }
 
 void swapchain_draw_to_present(vk::CommandBuffer cmd, vk::Image image) {
+    if (image == nullptr) {
+        std::println(
+            "swapchain_image_draw_to_present(): Received nullptr image!");
+        std::abort();
+    }
+
     auto subresource_range = vk::ImageSubresourceRange{}
                                  .setAspectMask(vk::ImageAspectFlagBits::eColor)
                                  .setBaseMipLevel(0)
