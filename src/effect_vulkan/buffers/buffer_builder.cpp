@@ -1,17 +1,40 @@
 #include "effect_vulkan/buffers/buffer_builder.h"
 #include "vk_mem_alloc.h"
+#include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
 using namespace effect::api::vulkan;
 
 Buffer BufferBuilder::build(const Device& device) {
+    vk::BufferUsageFlags buffer_usages{};
+    VmaAllocationCreateInfo allocation_create_info{};
+    switch (buffer_type) {
+    case BufferType::eVertex:
+        allocation_create_info.usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
+        buffer_usages = vk::BufferUsageFlagBits::eTransferDst |
+                        vk::BufferUsageFlagBits::eStorageBuffer |
+                        vk::BufferUsageFlagBits::eShaderDeviceAddress;
+        break;
+    case BufferType::eIndex:
+        allocation_create_info.usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
+        buffer_usages = vk::BufferUsageFlagBits::eTransferDst |
+                        vk::BufferUsageFlagBits::eIndexBuffer;
+        break;
+    case BufferType::eHostStaging:
+        allocation_create_info.usage = VMA_MEMORY_USAGE_AUTO;
+        allocation_create_info.flags =
+            VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT |
+            VMA_ALLOCATION_CREATE_MAPPED_BIT;
+        buffer_usages = vk::BufferUsageFlagBits::eTransferSrc |
+                        vk::BufferUsageFlagBits::eShaderDeviceAddress;
+        break;
+    }
     auto buffer_create_info = vk::BufferCreateInfo{}
                                   .setSize(initial_size)
                                   .setSharingMode(vk::SharingMode::eExclusive)
-                                  .setUsage(usage);
+                                  .setUsage(buffer_usages);
     VkBufferCreateInfo create_info = buffer_create_info;
-    VmaAllocationCreateInfo allocation_create_info{};
-    allocation_create_info.usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
+
     VkBuffer buffer;
     VmaAllocation allocation;
     VmaAllocationInfo allocation_info;

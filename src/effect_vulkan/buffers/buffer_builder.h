@@ -10,13 +10,19 @@
 
 namespace effect::api::vulkan {
 
+enum class BufferType {
+    eVertex,
+    eIndex,
+    eHostStaging,
+};
+
 class BufferBuilder {
   public:
-    SETTER(vk::BufferUsageFlags, usage, usage)
     SETTER(size_t, initial_size, size)
+    SETTER(BufferType, buffer_type, type)
 
-    vk::BufferUsageFlags usage{};
     size_t initial_size{};
+    BufferType buffer_type{};
     Buffer build(const Device& device);
 
   private:
