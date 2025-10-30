@@ -41,5 +41,5 @@ Buffer BufferBuilder::build(const Device& device) {
     vmaCreateBuffer(device.allocator(), &create_info, &allocation_create_info,
                     &buffer, &allocation, &allocation_info);
 
-    return {buffer, allocation, allocation_info};
+    return {buffer, allocation, allocation_info, buffer_type};
 }
