@@ -20,7 +20,7 @@ Buffer BufferBuilder::build(const Device& device) {
         buffer_usages = vk::BufferUsageFlagBits::eTransferDst |
                         vk::BufferUsageFlagBits::eIndexBuffer;
         break;
-    case BufferType::eHostStaging:
+    case BufferType::eStaging:
         allocation_create_info.usage = VMA_MEMORY_USAGE_AUTO;
         allocation_create_info.flags =
             VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT |

@@ -13,7 +13,7 @@ namespace effect::api::vulkan {
 enum class BufferType {
     eVertex,
     eIndex,
-    eHostStaging,
+    eStaging,
 };
 
 class BufferBuilder {
