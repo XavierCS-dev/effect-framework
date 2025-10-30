@@ -14,6 +14,8 @@ class BufferWriter {
     void write_data(vk::CommandBuffer cmd, const Device& device,
                     std::span<T> data, Buffer& dst);
 
+    void destroy(const Device& device);
+
   private:
     Buffer m_staging_buffer;
 };
