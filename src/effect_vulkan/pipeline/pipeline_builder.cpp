@@ -58,7 +58,7 @@ Pipeline PipelineBuilder::build(const Device& device) {
                                    .setScissorCount(1);
     auto rasterisation_state_info =
         vk::PipelineRasterizationStateCreateInfo{}
-            .setFrontFace(vk::FrontFace::eClockwise)
+            .setFrontFace(vk::FrontFace::eCounterClockwise)
             .setCullMode(vk::CullModeFlagBits::eBack)
             .setPolygonMode(vk::PolygonMode::eFill)
             .setDepthBiasEnable(false)
