@@ -1,5 +1,7 @@
 #include "effect_vulkan/buffers/buffer_builder.h"
 #include "vk_mem_alloc.h"
+#include <print>
+#include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
@@ -9,12 +11,24 @@ Buffer BufferBuilder::build(const Device& device) {
     vk::BufferUsageFlags buffer_usages{};
     VmaAllocationCreateInfo allocation_create_info{};
     switch (buffer_type) {
+    case BufferType::eVertexDirect:
+        allocation_create_info.requiredFlags |=
+            static_cast<VkMemoryPropertyFlags>(
+                vk::MemoryPropertyFlagBits::eDeviceLocal |
+                vk::MemoryPropertyFlagBits::eHostVisible);
+        [[fallthrough]];
     case BufferType::eVertex:
         allocation_create_info.usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
         buffer_usages = vk::BufferUsageFlagBits::eTransferDst |
                         vk::BufferUsageFlagBits::eStorageBuffer |
                         vk::BufferUsageFlagBits::eShaderDeviceAddress;
         break;
+    case BufferType::eIndexDirect:
+        allocation_create_info.requiredFlags |=
+            static_cast<VkMemoryPropertyFlags>(
+                vk::MemoryPropertyFlagBits::eDeviceLocal |
+                vk::MemoryPropertyFlagBits::eHostVisible);
+        [[fallthrough]];
     case BufferType::eIndex:
         allocation_create_info.usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
         buffer_usages = vk::BufferUsageFlagBits::eTransferDst |
@@ -22,12 +36,15 @@ Buffer BufferBuilder::build(const Device& device) {
         break;
     case BufferType::eStaging:
         allocation_create_info.usage = VMA_MEMORY_USAGE_AUTO;
-        allocation_create_info.flags =
+        allocation_create_info.flags |=
             VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT |
             VMA_ALLOCATION_CREATE_MAPPED_BIT;
-        buffer_usages = vk::BufferUsageFlagBits::eTransferSrc |
-                        vk::BufferUsageFlagBits::eShaderDeviceAddress;
+        buffer_usages = vk::BufferUsageFlagBits::eTransferSrc;
         break;
+    [[unlikely]]
+    default:
+        std::println("BufferBuilder::build(): Invalid buffer type received");
+        std::abort();
     }
     auto buffer_create_info = vk::BufferCreateInfo{}
                                   .setSize(initial_size)

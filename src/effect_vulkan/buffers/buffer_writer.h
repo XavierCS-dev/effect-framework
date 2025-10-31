@@ -11,8 +11,8 @@ class BufferWriter {
   public:
     BufferWriter(Buffer staging_buffer) : m_staging_buffer{staging_buffer} {}
     template <typename T>
-    void write_data(vk::CommandBuffer cmd, const Device& device,
-                    std::span<T> data, Buffer& dst);
+    void write_data_direct(const Device& device, std::span<T> data,
+                           Buffer& dst);
 
     void destroy(const Device& device);
 

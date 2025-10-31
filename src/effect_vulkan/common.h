@@ -5,7 +5,9 @@ namespace effect::api::vulkan {
 
 enum class BufferType {
     eVertex,
+    eVertexDirect,
     eIndex,
+    eIndexDirect,
     eStaging,
 };
 
