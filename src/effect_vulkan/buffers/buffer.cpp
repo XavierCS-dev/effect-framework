@@ -1,6 +1,9 @@
 #include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/buffers/buffer_builder.h"
+#include "effect_vulkan/device/device.h"
 #include "vk_mem_alloc.h"
+#include <vulkan/vulkan.hpp>
+#include <vulkan/vulkan_structs.hpp>
 
 using namespace effect::api::vulkan;
 
@@ -16,4 +19,10 @@ void Buffer::realloc_no_copy(const Device& device, size_t size) {
                           .build(device);
     destroy(device);
     *this = std::move(new_buffer);
+}
+
+vk::DeviceAddress Buffer::address(const Device& device) {
+    auto buffer_address_info =
+        vk::BufferDeviceAddressInfo{}.setBuffer(m_buffer);
+    return device.device().getBufferAddress(&buffer_address_info);
 }

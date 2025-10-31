@@ -20,6 +20,7 @@ class Buffer {
           m_allocation_info{allocation_info}, m_buffer_type{buffer_type} {}
 
     void realloc_no_copy(const Device& device, size_t size);
+    vk::DeviceAddress address(const Device& device);
     void destroy(const Device& device);
 
   private:
