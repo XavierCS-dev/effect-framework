@@ -1,7 +1,9 @@
 #include "effect/util/util.h"
 #include "effect_vulkan/pipeline/pipeline.h"
 #include "effect_vulkan/pipeline/pipeline_builder.h"
+#include "effect_vulkan/pipeline/push_constants.h"
 #include "effect_vulkan/util/util.h"
+#include <iterator>
 #include <print>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -12,9 +14,24 @@ Pipeline PipelineBuilder::build(const Device& device) {
 
     // Temporary code just to get things working, the pipeline layout is
     // currently empty, builder will be added later
-    auto layout_info = vk::PipelineLayoutCreateInfo{}
-                           .setSetLayouts(layouts)
-                           .setPushConstantRangeCount(0);
+    auto layout_info = vk::PipelineLayoutCreateInfo{}.setSetLayouts(layouts);
+    vk::PushConstantRange push_constant_range{};
+    switch (pipeline_type) {
+    case PipelineType::ePostProcess:
+        layout_info.setPushConstantRangeCount(0);
+        break;
+    case PipelineType::eDraw:
+        push_constant_range.setOffset(0)
+            .setSize(sizeof(PushConstants))
+            .setStageFlags(vk::ShaderStageFlagBits::eVertex);
+        layout_info = layout_info.setPushConstantRanges(push_constant_range);
+        break;
+    [[unlikely]]
+    default:
+        std::println(
+            "PipelineBuilder::build(): Received invalid pipeline type!");
+        break;
+    }
     pipeline_layout = device.device().createPipelineLayout(layout_info);
 
     std::vector<vk::PipelineShaderStageCreateInfo> shader_stage_infos{};
