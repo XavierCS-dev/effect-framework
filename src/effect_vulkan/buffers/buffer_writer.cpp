@@ -18,5 +18,6 @@ void BufferWriter::write_data_direct(const Device& device, std::span<T> data,
         dst.realloc_no_copy(device, data_size);
     }
 
-    memcpy(dst.m_allocation_info.pMappedData, data.data(), data_size);
+    vmaCopyMemoryToAllocation(device.allocator(), data.data(), dst.m_allocation,
+                              0, data_size);
 }
