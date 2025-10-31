@@ -1,3 +1,5 @@
+#include "effect_vulkan/buffers/buffer_builder.h"
+#include "effect_vulkan/common.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/descriptors/descriptor_pool_builder.h"
 #include "effect_vulkan/descriptors/descriptor_set_builder.h"
@@ -108,16 +110,27 @@ Renderer RendererBuilder::build(Instance&& instance) {
                 .add_layout(draw_image_set.layout)
                 .build(device);
 
-        return Renderer{instance,
-                        device,
-                        queue,
-                        swapchain,
-                        frames,
-                        draw_pipeline,
-                        post_process_pipeline,
-                        draw_image_set,
-                        draw_image,
-                        descriptor_pool};
+        auto vertex_buffer = BufferBuilder{}
+                                 .set_initial_size(128000)
+                                 .set_buffer_type(BufferType::eVertexDirect)
+                                 .build(device);
+        auto index_buffer = BufferBuilder{}
+                                .set_initial_size(128000)
+                                .set_buffer_type(BufferType::eIndexDirect)
+                                .build(device);
+
+        return {instance,
+                device,
+                queue,
+                swapchain,
+                frames,
+                draw_pipeline,
+                post_process_pipeline,
+                draw_image_set,
+                draw_image,
+                descriptor_pool,
+                vertex_buffer,
+                index_buffer};
     } catch (const std::exception& e) {
         std::println("EFFECT_VULKAN: Failed to create renderer {}", e.what());
         std::abort();

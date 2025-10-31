@@ -49,7 +49,8 @@ Device DeviceBuilder::build(const vkb::Instance& instance) {
     auto device = r_device.value();
 
     VmaAllocatorCreateInfo allocator_info{};
-    allocator_info.flags = VMA_ALLOCATOR_CREATE_EXT_MEMORY_BUDGET_BIT;
+    allocator_info.flags = VMA_ALLOCATOR_CREATE_EXT_MEMORY_BUDGET_BIT |
+                           VMA_ALLOCATOR_CREATE_BUFFER_DEVICE_ADDRESS_BIT;
     allocator_info.vulkanApiVersion = VK_API_VERSION_1_4;
     allocator_info.device = device.device;
     allocator_info.instance = instance.instance;
