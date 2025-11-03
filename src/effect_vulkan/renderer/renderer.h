@@ -3,6 +3,7 @@
 
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/buffers/buffer.h"
+#include "effect_vulkan/buffers/buffer_writer.h"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/descriptors/descriptor_set.h"
 #include "effect_vulkan/device/device.h"
@@ -25,15 +26,18 @@ class Renderer {
              std::vector<Frame> frames, Pipeline draw_pipeline,
              Pipeline post_process_pipeline, DescriptorSet draw_image_set,
              DrawImage draw_image, DescriptorPool descriptor_pool,
-             Buffer vertex_buffer, Buffer index_buffer)
+             Buffer vertex_buffer, Buffer index_buffer,
+             BufferWriter buffer_writer)
         : m_instance{instance}, m_device{device}, m_queue{queue},
           m_swapchain{swapchain}, m_frames{frames},
           m_draw_pipeline{draw_pipeline},
           m_post_process_pipeline{post_process_pipeline},
           m_draw_image_set{draw_image_set}, m_draw_image{draw_image},
           m_descriptor_pool{descriptor_pool}, m_vertex_buffer{vertex_buffer},
-          m_index_buffer{index_buffer} {};
+          m_index_buffer{index_buffer}, m_buffer_writer{buffer_writer} {};
 
+    // temporary function to test usability of vertex buffer
+    void init_data();
     void draw();
     void idle();
 
@@ -55,6 +59,7 @@ class Renderer {
     DescriptorPool m_descriptor_pool;
     Buffer m_vertex_buffer;
     Buffer m_index_buffer;
+    BufferWriter m_buffer_writer;
     uint64_t m_frame{0};
 };
 } // namespace effect::api::vulkan

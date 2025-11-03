@@ -14,6 +14,7 @@ class BufferWriter;
 
 class Buffer {
   public:
+    GETTER(buffer)
     Buffer(vk::Buffer buffer, VmaAllocation allocation,
            VmaAllocationInfo allocation_info, BufferType buffer_type)
         : m_buffer{buffer}, m_allocation{allocation},

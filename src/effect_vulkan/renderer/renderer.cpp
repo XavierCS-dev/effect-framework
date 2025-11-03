@@ -1,7 +1,11 @@
+#include "effect/primitives/vertex.h"
 #include "effect_vulkan/constants.h"
+#include "effect_vulkan/device/device.h"
+#include "effect_vulkan/pipeline/push_constants.h"
 #include "effect_vulkan/renderer/renderer.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/synchronisation/barriers.h"
+#include <array>
 #include <print>
 
 #include <vulkan/vulkan.hpp>
@@ -18,6 +22,7 @@ void Renderer::resize(uint32_t width, uint32_t height) {
 }
 
 std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
+    m_buffer_writer.destroy(m_device);
     m_vertex_buffer.destroy(m_device);
     m_index_buffer.destroy(m_device);
     m_draw_image.destroy(m_device);
@@ -32,6 +37,20 @@ std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
     m_swapchain.destroy(m_device);
     m_device.destroy();
     return {std::move(m_instance), surface};
+}
+
+void Renderer::init_data() {
+    std::array<Vertex, 4> vertices = {
+        Vertex{{1.0, 0.0, 0.0, 1.0}, {0.5, -0.5, 0}},
+        Vertex{{0.0, 1.0, 0.0, 1.0}, {-0.5, -0.5, 0}},
+        Vertex{{0.0, 0.0, 1.0, 1.0}, {-0.5, 0.5, 0}},
+        Vertex{{0.5, 0.5, 0.5, 1.0}, {0.5, 0.5, 0}}};
+    std::array<uint32_t, 6> indices{0, 1, 2, 0, 2, 3};
+
+    m_buffer_writer.write_data_direct<Vertex>(m_device, vertices,
+                                              m_vertex_buffer);
+    m_buffer_writer.write_data_direct<uint32_t>(m_device, indices,
+                                                m_index_buffer);
 }
 
 void Renderer::draw() {
@@ -61,6 +80,7 @@ void Renderer::draw() {
     cmd.beginRendering(rendering_info);
     cmd.bindPipeline(vk::PipelineBindPoint::eGraphics,
                      m_draw_pipeline.pipeline());
+    // Flip viewport
     cmd.setViewport(0, vk::Viewport{}
                            .setX(0)
                            .setY(0)
@@ -69,7 +89,13 @@ void Renderer::draw() {
                            .setWidth(m_draw_image.extent().width)
                            .setHeight(m_draw_image.extent().height));
     cmd.setScissor(0, vk::Rect2D{vk::Offset2D{0, 0}, m_draw_image.extent()});
-    cmd.draw(3, 1, 0, 0);
+    const auto push_constants =
+        PushConstants{m_vertex_buffer.address(m_device)};
+    cmd.pushConstants(m_draw_pipeline.layout(),
+                      vk::ShaderStageFlagBits::eVertex, 0,
+                      sizeof(PushConstants), &push_constants);
+    cmd.bindIndexBuffer(m_index_buffer.buffer(), 0, vk::IndexType::eUint32);
+    cmd.drawIndexed(6, 1, 0, 0, 0);
     cmd.endRendering();
 
     api::vulkan::insert_barrier(cmd, BarrierType::eDrawImageDrawToSampled,

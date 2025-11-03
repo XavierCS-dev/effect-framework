@@ -18,8 +18,10 @@ class DescriptorPool {
     DescriptorPool(vk::DescriptorPool pool) : m_pool{pool} {}
 
     void allocate_descriptor_set(const Device& device, DescriptorSet& out_set);
-    void write_descriptor_set(const Device& device,
-                              vk::WriteDescriptorSet write);
+    void write_image_descriptor_set(const Device& device, DescriptorSet& set,
+                                    vk::ImageLayout layout,
+                                    vk::DescriptorType descriptor_type,
+                                    vk::ImageView view, vk::Sampler sampler);
 
     // layouts are someone elses responsibility
     void destroy(const Device& device);

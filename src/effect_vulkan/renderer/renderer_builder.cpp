@@ -1,4 +1,5 @@
 #include "effect_vulkan/buffers/buffer_builder.h"
+#include "effect_vulkan/buffers/buffer_writer_builder.h"
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/descriptors/descriptor_pool_builder.h"
@@ -66,20 +67,10 @@ Renderer RendererBuilder::build(Instance&& instance) {
                 .build(device);
         descriptor_pool.allocate_descriptor_set(device, draw_image_set);
 
-        auto image_descriptor_info =
-            vk::DescriptorImageInfo{}
-                .setImageLayout(vk::ImageLayout::eReadOnlyOptimal)
-                .setImageView(draw_image.image_view())
-                .setSampler(draw_image.sampler());
-
-        descriptor_pool.write_descriptor_set(
-            device,
-            vk::WriteDescriptorSet{}
-                .setDescriptorCount(0)
-                .setDescriptorType(vk::DescriptorType::eCombinedImageSampler)
-                .setDstBinding(0)
-                .setDstSet(draw_image_set.set)
-                .setImageInfo(image_descriptor_info));
+        descriptor_pool.write_image_descriptor_set(
+            device, draw_image_set, vk::ImageLayout::eReadOnlyOptimal,
+            vk::DescriptorType::eCombinedImageSampler, draw_image.image_view(),
+            draw_image.sampler());
 
         auto draw_pipeline =
             PipelineBuilder{}
@@ -118,6 +109,7 @@ Renderer RendererBuilder::build(Instance&& instance) {
                                 .set_initial_size(128000)
                                 .set_buffer_type(BufferType::eIndexDirect)
                                 .build(device);
+        auto buffer_writer = BufferWriterBuilder{}.build(device);
 
         return {instance,
                 device,
@@ -130,7 +122,8 @@ Renderer RendererBuilder::build(Instance&& instance) {
                 draw_image,
                 descriptor_pool,
                 vertex_buffer,
-                index_buffer};
+                index_buffer,
+                buffer_writer};
     } catch (const std::exception& e) {
         std::println("EFFECT_VULKAN: Failed to create renderer {}", e.what());
         std::abort();

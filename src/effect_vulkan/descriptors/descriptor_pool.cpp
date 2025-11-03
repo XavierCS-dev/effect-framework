@@ -28,7 +28,21 @@ void DescriptorPool::allocate_descriptor_set(const Device& device,
     }
 }
 
-void DescriptorPool::write_descriptor_set(const Device& device,
-                                          vk::WriteDescriptorSet write) {
+void DescriptorPool::write_image_descriptor_set(
+    const Device& device, DescriptorSet& set, vk::ImageLayout layout,
+    vk::DescriptorType descriptor_type, vk::ImageView view,
+    vk::Sampler sampler) {
+    auto image_descriptor_info = vk::DescriptorImageInfo{}
+                                     .setImageLayout(layout)
+                                     .setImageView(view)
+                                     .setSampler(sampler);
+
+    auto write = vk::WriteDescriptorSet{}
+                     .setDescriptorCount(0)
+                     .setDescriptorType(descriptor_type)
+                     .setDstBinding(0)
+                     .setDstSet(set.set)
+                     .setImageInfo(image_descriptor_info);
+
     device.device().updateDescriptorSets(write, {});
 }

@@ -28,6 +28,7 @@ int main(void) {
                         .set_present_mode(vk::PresentModeKHR::eMailbox)
                         .set_surface(surface)
                         .build(std::move(instance));
+    renderer.init_data();
 
     auto running = true;
 

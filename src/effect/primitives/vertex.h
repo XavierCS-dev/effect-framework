@@ -6,12 +6,10 @@
 
 namespace effect {
 
+// Not sure if I need to pad this
 struct Vertex {
-    glm::vec3 position;
-    float uv_x;
-    glm::vec3 normal;
-    float uv_y;
     glm::vec4 colour;
+    glm::vec3 position;
 };
 
 } // namespace effect
