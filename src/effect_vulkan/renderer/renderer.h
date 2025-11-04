@@ -12,6 +12,8 @@
 #include "effect_vulkan/pipeline/pipeline.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/swapchain/swapchain.h"
+#include "glm/mat4x4.hpp"
+
 #include <cstdint>
 const uint64_t MAX_FRAMES = 2;
 
@@ -27,14 +29,15 @@ class Renderer {
              Pipeline post_process_pipeline, DescriptorSet draw_image_set,
              DrawImage draw_image, DescriptorPool descriptor_pool,
              Buffer vertex_buffer, Buffer index_buffer,
-             BufferWriter buffer_writer)
+             BufferWriter buffer_writer, glm::mat4 projection)
         : m_instance{instance}, m_device{device}, m_queue{queue},
           m_swapchain{swapchain}, m_frames{frames},
           m_draw_pipeline{draw_pipeline},
           m_post_process_pipeline{post_process_pipeline},
           m_draw_image_set{draw_image_set}, m_draw_image{draw_image},
           m_descriptor_pool{descriptor_pool}, m_vertex_buffer{vertex_buffer},
-          m_index_buffer{index_buffer}, m_buffer_writer{buffer_writer} {};
+          m_index_buffer{index_buffer}, m_buffer_writer{buffer_writer},
+          m_projection{projection} {};
 
     // temporary function to test usability of vertex buffer
     void init_data();
@@ -61,6 +64,7 @@ class Renderer {
     Buffer m_index_buffer;
     BufferWriter m_buffer_writer;
     uint64_t m_frame{0};
+    glm::mat4 m_projection;
 };
 } // namespace effect::api::vulkan
 

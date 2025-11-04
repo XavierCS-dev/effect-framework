@@ -13,6 +13,10 @@
 #include "effect_vulkan/renderer/renderer.h"
 #include "effect_vulkan/renderer/renderer_builder.h"
 #include "effect_vulkan/swapchain/swapchain_builder.h"
+#include "glm/ext/matrix_clip_space.hpp"
+#include "glm/ext/matrix_float4x4.hpp"
+#include "glm/matrix.hpp"
+#include "glm/trigonometric.hpp"
 #include <cstdlib>
 #include <exception>
 #include <print>
@@ -110,7 +114,11 @@ Renderer RendererBuilder::build(Instance&& instance) {
                                 .set_buffer_type(BufferType::eIndexDirect)
                                 .build(device);
         auto buffer_writer = BufferWriterBuilder{}.build(device);
-
+        auto projection_matrix =
+            glm::perspective(glm::radians(60.0f),
+                             static_cast<float>(draw_image.extent().width) /
+                                 draw_image.extent().height,
+                             0.1f, 100.0f);
         return {instance,
                 device,
                 queue,
@@ -123,7 +131,8 @@ Renderer RendererBuilder::build(Instance&& instance) {
                 descriptor_pool,
                 vertex_buffer,
                 index_buffer,
-                buffer_writer};
+                buffer_writer,
+                projection_matrix};
     } catch (const std::exception& e) {
         std::println("EFFECT_VULKAN: Failed to create renderer {}", e.what());
         std::abort();

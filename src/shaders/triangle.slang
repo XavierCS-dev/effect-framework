@@ -21,9 +21,9 @@ struct Vertex {
 };
 
 [shader("vertex")]
-VertexOutput vertMain(uint vid : SV_VertexID, uniform Vertex* vertices) {
+VertexOutput vertMain(uint vid : SV_VertexID, uniform float4x4 projection, uniform Vertex* vertices) {
     VertexOutput output;
-    output.sv_position = float4(vertices[vid].position, 1.0);
+    output.sv_position = mul(projection, float4(vertices[vid].position, 1.0));
     output.color = vertices[vid].colour;
     return output;
 }
