@@ -27,114 +27,109 @@
 using namespace effect::api::vulkan;
 
 Renderer RendererBuilder::build(Instance&& instance) {
-    try {
-        auto device =
-            DeviceBuilder{}.set_surface(surface).build(instance.vkb_instance());
+    auto device =
+        DeviceBuilder{}.set_surface(surface).build(instance.vkb_instance());
 
-        auto queue = QueueBuilder{}.set_graphics_queue(true).build(device);
+    auto queue = QueueBuilder{}.set_graphics_queue(true).build(device);
 
-        auto swapchain = SwapchainBuilder{}
-                             .set_extent(window_dimensions)
-                             .set_swapchain_format(vk::Format::eB8G8R8A8Srgb)
-                             .set_present_mode(present_mode)
-                             .set_surface(surface)
-                             .build(device);
+    auto swapchain = SwapchainBuilder{}
+                         .set_extent(window_dimensions)
+                         .set_swapchain_format(vk::Format::eB8G8R8A8Srgb)
+                         .set_present_mode(present_mode)
+                         .set_surface(surface)
+                         .build(device);
 
-        std::vector<Frame> frames{};
-        for (uint64_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
-            frames.emplace_back(FrameBuilder{}.build(device, queue));
-        }
-
-        auto descriptor_pool =
-            DescriptorPoolBuilder{}
-                .add_pool_size(
-                    vk::DescriptorPoolSize{}.setDescriptorCount(1).setType(
-                        vk::DescriptorType::eCombinedImageSampler))
-                .build(device);
-
-        auto draw_image = DrawImageBuilder{}
-                              .set_extent(swapchain.extent())
-                              .set_filtering(vk::Filter::eLinear)
-                              .build(device);
-
-        auto binding =
-            vk::DescriptorSetLayoutBinding{}
-                .setBinding(0)
-                .setDescriptorCount(1)
-                .setDescriptorType(vk::DescriptorType::eCombinedImageSampler)
-                .setStageFlags(vk::ShaderStageFlagBits::eFragment)
-                .setImmutableSamplers(draw_image.sampler());
-        auto draw_image_set =
-            DescriptorSetBuilder{}
-                .set_layout_info(
-                    vk::DescriptorSetLayoutCreateInfo{}.setBindings(binding))
-                .build(device);
-        descriptor_pool.allocate_descriptor_set(device, draw_image_set);
-
-        descriptor_pool.write_image_descriptor_set(
-            device, draw_image_set, vk::ImageLayout::eReadOnlyOptimal,
-            vk::DescriptorType::eCombinedImageSampler, draw_image.image_view(),
-            draw_image.sampler());
-
-        auto draw_pipeline =
-            PipelineBuilder{}
-                .add_shader(ShaderStage{}
-                                .set_entry_point("vertMain")
-                                .set_path("triangle.spv")
-                                .set_stage(vk::ShaderStageFlagBits::eVertex))
-                .add_shader(ShaderStage{}
-                                .set_entry_point("fragMain")
-                                .set_path("triangle.spv")
-                                .set_stage(vk::ShaderStageFlagBits::eFragment))
-                .set_out_attachment_format(draw_image.format())
-                .set_pipeline_type(PipelineType::eDraw)
-                .build(device);
-
-        auto post_process_pipeline =
-            PipelineBuilder{}
-                .add_shader(ShaderStage{}
-                                .set_entry_point("vertMain")
-                                .set_path("post_process.spv")
-                                .set_stage(vk::ShaderStageFlagBits::eVertex))
-                .add_shader(ShaderStage{}
-                                .set_entry_point("fragMain")
-                                .set_path("post_process.spv")
-                                .set_stage(vk::ShaderStageFlagBits::eFragment))
-                .set_out_attachment_format(swapchain.format())
-                .set_pipeline_type(PipelineType::ePostProcess)
-                .add_layout(draw_image_set.layout)
-                .build(device);
-
-        auto vertex_buffer = BufferBuilder{}
-                                 .set_initial_size(128000)
-                                 .set_buffer_type(BufferType::eVertexDirect)
-                                 .build(device);
-        auto index_buffer = BufferBuilder{}
-                                .set_initial_size(128000)
-                                .set_buffer_type(BufferType::eIndexDirect)
-                                .build(device);
-        auto buffer_writer = BufferWriterBuilder{}.build(device);
-        auto projection_matrix =
-            glm::perspective(glm::radians(60.0f),
-                             static_cast<float>(draw_image.extent().width) /
-                                 draw_image.extent().height,
-                             0.1f, 100.0f);
-        return {instance,
-                device,
-                queue,
-                swapchain,
-                frames,
-                draw_pipeline,
-                post_process_pipeline,
-                draw_image_set,
-                draw_image,
-                descriptor_pool,
-                vertex_buffer,
-                index_buffer,
-                buffer_writer,
-                projection_matrix};
-    } catch (const std::exception& e) {
-        std::println("EFFECT_VULKAN: Failed to create renderer {}", e.what());
-        std::abort();
+    std::vector<Frame> frames{};
+    for (uint64_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
+        frames.emplace_back(FrameBuilder{}.build(device, queue));
     }
+
+    auto descriptor_pool =
+        DescriptorPoolBuilder{}
+            .add_pool_size(
+                vk::DescriptorPoolSize{}.setDescriptorCount(1).setType(
+                    vk::DescriptorType::eCombinedImageSampler))
+            .build(device);
+
+    auto draw_image = DrawImageBuilder{}
+                          .set_extent(swapchain.extent())
+                          .set_filtering(vk::Filter::eLinear)
+                          .build(device);
+
+    auto binding =
+        vk::DescriptorSetLayoutBinding{}
+            .setBinding(0)
+            .setDescriptorCount(1)
+            .setDescriptorType(vk::DescriptorType::eCombinedImageSampler)
+            .setStageFlags(vk::ShaderStageFlagBits::eFragment)
+            .setImmutableSamplers(draw_image.sampler());
+    auto draw_image_set =
+        DescriptorSetBuilder{}
+            .set_layout_info(
+                vk::DescriptorSetLayoutCreateInfo{}.setBindings(binding))
+            .build(device);
+    descriptor_pool.allocate_descriptor_set(device, draw_image_set);
+
+    descriptor_pool.write_image_descriptor_set(
+        device, draw_image_set, vk::ImageLayout::eReadOnlyOptimal,
+        vk::DescriptorType::eCombinedImageSampler, draw_image.image_view(),
+        draw_image.sampler());
+
+    auto draw_pipeline =
+        PipelineBuilder{}
+            .add_shader(ShaderStage{}
+                            .set_entry_point("vertMain")
+                            .set_path("triangle.spv")
+                            .set_stage(vk::ShaderStageFlagBits::eVertex))
+            .add_shader(ShaderStage{}
+                            .set_entry_point("fragMain")
+                            .set_path("triangle.spv")
+                            .set_stage(vk::ShaderStageFlagBits::eFragment))
+            .set_out_attachment_format(draw_image.format())
+            .set_pipeline_type(PipelineType::eDraw)
+            .build(device);
+
+    auto post_process_pipeline =
+        PipelineBuilder{}
+            .add_shader(ShaderStage{}
+                            .set_entry_point("vertMain")
+                            .set_path("post_process.spv")
+                            .set_stage(vk::ShaderStageFlagBits::eVertex))
+            .add_shader(ShaderStage{}
+                            .set_entry_point("fragMain")
+                            .set_path("post_process.spv")
+                            .set_stage(vk::ShaderStageFlagBits::eFragment))
+            .set_out_attachment_format(swapchain.format())
+            .set_pipeline_type(PipelineType::ePostProcess)
+            .add_layout(draw_image_set.layout)
+            .build(device);
+
+    auto vertex_buffer = BufferBuilder{}
+                             .set_initial_size(128000)
+                             .set_buffer_type(BufferType::eVertexDirect)
+                             .build(device);
+    auto index_buffer = BufferBuilder{}
+                            .set_initial_size(128000)
+                            .set_buffer_type(BufferType::eIndexDirect)
+                            .build(device);
+    auto buffer_writer = BufferWriterBuilder{}.build(device);
+    auto projection_matrix =
+        glm::perspective(glm::radians(60.0f),
+                         static_cast<float>(draw_image.extent().width) /
+                             draw_image.extent().height,
+                         0.1f, 100.0f);
+    return {instance,
+            device,
+            queue,
+            swapchain,
+            frames,
+            draw_pipeline,
+            post_process_pipeline,
+            draw_image_set,
+            draw_image,
+            descriptor_pool,
+            vertex_buffer,
+            index_buffer,
+            buffer_writer,
+            projection_matrix};
 }

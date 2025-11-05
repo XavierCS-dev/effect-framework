@@ -11,27 +11,25 @@ using namespace effect::api::vulkan;
 Queue QueueBuilder::build(const Device& device) {
     vk::Queue queue{};
     uint32_t queue_family{};
-    if (graphics_queue == true) {
-        auto r_queue = device.vkb_device().get_queue(vkb::QueueType::graphics);
-        if (!r_queue.has_value()) {
-            std::println("EFFECT VULKAN: Failed to get graphics queue: {}",
-                         r_queue.error().message());
-            std::abort();
-        }
-        queue = r_queue.value();
-        auto r_queue_family =
-            device.vkb_device().get_queue_index(vkb::QueueType::graphics);
-        if (!r_queue_family.has_value()) {
-            std::println(
-                "EFFECT VULKAN: Failed to get graphics queue family: {}",
-                r_queue_family.error().message());
-            std::abort();
-        }
-        queue_family = r_queue_family.value();
-    } else {
+    if (!graphics_queue) {
         std::println("EFFECT VULKAN: Only graphics queues are supported!");
         std::abort();
     }
+    auto r_queue = device.vkb_device().get_queue(vkb::QueueType::graphics);
+    if (!r_queue.has_value()) {
+        std::println("EFFECT VULKAN: Failed to get graphics queue: {}",
+                     r_queue.error().message());
+        std::abort();
+    }
+    queue = r_queue.value();
+    auto r_queue_family =
+        device.vkb_device().get_queue_index(vkb::QueueType::graphics);
+    if (!r_queue_family.has_value()) {
+        std::println("EFFECT VULKAN: Failed to get graphics queue family: {}",
+                     r_queue_family.error().message());
+        std::abort();
+    }
+    queue_family = r_queue_family.value();
 
     return Queue{queue, queue_family};
 }

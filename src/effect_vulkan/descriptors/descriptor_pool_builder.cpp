@@ -13,10 +13,5 @@ DescriptorPool DescriptorPoolBuilder::build(const Device& device) {
     auto pool_info = vk::DescriptorPoolCreateInfo{}
                          .setPoolSizes(pool_sizes)
                          .setMaxSets(max_sets);
-    try {
-        return device.device().createDescriptorPool(pool_info);
-    } catch (const std::exception& error) {
-        std::println("{}", error.what());
-        std::abort();
-    }
+    return device.device().createDescriptorPool(pool_info);
 }

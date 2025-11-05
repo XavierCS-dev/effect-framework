@@ -7,6 +7,7 @@
 #include <print>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
+#include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
 using namespace effect::api::vulkan;
@@ -43,23 +44,15 @@ Swapchain SwapchainBuilder::build(const Device& device) {
                      r_images.error().message());
         std::abort();
     }
-    auto c_image_views = r_image_views.value();
-    auto c_images = r_images.value();
 
-    auto convert_image = [](VkImage image) -> vk::Image {
-        return static_cast<vk::Image>(image);
-    };
-
-    auto convert_image_view = [](VkImageView image_view) -> vk::ImageView {
-        return static_cast<vk::ImageView>(image_view);
-    };
-
-    auto images = std::vector<vk::Image>{c_images.size()};
-    auto image_views = std::vector<vk::ImageView>{c_image_views.size()};
-    std::transform(c_images.begin(), c_images.end(), images.begin(),
-                   convert_image);
-    std::transform(c_image_views.begin(), c_image_views.end(),
-                   image_views.begin(), convert_image_view);
+    auto images = std::vector<vk::Image>{};
+    auto image_views = std::vector<vk::ImageView>{};
+    for (auto image : r_images.value()) {
+        images.push_back(static_cast<vk::Image>(image));
+    }
+    for (auto view : r_image_views.value()) {
+        image_views.push_back(static_cast<vk::ImageView>(view));
+    }
     auto semaphore_info = vk::SemaphoreCreateInfo{};
     std::vector<vk::Semaphore> render_semaphores{};
     for (size_t i = 0; i < images.size(); ++i) {

@@ -1,5 +1,6 @@
 #include "effect_vulkan/image/draw_image.h"
 #include "effect_vulkan/image/draw_image_builder.h"
+#include <print>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -55,6 +56,10 @@ DrawImage DrawImageBuilder::build(const Device& device) {
     // probably don't need alloc info for this
     vmaCreateImage(device.allocator(), &image_create_info,
                    &allocation_create_info, &image, &allocation, nullptr);
+    if (allocation == nullptr) {
+        std::println("DrawImageBuilder::build(): Failed to allocate image!");
+        std::abort();
+    }
 
     auto subresource_range = vk::ImageSubresourceRange{}
                                  .setAspectMask(vk::ImageAspectFlagBits::eColor)

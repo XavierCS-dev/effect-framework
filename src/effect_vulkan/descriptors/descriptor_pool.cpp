@@ -18,14 +18,9 @@ void DescriptorPool::allocate_descriptor_set(const Device& device,
                              .setDescriptorPool(m_pool)
                              .setSetLayouts(descriptor_set.layout)
                              .setDescriptorSetCount(1);
-    try {
-        auto allocated_set =
-            device.device().allocateDescriptorSets(allocate_info).back();
-        descriptor_set.set = allocated_set;
-    } catch (const std::exception& error) {
-        std::print("{}", error.what());
-        std::abort();
-    }
+    auto allocated_set =
+        device.device().allocateDescriptorSets(allocate_info).back();
+    descriptor_set.set = allocated_set;
 }
 
 void DescriptorPool::write_image_descriptor_set(

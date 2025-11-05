@@ -65,6 +65,8 @@ Buffer BufferBuilder::build(const Device& device) {
     VmaAllocationInfo allocation_info;
     vmaCreateBuffer(device.allocator(), &create_info, &allocation_create_info,
                     &buffer, &allocation, &allocation_info);
-
+    if (allocation == nullptr) {
+        std::println("BufferBuilder::build(): Failed to allocate buffer!");
+    }
     return {buffer, allocation, allocation_info, buffer_type};
 }
