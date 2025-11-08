@@ -7,6 +7,7 @@
 #include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/descriptors/descriptor_set.h"
 #include "effect_vulkan/device/device.h"
+#include "effect_vulkan/image/depth_image.h"
 #include "effect_vulkan/image/draw_image.h"
 #include "effect_vulkan/instance/instance.h"
 #include "effect_vulkan/pipeline/pipeline.h"
@@ -29,7 +30,8 @@ class Renderer {
              Pipeline post_process_pipeline, DescriptorSet draw_image_set,
              DrawImage draw_image, DescriptorPool descriptor_pool,
              Buffer vertex_buffer, Buffer index_buffer,
-             BufferWriter buffer_writer, glm::mat4 projection)
+             BufferWriter buffer_writer, glm::mat4 projection,
+             DepthImage depth_image)
         : m_instance{instance}, m_device{device}, m_queue{queue},
           m_swapchain{swapchain}, m_frames{frames},
           m_draw_pipeline{draw_pipeline},
@@ -37,7 +39,7 @@ class Renderer {
           m_draw_image_set{draw_image_set}, m_draw_image{draw_image},
           m_descriptor_pool{descriptor_pool}, m_vertex_buffer{vertex_buffer},
           m_index_buffer{index_buffer}, m_buffer_writer{buffer_writer},
-          m_projection{projection} {};
+          m_projection{projection}, m_depth_image{depth_image} {};
 
     // temporary function to test usability of vertex buffer
     void init_data();
@@ -65,6 +67,7 @@ class Renderer {
     BufferWriter m_buffer_writer;
     uint64_t m_frame{0};
     glm::mat4 m_projection;
+    DepthImage m_depth_image;
 };
 } // namespace effect::api::vulkan
 

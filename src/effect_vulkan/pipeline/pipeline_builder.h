@@ -51,7 +51,6 @@ struct ShaderStage {
 
 class PipelineBuilder {
   public:
-    SETTER(vk::PipelineLayout, pipeline_layout, layout)
     SETTER(vk::Format, out_attachment_format, format)
     SETTER(std::vector<ShaderStage>, shaders, shaders)
     SETTER_EMPLACE(ShaderStage, shaders, shader)
@@ -59,7 +58,6 @@ class PipelineBuilder {
     SETTER_EMPLACE(vk::DescriptorSetLayout, layouts, layout)
     SETTER(PipelineType, pipeline_type, pipeline_type)
 
-    vk::PipelineLayout pipeline_layout{};
     vk::Format out_attachment_format{};
     std::vector<ShaderStage> shaders{};
     std::vector<vk::DescriptorSetLayout> layouts{};

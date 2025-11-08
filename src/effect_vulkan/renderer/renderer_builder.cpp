@@ -7,6 +7,7 @@
 #include "effect_vulkan/device/device_builder.h"
 #include "effect_vulkan/frame/frame.h"
 #include "effect_vulkan/frame/frame_builder.h"
+#include "effect_vulkan/image/depth_image_builder.h"
 #include "effect_vulkan/image/draw_image_builder.h"
 #include "effect_vulkan/pipeline/pipeline_builder.h"
 #include "effect_vulkan/queue/queue_builder.h"
@@ -117,7 +118,11 @@ Renderer RendererBuilder::build(Instance&& instance) {
         glm::perspective(glm::radians(60.0f),
                          static_cast<float>(draw_image.extent().width) /
                              draw_image.extent().height,
-                         0.1f, 100.0f);
+                         10.0f, 0.1f);
+
+    auto depth_image =
+        DepthImageBuilder{}.set_extent(draw_image.extent()).build(device);
+
     return {instance,
             device,
             queue,
@@ -131,5 +136,6 @@ Renderer RendererBuilder::build(Instance&& instance) {
             vertex_buffer,
             index_buffer,
             buffer_writer,
-            projection_matrix};
+            projection_matrix,
+            depth_image};
 }

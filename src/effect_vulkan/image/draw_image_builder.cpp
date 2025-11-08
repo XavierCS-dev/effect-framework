@@ -47,7 +47,7 @@ DrawImage DrawImageBuilder::build(const Device& device) {
     auto sampler = device.device().createSampler(sampler_info);
 
     VmaAllocationCreateInfo allocation_create_info{};
-    allocation_create_info.usage = VMA_MEMORY_USAGE_AUTO;
+    allocation_create_info.usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
     allocation_create_info.flags = VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT;
     allocation_create_info.priority = 1.0;
     VkImage image;

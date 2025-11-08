@@ -7,6 +7,38 @@
 
 using namespace effect::api::vulkan;
 
+void depth_image_undefined_to_draw(vk::CommandBuffer cmd, vk::Image image) {
+#ifndef NDEBUG
+    if (image == nullptr) {
+        std::println("draw_image_undefined_to_draw(): Received nullptr image!");
+        std::abort();
+    }
+#endif
+    auto subresource_range = vk::ImageSubresourceRange{}
+                                 .setAspectMask(vk::ImageAspectFlagBits::eDepth)
+                                 .setBaseMipLevel(0)
+                                 .setLevelCount(1)
+                                 .setBaseArrayLayer(0)
+                                 .setLayerCount(1);
+    auto image_barrier =
+        vk::ImageMemoryBarrier2{}
+            .setSrcStageMask(vk::PipelineStageFlagBits2::eLateFragmentTests)
+            .setSrcAccessMask(vk::AccessFlagBits2::eDepthStencilAttachmentWrite)
+            .setDstStageMask(vk::PipelineStageFlagBits2::eEarlyFragmentTests |
+                             vk::PipelineStageFlagBits2::eLateFragmentTests)
+            .setDstAccessMask(vk::AccessFlagBits2::eDepthStencilAttachmentRead |
+                              vk::AccessFlagBits2::eDepthStencilAttachmentWrite)
+            .setOldLayout(vk::ImageLayout::eUndefined)
+            .setNewLayout(vk::ImageLayout::eDepthAttachmentOptimal)
+            .setSrcQueueFamilyIndex(vk::QueueFamilyIgnored)
+            .setDstQueueFamilyIndex(vk::QueueFamilyIgnored)
+            .setImage(image)
+            .setSubresourceRange(subresource_range);
+    auto dependency_info =
+        vk::DependencyInfo{}.setImageMemoryBarriers(image_barrier);
+    cmd.pipelineBarrier2(dependency_info);
+}
+
 void draw_image_undefined_to_draw(vk::CommandBuffer cmd, vk::Image image) {
 #ifndef NDEBUG
     if (image == nullptr) {
@@ -147,5 +179,7 @@ void effect::api::vulkan::insert_barrier(vk::CommandBuffer cmd,
     case BarrierType::eDrawImageDrawToSampled:
         draw_image_draw_to_sampled(cmd, image);
         break;
+    case ::BarrierType::eDepthImageUndefinedToDraw:
+        depth_image_undefined_to_draw(cmd, image);
     };
 }

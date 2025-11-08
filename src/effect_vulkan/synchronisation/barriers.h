@@ -12,6 +12,7 @@ enum class BarrierType {
     eSwapchainDrawToPresent,
     eDrawImageDrawToSampled,
     eDrawImageUndefinedToDraw,
+    eDepthImageUndefinedToDraw,
 };
 
 void insert_barrier(vk::CommandBuffer cmd, BarrierType type,

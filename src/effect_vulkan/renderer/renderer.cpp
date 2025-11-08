@@ -22,6 +22,7 @@ void Renderer::resize(uint32_t width, uint32_t height) {
 }
 
 std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
+    m_depth_image.destroy(m_device);
     m_buffer_writer.destroy(m_device);
     m_vertex_buffer.destroy(m_device);
     m_index_buffer.destroy(m_device);
@@ -40,13 +41,32 @@ std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
 }
 
 void Renderer::init_data() {
-    std::array<Vertex, 4> vertices = {
-        Vertex{{1.0, 0.0, 0.0, 1.0}, {0.5, -0.5, 1.0}},
-        Vertex{{0.0, 1.0, 0.0, 1.0}, {-0.5, -0.5, 1.0}},
-        Vertex{{0.0, 0.0, 1.0, 1.0}, {-0.5, 0.5, 1.0}},
-        Vertex{{0.5, 0.5, 0.5, 1.0}, {0.5, 0.5, 1.0}}};
-    std::array<uint32_t, 6> indices{0, 1, 2, 0, 2, 3};
+    std::array<Vertex, 16> vertices = {
+        Vertex{{1.0, 0.0, 0.0, 1.0}, {0.5, 0.5, 3.0}},
+        Vertex{{0.0, 1.0, 0.0, 1.0}, {-0.5, 0.5, 3.0}},
+        Vertex{{0.0, 0.0, 1.0, 1.0}, {-0.5, 1.5, 3.0}},
+        Vertex{{0.5, 0.5, 0.5, 1.0}, {0.5, 1.5, 3.0}},
+        Vertex{{1.0, 0.0, 0.0, 1.0}, {0.5, 0.5, 4.0}},
+        Vertex{{0.0, 1.0, 0.0, 1.0}, {-0.5, 0.5, 4.0}},
+        Vertex{{0.0, 0.0, 1.0, 1.0}, {-0.5, 1.5, 4.0}},
+        Vertex{{0.5, 0.5, 0.5, 1.0}, {0.5, 1.5, 4.0}},
+        // BACK CUBE
+        Vertex{{1.0, 0.0, 0.0, 1.0}, {1.0, 0.4, 3.5}},
+        Vertex{{0.0, 1.0, 0.0, 1.0}, {0.0, 0.4, 3.5}},
+        Vertex{{0.0, 0.0, 1.0, 1.0}, {0.0, 1.4, 3.5}},
+        Vertex{{0.5, 0.5, 0.5, 1.0}, {1.0, 1.4, 3.5}},
+        Vertex{{1.0, 0.0, 0.0, 1.0}, {1.0, 0.4, 4.5}},
+        Vertex{{0.0, 1.0, 0.0, 1.0}, {0.0, 0.4, 4.5}},
+        Vertex{{0.0, 0.0, 1.0, 1.0}, {0.0, 1.4, 4.5}},
+        Vertex{{0.5, 0.5, 0.5, 1.0}, {1.0, 1.4, 4.5}},
 
+    };
+    std::array<uint32_t, 72> indices{
+        0, 1, 2, 0, 2, 3, 4, 5, 1, 4, 1, 0, 4, 0, 3, 4, 3, 7, 1, 5, 6, 1, 6, 2,
+        5, 4, 7, 5, 7, 6, 6, 7, 3, 6, 3, 2,
+        // BACK CUBE
+        8, 9, 10, 8, 10, 11, 12, 13, 9, 12, 9, 8, 12, 8, 11, 12, 11, 15, 9, 13,
+        14, 9, 14, 10, 13, 12, 15, 13, 15, 14, 14, 15, 11, 14, 11, 10};
     m_buffer_writer.write_data_direct<Vertex>(m_device, vertices,
                                               m_vertex_buffer);
     m_buffer_writer.write_data_direct<uint32_t>(m_device, indices,
@@ -64,7 +84,11 @@ void Renderer::draw() {
     auto clear_value = vk::ClearValue{}.setColor({0.0f, 0.0, 0.0, 1.0});
     api::vulkan::insert_barrier(cmd, BarrierType::eDrawImageUndefinedToDraw,
                                 m_draw_image.image());
+    api::vulkan::insert_barrier(cmd, BarrierType::eDepthImageUndefinedToDraw,
+                                m_depth_image.image());
 
+    auto depth_clear = vk::ClearValue{}.setDepthStencil(
+        vk::ClearDepthStencilValue{}.setDepth(0.0));
     auto rendering_attachment_info =
         vk::RenderingAttachmentInfo{}
             .setImageView(m_draw_image.image_view())
@@ -72,11 +96,19 @@ void Renderer::draw() {
             .setLoadOp(vk::AttachmentLoadOp::eClear)
             .setStoreOp(vk::AttachmentStoreOp::eStore)
             .setClearValue(clear_value);
+    auto depth_attachment_info =
+        vk::RenderingAttachmentInfo{}
+            .setImageView(m_depth_image.image_view())
+            .setImageLayout(vk::ImageLayout::eDepthAttachmentOptimal)
+            .setLoadOp(vk::AttachmentLoadOp::eClear)
+            .setStoreOp(vk::AttachmentStoreOp::eStore)
+            .setClearValue(depth_clear);
     auto rendering_info = vk::RenderingInfo{}
                               .setRenderArea(vk::Rect2D{vk::Offset2D{0, 0},
                                                         m_draw_image.extent()})
                               .setLayerCount(1)
-                              .setColorAttachments(rendering_attachment_info);
+                              .setColorAttachments(rendering_attachment_info)
+                              .setPDepthAttachment(&depth_attachment_info);
     cmd.beginRendering(rendering_info);
     cmd.bindPipeline(vk::PipelineBindPoint::eGraphics,
                      m_draw_pipeline.pipeline());
@@ -95,7 +127,8 @@ void Renderer::draw() {
                       vk::ShaderStageFlagBits::eVertex, 0,
                       sizeof(PushConstants), &push_constants);
     cmd.bindIndexBuffer(m_index_buffer.buffer(), 0, vk::IndexType::eUint32);
-    cmd.drawIndexed(6, 1, 0, 0, 0);
+    cmd.drawIndexed(36, 1, 0, 0, 0);
+    cmd.drawIndexed(36, 1, 36, 8, 0);
     cmd.endRendering();
 
     api::vulkan::insert_barrier(cmd, BarrierType::eDrawImageDrawToSampled,

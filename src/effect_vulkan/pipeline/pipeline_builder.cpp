@@ -3,7 +3,7 @@
 #include "effect_vulkan/pipeline/pipeline_builder.h"
 #include "effect_vulkan/pipeline/push_constants.h"
 #include "effect_vulkan/util/util.h"
-#include <iterator>
+#include <cstdlib>
 #include <print>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -12,8 +12,6 @@ using namespace effect::api::vulkan;
 
 Pipeline PipelineBuilder::build(const Device& device) {
 
-    // Temporary code just to get things working, the pipeline layout is
-    // currently empty, builder will be added later
     auto layout_info = vk::PipelineLayoutCreateInfo{}.setSetLayouts(layouts);
     vk::PushConstantRange push_constant_range{};
     switch (pipeline_type) {
@@ -30,9 +28,9 @@ Pipeline PipelineBuilder::build(const Device& device) {
     default:
         std::println(
             "PipelineBuilder::build(): Received invalid pipeline type!");
-        break;
+        std::abort();
     }
-    pipeline_layout = device.device().createPipelineLayout(layout_info);
+    auto pipeline_layout = device.device().createPipelineLayout(layout_info);
 
     std::vector<vk::PipelineShaderStageCreateInfo> shader_stage_infos{};
     std::vector<vk::ShaderModule> modules{};
@@ -48,7 +46,6 @@ Pipeline PipelineBuilder::build(const Device& device) {
         shader_stage_infos.emplace_back(shader_info);
     }
 
-    // Initially hard coding vertex data, so empty for now
     auto vertex_input_state_info = vk::PipelineVertexInputStateCreateInfo{};
     auto input_assembly_state_info =
         vk::PipelineInputAssemblyStateCreateInfo{}.setTopology(
@@ -64,6 +61,29 @@ Pipeline PipelineBuilder::build(const Device& device) {
             .setDepthBiasEnable(false)
             .setDepthClampEnable(false)
             .setLineWidth(1.0);
+
+    vk::PipelineDepthStencilStateCreateInfo depth_stencil_state;
+    switch (pipeline_type) {
+    case PipelineType::eDraw:
+        depth_stencil_state =
+            vk::PipelineDepthStencilStateCreateInfo{}
+                .setDepthTestEnable(true)
+                .setDepthWriteEnable(true)
+                .setDepthCompareOp(vk::CompareOp::eGreaterOrEqual)
+                .setDepthBoundsTestEnable(false)
+                .setStencilTestEnable(false)
+                .setMinDepthBounds(0.0)
+                .setMaxDepthBounds(1.0);
+        break;
+    case PipelineType::ePostProcess:
+        depth_stencil_state = vk::PipelineDepthStencilStateCreateInfo{};
+        break;
+    [[unlikely]]
+    default:
+        std::println(
+            "PipelineBuilder::build(): invalid pipeline type received!");
+        std::abort();
+    }
 
     auto multisample_state_info =
         vk::PipelineMultisampleStateCreateInfo{}
@@ -97,7 +117,8 @@ Pipeline PipelineBuilder::build(const Device& device) {
     auto pipeline_rendering_info =
         vk::PipelineRenderingCreateInfo{}
             .setColorAttachmentCount(1)
-            .setColorAttachmentFormats(out_attachment_format);
+            .setColorAttachmentFormats(out_attachment_format)
+            .setDepthAttachmentFormat(vk::Format::eD32Sfloat);
 
     auto pipeline_info = vk::GraphicsPipelineCreateInfo{}
                              .setStages(shader_stage_infos)
@@ -107,7 +128,7 @@ Pipeline PipelineBuilder::build(const Device& device) {
                              .setPViewportState(&viewport_state_info)
                              .setPRasterizationState(&rasterisation_state_info)
                              .setPMultisampleState(&multisample_state_info)
-                             .setPDepthStencilState(nullptr)
+                             .setPDepthStencilState(&depth_stencil_state)
                              .setPColorBlendState(&colour_blend_state_info)
                              .setPDynamicState(&dynamic_state_info)
                              .setLayout(pipeline_layout)
