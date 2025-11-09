@@ -119,7 +119,6 @@ Renderer RendererBuilder::build(Instance&& instance) {
                          static_cast<float>(draw_image.extent().width) /
                              draw_image.extent().height,
                          10.0f, 0.1f);
-
     auto depth_image =
         DepthImageBuilder{}.set_extent(draw_image.extent()).build(device);
 

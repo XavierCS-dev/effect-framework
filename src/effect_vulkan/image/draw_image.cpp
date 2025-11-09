@@ -5,6 +5,5 @@ using namespace effect::api::vulkan;
 
 void DrawImage::destroy(const Device& device) {
     device.device().destroySampler(m_sampler);
-    device.device().destroyImageView(m_image_view);
-    vmaDestroyImage(device.allocator(), m_image, m_allocation);
+    m_image.destroy(device);
 }
