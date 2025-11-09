@@ -3,6 +3,7 @@
 #include "SDL3/SDL_video.h"
 #include "SDL3/SDL_vulkan.h"
 
+#include "effect/debug/logger.h"
 #include "effect_vulkan/instance/instance.h"
 #include "effect_vulkan/instance/instance_builder.h"
 #include "effect_vulkan/renderer/renderer_builder.h"

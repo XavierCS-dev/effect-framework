@@ -1,9 +1,9 @@
 #include "VkBootstrap.h"
+#include "effect/debug/logger.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/util/util.h"
 #include <cstdint>
-#include <cstdlib>
-#include <print>
+#include <source_location>
 #include <unistd.h>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_core.h>
@@ -40,8 +40,8 @@ void Swapchain::next_image(const Device& device, Frame& frame,
         if (r_next_img == vk::Result::eErrorOutOfDateKHR) {
             recreate_swapchain(device);
         } else if (r_next_img != vk::Result::eSuboptimalKHR) {
-            api::vulkan::check_result(r_next_img, "Swapchain::next_image",
-                                      true);
+            api::vulkan::check_result(r_next_img,
+                                      std::source_location::current(), true);
             m_current_image = next_img;
             break;
         } else {
@@ -71,8 +71,8 @@ void Swapchain::present(const Queue& queue, const Device& device) {
     if (present_result == vk::Result::eSuboptimalKHR) {
         recreate_swapchain(device);
     } else {
-        effect::api::vulkan::check_result(present_result,
-                                          "Swapchain::next_image()", true);
+        effect::api::vulkan::check_result(
+            present_result, std::source_location::current(), true);
     }
 }
 
@@ -96,25 +96,25 @@ void Swapchain::recreate_swapchain(const Device& device) {
             .add_image_usage_flags(VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT)
             .build();
     if (!swapchain_builder.has_value()) {
-        std::println("EFFECT VULKAN: Failed to recreate swapchain! {}",
-                     swapchain_builder.error().message());
-        std::abort();
+        effect::log_err(std::format("Failed to recreate swapchain!: {}",
+                                    swapchain_builder.error().message()),
+                        std::source_location::current(), true);
     }
     auto vkb_swapchain = swapchain_builder.value();
     m_swapchain = vkb_swapchain.swapchain;
     // cannot be decomposed
     auto r_image_views = vkb_swapchain.get_image_views();
     if (!r_image_views.has_value()) {
-        std::println(
-            "EFFECT VULKAN: Failed to recreate swapchain image views: {}",
-            r_image_views.error().message());
-        std::abort();
+        effect::log_err(
+            std::format("Failed to recreate swapchain image views: {}",
+                        r_image_views.error().message()),
+            std::source_location::current(), true);
     }
     auto r_images = vkb_swapchain.get_images();
     if (!r_images.has_value()) {
-        std::println("EFFECT VULKAN: Failed to recreate swapchain imags: {}",
-                     r_images.error().message());
-        std::abort();
+        effect::log_err(std::format("Failed to recreate swapchain images: {}",
+                                    r_images.error().message()),
+                        std::source_location::current(), true);
     }
     auto c_image_views = r_image_views.value();
     auto c_images = r_images.value();

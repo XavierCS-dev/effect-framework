@@ -1,4 +1,5 @@
 #include "VkBootstrap.h"
+#include "effect/debug/logger.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/swapchain/swapchain_builder.h"
@@ -25,24 +26,24 @@ Swapchain SwapchainBuilder::build(const Device& device) {
             .add_image_usage_flags(VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT)
             .build();
     if (!swapchain_builder.has_value()) {
-        std::println("EFFECT VULKAN: Failed to build swapchain! {}",
-                     swapchain_builder.error().message());
-        std::abort();
+        effect::log_err(std::format("Failed to build swapchain: {}",
+                                    swapchain_builder.error().message()),
+                        std::source_location::current(), true);
     }
     auto vkb_swapchain = swapchain_builder.value();
     auto swapchain = vkb_swapchain.swapchain;
     auto r_image_views = vkb_swapchain.get_image_views();
     if (!r_image_views.has_value()) {
-        std::println(
-            "EFFECT VULKAN: Failed to create swapchain image views: {}",
-            r_image_views.error().message());
-        std::abort();
+        effect::log_err(
+            std::format("Failed to create swapchain image views: {}",
+                        r_image_views.error().message()),
+            std::source_location::current(), true);
     }
     auto r_images = vkb_swapchain.get_images();
     if (!r_images.has_value()) {
-        std::println("EFFECT VULKAN: Failed to create swapchain imags: {}",
-                     r_images.error().message());
-        std::abort();
+        effect::log_err(std::format("Failed to create swapchain images: {}",
+                                    r_images.error().message()),
+                        std::source_location::current(), true);
     }
 
     auto images = std::vector<vk::Image>{};

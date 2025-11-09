@@ -1,6 +1,7 @@
 #include "effect_vulkan/frame/frame.h"
 #include "effect_vulkan/util/util.h"
 #include <cstdint>
+#include <source_location>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
@@ -12,7 +13,7 @@ void Frame::wait_and_reset(const Device& device) {
                                    .setValues(m_semaphore_target);
     api::vulkan::check_result(
         device.device().waitSemaphores(&semaphore_wait_info, UINT64_MAX),
-        "Frame::wait_and_reset", true);
+        std::source_location::current(), true);
     device.device().resetCommandPool(m_pool);
 }
 

@@ -1,5 +1,5 @@
+#include "effect/debug/logger.h"
 #include "effect_vulkan/queue/queue.h"
-#include <print>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -42,8 +42,7 @@ void Queue::submit(Frame& frame) const {
     try {
         m_queue.submit2(submit_info);
     } catch (std::exception const& error) {
-        std::println("{}", error.what());
-        std::abort();
+        effect::log_err(error.what(), std::source_location::current(), true);
     }
 }
 

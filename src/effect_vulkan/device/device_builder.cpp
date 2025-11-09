@@ -1,10 +1,10 @@
 #include "VkBootstrap.h"
+#include "effect/debug/logger.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/device/device_builder.h"
 #include "effect_vulkan/util/util.h"
 #include "vk_mem_alloc.h"
-#include <cstdlib>
-#include <print>
+#include <source_location>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -33,17 +33,18 @@ Device DeviceBuilder::build(const vkb::Instance& instance) {
                                  .set_required_features_14(features14)
                                  .select();
     if (!r_physical_device.has_value()) {
-        std::println("EFFECT VULKAN: Failed to select physical device! {}",
-                     r_physical_device.detailed_failure_reasons());
-        std::abort();
+        effect::log_err(
+            std::format("Failed to select physical device {}",
+                        r_physical_device.detailed_failure_reasons()),
+            std::source_location::current(), true);
     }
     auto physical_device = r_physical_device.value();
     vkb::DeviceBuilder builder{physical_device};
     auto r_device = builder.build();
     if (!r_device.has_value()) {
-        std::println("EFFECT VULKAN: Failed to build device! {}",
-                     r_device.detailed_failure_reasons());
-        std::abort();
+        effect::log_err(std::format("Failed to build device {}",
+                                    r_device.detailed_failure_reasons()),
+                        std::source_location::current(), true);
     }
 
     auto device = r_device.value();
@@ -58,7 +59,7 @@ Device DeviceBuilder::build(const vkb::Instance& instance) {
     VmaAllocator allocator;
     api::vulkan::check_result(static_cast<vk::Result>(vmaCreateAllocator(
                                   &allocator_info, &allocator)),
-                              "DeviceBuilder::build", true);
+                              std::source_location::current(), true);
     return Device{device.device, physical_device.physical_device, device,
                   allocator};
 }

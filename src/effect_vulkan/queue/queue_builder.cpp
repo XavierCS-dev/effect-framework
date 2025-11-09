@@ -1,7 +1,8 @@
 #include "VkBootstrap.h"
+#include "effect/debug/logger.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/queue/queue_builder.h"
-#include <print>
+#include <source_location>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
 #include <vulkan/vulkan_to_string.hpp>
@@ -12,22 +13,22 @@ Queue QueueBuilder::build(const Device& device) {
     vk::Queue queue{};
     uint32_t queue_family{};
     if (!graphics_queue) {
-        std::println("EFFECT VULKAN: Only graphics queues are supported!");
-        std::abort();
+        effect::log_err("Only graphics queues are supported!",
+                        std::source_location::current(), true);
     }
     auto r_queue = device.vkb_device().get_queue(vkb::QueueType::graphics);
     if (!r_queue.has_value()) {
-        std::println("EFFECT VULKAN: Failed to get graphics queue: {}",
-                     r_queue.error().message());
-        std::abort();
+        effect::log_err(std::format("Failed to get graphics queue: {}",
+                                    r_queue.error().message()),
+                        std::source_location::current(), true);
     }
     queue = r_queue.value();
     auto r_queue_family =
         device.vkb_device().get_queue_index(vkb::QueueType::graphics);
     if (!r_queue_family.has_value()) {
-        std::println("EFFECT VULKAN: Failed to get graphics queue family: {}",
-                     r_queue_family.error().message());
-        std::abort();
+        effect::log_err(std::format("Failed to get graphics queue family: {}",
+                                    r_queue.error().message()),
+                        std::source_location::current(), true);
     }
     queue_family = r_queue_family.value();
 

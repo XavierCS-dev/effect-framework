@@ -1,6 +1,6 @@
+#include "effect/debug/logger.h"
 #include "effect_vulkan/instance/instance.h"
 #include "effect_vulkan/instance/instance_builder.h"
-#include <print>
 #include <vulkan/vulkan_core.h>
 
 using namespace effect::api::vulkan;
@@ -17,8 +17,9 @@ Instance InstanceBuilder::build() {
             .build();
 
     if (!vkb_instance_res.has_value()) {
-        std::println("{}", vkb_instance_res.error().message());
-        std::abort();
+        effect::log_err(std::format("Failed to create instance: {}",
+                                    vkb_instance_res.error().message()),
+                        std::source_location::current(), true);
     }
     auto vkb_instance = vkb_instance_res.value();
     return api::vulkan::Instance{vkb_instance.instance, vkb_instance};

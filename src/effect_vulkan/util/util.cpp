@@ -1,17 +1,15 @@
+#include "effect/debug/logger.h"
 #include "effect_vulkan/util/util.h"
-#include <print>
+#include <source_location>
 #include <vulkan/vulkan.hpp>
+#include <vulkan/vulkan_to_string.hpp>
 
 using namespace effect::api::vulkan;
 
-void effect::api::vulkan::check_result(vk::Result result, std::string caller,
+void effect::api::vulkan::check_result(vk::Result result,
+                                       std::source_location source,
                                        bool fatal) {
-#ifndef NDEBUG
     if (result != vk::Result::eSuccess) {
-        std::println("Effect Vulkan ({}): {}", caller, vk::to_string(result));
-        if (fatal) {
-            std::abort();
-        }
+        effect::log_err(vk::to_string(result), source, fatal);
     }
-#endif
 }

@@ -1,5 +1,5 @@
+#include "effect/debug/logger.h"
 #include "effect_vulkan/image/image_builder.h"
-#include <print>
 
 using namespace effect::api::vulkan;
 
@@ -30,8 +30,8 @@ Image ImageBuilder::build(const Device& device) {
     vmaCreateImage(device.allocator(), &image_create_info,
                    &allocation_create_info, &image, &allocation, nullptr);
     if (allocation == nullptr) {
-        std::println("DrawImageBuilder::build(): Failed to allocate image!");
-        std::abort();
+        effect::log_err("Failed to allocate image!",
+                        std::source_location::current(), true);
     }
 
     auto subresource_range = vk::ImageSubresourceRange{}

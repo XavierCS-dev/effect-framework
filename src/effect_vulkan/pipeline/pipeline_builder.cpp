@@ -1,3 +1,4 @@
+#include "effect/debug/logger.h"
 #include "effect/util/util.h"
 #include "effect_vulkan/pipeline/pipeline.h"
 #include "effect_vulkan/pipeline/pipeline_builder.h"
@@ -5,6 +6,7 @@
 #include "effect_vulkan/util/util.h"
 #include <cstdlib>
 #include <print>
+#include <source_location>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
@@ -26,9 +28,9 @@ Pipeline PipelineBuilder::build(const Device& device) {
         break;
     [[unlikely]]
     default:
-        std::println(
-            "PipelineBuilder::build(): Received invalid pipeline type!");
-        std::abort();
+        effect::log_err(std::format("Received invalid pipeline type! Got {}",
+                                    static_cast<int>(pipeline_type)),
+                        std::source_location::current(), true);
     }
     auto pipeline_layout = device.device().createPipelineLayout(layout_info);
 
@@ -80,9 +82,9 @@ Pipeline PipelineBuilder::build(const Device& device) {
         break;
     [[unlikely]]
     default:
-        std::println(
-            "PipelineBuilder::build(): invalid pipeline type received!");
-        std::abort();
+        effect::log_err(std::format("Received invalid pipeline type! Got {}",
+                                    static_cast<int>(pipeline_type)),
+                        std::source_location::current(), true);
     }
 
     auto multisample_state_info =
@@ -135,7 +137,7 @@ Pipeline PipelineBuilder::build(const Device& device) {
                              .setPNext(&pipeline_rendering_info);
     auto [res, pipelines] =
         device.device().createGraphicsPipelines(nullptr, pipeline_info);
-    api::vulkan::check_result(res, "PipelineBuilder::Build", true);
+    api::vulkan::check_result(res, std::source_location::current(), true);
 
     for (auto module : modules) {
         device.device().destroyShaderModule(module);

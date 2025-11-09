@@ -1,6 +1,6 @@
+#include "effect/debug/logger.h"
 #include "effect_vulkan/buffers/buffer_builder.h"
 #include "vk_mem_alloc.h"
-#include <print>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -51,8 +51,9 @@ Buffer BufferBuilder::build(const Device& device) {
         break;
     [[unlikely]]
     default:
-        std::println("BufferBuilder::build(): Invalid buffer type received");
-        std::abort();
+        effect::log_err(std::format("Invalid buffer type received! Got: {}",
+                                    static_cast<int>(buffer_type)),
+                        std::source_location::current(), true);
     }
     auto buffer_create_info = vk::BufferCreateInfo{}
                                   .setSize(initial_size)
@@ -66,7 +67,8 @@ Buffer BufferBuilder::build(const Device& device) {
     vmaCreateBuffer(device.allocator(), &create_info, &allocation_create_info,
                     &buffer, &allocation, &allocation_info);
     if (allocation == nullptr) {
-        std::println("BufferBuilder::build(): Failed to allocate buffer!");
+        effect::log_err("Failed to allocate buffer!",
+                        std::source_location::current(), true);
     }
     return {buffer, allocation, allocation_info, buffer_type};
 }

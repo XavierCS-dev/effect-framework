@@ -1,5 +1,5 @@
+#include "effect/debug/logger.h"
 #include "effect_vulkan/synchronisation/barriers.h"
-#include <print>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
@@ -10,8 +10,8 @@ using namespace effect::api::vulkan;
 void depth_image_undefined_to_draw(vk::CommandBuffer cmd, vk::Image image) {
 #ifndef NDEBUG
     if (image == nullptr) {
-        std::println("draw_image_undefined_to_draw(): Received nullptr image!");
-        std::abort();
+        effect::log_err("Received nullptr image!",
+                        std::source_location::current(), true);
     }
 #endif
     auto subresource_range = vk::ImageSubresourceRange{}
@@ -42,8 +42,8 @@ void depth_image_undefined_to_draw(vk::CommandBuffer cmd, vk::Image image) {
 void draw_image_undefined_to_draw(vk::CommandBuffer cmd, vk::Image image) {
 #ifndef NDEBUG
     if (image == nullptr) {
-        std::println("draw_image_undefined_to_draw(): Received nullptr image!");
-        std::abort();
+        effect::log_err("Received nullptr image!",
+                        std::source_location::current(), true);
     }
 #endif
     auto subresource_range = vk::ImageSubresourceRange{}
@@ -72,8 +72,8 @@ void draw_image_undefined_to_draw(vk::CommandBuffer cmd, vk::Image image) {
 void draw_image_draw_to_sampled(vk::CommandBuffer cmd, vk::Image image) {
 #ifndef NDEBUG
     if (image == nullptr) {
-        std::println("draw_image_draw_to_sampled(): Received nullptr image!");
-        std::abort();
+        effect::log_err("Received nullptr image!",
+                        std::source_location::current(), true);
     }
 #endif
 
@@ -103,9 +103,8 @@ void draw_image_draw_to_sampled(vk::CommandBuffer cmd, vk::Image image) {
 void swapchain_undefined_to_draw(vk::CommandBuffer cmd, vk::Image image) {
 #ifndef NDEBUG
     if (image == nullptr) {
-        std::println(
-            "swapchain_image_undefined_to_draw(): Received nullptr image!");
-        std::abort();
+        effect::log_err("Received nullptr image!",
+                        std::source_location::current(), true);
     }
 #endif
 
@@ -135,9 +134,8 @@ void swapchain_undefined_to_draw(vk::CommandBuffer cmd, vk::Image image) {
 void swapchain_draw_to_present(vk::CommandBuffer cmd, vk::Image image) {
 #ifndef NDEBUG
     if (image == nullptr) {
-        std::println(
-            "swapchain_image_draw_to_present(): Received nullptr image!");
-        std::abort();
+        effect::log_err("Received nullptr image!",
+                        std::source_location::current(), true);
     }
 #endif
 
