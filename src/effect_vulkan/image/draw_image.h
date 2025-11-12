@@ -21,7 +21,15 @@ class DrawImage {
     GETTER_EMBEDDED(image, format)
 
     DrawImage(Image image, vk::Sampler sampler)
-        : m_image{image}, m_sampler{sampler} {}
+        : m_image{std::move(image)}, m_sampler{sampler} {}
+
+    DrawImage(const DrawImage&) = delete;
+    DrawImage& operator=(const DrawImage&) = delete;
+    DrawImage(DrawImage&& other) noexcept
+        : m_image{std::move(other.m_image)},
+          m_sampler{std::exchange(other.m_sampler, nullptr)} {}
+    DrawImage& operator=(DrawImage&&) = delete;
+    ~DrawImage() = default;
 
     void destroy(const Device& device);
 

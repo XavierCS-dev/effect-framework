@@ -32,14 +32,17 @@ class Renderer {
              Buffer vertex_buffer, Buffer index_buffer,
              BufferWriter buffer_writer, glm::mat4 projection,
              DepthImage depth_image)
-        : m_instance{instance}, m_device{device}, m_queue{queue},
-          m_swapchain{swapchain}, m_frames{frames},
-          m_draw_pipeline{draw_pipeline},
-          m_post_process_pipeline{post_process_pipeline},
-          m_draw_image_set{draw_image_set}, m_draw_image{draw_image},
-          m_descriptor_pool{descriptor_pool}, m_vertex_buffer{vertex_buffer},
-          m_index_buffer{index_buffer}, m_buffer_writer{buffer_writer},
-          m_projection{projection}, m_depth_image{depth_image} {};
+        : m_instance{std::move(instance)}, m_device{std::move(device)},
+          m_queue{std::move(queue)}, m_swapchain{std::move(swapchain)},
+          m_frames{std::move(frames)},
+          m_draw_pipeline{std::move(draw_pipeline)},
+          m_post_process_pipeline{std::move(post_process_pipeline)},
+          m_draw_image_set{draw_image_set}, m_draw_image{std::move(draw_image)},
+          m_descriptor_pool{std::move(descriptor_pool)},
+          m_vertex_buffer{std::move(vertex_buffer)},
+          m_index_buffer{std::move(index_buffer)},
+          m_buffer_writer{std::move(buffer_writer)}, m_projection{projection},
+          m_depth_image{std::move(depth_image)} {};
 
     // temporary function to test usability of vertex buffer
     void init_data();

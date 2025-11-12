@@ -40,5 +40,5 @@ DrawImage DrawImageBuilder::build(const Device& device) {
             .setUnnormalizedCoordinates(false);
     auto sampler = device.device().createSampler(sampler_info);
 
-    return {image, sampler};
+    return {std::move(image), sampler};
 }

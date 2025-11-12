@@ -4,6 +4,7 @@
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/device/device.h"
 #include "vk_mem_alloc.h"
+#include <utility>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
@@ -20,11 +21,23 @@ class Buffer {
         : m_buffer{buffer}, m_allocation{allocation},
           m_allocation_info{allocation_info}, m_buffer_type{buffer_type} {}
 
+    Buffer(const Buffer&) = delete;
+    Buffer& operator=(const Buffer&) = delete;
+    Buffer(Buffer&& other)
+        : m_buffer{std::exchange(other.m_buffer, nullptr)},
+          m_allocation{std::exchange(other.m_allocation, nullptr)},
+          m_allocation_info{std::exchange(other.m_allocation_info, {})},
+          m_allocation_create_info{std::move(other.m_allocation_create_info)},
+          m_buffer_type{other.m_buffer_type} {}
+    ~Buffer() = default;
+
     void realloc_no_copy(const Device& device, size_t size);
     vk::DeviceAddress address(const Device& device);
     void destroy(const Device& device);
 
   private:
+    // needed for realloc_no_copy
+    Buffer& operator=(Buffer&&) = default;
     friend BufferWriter;
     vk::Buffer m_buffer{};
     VmaAllocation m_allocation{};

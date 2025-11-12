@@ -3,6 +3,7 @@
 
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/device/device.h"
+#include <utility>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
 
@@ -14,6 +15,14 @@ class Pipeline {
     GETTER(layout)
     Pipeline(vk::Pipeline pipeline, vk::PipelineLayout layout)
         : m_pipeline{pipeline}, m_layout{layout} {}
+
+    Pipeline(const Pipeline&) = delete;
+    Pipeline& operator=(const Pipeline&) = delete;
+    Pipeline(Pipeline&& other) noexcept
+        : m_pipeline{std::exchange(other.m_pipeline, nullptr)},
+          m_layout{std::exchange(other.m_layout, nullptr)} {}
+    Pipeline& operator=(Pipeline&&) = delete;
+    ~Pipeline() = default;
 
     void destroy(const Device& device);
 

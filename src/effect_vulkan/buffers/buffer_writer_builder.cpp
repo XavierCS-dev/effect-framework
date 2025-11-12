@@ -10,5 +10,5 @@ BufferWriter BufferWriterBuilder::build(const Device& device) {
                               .set_initial_size(128000000)
                               .set_buffer_type(BufferType::eStaging)
                               .build(device);
-    return {staging_buffer};
+    return {std::move(staging_buffer)};
 }

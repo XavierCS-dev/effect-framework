@@ -3,6 +3,7 @@
 
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/frame/frame.h"
+#include <utility>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
 
@@ -18,8 +19,14 @@ class Queue {
     Queue(vk::Queue queue, uint32_t queue_family)
         : m_queue{queue}, m_queue_family{queue_family} {}
 
-    void write_buffer();
-    void write_texture();
+    Queue(const Queue&) = delete;
+    Queue& operator=(const Queue&) = delete;
+    Queue(Queue&& other) noexcept
+        : m_queue{std::exchange(other.m_queue, nullptr)},
+          m_queue_family{other.queue_family()} {}
+    Queue& operator=(Queue&&) = delete;
+    ~Queue() = default;
+
     void submit(Frame& frame) const;
     void idle() const;
 

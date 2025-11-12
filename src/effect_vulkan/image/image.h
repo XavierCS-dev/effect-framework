@@ -4,6 +4,7 @@
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/device/device.h"
 #include "vk_mem_alloc.h"
+#include <utility>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
@@ -23,6 +24,18 @@ class Image {
         : m_image{image}, m_image_view{image_view}, m_allocation{allocation},
           m_extent{extent}, m_subresource_range{subresource_range},
           m_format{format} {}
+
+    Image(const Image&) = delete;
+    Image& operator=(const Image&) = delete;
+    Image(Image&& other) noexcept
+        : m_image{std::exchange(other.m_image, nullptr)},
+          m_image_view{std::exchange(other.m_image_view, nullptr)},
+          m_allocation{std::exchange(other.m_allocation, nullptr)},
+          m_extent{other.m_extent},
+          m_subresource_range(other.m_subresource_range),
+          m_format{other.m_format} {}
+    Image& operator=(Image&&) = delete;
+    ~Image() = default;
 
     void destroy(const Device& device);
 

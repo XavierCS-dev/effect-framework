@@ -9,7 +9,8 @@ namespace effect::api::vulkan {
 
 class BufferWriter {
   public:
-    BufferWriter(Buffer staging_buffer) : m_staging_buffer{staging_buffer} {}
+    BufferWriter(Buffer staging_buffer)
+        : m_staging_buffer{std::move(staging_buffer)} {}
     template <typename T>
     void write_data_direct(const Device& device, std::span<T> data,
                            Buffer& dst);

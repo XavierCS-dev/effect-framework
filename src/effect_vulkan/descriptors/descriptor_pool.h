@@ -17,6 +17,13 @@ class DescriptorPool {
   public:
     DescriptorPool(vk::DescriptorPool pool) : m_pool{pool} {}
 
+    DescriptorPool(const DescriptorPool&) = delete;
+    DescriptorPool& operator=(const DescriptorPool&) = delete;
+    DescriptorPool(DescriptorPool&& other)
+        : m_pool{std::exchange(other.m_pool, nullptr)} {}
+    DescriptorPool& operator=(DescriptorPool&&) = delete;
+    ~DescriptorPool() = default;
+
     void allocate_descriptor_set(const Device& device, DescriptorSet& out_set);
     void write_image_descriptor_set(const Device& device, DescriptorSet& set,
                                     vk::ImageLayout layout,

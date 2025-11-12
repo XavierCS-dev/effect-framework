@@ -7,6 +7,7 @@
 #include "effect_vulkan/frame/frame.h"
 #include "effect_vulkan/queue/queue.h"
 #include <array>
+#include <utility>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -60,6 +61,21 @@ class Swapchain {
           m_acquire_semaphores{acquire_semaphores}, m_extent{extent},
           m_present_mode{present_mode} {}
 
+    Swapchain(const Swapchain&) = delete;
+    Swapchain& operator=(const Swapchain&) = delete;
+    Swapchain(Swapchain&& other) noexcept
+        : m_swapchain{std::exchange(other.m_swapchain, nullptr)},
+          m_format{other.m_format}, m_surface_format{other.m_surface_format},
+          m_surface{std::exchange(other.m_surface, nullptr)},
+          m_images{std::move(other.m_images)},
+          m_image_views{std::move(other.m_image_views)},
+          m_render_semaphores{std::move(other.m_render_semaphores)},
+          m_acquire_semaphores{std::move(other.m_acquire_semaphores)},
+          m_extent{other.m_extent}, m_present_mode{other.m_present_mode},
+          m_current_image{other.m_current_image} {}
+    Swapchain& operator=(Swapchain&&) = delete;
+    ~Swapchain() = default;
+
     void destroy(const Device& device);
     void present(const Queue& queue, const Device& device);
     void next_image(const Device& device, Frame& frame, uint64_t current_frame);
@@ -74,7 +90,7 @@ class Swapchain {
     std::vector<vk::Image> m_images;
     std::vector<vk::ImageView> m_image_views;
     // As many as there are swapchan images
-    std::vector<vk::Semaphore> m_render_semaphores{nullptr};
+    std::vector<vk::Semaphore> m_render_semaphores;
     std::array<vk::Semaphore, FRAMES_IN_FLIGHT> m_acquire_semaphores;
     vk::Extent2D m_extent;
     vk::PresentModeKHR m_present_mode;

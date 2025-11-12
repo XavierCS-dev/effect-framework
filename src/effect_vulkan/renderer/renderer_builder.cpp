@@ -122,19 +122,19 @@ Renderer RendererBuilder::build(Instance&& instance) {
     auto depth_image =
         DepthImageBuilder{}.set_extent(draw_image.extent()).build(device);
 
-    return {instance,
-            device,
-            queue,
-            swapchain,
-            frames,
-            draw_pipeline,
-            post_process_pipeline,
+    return {std::move(instance),
+            std::move(device),
+            std::move(queue),
+            std::move(swapchain),
+            std::move(frames),
+            std::move(draw_pipeline),
+            std::move(post_process_pipeline),
             draw_image_set,
-            draw_image,
-            descriptor_pool,
-            vertex_buffer,
-            index_buffer,
-            buffer_writer,
+            std::move(draw_image),
+            std::move(descriptor_pool),
+            std::move(vertex_buffer),
+            std::move(index_buffer),
+            std::move(buffer_writer),
             projection_matrix,
-            depth_image};
+            std::move(depth_image)};
 }

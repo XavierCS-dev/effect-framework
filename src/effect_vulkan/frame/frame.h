@@ -3,20 +3,37 @@
 
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/device/device.h"
+#include <utility>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
 namespace effect::api::vulkan {
 
 class Frame {
   public:
+    GETTER(command_buffer)
+    GETTER(timeline_semaphore)
+    GETTER(semaphore_target)
+
     Frame(vk::CommandPool pool, vk::CommandBuffer buffer,
           vk::Semaphore timeline_semaphore)
         : m_pool{pool}, m_command_buffer{buffer},
           m_timeline_semaphore{timeline_semaphore} {}
 
-    GETTER(command_buffer)
-    GETTER(timeline_semaphore)
-    GETTER(semaphore_target)
+    Frame(const Frame&) = delete;
+    Frame& operator=(const Frame&) = delete;
+    Frame(Frame&& other) noexcept
+        : acquire_semaphore{std::exchange(other.acquire_semaphore, nullptr)},
+          render_semaphore{std::exchange(other.render_semaphore, nullptr)},
+          swapchain_image_view{
+              std::exchange(other.swapchain_image_view, nullptr)},
+          swapchain_image{std::exchange(other.swapchain_image, nullptr)},
+          m_pool{std::exchange(other.m_pool, nullptr)},
+          m_command_buffer{std::exchange(other.m_command_buffer, nullptr)},
+          m_timeline_semaphore{
+              std::exchange(other.m_timeline_semaphore, nullptr)},
+          m_semaphore_target{other.m_semaphore_target} {}
+    Frame& operator=(Frame&&) = delete;
+    ~Frame() = default;
 
     // wait on timeline semaphore then reset command pool
     void wait_and_reset(const Device& device);
