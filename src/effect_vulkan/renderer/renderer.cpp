@@ -22,6 +22,7 @@ void Renderer::resize(uint32_t width, uint32_t height) {
 }
 
 std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
+    m_queue.destroy(m_device);
     m_depth_image.destroy(m_device);
     m_buffer_writer.destroy(m_device);
     m_vertex_buffer.destroy(m_device);

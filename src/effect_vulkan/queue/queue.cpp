@@ -1,11 +1,19 @@
 #include "effect/debug/logger.h"
 #include "effect_vulkan/queue/queue.h"
+#include "effect_vulkan/util/util.h"
+#include <functional>
+#include <source_location>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
+#include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 #include <vulkan/vulkan_to_string.hpp>
 
 using namespace effect::api::vulkan;
+
+void Queue::destroy(const Device& device) {
+    device.device().destroyCommandPool(m_instant_pool);
+}
 
 void Queue::submit(Frame& frame) const {
 
@@ -44,6 +52,25 @@ void Queue::submit(Frame& frame) const {
     } catch (std::exception const& error) {
         effect::log_err(error.what(), std::source_location::current(), true);
     }
+}
+
+// Extremely poor for performance, but will do for now before descriptor
+// indexing
+void Queue::instant_submit(const Device& device,
+                           std::function<void(vk::CommandBuffer)> recording) {
+    auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
+        vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
+    api::vulkan::check_result(m_instant_cmd.begin(&begin_info),
+                              std::source_location::current(), true);
+    recording(m_instant_cmd);
+    m_instant_cmd.end();
+    device.device().waitIdle();
+    auto cmd_info =
+        vk::CommandBufferSubmitInfo{}.setCommandBuffer(m_instant_cmd);
+    auto submit_info = vk::SubmitInfo2{}.setCommandBufferInfos(cmd_info);
+    m_queue.submit2(submit_info);
+    device.device().waitIdle();
+    device.device().resetCommandPool(m_instant_pool);
 }
 
 void Queue::idle() const { m_queue.waitIdle(); }
