@@ -14,6 +14,7 @@
 #include "effect_vulkan/renderer/renderer.h"
 #include "effect_vulkan/renderer/renderer_builder.h"
 #include "effect_vulkan/swapchain/swapchain_builder.h"
+#include "effect_vulkan/texture/texture_builder.h"
 #include "glm/ext/matrix_clip_space.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
 #include "glm/matrix.hpp"
@@ -48,7 +49,7 @@ Renderer RendererBuilder::build(Instance&& instance) {
     auto descriptor_pool =
         DescriptorPoolBuilder{}
             .add_pool_size(
-                vk::DescriptorPoolSize{}.setDescriptorCount(1).setType(
+                vk::DescriptorPoolSize{}.setDescriptorCount(2).setType(
                     vk::DescriptorType::eCombinedImageSampler))
             .build(device);
 
@@ -76,6 +77,32 @@ Renderer RendererBuilder::build(Instance&& instance) {
         vk::DescriptorType::eCombinedImageSampler, draw_image.image_view(),
         draw_image.sampler());
 
+    auto grass_bottom = TextureBuilder{}
+                            .set_anisotropy_enable(true)
+                            .set_filtering(vk::Filter::eNearest)
+                            .set_format(vk::Format::eR8G8B8A8Srgb)
+                            .set_extent(vk::Extent2D{32, 32})
+                            .build(device);
+
+    auto cube_binding =
+        vk::DescriptorSetLayoutBinding{}
+            .setBinding(0)
+            .setDescriptorCount(1)
+            .setDescriptorType(vk::DescriptorType::eCombinedImageSampler)
+            .setStageFlags(vk::ShaderStageFlagBits::eFragment)
+            .setImmutableSamplers(grass_bottom.sampler());
+    auto cube_set =
+        DescriptorSetBuilder{}
+            .set_layout_info(
+                vk::DescriptorSetLayoutCreateInfo{}.setBindings(cube_binding))
+            .build(device);
+    descriptor_pool.allocate_descriptor_set(device, cube_set);
+
+    descriptor_pool.write_image_descriptor_set(
+        device, cube_set, vk::ImageLayout::eReadOnlyOptimal,
+        vk::DescriptorType::eCombinedImageSampler, grass_bottom.image_view(),
+        grass_bottom.sampler());
+
     auto draw_pipeline =
         PipelineBuilder{}
             .add_shader(ShaderStage{}
@@ -87,6 +114,7 @@ Renderer RendererBuilder::build(Instance&& instance) {
                             .set_path("triangle.spv")
                             .set_stage(vk::ShaderStageFlagBits::eFragment))
             .set_out_attachment_format(draw_image.format())
+            .add_layout(cube_set.layout)
             .set_pipeline_type(PipelineType::eDraw)
             .build(device);
 
@@ -136,5 +164,7 @@ Renderer RendererBuilder::build(Instance&& instance) {
             std::move(index_buffer),
             std::move(buffer_writer),
             projection_matrix,
-            std::move(depth_image)};
+            std::move(depth_image),
+            std::move(grass_bottom),
+            cube_set};
 }

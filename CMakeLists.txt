@@ -91,7 +91,7 @@ set_target_properties(EffectRendererLib PROPERTIES CXX_STANDARD 26)
 set_target_properties(EffectRendererLib PROPERTIES EXPORT_COMPILE_COMMANDS ON)
 
 if (DEFINED ENV{EFFECT_DEBUG_MODE})
-  target_compile_options(EffectRendererLib PRIVATE -Wall -Wextra -Werror -Wfatal-errors -Wswitch-enum)
+  target_compile_options(EffectRendererLib PRIVATE -Wall -Wextra -Werror -Wfatal-errors -Wswitch-enum -pedantic)
 endif()
 
 target_link_libraries(EffectRendererLib PRIVATE ${LIBS})

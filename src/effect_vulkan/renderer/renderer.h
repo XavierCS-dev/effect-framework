@@ -1,6 +1,7 @@
 #ifndef EFFECT_VULKAN_RENDERER_H
 #define EFFECT_VULKAN_RENDERER_H
 
+#include "effect/image/image_data.h"
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/buffers/buffer_writer.h"
@@ -13,9 +14,11 @@
 #include "effect_vulkan/pipeline/pipeline.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/swapchain/swapchain.h"
+#include "effect_vulkan/texture/texture.h"
 #include "glm/mat4x4.hpp"
 
 #include <cstdint>
+#include <vulkan/vulkan_core.h>
 const uint64_t MAX_FRAMES = 2;
 
 #include "effect_vulkan/frame/frame.h"
@@ -31,7 +34,8 @@ class Renderer {
              DrawImage draw_image, DescriptorPool descriptor_pool,
              Buffer vertex_buffer, Buffer index_buffer,
              BufferWriter buffer_writer, glm::mat4 projection,
-             DepthImage depth_image)
+             DepthImage depth_image, Texture grass_bottom,
+             DescriptorSet cube_set)
         : m_instance{std::move(instance)}, m_device{std::move(device)},
           m_queue{std::move(queue)}, m_swapchain{std::move(swapchain)},
           m_frames{std::move(frames)},
@@ -42,10 +46,11 @@ class Renderer {
           m_vertex_buffer{std::move(vertex_buffer)},
           m_index_buffer{std::move(index_buffer)},
           m_buffer_writer{std::move(buffer_writer)}, m_projection{projection},
-          m_depth_image{std::move(depth_image)} {};
+          m_depth_image{std::move(depth_image)},
+          m_grass_bottom{std::move(grass_bottom)}, m_cube_set{cube_set} {};
 
     // temporary function to test usability of vertex buffer
-    void init_data();
+    void init_data(effect::ImageData grass_bottom);
     void draw();
     void idle();
 
@@ -71,6 +76,8 @@ class Renderer {
     uint64_t m_frame{0};
     glm::mat4 m_projection;
     DepthImage m_depth_image;
+    Texture m_grass_bottom;
+    DescriptorSet m_cube_set;
 };
 } // namespace effect::api::vulkan
 

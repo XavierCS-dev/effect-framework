@@ -13,7 +13,9 @@ using namespace effect::api::vulkan;
 
 Device DeviceBuilder::build(const vkb::Instance& instance) {
     vkb::PhysicalDeviceSelector selector{instance};
-    auto features = vk::PhysicalDeviceFeatures{}.setLogicOp(true);
+    auto features =
+        vk::PhysicalDeviceFeatures{}.setLogicOp(true).setSamplerAnisotropy(
+            true);
     auto features11 =
         vk::PhysicalDeviceVulkan11Features{}.setShaderDrawParameters(true);
     auto features12 = vk::PhysicalDeviceVulkan12Features{}

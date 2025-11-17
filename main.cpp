@@ -1,15 +1,33 @@
+#include "effect/image/image_data.h"
+#define STB_IMAGE_IMPLEMENTATION
+
+#include "stb_image.h"
+#define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "SDL3/SDL_events.h"
 #include "SDL3/SDL_init.h"
 #include "SDL3/SDL_video.h"
 #include "SDL3/SDL_vulkan.h"
+#include "stb_image_write.h"
 
-#include "effect/debug/logger.h"
 #include "effect_vulkan/instance/instance.h"
 #include "effect_vulkan/instance/instance_builder.h"
 #include "effect_vulkan/renderer/renderer_builder.h"
-#include <print>
 
 int main(void) {
+
+    // TODO: load image here using stb image
+
+    auto grass_top = effect::ImageData{};
+    grass_top.data = stbi_load("test_assets/grass_top.png", &grass_top.width,
+                               &grass_top.height, &grass_top.channels, 0);
+    auto grass_side = effect::ImageData{};
+    grass_side.data = stbi_load("test_assets/grass_side.png", &grass_side.width,
+                                &grass_side.height, &grass_side.channels, 0);
+    auto grass_bottom = effect::ImageData{};
+    grass_bottom.data =
+        stbi_load("test_assets/grass_base.png", &grass_bottom.width,
+                  &grass_bottom.height, &grass_bottom.channels, 0);
+
     auto instance = effect::api::vulkan::InstanceBuilder{}
                         .set_app_name("My Renderer")
                         .set_debug_enable(false)
@@ -29,7 +47,9 @@ int main(void) {
                         .set_present_mode(vk::PresentModeKHR::eMailbox)
                         .set_surface(surface)
                         .build(std::move(instance));
-    renderer.init_data();
+
+    // TODO: pass pointer to image data here, incl length, dimensions etc
+    renderer.init_data(grass_bottom);
 
     auto running = true;
 
@@ -59,4 +79,7 @@ int main(void) {
     ninstance.destroy();
     SDL_DestroyWindow(window);
     SDL_Quit();
+    stbi_image_free(grass_top.data);
+    stbi_image_free(grass_side.data);
+    stbi_image_free(grass_bottom.data);
 }

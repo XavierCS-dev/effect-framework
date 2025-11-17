@@ -1,36 +1,31 @@
-static float2 positions[3] = float2[](
-    float2(0.0, -0.5),
-    float2(-0.5, 0.5),
-    float2(0.5, 0.5),
-);
-
-static float3 colors[3] = float3[](
-    float3(1.0, 0.0, 0.0),
-    float3(0.0, 0.0, 1.0),
-    float3(0.0, 1.0, 0.0),
-);
-
 struct VertexOutput {
-    float4 color;
+    float2 uv;
     float4 sv_position : SV_Position;
 };
 
 struct Vertex {
-    float4 colour;
     float3 position;
+    float uv_x;
+    float uv_y;
 };
 
 [shader("vertex")]
 VertexOutput vertMain(uint vid : SV_VertexID, uniform float4x4 projection, uniform Vertex* vertices) {
     VertexOutput output;
     output.sv_position = mul(projection, float4(vertices[vid].position, 1.0));
-    output.color = vertices[vid].colour;
+    output.uv = float2(vertices[vid].uv_x, vertices[vid].uv_y);
     return output;
 }
+
+
+struct DrawData {
+    Sampler2D texture;
+}
+
+ParameterBlock<DrawData> draw_data;
 
 [shader("fragment")]
 float4 fragMain(VertexOutput inVert) : SV_Target
 {
-    float4 color = inVert.color;
-    return color;
+    return draw_data.texture.Sample(inVert.uv);
 }
