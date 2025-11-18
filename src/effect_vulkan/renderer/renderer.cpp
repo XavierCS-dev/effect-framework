@@ -49,7 +49,9 @@ std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
     return {std::move(m_instance), surface};
 }
 
-void Renderer::init_data(effect::ImageData grass_bottom) {
+void Renderer::init_data(effect::ImageData grass_top,
+                         effect::ImageData grass_side,
+                         effect::ImageData grass_bottom) {
     std::array<Vertex, 24> vertices = {
         // FRONT
         Vertex{{0.5, 0.5, 3.0}, {0.0, 1.0}},
@@ -97,10 +99,13 @@ void Renderer::init_data(effect::ImageData grass_bottom) {
                                             m_vertex_buffer);
     m_data_writer.write_data_direct<uint32_t>(m_device, indices,
                                               m_index_buffer);
-    // stb image uses 8 bit channels
-    m_data_writer.write_image_packed(m_device, m_grass_bottom, grass_bottom,
-                                     m_queue,
-                                     vk::ImageLayout::eShaderReadOnlyOptimal);
+    auto& top_tex = m_texture_pool.create_texture(grass_top, m_device, m_queue,
+                                                  m_data_writer);
+    auto& side_tex = m_texture_pool.create_texture(grass_side, m_device,
+                                                   m_queue, m_data_writer);
+    auto& bottom_tex = m_texture_pool.create_texture(grass_bottom, m_device,
+                                                     m_queue, m_data_writer);
+    // Put the IDs into the triangle data!
 }
 
 void Renderer::draw() {

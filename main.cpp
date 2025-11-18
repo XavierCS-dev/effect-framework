@@ -52,7 +52,7 @@ int main(void) {
                         .build(std::move(instance));
 
     // TODO: pass pointer to image data here, incl length, dimensions etc
-    renderer.init_data(grass_bottom);
+    renderer.init_data(grass_top, grass_side, grass_bottom);
 
     auto running = true;
 
