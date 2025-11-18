@@ -20,7 +20,7 @@ TexturePool TexturePoolBuilder::build(const Device& device) {
             .setAddressModeV(vk::SamplerAddressMode::eClampToEdge)
             .setAddressModeW(vk::SamplerAddressMode::eClampToEdge)
             .setMipLodBias(0)
-            .setAnisotropyEnable(true)
+            .setAnisotropyEnable(anisotropy_enable)
             .setMaxAnisotropy(anisotropy_enable ? 16.0 : 1.0)
             .setCompareEnable(false)
             .setCompareOp(vk::CompareOp::eNever)
