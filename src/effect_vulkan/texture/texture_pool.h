@@ -42,6 +42,8 @@ class TexturePool {
                                   const Device& device, const Queue& queue,
                                   DataWriter& writer);
 
+    void remove_texture(TextureID id, const Device& device);
+
     void destroy(const Device& device);
 
   private:
