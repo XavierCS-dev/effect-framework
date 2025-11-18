@@ -1,5 +1,4 @@
 #include "effect_vulkan/buffers/buffer_builder.h"
-#include "effect_vulkan/buffers/buffer_writer_builder.h"
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/descriptors/descriptor_pool_builder.h"
@@ -15,13 +14,11 @@
 #include "effect_vulkan/renderer/renderer_builder.h"
 #include "effect_vulkan/swapchain/swapchain_builder.h"
 #include "effect_vulkan/texture/texture_builder.h"
+#include "effect_vulkan/transfer/data_writer.h"
+#include "effect_vulkan/transfer/data_writer_builder.h"
 #include "glm/ext/matrix_clip_space.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
-#include "glm/matrix.hpp"
 #include "glm/trigonometric.hpp"
-#include <cstdlib>
-#include <exception>
-#include <print>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -141,7 +138,7 @@ Renderer RendererBuilder::build(Instance&& instance) {
                             .set_initial_size(128000)
                             .set_buffer_type(BufferType::eIndexDirect)
                             .build(device);
-    auto buffer_writer = BufferWriterBuilder{}.build(device);
+    auto data_writer = DataWriterBuilder{}.build(device);
     auto projection_matrix =
         glm::perspective(glm::radians(60.0f),
                          static_cast<float>(draw_image.extent().width) /
@@ -162,7 +159,7 @@ Renderer RendererBuilder::build(Instance&& instance) {
             std::move(descriptor_pool),
             std::move(vertex_buffer),
             std::move(index_buffer),
-            std::move(buffer_writer),
+            std::move(data_writer),
             projection_matrix,
             std::move(depth_image),
             std::move(grass_bottom),

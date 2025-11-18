@@ -20,13 +20,16 @@ int main(void) {
     auto grass_top = effect::ImageData{};
     grass_top.data = stbi_load("test_assets/grass_top.png", &grass_top.width,
                                &grass_top.height, &grass_top.channels, 0);
+    grass_top.channel_byte_size = 1;
     auto grass_side = effect::ImageData{};
     grass_side.data = stbi_load("test_assets/grass_side.png", &grass_side.width,
                                 &grass_side.height, &grass_side.channels, 0);
+    grass_side.channel_byte_size = 1;
     auto grass_bottom = effect::ImageData{};
     grass_bottom.data =
         stbi_load("test_assets/grass_base.png", &grass_bottom.width,
                   &grass_bottom.height, &grass_bottom.channels, 0);
+    grass_bottom.channel_byte_size = 1;
 
     auto instance = effect::api::vulkan::InstanceBuilder{}
                         .set_app_name("My Renderer")

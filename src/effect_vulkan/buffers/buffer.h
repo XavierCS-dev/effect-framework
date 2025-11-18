@@ -11,7 +11,7 @@
 
 namespace effect::api::vulkan {
 
-class BufferWriter;
+class DataWriter;
 
 class Buffer {
   public:
@@ -38,7 +38,7 @@ class Buffer {
   private:
     // needed for realloc_no_copy
     Buffer& operator=(Buffer&&) = default;
-    friend BufferWriter;
+    friend DataWriter;
     vk::Buffer m_buffer{};
     VmaAllocation m_allocation{};
     VmaAllocationInfo m_allocation_info{};

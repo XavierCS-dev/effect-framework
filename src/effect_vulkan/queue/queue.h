@@ -35,7 +35,7 @@ class Queue {
 
     void submit(Frame& frame) const;
     void instant_submit(const Device& device,
-                        std::function<void(vk::CommandBuffer)> recording);
+                        std::function<void(vk::CommandBuffer)> recording) const;
     void destroy(const Device& device);
     void idle() const;
 

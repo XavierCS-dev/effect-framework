@@ -4,7 +4,6 @@
 #include "effect/image/image_data.h"
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/buffers/buffer.h"
-#include "effect_vulkan/buffers/buffer_writer.h"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/descriptors/descriptor_set.h"
 #include "effect_vulkan/device/device.h"
@@ -15,6 +14,7 @@
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/texture/texture.h"
+#include "effect_vulkan/transfer/data_writer.h"
 #include "glm/mat4x4.hpp"
 
 #include <cstdint>
@@ -32,9 +32,8 @@ class Renderer {
              std::vector<Frame> frames, Pipeline draw_pipeline,
              Pipeline post_process_pipeline, DescriptorSet draw_image_set,
              DrawImage draw_image, DescriptorPool descriptor_pool,
-             Buffer vertex_buffer, Buffer index_buffer,
-             BufferWriter buffer_writer, glm::mat4 projection,
-             DepthImage depth_image, Texture grass_bottom,
+             Buffer vertex_buffer, Buffer index_buffer, DataWriter data_writer,
+             glm::mat4 projection, DepthImage depth_image, Texture grass_bottom,
              DescriptorSet cube_set)
         : m_instance{std::move(instance)}, m_device{std::move(device)},
           m_queue{std::move(queue)}, m_swapchain{std::move(swapchain)},
@@ -45,7 +44,7 @@ class Renderer {
           m_descriptor_pool{std::move(descriptor_pool)},
           m_vertex_buffer{std::move(vertex_buffer)},
           m_index_buffer{std::move(index_buffer)},
-          m_buffer_writer{std::move(buffer_writer)}, m_projection{projection},
+          m_data_writer{std::move(data_writer)}, m_projection{projection},
           m_depth_image{std::move(depth_image)},
           m_grass_bottom{std::move(grass_bottom)}, m_cube_set{cube_set} {};
 
@@ -72,7 +71,7 @@ class Renderer {
     DescriptorPool m_descriptor_pool;
     Buffer m_vertex_buffer;
     Buffer m_index_buffer;
-    BufferWriter m_buffer_writer;
+    DataWriter m_data_writer;
     uint64_t m_frame{0};
     glm::mat4 m_projection;
     DepthImage m_depth_image;

@@ -1,19 +1,27 @@
-#ifndef EFFECT_VULKAN_BUFFER_WRITER_H
-#define EFFECT_VULKAN_BUFFER_WRITER_H
+#ifndef EFFECT_VULKAN_DATA_WRITER_H
+#define EFFECT_VULKAN_DATA_WRITER_H
 
+#include "effect/image/image_data.h"
 #include "effect_vulkan/buffers/buffer.h"
+#include "effect_vulkan/image/image.h"
+#include "effect_vulkan/queue/queue.h"
+#include "effect_vulkan/texture/texture.h"
 #include <span>
 #include <vulkan/vulkan.hpp>
+#include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 namespace effect::api::vulkan {
 
-class BufferWriter {
+class DataWriter {
   public:
-    BufferWriter(Buffer staging_buffer)
+    DataWriter(Buffer staging_buffer)
         : m_staging_buffer{std::move(staging_buffer)} {}
     template <typename T>
     void write_data_direct(const Device& device, std::span<T> data,
                            Buffer& dst);
+    void write_image_packed(const Device& device, Texture& image,
+                            const ImageData& data, const Queue& queue,
+                            vk::ImageLayout dst_layout);
 
     void destroy(const Device& device);
 
@@ -22,8 +30,8 @@ class BufferWriter {
 };
 
 template <typename T>
-void BufferWriter::write_data_direct(const Device& device, std::span<T> data,
-                                     Buffer& dst) {
+void DataWriter::write_data_direct(const Device& device, std::span<T> data,
+                                   Buffer& dst) {
     auto data_size = data.size_bytes();
     if (dst.m_allocation_info.size < data_size) {
         dst.realloc_no_copy(device, data_size);

@@ -32,7 +32,7 @@ std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
     m_grass_bottom.destroy(m_device);
     m_queue.destroy(m_device);
     m_depth_image.destroy(m_device);
-    m_buffer_writer.destroy(m_device);
+    m_data_writer.destroy(m_device);
     m_vertex_buffer.destroy(m_device);
     m_index_buffer.destroy(m_device);
     m_draw_image.destroy(m_device);
@@ -93,80 +93,14 @@ void Renderer::init_data(effect::ImageData grass_bottom) {
         indices[i + 5] = 3 + vertex_index;
         vertex_index += 4;
     }
-    m_buffer_writer.write_data_direct<Vertex>(m_device, vertices,
-                                              m_vertex_buffer);
-    m_buffer_writer.write_data_direct<uint32_t>(m_device, indices,
-                                                m_index_buffer);
+    m_data_writer.write_data_direct<Vertex>(m_device, vertices,
+                                            m_vertex_buffer);
+    m_data_writer.write_data_direct<uint32_t>(m_device, indices,
+                                              m_index_buffer);
     // stb image uses 8 bit channels
-    size_t data_size =
-        grass_bottom.width * grass_bottom.height * grass_bottom.channels;
-    auto staging_buffer = BufferBuilder{}
-                              .set_buffer_type(BufferType::eStaging)
-                              .set_initial_size(data_size)
-                              .build(m_device);
-    std::vector<unsigned char> data(grass_bottom.data,
-                                    grass_bottom.data + data_size);
-
-    m_buffer_writer.write_data_direct<unsigned char>(m_device, data,
-                                                     staging_buffer);
-
-    m_queue.instant_submit(m_device, [&](vk::CommandBuffer cmd) {
-        auto subresource_range =
-            vk::ImageSubresourceRange{}
-                .setAspectMask(vk::ImageAspectFlagBits::eColor)
-                .setBaseMipLevel(0)
-                .setLevelCount(1)
-                .setBaseArrayLayer(0)
-                .setLayerCount(1);
-        auto image_barrier =
-            vk::ImageMemoryBarrier2{}
-                .setSrcStageMask({})
-                .setSrcAccessMask({})
-                .setDstStageMask(vk::PipelineStageFlagBits2::eAllTransfer)
-                .setDstAccessMask(vk::AccessFlagBits2::eTransferWrite)
-                .setOldLayout(vk::ImageLayout::eUndefined)
-                .setNewLayout(vk::ImageLayout::eTransferDstOptimal)
-                .setSrcQueueFamilyIndex(vk::QueueFamilyIgnored)
-                .setDstQueueFamilyIndex(vk::QueueFamilyIgnored)
-                .setImage(m_grass_bottom.image())
-                .setSubresourceRange(subresource_range);
-        auto dependency_info =
-            vk::DependencyInfo{}.setImageMemoryBarriers(image_barrier);
-        cmd.pipelineBarrier2(dependency_info);
-
-        auto buffer_copy =
-            vk::BufferImageCopy{}
-                .setImageSubresource(
-                    vk::ImageSubresourceLayers{}
-                        .setAspectMask(vk::ImageAspectFlagBits::eColor)
-                        .setBaseArrayLayer(0)
-                        .setLayerCount(1)
-                        .setMipLevel(0))
-                .setImageExtent(vk::Extent3D{m_grass_bottom.extent().width,
-                                             m_grass_bottom.extent().height,
-                                             1});
-        cmd.copyBufferToImage(staging_buffer.buffer(), m_grass_bottom.image(),
-                              vk::ImageLayout::eTransferDstOptimal,
-                              buffer_copy);
-
-        auto image_barrier_after =
-            vk::ImageMemoryBarrier2{}
-                .setSrcStageMask(vk::PipelineStageFlagBits2::eAllTransfer)
-                .setSrcAccessMask(vk::AccessFlagBits2::eTransferWrite)
-                .setDstStageMask({})
-                .setDstAccessMask({})
-                .setOldLayout(vk::ImageLayout::eTransferDstOptimal)
-                .setNewLayout(vk::ImageLayout::eShaderReadOnlyOptimal)
-                .setSrcQueueFamilyIndex(vk::QueueFamilyIgnored)
-                .setDstQueueFamilyIndex(vk::QueueFamilyIgnored)
-                .setImage(m_grass_bottom.image())
-                .setSubresourceRange(subresource_range);
-        auto dependency_info_after =
-            vk::DependencyInfo{}.setImageMemoryBarriers(image_barrier_after);
-        cmd.pipelineBarrier2(dependency_info_after);
-    });
-
-    staging_buffer.destroy(m_device);
+    m_data_writer.write_image_packed(m_device, m_grass_bottom, grass_bottom,
+                                     m_queue,
+                                     vk::ImageLayout::eShaderReadOnlyOptimal);
 }
 
 void Renderer::draw() {

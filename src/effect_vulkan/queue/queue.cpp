@@ -56,8 +56,9 @@ void Queue::submit(Frame& frame) const {
 
 // Extremely poor for performance, but will do for now before descriptor
 // indexing
-void Queue::instant_submit(const Device& device,
-                           std::function<void(vk::CommandBuffer)> recording) {
+void Queue::instant_submit(
+    const Device& device,
+    std::function<void(vk::CommandBuffer)> recording) const {
     auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
         vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
     api::vulkan::check_result(m_instant_cmd.begin(&begin_info),
