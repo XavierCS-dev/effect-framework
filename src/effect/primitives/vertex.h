@@ -10,6 +10,8 @@ namespace effect {
 struct Vertex {
     glm::vec3 position;
     glm::vec2 uv;
+    // temporary
+    uint32_t texture_id;
 };
 
 } // namespace effect

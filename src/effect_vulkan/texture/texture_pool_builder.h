@@ -9,7 +9,7 @@ namespace effect::api::vulkan {
 class TexturePoolBuilder {
   public:
     SETTER(vk::Filter, filtering, filter)
-    SETTER(bool, anistropy_enable, enable)
+    SETTER(bool, anisotropy_enable, enable)
     SETTER(uint32_t, texture_limit, limit)
 
     vk::Filter filtering{};

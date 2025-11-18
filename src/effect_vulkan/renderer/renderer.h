@@ -13,10 +13,9 @@
 #include "effect_vulkan/pipeline/pipeline.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/swapchain/swapchain.h"
-#include "effect_vulkan/texture/texture.h"
 #include "effect_vulkan/texture/texture_pool.h"
 #include "effect_vulkan/transfer/data_writer.h"
-#include "glm/mat4x4.hpp"
+#include "glm/ext/matrix_float4x4.hpp"
 
 #include <cstdint>
 #include <vulkan/vulkan_core.h>

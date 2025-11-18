@@ -4,14 +4,20 @@
 #include "effect_vulkan/texture/texture_pool.h"
 #include "effect_vulkan/transfer/data_writer.h"
 #include <format>
+#include <print>
 #include <utility>
+#include <vulkan/vulkan_handles.hpp>
+#include <vulkan/vulkan_structs.hpp>
 
 using namespace effect::api::vulkan;
 
 void TexturePool::destroy(const Device& device) {
+    device.device().destroySampler(m_sampler);
     for (auto& [id, texture] : m_textures) {
         texture.image.destroy(device);
     }
+    m_descriptor_pool.destroy(device);
+    device.device().destroyDescriptorSetLayout(m_descriptor_set.layout);
 }
 
 const Texture& TexturePool::create_texture(const ImageData& img_data,
@@ -20,8 +26,9 @@ const Texture& TexturePool::create_texture(const ImageData& img_data,
                                            DataWriter& writer) {
 
     [[unlikely]]
-    if (img_data.channels != 8 | img_data.channel_byte_size != 1) {
-        effect::log_err("Only 8 channel 1 byte textures are supported!",
+    if (img_data.channels != 4 || img_data.channel_byte_size != 1) {
+        std::println("{}", img_data.channels);
+        effect::log_err("Only 4 channel 1 byte textures are supported!",
                         std::source_location::current(), true);
     }
     auto texture =
@@ -35,6 +42,22 @@ const Texture& TexturePool::create_texture(const ImageData& img_data,
     auto id = texture.id;
     writer.write_image_packed(device, texture, img_data, queue,
                               vk::ImageLayout::eShaderReadOnlyOptimal);
+
+    auto tex_img_info =
+        vk::DescriptorImageInfo{}
+            .setImageLayout(vk::ImageLayout::eShaderReadOnlyOptimal)
+            .setImageView(texture.image.image_view());
+
+    auto tex_desc_write =
+        vk::WriteDescriptorSet{}
+            .setDstBinding(1)
+            .setDstSet(m_descriptor_set.set)
+            .setDstArrayElement(id)
+            .setDescriptorCount(1)
+            .setDescriptorType(vk::DescriptorType::eSampledImage)
+            .setImageInfo(tex_img_info);
+    device.device().updateDescriptorSets(tex_desc_write, {});
+
     m_textures.insert(
         std::make_pair<TextureID, Texture>(std::move(id), std::move(texture)));
     return m_textures.at(id);

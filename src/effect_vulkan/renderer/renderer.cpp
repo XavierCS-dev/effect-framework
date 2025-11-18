@@ -3,6 +3,7 @@
 #include "effect_vulkan/buffers/buffer_builder.h"
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/constants.h"
+#include "effect_vulkan/data/triangle_data.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/pipeline/push_constants.h"
 #include "effect_vulkan/renderer/renderer.h"
@@ -28,8 +29,7 @@ void Renderer::resize(uint32_t width, uint32_t height) {
 }
 
 std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
-    m_device.device().destroyDescriptorSetLayout(m_cube_set.layout);
-    m_grass_bottom.destroy(m_device);
+    m_texture_pool.destroy(m_device);
     m_queue.destroy(m_device);
     m_depth_image.destroy(m_device);
     m_data_writer.destroy(m_device);
@@ -52,37 +52,43 @@ std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
 void Renderer::init_data(effect::ImageData grass_top,
                          effect::ImageData grass_side,
                          effect::ImageData grass_bottom) {
+    auto& top_tex = m_texture_pool.create_texture(grass_top, m_device, m_queue,
+                                                  m_data_writer);
+    auto& side_tex = m_texture_pool.create_texture(grass_side, m_device,
+                                                   m_queue, m_data_writer);
+    auto& bottom_tex = m_texture_pool.create_texture(grass_bottom, m_device,
+                                                     m_queue, m_data_writer);
     std::array<Vertex, 24> vertices = {
         // FRONT
-        Vertex{{0.5, 0.5, 3.0}, {0.0, 1.0}},
-        Vertex{{-0.5, 0.5, 3.0}, {1.0, 1.0}},
-        Vertex{{-0.5, 1.5, 3.0}, {1.0, 0.0}},
-        Vertex{{0.5, 1.5, 3.0}, {0.0, 0.0}},
+        Vertex{{0.5, 0.5, 3.0}, {1.0, 0.0}, side_tex.id},
+        Vertex{{-0.5, 0.5, 3.0}, {0.0, 0.0}, side_tex.id},
+        Vertex{{-0.5, 1.5, 3.0}, {0.0, 1.0}, side_tex.id},
+        Vertex{{0.5, 1.5, 3.0}, {1.0, 1.0}, side_tex.id},
         // BACK
-        Vertex{{-0.5, 0.5, 4.0}, {0.0, 1.0}},
-        Vertex{{0.5, 0.5, 4.0}, {1.0, 1.0}},
-        Vertex{{0.5, 1.5, 4.0}, {1.0, 0.0}},
-        Vertex{{-0.5, 1.5, 4.0}, {0.0, 0.0}},
+        Vertex{{-0.5, 0.5, 4.0}, {1.0, 0.0}, side_tex.id},
+        Vertex{{0.5, 0.5, 4.0}, {0.0, 0.0}, side_tex.id},
+        Vertex{{0.5, 1.5, 4.0}, {0.0, 1.0}, side_tex.id},
+        Vertex{{-0.5, 1.5, 4.0}, {1.0, 1.0}, side_tex.id},
         // TOP
-        Vertex{{0.5, 0.5, 4.0}, {0.0, 1.0}},
-        Vertex{{-0.5, 0.5, 4.0}, {1.0, 1.0}},
-        Vertex{{-0.5, 0.5, 3.0}, {1.0, 0.0}},
-        Vertex{{0.5, 0.5, 3.0}, {0.0, 0.0}},
+        Vertex{{0.5, 0.5, 4.0}, {0.0, 1.0}, top_tex.id},
+        Vertex{{-0.5, 0.5, 4.0}, {1.0, 1.0}, top_tex.id},
+        Vertex{{-0.5, 0.5, 3.0}, {1.0, 0.0}, top_tex.id},
+        Vertex{{0.5, 0.5, 3.0}, {0.0, 0.0}, top_tex.id},
         // BOTTOM
-        Vertex{{0.5, 1.5, 3.0}, {0.0, 1.0}},
-        Vertex{{-0.5, 1.5, 3.0}, {1.0, 1.0}},
-        Vertex{{-0.5, 1.5, 4.0}, {1.0, 0.0}},
-        Vertex{{0.5, 1.5, 4.0}, {0.0, 0.0}},
+        Vertex{{0.5, 1.5, 3.0}, {0.0, 1.0}, bottom_tex.id},
+        Vertex{{-0.5, 1.5, 3.0}, {1.0, 1.0}, bottom_tex.id},
+        Vertex{{-0.5, 1.5, 4.0}, {1.0, 0.0}, bottom_tex.id},
+        Vertex{{0.5, 1.5, 4.0}, {0.0, 0.0}, bottom_tex.id},
         // LEFT
-        Vertex{{-0.5, 0.5, 3.0}, {0.0, 1.0}},
-        Vertex{{-0.5, 0.5, 4.0}, {1.0, 1.0}},
-        Vertex{{-0.5, 1.5, 4.0}, {1.0, 0.0}},
-        Vertex{{-0.5, 1.5, 3.0}, {0.0, 0.0}},
+        Vertex{{-0.5, 0.5, 3.0}, {1.0, 0.0}, side_tex.id},
+        Vertex{{-0.5, 0.5, 4.0}, {0.0, 0.0}, side_tex.id},
+        Vertex{{-0.5, 1.5, 4.0}, {0.0, 1.0}, side_tex.id},
+        Vertex{{-0.5, 1.5, 3.0}, {1.0, 1.0}, side_tex.id},
         // RIGHT
-        Vertex{{0.5, 0.5, 4.0}, {0.0, 1.0}},
-        Vertex{{0.5, 0.5, 3.0}, {1.0, 1.0}},
-        Vertex{{0.5, 1.5, 3.0}, {1.0, 0.0}},
-        Vertex{{0.5, 1.5, 4.0}, {0.0, 0.0}},
+        Vertex{{0.5, 0.5, 4.0}, {1.0, 0.0}, side_tex.id},
+        Vertex{{0.5, 0.5, 3.0}, {0.0, 0.0}, side_tex.id},
+        Vertex{{0.5, 1.5, 3.0}, {0.0, 1.0}, side_tex.id},
+        Vertex{{0.5, 1.5, 4.0}, {1.0, 1.0}, side_tex.id},
     };
     std::array<uint32_t, 36> indices{};
     auto vertex_index = 0;
@@ -99,13 +105,6 @@ void Renderer::init_data(effect::ImageData grass_top,
                                             m_vertex_buffer);
     m_data_writer.write_data_direct<uint32_t>(m_device, indices,
                                               m_index_buffer);
-    auto& top_tex = m_texture_pool.create_texture(grass_top, m_device, m_queue,
-                                                  m_data_writer);
-    auto& side_tex = m_texture_pool.create_texture(grass_side, m_device,
-                                                   m_queue, m_data_writer);
-    auto& bottom_tex = m_texture_pool.create_texture(grass_bottom, m_device,
-                                                     m_queue, m_data_writer);
-    // Put the IDs into the triangle data!
 }
 
 void Renderer::draw() {
@@ -163,7 +162,8 @@ void Renderer::draw() {
                       sizeof(PushConstants), &push_constants);
     cmd.bindIndexBuffer(m_index_buffer.buffer(), 0, vk::IndexType::eUint32);
     cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
-                           m_draw_pipeline.layout(), 0, m_cube_set.set, {});
+                           m_draw_pipeline.layout(), 0, m_texture_pool.set(),
+                           {});
 
     cmd.drawIndexed(36, 1, 0, 0, 0);
     cmd.endRendering();

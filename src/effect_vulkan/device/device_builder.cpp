@@ -20,7 +20,11 @@ Device DeviceBuilder::build(const vkb::Instance& instance) {
         vk::PhysicalDeviceVulkan11Features{}.setShaderDrawParameters(true);
     auto features12 = vk::PhysicalDeviceVulkan12Features{}
                           .setBufferDeviceAddress(true)
-                          .setTimelineSemaphore(true);
+                          .setTimelineSemaphore(true)
+                          .setDescriptorIndexing(true)
+                          .setDescriptorBindingSampledImageUpdateAfterBind(true)
+                          .setDescriptorBindingPartiallyBound(true)
+                          .setRuntimeDescriptorArray(true);
     auto features13 = vk::PhysicalDeviceVulkan13Features{}
                           .setSynchronization2(true)
                           .setDynamicRendering(true);

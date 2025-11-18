@@ -80,7 +80,7 @@ Renderer RendererBuilder::build(Instance&& instance) {
     auto data_writer = DataWriterBuilder{}.build(device);
 
     auto texture_pool = TexturePoolBuilder{}
-                            .set_anistropy_enable(true)
+                            .set_anisotropy_enable(true)
                             .set_texture_limit(4096)
                             .set_filtering(vk::Filter::eNearest)
                             .build(device);

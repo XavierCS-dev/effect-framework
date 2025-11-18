@@ -34,28 +34,32 @@ TexturePool TexturePoolBuilder::build(const Device& device) {
             .add_pool_size(vk::DescriptorPoolSize{}
                                .setDescriptorCount(texture_limit)
                                .setType(vk::DescriptorType::eSampledImage))
+            .add_pool_size(
+                vk::DescriptorPoolSize{}.setDescriptorCount(1).setType(
+                    vk::DescriptorType::eSampler))
             .set_flags(vk::DescriptorPoolCreateFlagBits::eUpdateAfterBind)
             .build(device);
     std::vector<vk::DescriptorSetLayoutBinding> bindings{};
     bindings.push_back(vk::DescriptorSetLayoutBinding{}
-                           .setBinding(0)
+                           .setBinding(1)
                            .setDescriptorCount(texture_limit)
                            .setDescriptorType(vk::DescriptorType::eSampledImage)
                            .setStageFlags(vk::ShaderStageFlagBits::eFragment));
     bindings.push_back(vk::DescriptorSetLayoutBinding{}
-                           .setBinding(1)
+                           .setBinding(0)
                            .setDescriptorCount(1)
                            .setDescriptorType(vk::DescriptorType::eSampler)
-                           .setStageFlags(vk::ShaderStageFlagBits::eFragment)
-                           .setImmutableSamplers(sampler));
-    auto descriptor_binding_flags =
+                           .setStageFlags(vk::ShaderStageFlagBits::eFragment));
+    auto descriptor_binding_flags = {
+        {},
         vk::DescriptorBindingFlagBits::ePartiallyBound |
-        // vk::DescriptorBindingFlagBits::eVariableDescriptorCount | Dunno if I
-        // need this
-        vk::DescriptorBindingFlagBits::eUpdateAfterBind;
-    auto binding_flags =
-        vk::DescriptorSetLayoutBindingFlagsCreateInfo{}.setBindingFlags(
-            descriptor_binding_flags);
+            // vk::DescriptorBindingFlagBits::eVariableDescriptorCount | Dunno
+            // if I need this
+            vk::DescriptorBindingFlagBits::eUpdateAfterBind};
+
+    auto binding_flags = vk::DescriptorSetLayoutBindingFlagsCreateInfo{}
+                             .setBindingFlags(descriptor_binding_flags)
+                             .setBindingCount(bindings.size());
     auto layout_info =
         vk::DescriptorSetLayoutCreateInfo{}
             .setBindings(bindings)
@@ -65,6 +69,18 @@ TexturePool TexturePoolBuilder::build(const Device& device) {
     auto descriptor_set =
         DescriptorSetBuilder{}.set_layout_info(layout_info).build(device);
     descriptor_pool.allocate_descriptor_set(device, descriptor_set);
+    auto sampler_img_info = vk::DescriptorImageInfo{}.setSampler(sampler);
+
+    auto sampler_desc_write =
+        vk::WriteDescriptorSet{}
+            .setDstBinding(0)
+            .setDstSet(descriptor_set.set)
+            .setDstArrayElement(0)
+            .setDescriptorCount(1)
+            .setDescriptorType(vk::DescriptorType::eSampler)
+            .setImageInfo(sampler_img_info);
+    device.device().updateDescriptorSets(sampler_desc_write, {});
+
     return TexturePool{std::move(descriptor_pool), descriptor_set,
                        texture_limit, sampler};
 }

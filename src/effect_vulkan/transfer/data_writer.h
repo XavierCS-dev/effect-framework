@@ -19,7 +19,7 @@ class DataWriter {
     template <typename T>
     void write_data_direct(const Device& device, std::span<T> data,
                            Buffer& dst);
-    void write_image_packed(const Device& device, Texture& image,
+    void write_image_packed(const Device& device, Texture& texture,
                             const ImageData& data, const Queue& queue,
                             vk::ImageLayout dst_layout);
 

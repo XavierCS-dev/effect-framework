@@ -12,10 +12,11 @@ void DataWriter::destroy(const Device& device) {
     m_staging_buffer.destroy(device);
 }
 
-void DataWriter::write_image_packed(const Device& device, Texture& image,
+void DataWriter::write_image_packed(const Device& device, Texture& texure,
                                     const ImageData& img_data,
                                     const Queue& queue,
                                     vk::ImageLayout dst_layout) {
+    auto& image = texure.image;
     size_t data_size = img_data.width * img_data.height * img_data.channels *
                        img_data.channel_byte_size;
     std::vector<unsigned char> data(img_data.data, img_data.data + data_size);

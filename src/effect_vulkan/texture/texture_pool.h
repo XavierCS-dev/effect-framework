@@ -21,6 +21,7 @@ namespace effect::api::vulkan {
 class TexturePool {
   public:
     GETTER_EMBEDDED_PUB(descriptor_set, layout)
+    GETTER_EMBEDDED_PUB(descriptor_set, set)
 
     TexturePool(DescriptorPool descriptor_pool, DescriptorSet descriptor_set,
                 uint32_t texture_limit, vk::Sampler sampler)
