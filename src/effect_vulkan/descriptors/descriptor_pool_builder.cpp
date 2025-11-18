@@ -12,6 +12,7 @@ DescriptorPool DescriptorPoolBuilder::build(const Device& device) {
     }
     auto pool_info = vk::DescriptorPoolCreateInfo{}
                          .setPoolSizes(pool_sizes)
-                         .setMaxSets(max_sets);
+                         .setMaxSets(max_sets)
+                         .setFlags(flags);
     return device.device().createDescriptorPool(pool_info);
 }

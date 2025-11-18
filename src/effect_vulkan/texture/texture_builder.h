@@ -13,13 +13,9 @@ class TextureBuilder {
   public:
     SETTER(vk::Extent2D, extent, extent)
     SETTER(vk::Format, format, format)
-    SETTER(vk::Filter, filtering, filter)
-    SETTER(bool, anisotropy_enable, enable)
 
     vk::Extent2D extent{};
     vk::Format format{};
-    vk::Filter filtering{};
-    bool anisotropy_enable{};
 
     Texture build(const Device& device);
 

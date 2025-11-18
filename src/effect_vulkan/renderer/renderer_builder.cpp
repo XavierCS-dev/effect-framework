@@ -14,11 +14,14 @@
 #include "effect_vulkan/renderer/renderer_builder.h"
 #include "effect_vulkan/swapchain/swapchain_builder.h"
 #include "effect_vulkan/texture/texture_builder.h"
+#include "effect_vulkan/texture/texture_pool.h"
+#include "effect_vulkan/texture/texture_pool_builder.h"
 #include "effect_vulkan/transfer/data_writer.h"
 #include "effect_vulkan/transfer/data_writer_builder.h"
 #include "glm/ext/matrix_clip_space.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
 #include "glm/trigonometric.hpp"
+#include <algorithm>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -74,31 +77,13 @@ Renderer RendererBuilder::build(Instance&& instance) {
         vk::DescriptorType::eCombinedImageSampler, draw_image.image_view(),
         draw_image.sampler());
 
-    auto grass_bottom = TextureBuilder{}
-                            .set_anisotropy_enable(true)
+    auto data_writer = DataWriterBuilder{}.build(device);
+
+    auto texture_pool = TexturePoolBuilder{}
+                            .set_anistropy_enable(true)
+                            .set_texture_limit(4096)
                             .set_filtering(vk::Filter::eNearest)
-                            .set_format(vk::Format::eR8G8B8A8Srgb)
-                            .set_extent(vk::Extent2D{32, 32})
                             .build(device);
-
-    auto cube_binding =
-        vk::DescriptorSetLayoutBinding{}
-            .setBinding(0)
-            .setDescriptorCount(1)
-            .setDescriptorType(vk::DescriptorType::eCombinedImageSampler)
-            .setStageFlags(vk::ShaderStageFlagBits::eFragment)
-            .setImmutableSamplers(grass_bottom.sampler());
-    auto cube_set =
-        DescriptorSetBuilder{}
-            .set_layout_info(
-                vk::DescriptorSetLayoutCreateInfo{}.setBindings(cube_binding))
-            .build(device);
-    descriptor_pool.allocate_descriptor_set(device, cube_set);
-
-    descriptor_pool.write_image_descriptor_set(
-        device, cube_set, vk::ImageLayout::eReadOnlyOptimal,
-        vk::DescriptorType::eCombinedImageSampler, grass_bottom.image_view(),
-        grass_bottom.sampler());
 
     auto draw_pipeline =
         PipelineBuilder{}
@@ -111,7 +96,7 @@ Renderer RendererBuilder::build(Instance&& instance) {
                             .set_path("triangle.spv")
                             .set_stage(vk::ShaderStageFlagBits::eFragment))
             .set_out_attachment_format(draw_image.format())
-            .add_layout(cube_set.layout)
+            .add_layout(texture_pool.layout())
             .set_pipeline_type(PipelineType::eDraw)
             .build(device);
 
@@ -138,7 +123,6 @@ Renderer RendererBuilder::build(Instance&& instance) {
                             .set_initial_size(128000)
                             .set_buffer_type(BufferType::eIndexDirect)
                             .build(device);
-    auto data_writer = DataWriterBuilder{}.build(device);
     auto projection_matrix =
         glm::perspective(glm::radians(60.0f),
                          static_cast<float>(draw_image.extent().width) /
@@ -162,6 +146,5 @@ Renderer RendererBuilder::build(Instance&& instance) {
             std::move(data_writer),
             projection_matrix,
             std::move(depth_image),
-            std::move(grass_bottom),
-            cube_set};
+            std::move(texture_pool)};
 }

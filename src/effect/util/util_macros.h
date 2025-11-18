@@ -59,6 +59,9 @@
 #define GETTER_EMBEDDED(member, variable)                                      \
     auto variable() const { return this->m_##member.variable(); }
 
+#define GETTER_EMBEDDED_PUB(member, variable)                                  \
+    auto variable() const { return this->m_##member.variable; }
+
 #define GETTER_PRIVATE(member)                                                 \
     auto member() const { return this->m_##member; }
 
