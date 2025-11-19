@@ -9,6 +9,7 @@ namespace effect::api::vulkan {
 struct PushConstants {
     glm::mat4 projection;
     vk::DeviceAddress vertex_buffer;
+    vk::DeviceAddress entity_buffer;
 };
 } // namespace effect::api::vulkan
 

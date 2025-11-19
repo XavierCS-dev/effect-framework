@@ -23,6 +23,7 @@ Device DeviceBuilder::build(const vkb::Instance& instance) {
                           .setTimelineSemaphore(true)
                           .setDescriptorIndexing(true)
                           .setDescriptorBindingSampledImageUpdateAfterBind(true)
+                          .setShaderSampledImageArrayNonUniformIndexing(true)
                           .setDescriptorBindingPartiallyBound(true)
                           .setRuntimeDescriptorArray(true);
     auto features13 = vk::PhysicalDeviceVulkan13Features{}

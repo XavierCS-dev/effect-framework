@@ -127,9 +127,14 @@ Renderer RendererBuilder::build(Instance&& instance) {
         glm::perspective(glm::radians(60.0f),
                          static_cast<float>(draw_image.extent().width) /
                              draw_image.extent().height,
-                         10.0f, 0.1f);
+                         6.0f, 0.1f);
     auto depth_image =
         DepthImageBuilder{}.set_extent(draw_image.extent()).build(device);
+
+    auto entity_data = BufferBuilder{}
+                           .set_initial_size(4096)
+                           .set_buffer_type(BufferType::eGeneral)
+                           .build(device);
 
     return {std::move(instance),
             std::move(device),
@@ -146,5 +151,6 @@ Renderer RendererBuilder::build(Instance&& instance) {
             std::move(data_writer),
             projection_matrix,
             std::move(depth_image),
-            std::move(texture_pool)};
+            std::move(texture_pool),
+            std::move(entity_data)};
 }

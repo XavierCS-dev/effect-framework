@@ -11,10 +11,14 @@ struct Vertex {
     uint texture_idx;
 };
 
+struct EntityData {
+    float4x4 transformation;  
+};
+
 [shader("vertex")]
-VertexOutput vertMain(uint vid : SV_VertexID, uniform float4x4 projection, uniform Vertex* vertices) {
+VertexOutput vertMain(uint vid : SV_VertexID, uint iid: SV_InstanceID ,uniform float4x4 projection, uniform Vertex* vertices, uniform EntityData* entity_data) {
     VertexOutput output;
-    output.sv_position = mul(projection, float4(vertices[vid].position, 1.0));
+    output.sv_position = mul(projection, mul(entity_data[iid].transformation, float4(vertices[vid].position, 1.0)));
     output.uv = float2(vertices[vid].uv_x, vertices[vid].uv_y);
     output.texture_idx = vertices[vid].texture_idx;
     return output;
@@ -31,5 +35,5 @@ ParameterBlock<DrawData> draw_data;
 [shader("fragment")]
 float4 fragMain(VertexOutput inVert) : SV_Target
 {
-    return draw_data.textures[inVert.texture_idx].Sample(draw_data.sampler, inVert.uv);
+    return draw_data.textures[NonUniformResourceIndex(inVert.texture_idx)].Sample(draw_data.sampler, inVert.uv);
 }

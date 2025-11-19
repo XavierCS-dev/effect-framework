@@ -1,4 +1,5 @@
 #include "effect/image/image_data.h"
+#include "effect/primitives/entity_data.h"
 #include "effect/primitives/vertex.h"
 #include "effect_vulkan/buffers/buffer_builder.h"
 #include "effect_vulkan/common.h"
@@ -9,6 +10,12 @@
 #include "effect_vulkan/renderer/renderer.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/synchronisation/barriers.h"
+#include "glm/detail/qualifier.hpp"
+#include "glm/ext/matrix_float4x4.hpp"
+#include "glm/ext/matrix_transform.hpp"
+#include "glm/ext/vector_float4.hpp"
+#include "glm/gtc/matrix_transform.hpp"
+#include "glm/trigonometric.hpp"
 #include <array>
 #include <cstring>
 #include <print>
@@ -29,6 +36,7 @@ void Renderer::resize(uint32_t width, uint32_t height) {
 }
 
 std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
+    m_entity_data.destroy(m_device);
     m_texture_pool.destroy(m_device);
     m_queue.destroy(m_device);
     m_depth_image.destroy(m_device);
@@ -60,35 +68,35 @@ void Renderer::init_data(effect::ImageData grass_top,
                                                      m_queue, m_data_writer);
     std::array<Vertex, 24> vertices = {
         // FRONT
-        Vertex{{0.5, 0.5, 3.0}, {1.0, 0.0}, side_tex.id},
-        Vertex{{-0.5, 0.5, 3.0}, {0.0, 0.0}, side_tex.id},
-        Vertex{{-0.5, 1.5, 3.0}, {0.0, 1.0}, side_tex.id},
-        Vertex{{0.5, 1.5, 3.0}, {1.0, 1.0}, side_tex.id},
+        Vertex{{0.5, -0.5, -0.5}, {1.0, 0.0}, side_tex.id},
+        Vertex{{-0.5, -0.5, -0.5}, {0.0, 0.0}, side_tex.id},
+        Vertex{{-0.5, 0.5, -0.5}, {0.0, 1.0}, side_tex.id},
+        Vertex{{0.5, 0.5, -0.5}, {1.0, 1.0}, side_tex.id},
         // BACK
-        Vertex{{-0.5, 0.5, 4.0}, {1.0, 0.0}, side_tex.id},
-        Vertex{{0.5, 0.5, 4.0}, {0.0, 0.0}, side_tex.id},
-        Vertex{{0.5, 1.5, 4.0}, {0.0, 1.0}, side_tex.id},
-        Vertex{{-0.5, 1.5, 4.0}, {1.0, 1.0}, side_tex.id},
+        Vertex{{-0.5, -0.5, 0.5}, {1.0, 0.0}, side_tex.id},
+        Vertex{{0.5, -0.5, 0.5}, {0.0, 0.0}, side_tex.id},
+        Vertex{{0.5, 0.5, 0.5}, {0.0, 1.0}, side_tex.id},
+        Vertex{{-0.5, 0.5, 0.5}, {1.0, 1.0}, side_tex.id},
         // TOP
-        Vertex{{0.5, 0.5, 4.0}, {0.0, 1.0}, top_tex.id},
-        Vertex{{-0.5, 0.5, 4.0}, {1.0, 1.0}, top_tex.id},
-        Vertex{{-0.5, 0.5, 3.0}, {1.0, 0.0}, top_tex.id},
-        Vertex{{0.5, 0.5, 3.0}, {0.0, 0.0}, top_tex.id},
+        Vertex{{0.5, -0.5, 0.5}, {0.0, 1.0}, top_tex.id},
+        Vertex{{-0.5, -0.5, 0.5}, {1.0, 1.0}, top_tex.id},
+        Vertex{{-0.5, -0.5, -0.5}, {1.0, 0.0}, top_tex.id},
+        Vertex{{0.5, -0.5, -0.5}, {0.0, 0.0}, top_tex.id},
         // BOTTOM
-        Vertex{{0.5, 1.5, 3.0}, {0.0, 1.0}, bottom_tex.id},
-        Vertex{{-0.5, 1.5, 3.0}, {1.0, 1.0}, bottom_tex.id},
-        Vertex{{-0.5, 1.5, 4.0}, {1.0, 0.0}, bottom_tex.id},
-        Vertex{{0.5, 1.5, 4.0}, {0.0, 0.0}, bottom_tex.id},
+        Vertex{{0.5, 0.5, -0.5}, {0.0, 1.0}, bottom_tex.id},
+        Vertex{{-0.5, 0.5, -0.5}, {1.0, 1.0}, bottom_tex.id},
+        Vertex{{-0.5, 0.5, 0.5}, {1.0, 0.0}, bottom_tex.id},
+        Vertex{{0.5, 0.5, 0.5}, {0.0, 0.0}, bottom_tex.id},
         // LEFT
-        Vertex{{-0.5, 0.5, 3.0}, {1.0, 0.0}, side_tex.id},
-        Vertex{{-0.5, 0.5, 4.0}, {0.0, 0.0}, side_tex.id},
-        Vertex{{-0.5, 1.5, 4.0}, {0.0, 1.0}, side_tex.id},
-        Vertex{{-0.5, 1.5, 3.0}, {1.0, 1.0}, side_tex.id},
+        Vertex{{-0.5, -0.5, -0.5}, {1.0, 0.0}, side_tex.id},
+        Vertex{{-0.5, -0.5, 0.5}, {0.0, 0.0}, side_tex.id},
+        Vertex{{-0.5, 0.5, 0.5}, {0.0, 1.0}, side_tex.id},
+        Vertex{{-0.5, 0.5, -0.5}, {1.0, 1.0}, side_tex.id},
         // RIGHT
-        Vertex{{0.5, 0.5, 4.0}, {1.0, 0.0}, side_tex.id},
-        Vertex{{0.5, 0.5, 3.0}, {0.0, 0.0}, side_tex.id},
-        Vertex{{0.5, 1.5, 3.0}, {0.0, 1.0}, side_tex.id},
-        Vertex{{0.5, 1.5, 4.0}, {1.0, 1.0}, side_tex.id},
+        Vertex{{0.5, -0.5, 0.5}, {1.0, 0.0}, side_tex.id},
+        Vertex{{0.5, -0.5, -0.5}, {0.0, 0.0}, side_tex.id},
+        Vertex{{0.5, 0.5, -0.5}, {0.0, 1.0}, side_tex.id},
+        Vertex{{0.5, 0.5, 0.5}, {1.0, 1.0}, side_tex.id},
     };
     std::array<uint32_t, 36> indices{};
     auto vertex_index = 0;
@@ -101,10 +109,24 @@ void Renderer::init_data(effect::ImageData grass_top,
         indices[i + 5] = 3 + vertex_index;
         vertex_index += 4;
     }
+
     m_data_writer.write_data_direct<Vertex>(m_device, vertices,
                                             m_vertex_buffer);
     m_data_writer.write_data_direct<uint32_t>(m_device, indices,
                                               m_index_buffer);
+
+    std::array<effect::EntityData, 2> entity_data = {};
+    auto model_a = glm::identity<glm::mat4>();
+    model_a = glm::translate(model_a, {1.0, 0.0, 4.0});
+    model_a = glm::rotate(model_a, glm::radians(50.0f), {1.0f, 1.0, 1.0});
+    auto model_b = glm::identity<glm::mat4>();
+    model_b = glm::rotate(model_b, glm::radians(0.0f), {1.0f, 0.0, 0.0});
+    model_b = glm::translate(model_b, {-1.0, 0.0, 3.0});
+    entity_data[0] = {model_a};
+    entity_data[1] = {model_b};
+
+    m_data_writer.write_data_direct<EntityData>(m_device, entity_data,
+                                                m_entity_data);
 }
 
 void Renderer::draw() {
@@ -156,7 +178,8 @@ void Renderer::draw() {
                            .setHeight(m_draw_image.extent().height));
     cmd.setScissor(0, vk::Rect2D{vk::Offset2D{0, 0}, m_draw_image.extent()});
     const auto push_constants =
-        PushConstants{m_projection, m_vertex_buffer.address(m_device)};
+        PushConstants{m_projection, m_vertex_buffer.address(m_device),
+                      m_entity_data.address(m_device)};
     cmd.pushConstants(m_draw_pipeline.layout(),
                       vk::ShaderStageFlagBits::eVertex, 0,
                       sizeof(PushConstants), &push_constants);
@@ -165,7 +188,7 @@ void Renderer::draw() {
                            m_draw_pipeline.layout(), 0, m_texture_pool.set(),
                            {});
 
-    cmd.drawIndexed(36, 1, 0, 0, 0);
+    cmd.drawIndexed(36, 2, 0, 0, 0);
     cmd.endRendering();
 
     api::vulkan::insert_barrier(cmd, BarrierType::eDrawImageDrawToSampled,

@@ -34,7 +34,7 @@ class Renderer {
              DrawImage draw_image, DescriptorPool descriptor_pool,
              Buffer vertex_buffer, Buffer index_buffer, DataWriter data_writer,
              glm::mat4 projection, DepthImage depth_image,
-             TexturePool texture_pool)
+             TexturePool texture_pool, Buffer entity_data)
         : m_instance{std::move(instance)}, m_device{std::move(device)},
           m_queue{std::move(queue)}, m_swapchain{std::move(swapchain)},
           m_frames{std::move(frames)},
@@ -46,7 +46,8 @@ class Renderer {
           m_index_buffer{std::move(index_buffer)},
           m_data_writer{std::move(data_writer)}, m_projection{projection},
           m_depth_image{std::move(depth_image)},
-          m_texture_pool{std::move(texture_pool)} {};
+          m_texture_pool{std::move(texture_pool)},
+          m_entity_data{std::move(entity_data)} {};
 
     // temporary function to test usability of vertex buffer
     void init_data(effect::ImageData grass_top, effect::ImageData grass_side,
@@ -77,6 +78,7 @@ class Renderer {
     glm::mat4 m_projection;
     DepthImage m_depth_image;
     TexturePool m_texture_pool;
+    Buffer m_entity_data;
 };
 } // namespace effect::api::vulkan
 
