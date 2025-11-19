@@ -110,10 +110,10 @@ void Renderer::init_data(effect::ImageData grass_top,
         vertex_index += 4;
     }
 
-    m_data_writer.write_data_direct<Vertex>(m_device, vertices,
-                                            m_vertex_buffer);
-    m_data_writer.write_data_direct<uint32_t>(m_device, indices,
-                                              m_index_buffer);
+    m_data_writer.write_data<Vertex>(m_device, vertices, m_vertex_buffer,
+                                     m_queue);
+    m_data_writer.write_data<uint32_t>(m_device, indices, m_index_buffer,
+                                       m_queue);
 
     std::array<effect::EntityData, 2> entity_data = {};
     auto model_a = glm::identity<glm::mat4>();
@@ -125,8 +125,8 @@ void Renderer::init_data(effect::ImageData grass_top,
     entity_data[0] = {model_a};
     entity_data[1] = {model_b};
 
-    m_data_writer.write_data_direct<EntityData>(m_device, entity_data,
-                                                m_entity_data);
+    m_data_writer.write_data<EntityData>(m_device, entity_data, m_entity_data,
+                                         m_queue);
 }
 
 void Renderer::draw() {

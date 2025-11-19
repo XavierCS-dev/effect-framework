@@ -19,6 +19,10 @@ class DataWriter {
     template <typename T>
     void write_data_direct(const Device& device, std::span<T> data,
                            Buffer& dst);
+
+    template <typename T>
+    void write_data(const Device& device, std::span<T> data, Buffer& dst,
+                    const Queue& queue);
     void write_image_packed(const Device& device, Texture& texture,
                             const ImageData& data, const Queue& queue,
                             vk::ImageLayout dst_layout);
@@ -39,6 +43,26 @@ void DataWriter::write_data_direct(const Device& device, std::span<T> data,
 
     vmaCopyMemoryToAllocation(device.allocator(), data.data(), dst.m_allocation,
                               0, data_size);
+}
+
+template <typename T>
+void DataWriter::write_data(const Device& device, std::span<T> data,
+                            Buffer& dst, const Queue& queue) {
+    auto data_size = data.size_bytes();
+    if (m_staging_buffer.m_allocation_info.size < data_size) {
+        m_staging_buffer.realloc_no_copy(device, data_size);
+    }
+    if (dst.m_allocation_info.size < data_size) {
+        dst.realloc_no_copy(device, data_size);
+    }
+
+    vmaCopyMemoryToAllocation(device.allocator(), data.data(),
+                              m_staging_buffer.m_allocation, 0, data_size);
+    queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
+        auto copy_region =
+            vk::BufferCopy{}.setSrcOffset(0).setDstOffset(0).setSize(data_size);
+        cmd.copyBuffer(m_staging_buffer.buffer(), dst.buffer(), copy_region);
+    });
 }
 
 } // namespace effect::api::vulkan
