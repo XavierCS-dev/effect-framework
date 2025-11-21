@@ -50,7 +50,7 @@ const Texture& TexturePool::create_texture(const ImageData& img_data,
 
     auto tex_desc_write =
         vk::WriteDescriptorSet{}
-            .setDstBinding(1)
+            .setDstBinding(2)
             .setDstSet(m_descriptor_set.set)
             .setDstArrayElement(id)
             .setDescriptorCount(1)

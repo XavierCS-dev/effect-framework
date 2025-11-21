@@ -136,6 +136,11 @@ Renderer RendererBuilder::build(Instance&& instance) {
                            .set_buffer_type(BufferType::eGeneral)
                            .build(device);
 
+    auto uniform_data = BufferBuilder{}
+                            .set_initial_size(4096)
+                            .set_buffer_type(BufferType::eUniform)
+                            .build(device);
+
     return {std::move(instance),
             std::move(device),
             std::move(queue),
@@ -152,5 +157,6 @@ Renderer RendererBuilder::build(Instance&& instance) {
             projection_matrix,
             std::move(depth_image),
             std::move(texture_pool),
-            std::move(entity_data)};
+            std::move(entity_data),
+            std::move(uniform_data)};
 }

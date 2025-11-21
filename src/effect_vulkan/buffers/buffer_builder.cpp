@@ -61,6 +61,13 @@ Buffer BufferBuilder::build(const Device& device) {
                         vk::BufferUsageFlagBits::eStorageBuffer |
                         vk::BufferUsageFlagBits::eShaderDeviceAddress;
         break;
+    case BufferType::eUniform:
+        allocation_create_info.requiredFlags |=
+            static_cast<VkMemoryPropertyFlags>(
+                vk::MemoryPropertyFlagBits::eDeviceLocal);
+        buffer_usages = vk::BufferUsageFlagBits::eTransferDst |
+                        vk::BufferUsageFlagBits::eUniformBuffer;
+        break;
 
     [[unlikely]]
     default:

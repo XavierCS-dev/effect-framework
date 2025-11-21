@@ -1,5 +1,6 @@
 #include "effect/image/image_data.h"
 #include "effect/primitives/entity_data.h"
+#include "effect/primitives/uniform_data.h"
 #include "effect/primitives/vertex.h"
 #include "effect_vulkan/buffers/buffer_builder.h"
 #include "effect_vulkan/common.h"
@@ -36,6 +37,7 @@ void Renderer::resize(uint32_t width, uint32_t height) {
 }
 
 std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
+    m_uniform_data.destroy(m_device);
     m_entity_data.destroy(m_device);
     m_texture_pool.destroy(m_device);
     m_queue.destroy(m_device);
@@ -127,6 +129,26 @@ void Renderer::init_data(effect::ImageData grass_top,
 
     m_data_writer.write_data<EntityData>(m_device, entity_data, m_entity_data,
                                          m_queue);
+
+    std::vector<UniformData> uniform_data_raw = {{m_projection}};
+
+    m_data_writer.write_data<UniformData>(m_device, uniform_data_raw,
+                                          m_uniform_data, m_queue);
+
+    auto uniform_desc_info = vk::DescriptorBufferInfo{}
+                                 .setBuffer(m_uniform_data.buffer())
+                                 .setOffset(0)
+                                 .setRange(vk::WholeSize);
+
+    auto uniform_desc_write =
+        vk::WriteDescriptorSet{}
+            .setPBufferInfo(&uniform_desc_info)
+            .setDstArrayElement(0)
+            .setDstBinding(0)
+            .setDescriptorCount(1)
+            .setDescriptorType(vk::DescriptorType::eUniformBuffer)
+            .setDstSet(m_texture_pool.set());
+    m_device.device().updateDescriptorSets(uniform_desc_write, {});
 }
 
 void Renderer::draw() {
@@ -177,9 +199,8 @@ void Renderer::draw() {
                            .setWidth(m_draw_image.extent().width)
                            .setHeight(m_draw_image.extent().height));
     cmd.setScissor(0, vk::Rect2D{vk::Offset2D{0, 0}, m_draw_image.extent()});
-    const auto push_constants =
-        PushConstants{m_projection, m_vertex_buffer.address(m_device),
-                      m_entity_data.address(m_device)};
+    const auto push_constants = PushConstants{m_vertex_buffer.address(m_device),
+                                              m_entity_data.address(m_device)};
     cmd.pushConstants(m_draw_pipeline.layout(),
                       vk::ShaderStageFlagBits::eVertex, 0,
                       sizeof(PushConstants), &push_constants);

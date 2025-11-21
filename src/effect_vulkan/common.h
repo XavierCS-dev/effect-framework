@@ -11,6 +11,7 @@ enum class BufferType {
     eIndexDirect,
     eStaging,
     eGeneral,
+    eUniform,
 };
 
 using TextureID = uint32_t;

@@ -37,20 +37,30 @@ TexturePool TexturePoolBuilder::build(const Device& device) {
             .add_pool_size(
                 vk::DescriptorPoolSize{}.setDescriptorCount(1).setType(
                     vk::DescriptorType::eSampler))
+            .add_pool_size(
+                vk::DescriptorPoolSize{}.setDescriptorCount(1).setType(
+                    vk::DescriptorType::eUniformBuffer))
             .set_flags(vk::DescriptorPoolCreateFlagBits::eUpdateAfterBind)
             .build(device);
     std::vector<vk::DescriptorSetLayoutBinding> bindings{};
     bindings.push_back(vk::DescriptorSetLayoutBinding{}
-                           .setBinding(1)
+                           .setBinding(2)
                            .setDescriptorCount(texture_limit)
                            .setDescriptorType(vk::DescriptorType::eSampledImage)
                            .setStageFlags(vk::ShaderStageFlagBits::eFragment));
+    bindings.push_back(
+        vk::DescriptorSetLayoutBinding{}
+            .setBinding(0)
+            .setDescriptorCount(1)
+            .setDescriptorType(vk::DescriptorType::eUniformBuffer)
+            .setStageFlags(vk::ShaderStageFlagBits::eVertex));
     bindings.push_back(vk::DescriptorSetLayoutBinding{}
-                           .setBinding(0)
+                           .setBinding(1)
                            .setDescriptorCount(1)
                            .setDescriptorType(vk::DescriptorType::eSampler)
                            .setStageFlags(vk::ShaderStageFlagBits::eFragment));
     auto descriptor_binding_flags = {
+        {},
         {},
         vk::DescriptorBindingFlagBits::ePartiallyBound |
             // vk::DescriptorBindingFlagBits::eVariableDescriptorCount | Dunno
@@ -73,7 +83,7 @@ TexturePool TexturePoolBuilder::build(const Device& device) {
 
     auto sampler_desc_write =
         vk::WriteDescriptorSet{}
-            .setDstBinding(0)
+            .setDstBinding(1)
             .setDstSet(descriptor_set.set)
             .setDstArrayElement(0)
             .setDescriptorCount(1)

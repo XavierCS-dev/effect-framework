@@ -7,7 +7,6 @@ namespace effect::api::vulkan {
 
 // Make sure this is aligned properly
 struct PushConstants {
-    glm::mat4 projection;
     vk::DeviceAddress vertex_buffer;
     vk::DeviceAddress entity_buffer;
 };
