@@ -118,15 +118,20 @@ void Renderer::init_data(effect::ImageData grass_top,
     m_data_writer.write_data<uint32_t>(m_device, indices, m_index_buffer,
                                        m_queue);
 
-    std::array<effect::EntityData, 2> entity_data = {};
+    std::array<effect::EntityData, 3> entity_data = {};
     auto model_a = glm::identity<glm::mat4>();
     model_a = glm::translate(model_a, {1.0, 0.0, 4.0});
     model_a = glm::rotate(model_a, glm::radians(-50.0f), {1.0f, -1.0, 1.0});
     auto model_b = glm::identity<glm::mat4>();
     model_b = glm::rotate(model_b, glm::radians(0.0f), {1.0f, 0.0, 0.0});
     model_b = glm::translate(model_b, {-1.0, 0.0, 3.0});
+
+    auto model_c = glm::identity<glm::mat4>();
+    model_c = glm::translate(model_c, {-1.0, 0.0, 10.0});
+    model_c = glm::rotate(model_c, glm::radians(0.0f), {1.0f, 0.0, 0.0});
     entity_data[0] = {model_a};
     entity_data[1] = {model_b};
+    entity_data[2] = {model_c};
 
     m_data_writer.write_data<EntityData>(m_device, entity_data, m_entity_data,
                                          m_queue);
@@ -211,7 +216,7 @@ void Renderer::draw() {
                            m_draw_pipeline.layout(), 0, m_texture_pool.set(),
                            {});
 
-    cmd.drawIndexed(36, 2, 0, 0, 0);
+    cmd.drawIndexed(36, 3, 0, 0, 0);
     cmd.endRendering();
 
     api::vulkan::insert_barrier(cmd, BarrierType::eDrawImageDrawToSampled,
