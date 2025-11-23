@@ -5,9 +5,9 @@ static float2 uv[3] = float2[](
 );
 
 static float2 position[3] = float2[](
-    float2(-1.0, -1.0),
-    float2(-1.0, 3.0),
-    float2(3.0, -1.0),
+    float2(-1.0, 1.0),
+    float2(-1.0, -3.0),
+    float2(3.0, 1.0),
 );
 
 struct VertexOutput {

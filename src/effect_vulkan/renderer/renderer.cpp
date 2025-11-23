@@ -70,35 +70,35 @@ void Renderer::init_data(effect::ImageData grass_top,
                                                      m_queue, m_data_writer);
     std::array<Vertex, 24> vertices = {
         // FRONT
-        Vertex{{0.5, -0.5, -0.5}, {1.0, 0.0}, side_tex.id},
-        Vertex{{-0.5, -0.5, -0.5}, {0.0, 0.0}, side_tex.id},
-        Vertex{{-0.5, 0.5, -0.5}, {0.0, 1.0}, side_tex.id},
-        Vertex{{0.5, 0.5, -0.5}, {1.0, 1.0}, side_tex.id},
+        Vertex{{0.5, 0.5, -0.5}, {1.0, 0.0}, side_tex.id},
+        Vertex{{-0.5, 0.5, -0.5}, {0.0, 0.0}, side_tex.id},
+        Vertex{{-0.5, -0.5, -0.5}, {0.0, 1.0}, side_tex.id},
+        Vertex{{0.5, -0.5, -0.5}, {1.0, 1.0}, side_tex.id},
         // BACK
-        Vertex{{-0.5, -0.5, 0.5}, {1.0, 0.0}, side_tex.id},
-        Vertex{{0.5, -0.5, 0.5}, {0.0, 0.0}, side_tex.id},
-        Vertex{{0.5, 0.5, 0.5}, {0.0, 1.0}, side_tex.id},
-        Vertex{{-0.5, 0.5, 0.5}, {1.0, 1.0}, side_tex.id},
+        Vertex{{-0.5, 0.5, 0.5}, {1.0, 0.0}, side_tex.id},
+        Vertex{{0.5, 0.5, 0.5}, {0.0, 0.0}, side_tex.id},
+        Vertex{{0.5, -0.5, 0.5}, {0.0, 1.0}, side_tex.id},
+        Vertex{{-0.5, -0.5, 0.5}, {1.0, 1.0}, side_tex.id},
         // TOP
-        Vertex{{0.5, -0.5, 0.5}, {0.0, 1.0}, top_tex.id},
-        Vertex{{-0.5, -0.5, 0.5}, {1.0, 1.0}, top_tex.id},
-        Vertex{{-0.5, -0.5, -0.5}, {1.0, 0.0}, top_tex.id},
-        Vertex{{0.5, -0.5, -0.5}, {0.0, 0.0}, top_tex.id},
+        Vertex{{0.5, 0.5, 0.5}, {0.0, 1.0}, top_tex.id},
+        Vertex{{-0.5, 0.5, 0.5}, {1.0, 1.0}, top_tex.id},
+        Vertex{{-0.5, 0.5, -0.5}, {1.0, 0.0}, top_tex.id},
+        Vertex{{0.5, 0.5, -0.5}, {0.0, 0.0}, top_tex.id},
         // BOTTOM
-        Vertex{{0.5, 0.5, -0.5}, {0.0, 1.0}, bottom_tex.id},
-        Vertex{{-0.5, 0.5, -0.5}, {1.0, 1.0}, bottom_tex.id},
-        Vertex{{-0.5, 0.5, 0.5}, {1.0, 0.0}, bottom_tex.id},
-        Vertex{{0.5, 0.5, 0.5}, {0.0, 0.0}, bottom_tex.id},
+        Vertex{{0.5, -0.5, -0.5}, {0.0, 1.0}, bottom_tex.id},
+        Vertex{{-0.5, -0.5, -0.5}, {1.0, 1.0}, bottom_tex.id},
+        Vertex{{-0.5, -0.5, 0.5}, {1.0, 0.0}, bottom_tex.id},
+        Vertex{{0.5, -0.5, 0.5}, {0.0, 0.0}, bottom_tex.id},
         // LEFT
-        Vertex{{-0.5, -0.5, -0.5}, {1.0, 0.0}, side_tex.id},
-        Vertex{{-0.5, -0.5, 0.5}, {0.0, 0.0}, side_tex.id},
-        Vertex{{-0.5, 0.5, 0.5}, {0.0, 1.0}, side_tex.id},
-        Vertex{{-0.5, 0.5, -0.5}, {1.0, 1.0}, side_tex.id},
+        Vertex{{-0.5, 0.5, -0.5}, {1.0, 0.0}, side_tex.id},
+        Vertex{{-0.5, 0.5, 0.5}, {0.0, 0.0}, side_tex.id},
+        Vertex{{-0.5, -0.5, 0.5}, {0.0, 1.0}, side_tex.id},
+        Vertex{{-0.5, -0.5, -0.5}, {1.0, 1.0}, side_tex.id},
         // RIGHT
-        Vertex{{0.5, -0.5, 0.5}, {1.0, 0.0}, side_tex.id},
-        Vertex{{0.5, -0.5, -0.5}, {0.0, 0.0}, side_tex.id},
-        Vertex{{0.5, 0.5, -0.5}, {0.0, 1.0}, side_tex.id},
-        Vertex{{0.5, 0.5, 0.5}, {1.0, 1.0}, side_tex.id},
+        Vertex{{0.5, 0.5, 0.5}, {1.0, 0.0}, side_tex.id},
+        Vertex{{0.5, 0.5, -0.5}, {0.0, 0.0}, side_tex.id},
+        Vertex{{0.5, -0.5, -0.5}, {0.0, 1.0}, side_tex.id},
+        Vertex{{0.5, -0.5, 0.5}, {1.0, 1.0}, side_tex.id},
     };
     std::array<uint32_t, 36> indices{};
     auto vertex_index = 0;
@@ -120,7 +120,7 @@ void Renderer::init_data(effect::ImageData grass_top,
     std::array<effect::EntityData, 2> entity_data = {};
     auto model_a = glm::identity<glm::mat4>();
     model_a = glm::translate(model_a, {1.0, 0.0, 4.0});
-    model_a = glm::rotate(model_a, glm::radians(50.0f), {1.0f, 1.0, 1.0});
+    model_a = glm::rotate(model_a, glm::radians(-50.0f), {1.0f, -1.0, 1.0});
     auto model_b = glm::identity<glm::mat4>();
     model_b = glm::rotate(model_b, glm::radians(0.0f), {1.0f, 0.0, 0.0});
     model_b = glm::translate(model_b, {-1.0, 0.0, 3.0});
@@ -191,13 +191,14 @@ void Renderer::draw() {
     cmd.bindPipeline(vk::PipelineBindPoint::eGraphics,
                      m_draw_pipeline.pipeline());
     // Flip viewport
-    cmd.setViewport(0, vk::Viewport{}
-                           .setX(0)
-                           .setY(0)
-                           .setMinDepth(0.0)
-                           .setMaxDepth(1.0)
-                           .setWidth(m_draw_image.extent().width)
-                           .setHeight(m_draw_image.extent().height));
+    cmd.setViewport(
+        0, vk::Viewport{}
+               .setX(0)
+               .setY(m_swapchain.extent().height)
+               .setMinDepth(0.0)
+               .setMaxDepth(1.0)
+               .setWidth(m_swapchain.extent().width)
+               .setHeight(-static_cast<int32_t>(m_swapchain.extent().height)));
     cmd.setScissor(0, vk::Rect2D{vk::Offset2D{0, 0}, m_draw_image.extent()});
     const auto push_constants = PushConstants{m_vertex_buffer.address(m_device),
                                               m_entity_data.address(m_device)};
@@ -235,13 +236,14 @@ void Renderer::draw() {
     cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
                            m_post_process_pipeline.layout(), 0,
                            m_draw_image_set.set, {});
-    cmd.setViewport(0, vk::Viewport{}
-                           .setX(0)
-                           .setY(0)
-                           .setMinDepth(0.0)
-                           .setMaxDepth(1.0)
-                           .setWidth(m_swapchain.extent().width)
-                           .setHeight(m_swapchain.extent().height));
+    cmd.setViewport(
+        0, vk::Viewport{}
+               .setX(0)
+               .setY(m_swapchain.extent().height)
+               .setMinDepth(0.0)
+               .setMaxDepth(1.0)
+               .setWidth(m_swapchain.extent().width)
+               .setHeight(-static_cast<int32_t>(m_swapchain.extent().height)));
     cmd.setScissor(0, vk::Rect2D{vk::Offset2D{0, 0}, m_swapchain.extent()});
 
     cmd.draw(3, 1, 0, 0);
