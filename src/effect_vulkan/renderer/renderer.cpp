@@ -14,6 +14,7 @@
 #include "glm/detail/qualifier.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
 #include "glm/ext/matrix_transform.hpp"
+#include "glm/ext/vector_float3.hpp"
 #include "glm/ext/vector_float4.hpp"
 #include "glm/gtc/matrix_transform.hpp"
 #include "glm/trigonometric.hpp"
@@ -130,7 +131,7 @@ void Renderer::init_data(effect::ImageData grass_top,
     m_data_writer.write_data<EntityData>(m_device, entity_data, m_entity_data,
                                          m_queue);
 
-    std::vector<UniformData> uniform_data_raw = {{m_projection}};
+    std::vector<UniformData> uniform_data_raw = {{m_projection, m_view}};
 
     m_data_writer.write_data<UniformData>(m_device, uniform_data_raw,
                                           m_uniform_data, m_queue);

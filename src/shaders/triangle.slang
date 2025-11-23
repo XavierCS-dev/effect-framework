@@ -16,7 +16,8 @@ struct EntityData {
 };
 
 struct UniformData {
-  float4x4 projection;  
+  float4x4 projection;
+  float4x4 view;
 };
 
 struct DrawData {
@@ -30,7 +31,7 @@ ParameterBlock<DrawData> draw_data;
 [shader("vertex")]
 VertexOutput vertMain(uint vid : SV_VertexID, uint iid: SV_InstanceID, uniform Vertex* vertices, uniform EntityData* entity_data) {
     VertexOutput output;
-    output.sv_position = mul(draw_data.uniform_data.projection, mul(entity_data[iid].transformation, float4(vertices[vid].position, 1.0)));
+    output.sv_position = mul(draw_data.uniform_data.projection, mul(draw_data.uniform_data.view, mul(entity_data[iid].transformation, float4(vertices[vid].position, 1.0))));
     output.uv = float2(vertices[vid].uv_x, vertices[vid].uv_y);
     output.texture_idx = vertices[vid].texture_idx;
     return output;

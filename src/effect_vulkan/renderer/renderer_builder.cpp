@@ -20,6 +20,7 @@
 #include "effect_vulkan/transfer/data_writer_builder.h"
 #include "glm/ext/matrix_clip_space.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
+#include "glm/ext/matrix_transform.hpp"
 #include "glm/trigonometric.hpp"
 #include <algorithm>
 #include <vulkan/vulkan_enums.hpp>
@@ -141,6 +142,10 @@ Renderer RendererBuilder::build(Instance&& instance) {
                             .set_buffer_type(BufferType::eUniform)
                             .build(device);
 
+    glm::mat4 view_matrix =
+        glm::lookAtLH(glm::vec3{0.0f, 0.0f, 0.0f}, glm::vec3{0.0f, 0.0f, 1.0f},
+                      glm::vec3{0.0f, 1.0f, 0.0f});
+
     return {std::move(instance),
             std::move(device),
             std::move(queue),
@@ -158,5 +163,6 @@ Renderer RendererBuilder::build(Instance&& instance) {
             std::move(depth_image),
             std::move(texture_pool),
             std::move(entity_data),
-            std::move(uniform_data)};
+            std::move(uniform_data),
+            view_matrix};
 }
