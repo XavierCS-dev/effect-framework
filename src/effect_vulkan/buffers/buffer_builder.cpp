@@ -52,11 +52,7 @@ Buffer BufferBuilder::build(const Device& device) {
     case BufferType::eGeneral:
         allocation_create_info.requiredFlags |=
             static_cast<VkMemoryPropertyFlags>(
-                vk::MemoryPropertyFlagBits::eDeviceLocal |
-                vk::MemoryPropertyFlagBits::eHostVisible);
-        allocation_create_info.flags |=
-            VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT |
-            VMA_ALLOCATION_CREATE_MAPPED_BIT;
+                vk::MemoryPropertyFlagBits::eDeviceLocal);
         buffer_usages = vk::BufferUsageFlagBits::eTransferDst |
                         vk::BufferUsageFlagBits::eStorageBuffer |
                         vk::BufferUsageFlagBits::eShaderDeviceAddress;
