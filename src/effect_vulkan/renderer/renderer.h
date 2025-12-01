@@ -54,6 +54,7 @@ class Renderer {
     // temporary function to test usability of vertex buffer
     void init_data(effect::ImageData grass_top, effect::ImageData grass_side,
                    effect::ImageData grass_bottom);
+
     void draw();
     void idle();
 
