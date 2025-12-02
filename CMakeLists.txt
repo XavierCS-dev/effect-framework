@@ -9,6 +9,7 @@ file(GLOB SRC CONFIGURE_DEPENDS
   src/*.cpp
   src/*/*.cpp
   src/*/*/*.cpp
+  deps/include/*.cpp
 )
 
 file(GLOB SRC_LIB CONFIGURE_DEPENDS 
@@ -16,6 +17,7 @@ file(GLOB SRC_LIB CONFIGURE_DEPENDS
   src/*.cpp
   src/*/*.cpp
   src/*/*/*.cpp
+  deps/include/*.cpp
 )
 
 
@@ -86,7 +88,6 @@ target_link_libraries(EffectRenderer PUBLIC ${LIBS})
 
 target_include_directories(EffectRenderer PUBLIC
                            "${PROJECT_SOURCE_DIR}/src/"
-                           "${PROJECT_SOURCE_DIR}/deps/stb"
 )
 
 set_target_properties(EffectRendererLib PROPERTIES CXX_STANDARD 26)
@@ -100,7 +101,6 @@ target_link_libraries(EffectRendererLib PRIVATE ${LIBS})
 
 target_include_directories(EffectRendererLib PUBLIC
                            "${PROJECT_SOURCE_DIR}/src/"
-                           "${PROJECT_SOURCE_DIR}/deps/stb"
 )
 
 
