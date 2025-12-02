@@ -51,15 +51,16 @@ glm
 vk-bootstrap
 Vulkan::Vulkan
 SDL3::SDL3
-fastgltf
+tinygltf
 VmaLib
+stb
 )
 
 set(IMGUI_VER "1.90.9")
 set(GLM_VER "1.0.1")
 set(VMA_VER "3.3.0")
 set(VKBOOTSTRAP_VER "1.4.327")
-set(FASTGLTF_VER "0.8.0")
+set(TINYGLTF_VER "2.9.7")
 
 add_compile_definitions(GLM_FORCE_LEFT_HANDED GLM_FORCE_DEPTH_ZERO_TO_ONE)
 
@@ -67,7 +68,8 @@ add_subdirectory("deps/imgui-${IMGUI_VER}")
 add_subdirectory("deps/glm-${GLM_VER}")
 add_subdirectory("deps/vk-bootstrap-${VKBOOTSTRAP_VER}")
 add_subdirectory("deps/SDL")
-add_subdirectory("deps/fastgltf-${FASTGLTF_VER}")
+add_subdirectory("deps/tinygltf-${TINYGLTF_VER}")
+add_subdirectory("deps/stb")
 add_subdirectory("deps/include")
 
 if(DEFINED ENV{EFFECT_DEBUG_MODE})

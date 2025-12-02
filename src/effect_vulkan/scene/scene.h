@@ -35,13 +35,13 @@ class Scene {
   public:
     NodeID create_node(MeshID mesh_id, MaterialID material_id,
                        glm::mat4 transform);
-    NodeID update_nodes(std::span<SceneNode> nodes);
+    void update_nodes(std::span<SceneNode> nodes);
     void update_nodes(SceneNode node);
     void delete_nodes(std::span<NodeID> ids);
     void delete_nodes(NodeID id);
     MeshID create_mesh();
     void delete_mesh(MeshID id);
-    MeshID create_material();
+    MaterialID create_material();
     void update_materials(std::span<Material> materials);
     void update_materials(Material material);
     void delete_material(MaterialID id);
