@@ -69,7 +69,7 @@ add_subdirectory("deps/imgui-${IMGUI_VER}")
 add_subdirectory("deps/glm-${GLM_VER}")
 add_subdirectory("deps/vk-bootstrap-${VKBOOTSTRAP_VER}")
 add_subdirectory("deps/SDL")
-add_subdirectory("deps/fastgltf-${FASTGLTF_VER}")
+add_subdirectory("deps/fastgltf-${FASTGLTF_VER}" SYSTEM)
 add_subdirectory("deps/stb")
 add_subdirectory("deps/include")
 

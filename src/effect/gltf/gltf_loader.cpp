@@ -38,6 +38,7 @@ void GLTFLoader::load_data(std::filesystem::path asset_path) {
             asset_sampler.minFilter.value_or(fastgltf::Filter::Nearest);
         sampler.mag_filter =
             asset_sampler.magFilter.value_or(fastgltf::Filter::Nearest);
+        samplers.push_back(sampler);
     }
 
     for (auto& asset_image : asset->images) {
@@ -67,7 +68,6 @@ void GLTFLoader::load_data(std::filesystem::path asset_path) {
                                     static_cast<int>(vector.bytes.size()),
                                     &image_data.width, &image_data.height,
                                     &image_data.channels, 4);
-                                images.push_back(image_data);
                             }},
                         buffer.data);
                 },
@@ -78,7 +78,6 @@ void GLTFLoader::load_data(std::filesystem::path asset_path) {
                         static_cast<int>(vector.bytes.size()),
                         &image_data.width, &image_data.height,
                         &image_data.channels, 4);
-                    images.push_back(image_data);
                 },
                 [&](fastgltf::sources::URI& path) {
                     if (path.fileByteOffset != 0) {
@@ -98,9 +97,9 @@ void GLTFLoader::load_data(std::filesystem::path asset_path) {
                     image_data.data =
                         stbi_load(path.uri.c_str(), &image_data.width,
                                   &image_data.height, &image_data.channels, 4);
-                    images.push_back(image_data);
                 }},
             asset_image.data);
+        images.push_back(image_data);
     }
 
     for (auto& asset_texture : asset->textures) {
