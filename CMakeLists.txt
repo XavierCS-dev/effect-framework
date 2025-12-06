@@ -20,7 +20,6 @@ file(GLOB SRC_LIB CONFIGURE_DEPENDS
   deps/include/*.cpp
 )
 
-
 file(GLOB MODULES_SRC CONFIGURE_DEPENDS 
   src/*.ixx
   src/*/*.ixx
@@ -73,6 +72,7 @@ add_subdirectory("deps/SDL")
 add_subdirectory("deps/fastgltf-${FASTGLTF_VER}")
 add_subdirectory("deps/stb")
 add_subdirectory("deps/include")
+
 
 if(DEFINED ENV{EFFECT_DEBUG_MODE})
   message("EFFECT RENDERER: Compiling in debug mode!")
