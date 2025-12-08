@@ -3,6 +3,7 @@
 #include "SDL3/SDL_video.h"
 #include "SDL3/SDL_vulkan.h"
 #include "effect/debug/logger.h"
+#include "effect/gltf/gltf_loader.h"
 #include "effect/image/image_data.h"
 #include "effect_vulkan/scene/scene_node.h"
 #include "fastgltf/core.hpp"
@@ -28,6 +29,9 @@
 #include <vector>
 
 int main(void) {
+
+    [[maybe_unused]]
+    auto loader = effect::GLTFLoader{"test_assets/cube.glb"};
 
     // TODO: Testing GLTF loading
 

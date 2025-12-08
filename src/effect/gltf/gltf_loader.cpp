@@ -4,12 +4,21 @@
 #include "fastgltf/glm_element_traits.hpp"
 #include "fastgltf/tools.hpp"
 #include "fastgltf/types.hpp"
+#include "glm/detail/qualifier.hpp"
+#include "glm/ext/matrix_float4x4.hpp"
+#include "glm/ext/matrix_transform.hpp"
+#include "glm/fwd.hpp"
+#include "glm/gtc/quaternion.hpp"
 #include "gltf_loader.h"
 #include "stb_image.h"
 #include <chrono>
+#include <cstdlib>
+#include <fastgltf/math.hpp>
+#include <fastgltf/util.hpp>
 #include <filesystem>
 #include <format>
 #include <optional>
+#include <print>
 #include <variant>
 
 using namespace effect;
@@ -60,6 +69,14 @@ void GLTFLoader::load_data(std::filesystem::path asset_path) {
                                 effect::log_err(
                                     "Invalid variant when visit image data",
                                     std::source_location::current(), true);
+                            },
+                            [&](fastgltf::sources::Array& arr) {
+                                image_data.data = stbi_load_from_memory(
+                                    reinterpret_cast<const unsigned char*>(
+                                        arr.bytes.data()),
+                                    static_cast<int>(arr.bytes.size()),
+                                    &image_data.width, &image_data.height,
+                                    &image_data.channels, 4);
                             },
                             [&](fastgltf::sources::Vector& vector) {
                                 image_data.data = stbi_load_from_memory(
@@ -138,7 +155,6 @@ void GLTFLoader::load_data(std::filesystem::path asset_path) {
             }
             // Get the vertices..and the correct UV coordinates..requires
             // looking at the material index
-            // TODO: load position
             auto find_position = asset_primitive.findAttribute("POSITION");
             auto& position_accessor =
                 asset->accessors[find_position->accessorIndex];
@@ -156,15 +172,75 @@ void GLTFLoader::load_data(std::filesystem::path asset_path) {
                     primitive.vertices[index].position = pos;
                 });
 
-            // TODO: load normal
+            auto find_normal = asset_primitive.findAttribute("NORMAL");
+            auto& normal_accessor =
+                asset->accessors[find_normal->accessorIndex];
+            if (!normal_accessor.bufferViewIndex.has_value()) {
+                effect::log_err(
+                    std::format("Couldn't find normals for {}, for {}",
+                                asset_mesh.name, asset_path.c_str()),
+                    std::source_location::current(), true);
+            }
+            fastgltf::iterateAccessorWithIndex<glm::vec3>(
+                asset.get(), normal_accessor,
+                [&](glm::vec3 normal, uint32_t index) {
+                    primitive.vertices[index].normal = normal;
+                });
 
             // TODO: load UV
             if (primitive.material_index.has_value()) {
+                auto& material =
+                    asset->materials[primitive.material_index.value()];
+                if (!material.pbrData.baseColorTexture.has_value()) {
+                    effect::log_err(
+                        std::format("Couldn't find texture for {}, for {}",
+                                    material.name, asset_path.c_str()),
+                        std::source_location::current(), true);
+                }
+                auto find_coord = asset_primitive.findAttribute(std::format(
+                    "TEXCOORD_{}",
+                    material.pbrData.baseColorTexture.value().texCoordIndex));
+                auto& coord_accessor =
+                    asset->accessors[find_coord->accessorIndex];
+                fastgltf::iterateAccessorWithIndex<glm::vec2>(
+                    asset.get(), coord_accessor,
+                    [&](glm::vec2 uv, uint32_t index) {
+                        primitive.vertices[index].uv = uv;
+                    });
             }
-
             mesh.primitives.push_back(primitive);
         }
     }
-}
 
-void GLTFLoader::load_nodes() {}
+    // TODO: only deals with mesh type nodes currently!
+    for (auto& asset_node : asset->nodes) {
+        auto node = GLTFNode{};
+        node.mesh_index = asset_node.meshIndex;
+        std::visit(
+            fastgltf::visitor{
+                [&](fastgltf::TRS& trs) {
+                    auto transform = glm::identity<glm::mat4>();
+                    transform =
+                        glm::scale(transform, {trs.scale.x(), trs.scale.y(),
+                                               trs.scale.z()});
+                    transform = glm::mat4_cast(glm::quat{
+                                    trs.rotation.w(), trs.rotation.x(),
+                                    trs.rotation.y(), trs.rotation.z()}) *
+                                transform;
+                    transform = glm::translate(
+                        transform, {trs.translation.x(), trs.translation.y(),
+                                    trs.translation.z()});
+                    node.transform = transform;
+                },
+                [&](fastgltf::math::fmat4x4& transform) {
+                    node.transform = glm::mat4{};
+                    for (auto i = 0; i < 4; ++i) {
+                        for (auto j = 0; j < 4; ++j) {
+                            node.transform[i][j] = transform.col(i)[j];
+                        }
+                    }
+                }},
+            asset_node.transform);
+        nodes.push_back(node);
+    }
+}

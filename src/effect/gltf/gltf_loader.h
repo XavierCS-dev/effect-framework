@@ -62,7 +62,7 @@ struct GLTFMesh {
 
 struct GLTFNode {
     glm::mat4 transform{glm::identity<glm::mat4>()};
-    std::optional<uint32_t> mesh_index{};
+    std::optional<size_t> mesh_index{};
 };
 
 // The optionals will potentially damage performance..may be able to calculate
@@ -71,10 +71,7 @@ struct GLTFNode {
 class GLTFLoader {
   public:
     GLTFLoader() = delete;
-    GLTFLoader(std::filesystem::path path) {
-        load_data(path);
-        load_nodes();
-    }
+    GLTFLoader(std::filesystem::path path) { load_data(path); }
 
     std::vector<GLTFSampler> samplers{};
     std::vector<ImageData> images{};
@@ -87,7 +84,6 @@ class GLTFLoader {
 
   private:
     // Called by constructor
-    void load_nodes();
     void load_data(std::filesystem::path);
 };
 
