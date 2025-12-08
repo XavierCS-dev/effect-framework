@@ -73,8 +73,8 @@ void GLTFLoader::load_data(std::filesystem::path asset_path) {
                             [&](fastgltf::sources::Array& arr) {
                                 image_data.data = stbi_load_from_memory(
                                     reinterpret_cast<const unsigned char*>(
-                                        arr.bytes.data()),
-                                    static_cast<int>(arr.bytes.size()),
+                                        arr.bytes.data() + view.byteOffset),
+                                    static_cast<int>(arr.bytes.size_bytes()),
                                     &image_data.width, &image_data.height,
                                     &image_data.channels, 4);
                             },
@@ -123,6 +123,7 @@ void GLTFLoader::load_data(std::filesystem::path asset_path) {
         auto texture = GLTFTexture{};
         texture.image_index = asset_texture.imageIndex;
         texture.sampler_index = asset_texture.samplerIndex;
+        textures.push_back(texture);
     }
 
     for (auto& asset_material : asset->materials) {
@@ -153,6 +154,7 @@ void GLTFLoader::load_data(std::filesystem::path asset_path) {
                     primitive.indices.push_back(index);
                 }
             }
+
             // Get the vertices..and the correct UV coordinates..requires
             // looking at the material index
             auto find_position = asset_primitive.findAttribute("POSITION");
@@ -170,6 +172,7 @@ void GLTFLoader::load_data(std::filesystem::path asset_path) {
                 asset.get(), position_accessor,
                 [&](glm::vec3 pos, uint32_t index) {
                     primitive.vertices[index].position = pos;
+                    primitive.vertices[index].position.z *= -1.0f;
                 });
 
             auto find_normal = asset_primitive.findAttribute("NORMAL");
@@ -185,6 +188,7 @@ void GLTFLoader::load_data(std::filesystem::path asset_path) {
                 asset.get(), normal_accessor,
                 [&](glm::vec3 normal, uint32_t index) {
                     primitive.vertices[index].normal = normal;
+                    primitive.vertices[index].normal.z *= -1.0f;
                 });
 
             // TODO: load UV
@@ -210,6 +214,7 @@ void GLTFLoader::load_data(std::filesystem::path asset_path) {
             }
             mesh.primitives.push_back(primitive);
         }
+        meshes.push_back(mesh);
     }
 
     // TODO: only deals with mesh type nodes currently!
