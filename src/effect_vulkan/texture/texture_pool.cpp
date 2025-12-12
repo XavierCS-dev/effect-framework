@@ -58,7 +58,11 @@ SamplerID TexturePool::create_sampler(const Device& device,
             .setDescriptorType(vk::DescriptorType::eSampler)
             .setImageInfo(img_info);
     device.device().updateDescriptorSets(sampler_desc_write, {});
-    m_samplers[id] = sampler;
+    if (id >= m_samplers.size()) {
+        m_samplers.emplace_back(sampler);
+    } else {
+        m_samplers[id] = sampler;
+    }
     return id;
 }
 
@@ -111,7 +115,11 @@ const Texture& TexturePool::create_texture(const Device& device,
             .setImageInfo(tex_img_info);
     device.device().updateDescriptorSets(tex_desc_write, {});
 
-    m_textures[id] = std::move(texture);
+    if (id >= m_textures.size()) {
+        m_textures.emplace_back(std::move(texture));
+    } else {
+        m_textures[id] = std::move(texture);
+    }
     return m_textures.at(id);
 }
 
