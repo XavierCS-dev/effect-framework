@@ -11,10 +11,12 @@ class TexturePoolBuilder {
     SETTER(vk::Filter, filtering, filter)
     SETTER(bool, anisotropy_enable, enable)
     SETTER(uint32_t, texture_limit, limit)
+    SETTER(uint32_t, sampler_limit, limit)
 
     vk::Filter filtering{};
     bool anisotropy_enable{};
     uint32_t texture_limit{};
+    uint32_t sampler_limit{};
 
     TexturePool build(const Device& device);
 
