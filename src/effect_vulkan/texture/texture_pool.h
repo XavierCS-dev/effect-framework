@@ -24,24 +24,26 @@ class TexturePool {
     GETTER_EMBEDDED_PUB(descriptor_set, set)
 
     TexturePool(DescriptorPool descriptor_pool, DescriptorSet descriptor_set,
-                uint32_t texture_limit, vk::Sampler sampler)
+                uint32_t texture_limit)
         : m_descriptor_pool{std::move(descriptor_pool)},
-          m_descriptor_set{descriptor_set}, m_texture_limit{texture_limit},
-          m_sampler{sampler} {}
+          m_descriptor_set{descriptor_set}, m_texture_limit{texture_limit} {}
 
     TexturePool(const TexturePool&) = delete;
     TexturePool& operator=(const TexturePool&) = delete;
     TexturePool(TexturePool&& other)
         : m_descriptor_pool{std::move(other.m_descriptor_pool)},
           m_descriptor_set{std::exchange(other.m_descriptor_set, {})},
-          m_texture_limit{other.m_texture_limit},
-          m_sampler{std::exchange(other.m_sampler, nullptr)} {}
+          m_texture_limit{other.m_texture_limit} {}
     TexturePool& operator=(TexturePool&&) = delete;
     ~TexturePool() = default;
 
-    const Texture& create_texture(const ImageData& img_data,
-                                  const Device& device, const Queue& queue,
-                                  DataWriter& writer);
+    const Texture& create_texture(const Device& device, const Queue& queue,
+                                  DataWriter& writer, const ImageData& img_data,
+                                  SamplerID sampler);
+
+    const SamplerID create_sampler(const Device& device, const Queue& queue,
+                                   DataWriter& data_writer,
+                                   const SamplerInfo& sampler_info);
 
     void remove_texture(TextureID id, const Device& device);
 
@@ -53,7 +55,7 @@ class TexturePool {
     DescriptorPool m_descriptor_pool;
     DescriptorSet m_descriptor_set;
     uint32_t m_texture_limit;
-    vk::Sampler m_sampler;
+    std::unordered_map<SamplerID, vk::Sampler> m_samplers;
     std::unordered_map<TextureID, Texture> m_textures{};
     std::vector<TextureID> m_free_ids{};
     TextureID m_current_id{};

@@ -9,12 +9,15 @@ scene.
 invalidated!
 */
 
+#include "effect/gltf/gltf_loader.h"
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/renderer/material.h"
 #include "effect_vulkan/rendering/mesh.h"
 #include "effect_vulkan/scene/scene_node.h"
 #include "effect_vulkan/texture/texture_pool.h"
+#include "effect_vulkan/transfer/data_writer.h"
 #include "glm/ext/matrix_float4x4.hpp"
+#include <expected>
 #include <span>
 #include <utility>
 #include <vector>
@@ -31,10 +34,23 @@ struct FreeIDs {
     std::vector<SamplerID> free_samplers{};
 };
 
+// Will need to be some translation from engine IDs to renderer scene IDs
 class Scene {
   public:
-    NodeID create_node(MeshID mesh_id, MaterialID material_id,
-                       glm::mat4 transform);
+    // Queue is temporary! Eventually DataWriter will have its own queue
+    std::expected<NodeID, std::string> node_from_gltf(const Device& device,
+                                                      DataWriter& writer,
+                                                      const GLTFLoader& loader,
+                                                      const Queue& queue,
+                                                      uint32_t node_index);
+
+    static std::expected<Scene, std::string> from_gltf(const Device& device,
+                                                       DataWriter& writer,
+                                                       const GLTFLoader& loader,
+                                                       const Queue& queue);
+
+    // add load node from node...an extra instance!.. instancing will be figured
+    // out a bit later on
     void update_nodes(std::span<SceneNode> nodes);
     void update_nodes(SceneNode node);
     void delete_nodes(std::span<NodeID> ids);
@@ -53,9 +69,11 @@ class Scene {
     std::vector<MaterialPipeline> m_material_pipelines{};
     std::vector<vk::Sampler> m_samplers{};
     TexturePool m_texture_pool;
-    vk::Buffer m_vertices{};
-    vk::Buffer m_indices{};
+    Buffer m_vertices;
+    Buffer m_indices;
     FreeIDs m_free_ids{};
+    uint32_t m_vertex_offset{};
+    uint32_t m_index_offset{};
 };
 
 } // namespace effect::api::vulkan

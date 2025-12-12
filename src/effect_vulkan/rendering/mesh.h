@@ -9,12 +9,15 @@
 namespace effect::api::vulkan {
 
 struct MeshSurface {
-    uint32_t start_index;
+    uint32_t index_offset;
     uint32_t index_count;
+    MaterialID material;
 };
 
-// Actual index buffer is per scene
+// Actual vertex and index buffer is per scene
 struct Mesh {
+    uint32_t vertex_offset{};
+    uint32_t vertex_count{};
     std::vector<MeshSurface> surfaces{};
 };
 

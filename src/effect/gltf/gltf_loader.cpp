@@ -138,7 +138,6 @@ void GLTFLoader::load_data(std::filesystem::path asset_path) {
 
         materials.push_back(material);
     }
-
     for (auto& asset_mesh : asset->meshes) {
         auto mesh = GLTFMesh{};
         mesh.primitives.reserve(asset_mesh.primitives.size());
