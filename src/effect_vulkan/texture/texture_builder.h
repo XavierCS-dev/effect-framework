@@ -13,9 +13,11 @@ class TextureBuilder {
   public:
     SETTER(vk::Extent2D, extent, extent)
     SETTER(vk::Format, format, format)
+    SETTER(SamplerID, sampler, sampler)
 
     vk::Extent2D extent{};
     vk::Format format{};
+    SamplerID sampler{};
 
     Texture build(const Device& device);
 

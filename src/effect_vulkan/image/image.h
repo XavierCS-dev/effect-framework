@@ -1,6 +1,7 @@
 #ifndef EFFECT_VULKAN_IMAGE_H
 #define EFFECT_VULKAN_IMAGE_H
 
+#include "effect/debug/logger.h"
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/device/device.h"
 #include "vk_mem_alloc.h"
@@ -34,7 +35,7 @@ class Image {
           m_extent{other.m_extent},
           m_subresource_range(other.m_subresource_range),
           m_format{other.m_format} {}
-    Image& operator=(Image&&) = delete;
+    Image& operator=(Image&& other) noexcept;
     ~Image() = default;
 
     void destroy(const Device& device);
@@ -46,6 +47,7 @@ class Image {
     vk::Extent2D m_extent{};
     vk::ImageSubresourceRange m_subresource_range{};
     vk::Format m_format{};
+    bool m_alive{true};
 };
 
 } // namespace effect::api::vulkan

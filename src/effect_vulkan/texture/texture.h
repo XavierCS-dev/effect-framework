@@ -9,6 +9,7 @@ namespace effect::api::vulkan {
 
 struct Texture {
     TextureID id;
+    SamplerID sampler;
     Image image;
 };
 

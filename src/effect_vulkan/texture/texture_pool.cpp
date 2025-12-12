@@ -1,29 +1,81 @@
 #include "effect/debug/logger.h"
 #include "effect/image/image_data.h"
+#include "effect_vulkan/common.h"
+#include "effect_vulkan/texture/sampler.h"
 #include "effect_vulkan/texture/texture_builder.h"
 #include "effect_vulkan/texture/texture_pool.h"
 #include "effect_vulkan/transfer/data_writer.h"
+#include <algorithm>
 #include <format>
 #include <print>
 #include <utility>
+#include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
 using namespace effect::api::vulkan;
 
 void TexturePool::destroy(const Device& device) {
-    device.device().destroySampler(m_sampler);
-    for (auto& [id, texture] : m_textures) {
+    for (auto& sampler : m_samplers) {
+        device.device().destroySampler(sampler);
+    }
+    for (auto& texture : m_textures) {
         texture.image.destroy(device);
     }
     m_descriptor_pool.destroy(device);
     device.device().destroyDescriptorSetLayout(m_descriptor_set.layout);
 }
 
-const Texture& TexturePool::create_texture(const ImageData& img_data,
-                                           const Device& device,
+SamplerID TexturePool::create_sampler(const Device& device,
+                                      const SamplerInfo& info) {
+    auto sampler_info =
+        vk::SamplerCreateInfo{}
+            .setMagFilter(info.mag_filter)
+            .setMinFilter(info.min_filter)
+            .setMipmapMode(vk::SamplerMipmapMode::eNearest)
+            .setAddressModeU(vk::SamplerAddressMode::eClampToEdge)
+            .setAddressModeV(vk::SamplerAddressMode::eClampToEdge)
+            .setAddressModeW(vk::SamplerAddressMode::eClampToEdge)
+            .setMipLodBias(0)
+            .setAnisotropyEnable(true)
+            .setMaxAnisotropy(16.0)
+            .setCompareEnable(false)
+            .setCompareOp(vk::CompareOp::eNever)
+            .setMinLod(0)
+            .setMaxLod(0)
+            .setBorderColor(vk::BorderColor::eFloatOpaqueBlack)
+            .setUnnormalizedCoordinates(false);
+    auto sampler = device.device().createSampler(sampler_info);
+    auto id = next_sampler_id();
+
+    auto img_info = vk::DescriptorImageInfo{}.setSampler(sampler);
+    auto sampler_desc_write =
+        vk::WriteDescriptorSet{}
+            .setDstBinding(1)
+            .setDstSet(m_descriptor_set.set)
+            .setDstArrayElement(id)
+            .setDescriptorCount(1)
+            .setDescriptorType(vk::DescriptorType::eSampler)
+            .setImageInfo(img_info);
+    device.device().updateDescriptorSets(sampler_desc_write, {});
+    m_samplers[id] = sampler;
+    return id;
+}
+
+const Texture& TexturePool::create_texture(const Device& device,
                                            const Queue& queue,
-                                           DataWriter& writer) {
+                                           DataWriter& writer,
+                                           const ImageData& img_data,
+                                           SamplerID sampler_id) {
+    // More expensive than a hashmap contains, but this free samplers list
+    // is likely to be small at any given time, and accessing is much more
+    // common and vector accesses are much cheaper than a hashmap access
+    if (std::find(m_free_samplers.begin(), m_free_samplers.end(), sampler_id) !=
+            m_free_samplers.end() ||
+        sampler_id >= m_samplers.size()) {
+        effect::log_err("Invalid sampler ID received when creating a texture!",
+                        std::source_location::current(), true);
+    }
 
     [[unlikely]]
     if (img_data.channels != 4 || img_data.channel_byte_size != 1) {
@@ -36,9 +88,10 @@ const Texture& TexturePool::create_texture(const ImageData& img_data,
             .set_extent(vk::Extent2D{static_cast<uint32_t>(img_data.width),
                                      static_cast<uint32_t>(img_data.height)})
             .set_format(vk::Format::eR8G8B8A8Srgb)
+            .set_sampler(sampler_id)
             .build(device);
 
-    texture.id = next_id();
+    texture.id = next_texture_id();
     auto id = texture.id;
     writer.write_image_packed(device, texture, img_data, queue,
                               vk::ImageLayout::eShaderReadOnlyOptimal);
@@ -58,32 +111,43 @@ const Texture& TexturePool::create_texture(const ImageData& img_data,
             .setImageInfo(tex_img_info);
     device.device().updateDescriptorSets(tex_desc_write, {});
 
-    m_textures.insert(
-        std::make_pair<TextureID, Texture>(std::move(id), std::move(texture)));
+    m_textures[id] = std::move(texture);
     return m_textures.at(id);
 }
 
 void TexturePool::remove_texture(TextureID id, const Device& device) {
-    if (m_textures.contains(id)) {
-        auto& tex = m_textures.at(id);
-        tex.image.destroy(device);
-        m_textures.erase(id);
-        m_free_ids.emplace_back(id);
-    } else {
+    if (std::find(m_free_textures.begin(), m_free_textures.end(), id) !=
+            m_free_textures.end() ||
+        id >= m_textures.size()) {
         effect::log_err(std::format("Attempted to remove texture {} but it "
                                     "does not exist in the pool!",
                                     id),
                         std::source_location::current(), true);
+    } else {
+        auto& tex = m_textures[id];
+        tex.image.destroy(device);
+        m_free_textures.emplace_back(id);
     }
 }
 
-TextureID TexturePool::next_id() {
+TextureID TexturePool::next_texture_id() {
     TextureID id;
-    if (m_free_ids.size() > 0) {
-        id = m_free_ids.back();
-        m_free_ids.pop_back();
+    if (m_free_textures.size() > 0) {
+        id = m_free_textures.back();
+        m_free_textures.pop_back();
     } else {
-        id = ++m_current_id;
+        id = ++m_current_texture_id;
+    }
+    return id;
+}
+
+SamplerID TexturePool::next_sampler_id() {
+    SamplerID id;
+    if (m_free_samplers.size() > 0) {
+        id = m_free_samplers.back();
+        m_free_samplers.pop_back();
+    } else {
+        id = ++m_current_texture_id;
     }
     return id;
 }
