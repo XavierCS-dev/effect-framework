@@ -19,6 +19,7 @@
 #include <vulkan/vulkan_structs.hpp>
 namespace effect::api::vulkan {
 
+// TexturePool is a memory bug waiting to happen...needs a better implementation
 class TexturePool {
   public:
     GETTER_EMBEDDED_PUB(descriptor_set, layout)

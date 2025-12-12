@@ -58,6 +58,7 @@ SamplerID TexturePool::create_sampler(const Device& device,
             .setDescriptorType(vk::DescriptorType::eSampler)
             .setImageInfo(img_info);
     device.device().updateDescriptorSets(sampler_desc_write, {});
+
     if (id >= m_samplers.size()) {
         m_samplers.emplace_back(sampler);
     } else {
@@ -71,14 +72,14 @@ const Texture& TexturePool::create_texture(const Device& device,
                                            DataWriter& writer,
                                            const ImageData& img_data,
                                            SamplerID sampler_id) {
-    // More expensive than a hashmap contains, but this free samplers list
-    // is likely to be small at any given time, and accessing is much more
-    // common and vector accesses are much cheaper than a hashmap access
-    if (std::find(m_free_samplers.begin(), m_free_samplers.end(), sampler_id) !=
-            m_free_samplers.end() ||
-        sampler_id >= m_samplers.size()) {
-        effect::log_err("Invalid sampler ID received when creating a texture!",
-                        std::source_location::current(), true);
+    if (sampler_id >= m_samplers.size() ||
+        std::find(m_free_samplers.begin(), m_free_samplers.end(), sampler_id) !=
+            m_free_samplers.end()) {
+        effect::log_err(
+            std::format(
+                "Supplied invalid SamplerID: {} when creating a texture!",
+                sampler_id),
+            std::source_location::current(), true);
     }
 
     [[unlikely]]
@@ -124,18 +125,31 @@ const Texture& TexturePool::create_texture(const Device& device,
 }
 
 void TexturePool::remove_texture(TextureID id, const Device& device) {
-    if (std::find(m_free_textures.begin(), m_free_textures.end(), id) !=
-            m_free_textures.end() ||
-        id >= m_textures.size()) {
-        effect::log_err(std::format("Attempted to remove texture {} but it "
-                                    "does not exist in the pool!",
-                                    id),
-                        std::source_location::current(), true);
-    } else {
-        auto& tex = m_textures[id];
-        tex.image.destroy(device);
-        m_free_textures.emplace_back(id);
+    if (id >= m_textures.size() ||
+        std::find(m_free_textures.begin(), m_free_textures.end(), id) !=
+            m_free_textures.end()) {
+        effect::log_err(
+            std::format(
+                "Supplied invalid TextureID: {} when removing a sampler", id),
+            std::source_location::current(), true);
     }
+    auto& tex = m_textures[id];
+    tex.image.destroy(device);
+    m_free_textures.emplace_back(id);
+}
+
+void TexturePool::remove_sampler(SamplerID id, const Device& device) {
+    if (id >= m_samplers.size() ||
+        std::find(m_free_samplers.begin(), m_free_samplers.end(), id) !=
+            m_free_samplers.end()) {
+        effect::log_err(
+            std::format(
+                "Supplied invalid SamplerID: {} when removing a sampler", id),
+            std::source_location::current(), true);
+    }
+    auto& sampler = m_samplers[id];
+    device.device().destroySampler(sampler);
+    m_free_samplers.push_back(id);
 }
 
 TextureID TexturePool::next_texture_id() {

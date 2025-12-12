@@ -41,11 +41,6 @@ TexturePool TexturePoolBuilder::build(const Device& device) {
             .setDescriptorCount(1)
             .setDescriptorType(vk::DescriptorType::eUniformBuffer)
             .setStageFlags(vk::ShaderStageFlagBits::eVertex));
-    bindings.push_back(vk::DescriptorSetLayoutBinding{}
-                           .setBinding(1)
-                           .setDescriptorCount(1)
-                           .setDescriptorType(vk::DescriptorType::eSampler)
-                           .setStageFlags(vk::ShaderStageFlagBits::eFragment));
     auto descriptor_binding_flags = {
         {},
         vk::DescriptorBindingFlagBits::ePartiallyBound |
