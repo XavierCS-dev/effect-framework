@@ -1,7 +1,6 @@
 #include "effect/debug/logger.h"
 #include "effect/image/image_data.h"
 #include "fastgltf/core.hpp"
-#include "fastgltf/glm_element_traits.hpp"
 #include "fastgltf/tools.hpp"
 #include "fastgltf/types.hpp"
 #include "glm/detail/qualifier.hpp"
@@ -11,14 +10,11 @@
 #include "glm/gtc/quaternion.hpp"
 #include "gltf_loader.h"
 #include "stb_image.h"
-#include <chrono>
-#include <cstdlib>
 #include <fastgltf/math.hpp>
 #include <fastgltf/util.hpp>
 #include <filesystem>
 #include <format>
 #include <optional>
-#include <print>
 #include <variant>
 
 using namespace effect;
