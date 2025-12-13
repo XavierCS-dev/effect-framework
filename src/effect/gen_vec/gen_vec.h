@@ -31,7 +31,7 @@ template <typename T> class GenVec {
 
   private:
     std::vector<std::optional<GenEntry<T>>> m_entries{};
-    std::deque<GenIndex> m_free_indices{};
+    std::vector<GenIndex> m_free_indices{};
 };
 
 } // namespace effect
