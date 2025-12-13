@@ -39,9 +39,7 @@ std::optional<std::reference_wrapper<T>> GenVec<T>::get(GenIndex index) {
 }
 
 template <typename T> GenIndex GenVec<T>::insert(T value) {
-    // Consider checking against a larger number to prevent particular IDs being
-    // reused over and over
-    if (m_free_indices.size() > 1024) {
+    if (m_free_indices.size() > 0) {
         auto index = m_free_indices.back();
         index.generation += 1;
         m_free_indices.pop_back();
