@@ -43,9 +43,9 @@ class TexturePool {
     TexturePool& operator=(TexturePool&&) = delete;
     ~TexturePool() = default;
 
-    const Texture& create_texture(const Device& device, const Queue& queue,
-                                  DataWriter& writer, const ImageData& img_data,
-                                  SamplerID sampler_id);
+    TextureID create_texture(const Device& device, const Queue& queue,
+                             DataWriter& writer, const ImageData& img_data,
+                             SamplerID sampler_id);
 
     SamplerID create_sampler(const Device& device,
                              const SamplerInfo& sampler_info);
@@ -56,9 +56,6 @@ class TexturePool {
     void destroy(const Device& device);
 
   private:
-    TextureID next_texture_id();
-    SamplerID next_sampler_id();
-
     DescriptorPool m_descriptor_pool;
     DescriptorSet m_descriptor_set;
     uint32_t m_texture_limit{};

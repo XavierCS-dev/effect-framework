@@ -5,10 +5,10 @@
 #include "effect_vulkan/texture/texture_builder.h"
 #include "effect_vulkan/texture/texture_pool.h"
 #include "effect_vulkan/transfer/data_writer.h"
-#include <algorithm>
 #include <format>
 #include <print>
 #include <utility>
+#include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -65,11 +65,10 @@ SamplerID TexturePool::create_sampler(const Device& device,
     return id;
 }
 
-const Texture& TexturePool::create_texture(const Device& device,
-                                           const Queue& queue,
-                                           DataWriter& writer,
-                                           const ImageData& img_data,
-                                           SamplerID sampler_id) {
+TextureID TexturePool::create_texture(const Device& device, const Queue& queue,
+                                      DataWriter& writer,
+                                      const ImageData& img_data,
+                                      SamplerID sampler_id) {
     if (!m_samplers.contains(sampler_id)) {
         effect::log_err(std::format("Supplied invalid SamplerID: idx: {} gen: "
                                     "{} when creating a texture!",
@@ -91,80 +90,46 @@ const Texture& TexturePool::create_texture(const Device& device,
             .set_sampler(sampler_id)
             .build(device);
 
-    texture.id = next_texture_id();
-    auto id = texture.id;
-    writer.write_image_packed(device, texture, img_data, queue,
+    auto id = m_textures.insert(std::move(texture));
+    auto& texture_ref = m_textures.get(id).value().get();
+    writer.write_image_packed(device, texture_ref, img_data, queue,
                               vk::ImageLayout::eShaderReadOnlyOptimal);
 
     auto tex_img_info =
         vk::DescriptorImageInfo{}
             .setImageLayout(vk::ImageLayout::eShaderReadOnlyOptimal)
-            .setImageView(texture.image.image_view());
+            .setImageView(texture_ref.image.image_view());
 
     auto tex_desc_write =
         vk::WriteDescriptorSet{}
             .setDstBinding(2)
             .setDstSet(m_descriptor_set.set)
-            .setDstArrayElement(id)
+            .setDstArrayElement(id.index)
             .setDescriptorCount(1)
             .setDescriptorType(vk::DescriptorType::eSampledImage)
             .setImageInfo(tex_img_info);
     device.device().updateDescriptorSets(tex_desc_write, {});
-
-    if (id >= m_textures.size()) {
-        m_textures.emplace_back(std::move(texture));
-    } else {
-        m_textures[id] = std::move(texture);
-    }
-    return m_textures.at(id);
+    return id;
 }
 
 void TexturePool::remove_texture(TextureID id, const Device& device) {
-    if (id >= m_textures.size() ||
-        std::find(m_free_textures.begin(), m_free_textures.end(), id) !=
-            m_free_textures.end()) {
-        effect::log_err(
-            std::format(
-                "Supplied invalid TextureID: {} when removing a sampler", id),
-            std::source_location::current(), true);
+    if (!m_textures.contains(id)) {
+        effect::log_err(std::format("Supplied invalid TextureID: idx: {} gen: "
+                                    "{} when removing a sampler",
+                                    id.index, id.generation),
+                        std::source_location::current(), true);
     }
-    auto& tex = m_textures[id];
+    auto tex = m_textures.pop(id).value();
     tex.image.destroy(device);
-    m_free_textures.emplace_back(id);
 }
 
 void TexturePool::remove_sampler(SamplerID id, const Device& device) {
-    if (id >= m_samplers.size() ||
-        std::find(m_free_samplers.begin(), m_free_samplers.end(), id) !=
-            m_free_samplers.end()) {
-        effect::log_err(
-            std::format(
-                "Supplied invalid SamplerID: {} when removing a sampler", id),
-            std::source_location::current(), true);
+    if (!m_samplers.contains(id)) {
+        effect::log_err(std::format("Supplied invalid SamplerID: idx: {} gen: "
+                                    "{} when removing a sampler",
+                                    id.index, id.generation),
+                        std::source_location::current(), true);
     }
-    auto& sampler = m_samplers[id];
+    auto sampler = m_samplers.pop(id).value();
     device.device().destroySampler(sampler);
-    m_free_samplers.push_back(id);
-}
-
-TextureID TexturePool::next_texture_id() {
-    TextureID id;
-    if (m_free_textures.size() > 0) {
-        id = m_free_textures.back();
-        m_free_textures.pop_back();
-    } else {
-        id = ++m_current_texture_id;
-    }
-    return id;
-}
-
-SamplerID TexturePool::next_sampler_id() {
-    SamplerID id;
-    if (m_free_samplers.size() > 0) {
-        id = m_free_samplers.back();
-        m_free_samplers.pop_back();
-    } else {
-        id = ++m_current_texture_id;
-    }
-    return id;
 }

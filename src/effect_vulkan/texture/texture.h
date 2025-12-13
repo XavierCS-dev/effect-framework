@@ -8,7 +8,6 @@ namespace effect::api::vulkan {
 // This class likely won't be around for long
 
 struct Texture {
-    TextureID id;
     SamplerID sampler;
     Image image;
 };
