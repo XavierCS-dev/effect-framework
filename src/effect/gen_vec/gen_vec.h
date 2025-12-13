@@ -2,6 +2,7 @@
 #define EFFECT_EFFECT_GEN_VEC_H
 
 #include <cstdint>
+#include <deque>
 #include <functional>
 #include <optional>
 #include <vector>
@@ -30,7 +31,7 @@ template <typename T> class GenVec {
 
   private:
     std::vector<std::optional<GenEntry<T>>> m_entries{};
-    std::vector<GenIndex> m_free_indices{};
+    std::deque<GenIndex> m_free_indices{};
 };
 
 } // namespace effect
