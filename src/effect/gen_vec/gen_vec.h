@@ -26,6 +26,7 @@ template <typename T> class GenVec {
     std::optional<T> pop(GenIndex index);
     std::vector<std::optional<GenEntry<T>>> reset();
     std::vector<std::optional<GenEntry<T>>> clear();
+    bool contains(GenIndex index);
 
   private:
     std::vector<std::optional<GenEntry<T>>> m_entries{};

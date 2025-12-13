@@ -70,14 +70,11 @@ const Texture& TexturePool::create_texture(const Device& device,
                                            DataWriter& writer,
                                            const ImageData& img_data,
                                            SamplerID sampler_id) {
-    if (sampler_id >= m_samplers.size() ||
-        std::find(m_free_samplers.begin(), m_free_samplers.end(), sampler_id) !=
-            m_free_samplers.end()) {
-        effect::log_err(
-            std::format(
-                "Supplied invalid SamplerID: {} when creating a texture!",
-                sampler_id),
-            std::source_location::current(), true);
+    if (!m_samplers.contains(sampler_id)) {
+        effect::log_err(std::format("Supplied invalid SamplerID: idx: {} gen: "
+                                    "{} when creating a texture!",
+                                    sampler_id.index, sampler_id.generation),
+                        std::source_location::current(), true);
     }
 
     [[unlikely]]

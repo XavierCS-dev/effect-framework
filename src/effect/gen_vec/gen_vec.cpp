@@ -66,3 +66,15 @@ template <typename T> std::optional<T> GenVec<T>::pop(GenIndex index) {
     }
     return std::nullopt;
 }
+
+template <typename T> bool GenVec<T>::contains(GenIndex index) {
+    if (index.index > m_entries.size()) {
+        return false;
+    }
+    if (auto& entry = m_entries[index.index]) {
+        if (entry->generation == index.generation) {
+            return true;
+        }
+    }
+    return false;
+}
