@@ -1,6 +1,7 @@
 #ifndef EFFECT_VULKAN_TEXTURE_POOL_H
 #define EFFECT_VULKAN_TEXTURE_POOL_H
 
+#include "effect/gen_vec/gen_vec.h"
 #include "effect/image/image_data.h"
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/common.h"
@@ -20,6 +21,8 @@
 namespace effect::api::vulkan {
 
 // TexturePool is a memory bug waiting to happen...needs a better implementation
+// Perhaps replace the class with a function
+// then for id tracking, including in scene, just a custom generational vector?
 class TexturePool {
   public:
     GETTER_EMBEDDED_PUB(descriptor_set, layout)
@@ -60,14 +63,8 @@ class TexturePool {
     DescriptorSet m_descriptor_set;
     uint32_t m_texture_limit{};
     uint32_t m_sampler_limit{};
-    std::vector<vk::Sampler> m_samplers{};
-    std::vector<Texture> m_textures{};
-    std::vector<TextureID> m_free_textures{};
-    // PROBLEM: ..Need to know whether a sampler is still in use before it can
-    // be destroyed, also the risk is the number of samplers grows unnecessarily
-    std::vector<SamplerID> m_free_samplers{};
-    TextureID m_current_texture_id{};
-    SamplerID m_current_sampler_id{};
+    GenVec<vk::Sampler> m_samplers{};
+    GenVec<Texture> m_textures{};
 };
 
 } // namespace effect::api::vulkan

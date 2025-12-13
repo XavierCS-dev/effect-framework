@@ -26,14 +26,6 @@ invalidated!
 
 namespace effect::api::vulkan {
 
-struct FreeIDs {
-    std::vector<NodeID> free_nodes{};
-    std::vector<MeshID> free_meshes{};
-    std::vector<MaterialID> free_materials{};
-    std::vector<PipelineID> free_material_pipelines{};
-    std::vector<SamplerID> free_samplers{};
-};
-
 // Will need to be some translation from engine IDs to renderer scene IDs
 class Scene {
   public:
@@ -63,15 +55,14 @@ class Scene {
     void delete_material(MaterialID id);
 
   private:
-    std::vector<SceneNode> m_nodes{};
-    std::vector<Mesh> m_meshes{};
-    std::vector<Material> m_material{};
-    std::vector<MaterialPipeline> m_material_pipelines{};
-    std::vector<vk::Sampler> m_samplers{};
+    GenVec<SceneNode> m_nodes{};
+    GenVec<Mesh> m_meshes{};
+    GenVec<Material> m_material{};
+    GenVec<MaterialPipeline> m_material_pipelines{};
+    GenVec<vk::Sampler> m_samplers{};
     TexturePool m_texture_pool;
     Buffer m_vertices;
     Buffer m_indices;
-    FreeIDs m_free_ids{};
     uint32_t m_vertex_offset{};
     uint32_t m_index_offset{};
 };

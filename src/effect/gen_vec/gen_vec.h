@@ -24,6 +24,7 @@ template <typename T> class GenVec {
     [[nodiscard]]
     std::optional<std::reference_wrapper<T>> get(GenIndex index);
     std::optional<T> pop(GenIndex index);
+    std::vector<std::optional<GenEntry<T>>> reset();
     std::vector<std::optional<GenEntry<T>>> clear();
 
   private:

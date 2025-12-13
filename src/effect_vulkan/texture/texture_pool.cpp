@@ -16,11 +16,15 @@
 using namespace effect::api::vulkan;
 
 void TexturePool::destroy(const Device& device) {
-    for (auto& sampler : m_samplers) {
-        device.device().destroySampler(sampler);
+    for (auto& sampler : m_samplers.reset()) {
+        if (sampler) {
+            device.device().destroySampler(sampler->entry);
+        }
     }
-    for (auto& texture : m_textures) {
-        texture.image.destroy(device);
+    for (auto& texture : m_textures.reset()) {
+        if (texture) {
+            texture->entry.image.destroy(device);
+        }
     }
     m_descriptor_pool.destroy(device);
     device.device().destroyDescriptorSetLayout(m_descriptor_set.layout);
@@ -46,24 +50,18 @@ SamplerID TexturePool::create_sampler(const Device& device,
             .setBorderColor(vk::BorderColor::eFloatOpaqueBlack)
             .setUnnormalizedCoordinates(false);
     auto sampler = device.device().createSampler(sampler_info);
-    auto id = next_sampler_id();
+    auto id = m_samplers.insert(sampler);
 
     auto img_info = vk::DescriptorImageInfo{}.setSampler(sampler);
     auto sampler_desc_write =
         vk::WriteDescriptorSet{}
             .setDstBinding(1)
             .setDstSet(m_descriptor_set.set)
-            .setDstArrayElement(id)
+            .setDstArrayElement(id.index)
             .setDescriptorCount(1)
             .setDescriptorType(vk::DescriptorType::eSampler)
             .setImageInfo(img_info);
     device.device().updateDescriptorSets(sampler_desc_write, {});
-
-    if (id >= m_samplers.size()) {
-        m_samplers.emplace_back(sampler);
-    } else {
-        m_samplers[id] = sampler;
-    }
     return id;
 }
 

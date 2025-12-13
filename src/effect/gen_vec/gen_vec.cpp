@@ -6,8 +6,21 @@
 using namespace effect;
 
 template <typename T>
+std::vector<std::optional<GenEntry<T>>> GenVec<T>::reset() {
+    auto old_vec = std::move(m_entries);
+    m_entries = std::vector<std::optional<GenEntry<T>>>{};
+    m_free_indices.clear();
+    return old_vec;
+}
+
+template <typename T>
 std::vector<std::optional<GenEntry<T>>> GenVec<T>::clear() {
     auto old_vec = std::move(m_entries);
+    for (auto i = 0; i < m_entries.size(); ++i) {
+        if (m_entries[i]) {
+            m_free_indices.push_back(GenIndex{i, m_entries[i]->generation});
+        }
+    }
     m_entries = std::vector<std::optional<GenEntry<T>>>{};
     return old_vec;
 }
