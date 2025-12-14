@@ -43,24 +43,27 @@ Scene::node_from_gltf(const Device& device, DataWriter& writer,
     // on in the future
 
     auto index_offset = m_index_offset;
+    auto vertex_offset = m_vertex_offset;
     std::vector<uint32_t> indices{};
     std::vector<Vertex> vertices{};
     for (auto& gltf_primitive : gltf_mesh.primitives) {
         auto scene_primitive = MeshSurface{};
         scene_primitive.index_count = gltf_primitive.indices.size();
         scene_primitive.index_offset = m_index_offset;
+        scene_primitive.vertex_offset = m_vertex_offset;
         indices.append_range(gltf_primitive.indices);
         index_offset += scene_primitive.index_count;
         for (auto& gltf_vertex : gltf_primitive.vertices) {
             vertices.emplace_back(gltf_vertex.position, gltf_vertex.uv);
         }
-        // Figure out vertex offsets for the node in terms of adding them to the
-        // mesh, and how they are accessed in shaders load material
+        vertex_offset += gltf_primitive.vertices.size();
+
+        // loader material
     }
 
     // Copy vertex and index data into buffers
 
     scene_mesh.vertex_count = vertices.size();
-    m_vertex_offset += vertices.size();
+    m_vertex_offset = vertex_offset;
     m_index_offset = index_offset;
 }

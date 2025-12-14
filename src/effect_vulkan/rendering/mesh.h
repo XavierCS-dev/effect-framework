@@ -11,6 +11,7 @@ namespace effect::api::vulkan {
 struct MeshSurface {
     uint32_t index_offset;
     uint32_t index_count;
+    uint32_t vertex_offset;
     MaterialID material;
 };
 
