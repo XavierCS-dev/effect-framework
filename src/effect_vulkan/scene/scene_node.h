@@ -6,7 +6,6 @@
 
 namespace effect::api::vulkan {
 struct SceneNode {
-    NodeID id{};
     MeshID mesh{};
     glm::mat4 transform{};
 };

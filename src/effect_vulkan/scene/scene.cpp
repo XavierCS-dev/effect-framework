@@ -20,4 +20,47 @@ Scene::node_from_gltf(const Device& device, DataWriter& writer,
     // upload the data bottom up.
     // Consider what to do for missing materials etc.
     // Do not assume any of the data already exists in scene, start fresh
+
+    if (node_index >= loader.nodes.size()) {
+        return std::unexpected(
+            std::format("Invalid node index: {}", node_index));
+    }
+    auto& gltf_node = loader.nodes[node_index];
+    auto scene_node = SceneNode{};
+    scene_node.transform = gltf_node.transform;
+
+    if (!gltf_node.mesh_index) {
+        return std::unexpected(
+            std::format("Node: {} is missing a mesh ID", node_index));
+    }
+    auto& gltf_mesh = loader.meshes[gltf_node.mesh_index.value()];
+    auto scene_mesh = Mesh{};
+    scene_mesh.vertex_offset = m_vertex_offset;
+
+    // primtives will need to be loaded individually..they also have their own
+    // materials, probably can't just keep loading stuff now
+    // PRIMITIVES: if they are missing a material or texture etc, use a default
+    // on in the future
+
+    auto index_offset = m_index_offset;
+    std::vector<uint32_t> indices{};
+    std::vector<Vertex> vertices{};
+    for (auto& gltf_primitive : gltf_mesh.primitives) {
+        auto scene_primitive = MeshSurface{};
+        scene_primitive.index_count = gltf_primitive.indices.size();
+        scene_primitive.index_offset = m_index_offset;
+        indices.append_range(gltf_primitive.indices);
+        index_offset += scene_primitive.index_count;
+        for (auto& gltf_vertex : gltf_primitive.vertices) {
+            vertices.emplace_back(gltf_vertex.position, gltf_vertex.uv);
+        }
+        // Figure out vertex offsets for the node in terms of adding them to the
+        // mesh, and how they are accessed in shaders load material
+    }
+
+    // Copy vertex and index data into buffers
+
+    scene_mesh.vertex_count = vertices.size();
+    m_vertex_offset += vertices.size();
+    m_index_offset = index_offset;
 }
