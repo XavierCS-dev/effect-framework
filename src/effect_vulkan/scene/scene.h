@@ -11,6 +11,7 @@ invalidated!
 
 #include "effect/gltf/gltf_loader.h"
 #include "effect_vulkan/common.h"
+#include "effect_vulkan/pipeline/pipeline.h"
 #include "effect_vulkan/renderer/material.h"
 #include "effect_vulkan/rendering/mesh.h"
 #include "effect_vulkan/scene/scene_node.h"
@@ -26,6 +27,7 @@ invalidated!
 
 namespace effect::api::vulkan {
 
+// Think I will refactor this into a scene and scene manager
 // Will need to be some translation from engine IDs to renderer scene IDs
 class Scene {
   public:
@@ -57,12 +59,13 @@ class Scene {
   private:
     GenVec<SceneNode> m_nodes{};
     GenVec<Mesh> m_meshes{};
-    GenVec<Material> m_material{};
-    GenVec<MaterialPipeline> m_material_pipelines{};
-    GenVec<vk::Sampler> m_samplers{};
+    GenVec<Material> m_materials{};
+    // just one pipeline for now!
+    // post processing pipeline will be separate from scene
+    Pipeline m_pipeline;
     TexturePool m_texture_pool;
-    Buffer m_vertices;
-    Buffer m_indices;
+    Buffer m_vertex_buffer;
+    Buffer m_index_buffer;
     uint32_t m_vertex_offset{};
     uint32_t m_index_offset{};
 };

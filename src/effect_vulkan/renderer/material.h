@@ -8,17 +8,10 @@
 
 namespace effect::api::vulkan {
 
-struct MaterialPipeline {
-    vk::Pipeline pipeline{};
-    vk::PipelineLayout layout{};
-};
-
 // Can create material instance struct later with adjustments to roughness etc
 struct Material {
-    PipelineID pipeline{};
     TextureID texture{};
     SamplerID sampler{};
-    MaterialType type{};
 };
 
 } // namespace effect::api::vulkan
