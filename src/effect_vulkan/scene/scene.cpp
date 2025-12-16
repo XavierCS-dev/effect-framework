@@ -38,7 +38,7 @@ Scene::node_from_gltf(const Device& device, DataWriter& writer,
         return std::unexpected(
             std::format("Node: {} is missing a mesh ID", node_index));
     }
-    auto& gltf_mesh = loader.meshes[gltf_node.mesh_index.value()];
+    auto& gltf_mesh = loader.meshes[*gltf_node.mesh_index];
     auto scene_mesh = Mesh{};
     scene_mesh.vertex_offset = m_vertex_offset;
 
@@ -76,8 +76,7 @@ Scene::node_from_gltf(const Device& device, DataWriter& writer,
                 std::source_location::current(), true);
         }
         auto scene_material = Material{};
-        auto& gltf_material =
-            loader.materials[gltf_primitive.material_index.value()];
+        auto& gltf_material = loader.materials[*gltf_primitive.material_index];
         if (!gltf_material.texture_index) {
             // Add default texture later (image + sampler)
             effect::log_err(std::format("GLTF material required by node with "
@@ -85,8 +84,7 @@ Scene::node_from_gltf(const Device& device, DataWriter& writer,
                                         node_index),
                             std::source_location::current(), true);
         }
-        auto& gltf_texture =
-            loader.textures[gltf_material.texture_index.value()];
+        auto& gltf_texture = loader.textures[*gltf_material.texture_index];
         if (!gltf_texture.image_index) {
             // Add default image later
             effect::log_err(std::format("GLTF texture required by node with "
@@ -94,7 +92,7 @@ Scene::node_from_gltf(const Device& device, DataWriter& writer,
                                         node_index),
                             std::source_location::current(), true);
         }
-        auto gltf_image = loader.images[gltf_texture.image_index.value()];
+        auto gltf_image = loader.images[*gltf_texture.image_index];
         if (!gltf_texture.sampler_index) {
             // Add default sampelr later
             effect::log_err(std::format("GLTF texture required by node with "
@@ -102,7 +100,7 @@ Scene::node_from_gltf(const Device& device, DataWriter& writer,
                                         node_index),
                             std::source_location::current(), true);
         }
-        auto gltf_sampler = loader.samplers[gltf_texture.sampler_index.value()];
+        auto gltf_sampler = loader.samplers[*gltf_texture.sampler_index];
         // create sampler..somehow..a sampler builder would be useful!
         // Create texture...a bit harder.
 
