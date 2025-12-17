@@ -11,6 +11,7 @@
 using namespace effect::api::vulkan;
 
 TexturePool TexturePoolBuilder::build(const Device& device) {
+    // TODO: Move uniform buffer to render scene descriptor pool
     auto descriptor_pool =
         DescriptorPoolBuilder{}
             .add_pool_size(vk::DescriptorPoolSize{}
@@ -19,30 +20,20 @@ TexturePool TexturePoolBuilder::build(const Device& device) {
             .add_pool_size(vk::DescriptorPoolSize{}
                                .setDescriptorCount(sampler_limit)
                                .setType(vk::DescriptorType::eSampler))
-            .add_pool_size(
-                vk::DescriptorPoolSize{}.setDescriptorCount(1).setType(
-                    vk::DescriptorType::eUniformBuffer))
             .set_flags(vk::DescriptorPoolCreateFlagBits::eUpdateAfterBind)
             .build(device);
     std::vector<vk::DescriptorSetLayoutBinding> bindings{};
     bindings.push_back(vk::DescriptorSetLayoutBinding{}
-                           .setBinding(2)
+                           .setBinding(1)
                            .setDescriptorCount(texture_limit)
                            .setDescriptorType(vk::DescriptorType::eSampledImage)
                            .setStageFlags(vk::ShaderStageFlagBits::eFragment));
     bindings.push_back(vk::DescriptorSetLayoutBinding{}
-                           .setBinding(1)
+                           .setBinding(0)
                            .setDescriptorCount(sampler_limit)
                            .setDescriptorType(vk::DescriptorType::eSampler)
                            .setStageFlags(vk::ShaderStageFlagBits::eFragment));
-    bindings.push_back(
-        vk::DescriptorSetLayoutBinding{}
-            .setBinding(0)
-            .setDescriptorCount(1)
-            .setDescriptorType(vk::DescriptorType::eUniformBuffer)
-            .setStageFlags(vk::ShaderStageFlagBits::eVertex));
     auto descriptor_binding_flags = {
-        {},
         vk::DescriptorBindingFlagBits::ePartiallyBound |
             vk::DescriptorBindingFlagBits::eUpdateAfterBind,
         vk::DescriptorBindingFlagBits::ePartiallyBound |

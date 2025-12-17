@@ -4,7 +4,7 @@
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/renderer/material.h"
 #include "effect_vulkan/rendering/mesh.h"
-#include "effect_vulkan/scene/scene.h"
+#include "effect_vulkan/scene/render_scene.h"
 #include "effect_vulkan/scene/scene_node.h"
 #include "effect_vulkan/texture/sampler.h"
 #include "effect_vulkan/texture/texture_pool.h"
@@ -18,9 +18,9 @@
 using namespace effect::api::vulkan;
 
 std::expected<NodeID, std::string>
-Scene::node_from_gltf(const Device& device, DataWriter& writer,
-                      const GLTFLoader& loader, const Queue& queue,
-                      uint32_t node_index) {
+RenderScene::node_from_gltf(const Device& device, DataWriter& writer,
+                            const GLTFLoader& loader, const Queue& queue,
+                            uint32_t node_index) {
     // When loading a singular node, only load the data the node directly needs,
     // upload the data bottom up.
     // Consider what to do for missing materials etc.
