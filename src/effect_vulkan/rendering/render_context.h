@@ -1,7 +1,6 @@
 #ifndef EFFECT_VULKAN_RENDER_CONTEXT_H
 #define EFFECT_VULKAN_RENDER_CONTEXT_H
 
-#include "effect_vulkan/descriptors/descriptor_set.h"
 #include "effect_vulkan/rendering/draw_cmd.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
@@ -14,7 +13,7 @@ struct RenderContext {
     std::vector<DrawCmd> draw_commands;
     vk::ImageView target_view;
     vk::ImageView depth_view;
-    std::vector<DescriptorSet> descriptor_sets;
+    std::vector<vk::DescriptorSet> descriptor_sets;
     vk::Pipeline pipeline;
     vk::PipelineLayout pipeline_layout;
     // Will need a submesh buffer soon!
@@ -23,6 +22,7 @@ struct RenderContext {
     vk::DeviceAddress instance_buffer;
     vk::Viewport viewport;
     vk::Rect2D scissor;
+    vk::Rect2D render_area;
 };
 
 } // namespace effect::api::vulkan

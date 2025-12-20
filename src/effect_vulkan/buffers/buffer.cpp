@@ -21,7 +21,7 @@ void Buffer::realloc_no_copy(const Device& device, size_t size) {
     *this = std::move(new_buffer);
 }
 
-vk::DeviceAddress Buffer::address(const Device& device) {
+vk::DeviceAddress Buffer::address(const Device& device) const {
     auto buffer_address_info =
         vk::BufferDeviceAddressInfo{}.setBuffer(m_buffer);
     return device.device().getBufferAddress(&buffer_address_info);

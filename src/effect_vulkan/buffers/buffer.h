@@ -32,7 +32,7 @@ class Buffer {
     ~Buffer() = default;
 
     void realloc_no_copy(const Device& device, size_t size);
-    vk::DeviceAddress address(const Device& device);
+    vk::DeviceAddress address(const Device& device) const;
     void destroy(const Device& device);
 
   private:

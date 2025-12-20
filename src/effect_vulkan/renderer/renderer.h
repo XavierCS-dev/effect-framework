@@ -12,6 +12,8 @@
 #include "effect_vulkan/instance/instance.h"
 #include "effect_vulkan/pipeline/pipeline.h"
 #include "effect_vulkan/queue/queue.h"
+#include "effect_vulkan/scene/scene_data.h"
+#include "effect_vulkan/scene/scene_renderer.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/texture/texture_pool.h"
 #include "effect_vulkan/transfer/data_writer.h"
@@ -28,33 +30,6 @@ class Renderer {
     GETTER_REF_MUT(instance)
     GETTER_EMBEDDED(swapchain, surface)
 
-    Renderer(Instance instance, Device device, Queue queue, Swapchain swapchain,
-             std::vector<Frame> frames, Pipeline draw_pipeline,
-             Pipeline post_process_pipeline, DescriptorSet draw_image_set,
-             DrawImage draw_image, DescriptorPool descriptor_pool,
-             Buffer vertex_buffer, Buffer index_buffer, DataWriter data_writer,
-             glm::mat4 projection, DepthImage depth_image,
-             TexturePool texture_pool, Buffer entity_data, Buffer uniform_data,
-             glm::mat4 view)
-        : m_instance{std::move(instance)}, m_device{std::move(device)},
-          m_queue{std::move(queue)}, m_swapchain{std::move(swapchain)},
-          m_frames{std::move(frames)},
-          m_draw_pipeline{std::move(draw_pipeline)},
-          m_post_process_pipeline{std::move(post_process_pipeline)},
-          m_draw_image_set{draw_image_set}, m_draw_image{std::move(draw_image)},
-          m_descriptor_pool{std::move(descriptor_pool)},
-          m_vertex_buffer{std::move(vertex_buffer)},
-          m_index_buffer{std::move(index_buffer)},
-          m_data_writer{std::move(data_writer)}, m_projection{projection},
-          m_depth_image{std::move(depth_image)},
-          m_texture_pool{std::move(texture_pool)},
-          m_entity_data{std::move(entity_data)},
-          m_uniform_data{std::move(uniform_data)}, m_view{view} {};
-
-    // temporary function to test usability of vertex buffer
-    void init_data(effect::ImageData grass_top, effect::ImageData grass_side,
-                   effect::ImageData grass_bottom);
-
     void draw();
     void idle();
 
@@ -64,26 +39,21 @@ class Renderer {
     std::pair<Instance, vk::SurfaceKHR> destroy();
 
   private:
-    Instance m_instance;
+    SceneData m_scene_data;
+    SceneRenderer m_scene_renderer;
     Device m_device;
     Queue m_queue;
     Swapchain m_swapchain;
+    DepthImage m_depth_image;
     std::vector<Frame> m_frames;
-    Pipeline m_draw_pipeline;
     Pipeline m_post_process_pipeline;
-    DescriptorSet m_draw_image_set;
-    DrawImage m_draw_image;
-    DescriptorPool m_descriptor_pool;
-    Buffer m_vertex_buffer;
-    Buffer m_index_buffer;
-    DataWriter m_data_writer;
+    DescriptorPool m_post_process_pool;
+    DescriptorSet m_post_process_set;
     uint64_t m_frame{0};
     glm::mat4 m_projection;
-    DepthImage m_depth_image;
-    TexturePool m_texture_pool;
-    Buffer m_entity_data;
-    Buffer m_uniform_data;
     glm::mat4 m_view;
+    DataWriter m_data_writer;
+    Instance m_instance;
 };
 } // namespace effect::api::vulkan
 
