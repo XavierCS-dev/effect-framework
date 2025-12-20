@@ -57,7 +57,6 @@ SceneData SceneDataBuilder::build(const Device& device) {
     auto target_image = DrawImageBuilder{}
                             .set_extent(target_extent)
                             .set_filtering(vk::Filter::eLinear)
-                            .set_format(vk::Format::eR8G8B8A8Srgb)
                             .build(device);
     auto pipeline =
         PipelineBuilder{}

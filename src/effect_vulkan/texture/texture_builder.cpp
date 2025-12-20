@@ -14,5 +14,5 @@ Texture TextureBuilder::build(const Device& device) {
                      .set_extent({extent.width, extent.height, 1})
                      .build(device);
 
-    return Texture{0, sampler, std::move(image)};
+    return Texture{sampler, std::move(image)};
 }

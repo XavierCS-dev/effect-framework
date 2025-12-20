@@ -10,6 +10,7 @@
 #include "glm/gtc/quaternion.hpp"
 #include "gltf_loader.h"
 #include "stb_image.h"
+#include <fastgltf/glm_element_traits.hpp>
 #include <fastgltf/math.hpp>
 #include <fastgltf/util.hpp>
 #include <filesystem>
