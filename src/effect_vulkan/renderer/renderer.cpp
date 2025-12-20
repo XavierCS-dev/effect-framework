@@ -88,9 +88,11 @@ void Renderer::draw() {
     render_ctx.vertex_buffer = m_scene_data.vertex_buffer.address(m_device);
     render_ctx.pipeline = m_scene_data.pipeline.pipeline();
     render_ctx.pipeline_layout = m_scene_data.pipeline.layout();
-    render_ctx.descriptor_sets = {m_scene_data.scene_set.set,
-                                  m_scene_data.textures.descriptor_set().set};
-    render_ctx.draw_commands = {DrawCmd{36, 1, 0, 0, 0}};
+    auto sets = std::vector{m_scene_data.scene_set.set,
+                            m_scene_data.textures.descriptor_set().set};
+    render_ctx.descriptor_sets = sets;
+    auto draw_cmds = std::vector{DrawCmd{36, 1, 0, 0, 0}};
+    render_ctx.draw_commands = draw_cmds;
 
     m_scene_renderer.draw(render_ctx, cmd);
 
