@@ -15,16 +15,23 @@ using namespace effect::api::vulkan;
 Pipeline PipelineBuilder::build(const Device& device) {
 
     auto layout_info = vk::PipelineLayoutCreateInfo{}.setSetLayouts(layouts);
-    vk::PushConstantRange push_constant_range{};
+    std::vector<vk::PushConstantRange> push_ranges{};
     switch (pipeline_type) {
     case PipelineType::ePostProcess:
         layout_info.setPushConstantRangeCount(0);
         break;
     case PipelineType::eDraw:
-        push_constant_range.setOffset(0)
-            .setSize(sizeof(PushConstants))
-            .setStageFlags(vk::ShaderStageFlagBits::eVertex);
-        layout_info = layout_info.setPushConstantRanges(push_constant_range);
+        push_ranges.push_back(
+            vk::PushConstantRange{}
+                .setOffset(0)
+                .setSize(sizeof(VertexPushConstants))
+                .setStageFlags(vk::ShaderStageFlagBits::eVertex));
+        push_ranges.push_back(
+            vk::PushConstantRange{}
+                .setOffset(0)
+                .setSize(sizeof(FragmentPushConstants))
+                .setStageFlags(vk::ShaderStageFlagBits::eFragment));
+        layout_info = layout_info.setPushConstantRanges(push_ranges);
         break;
     [[unlikely]]
     default:

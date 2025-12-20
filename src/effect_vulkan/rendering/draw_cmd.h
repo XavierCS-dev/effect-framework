@@ -18,6 +18,9 @@ struct DrawCmd {
     uint32_t first_index;
     uint32_t vertex_offset;
     uint32_t first_instance;
+    // Temp until draw indirect
+    uint32_t texture_idx;
+    uint32_t sampler_idx;
 };
 
 } // namespace effect::api::vulkan

@@ -2,6 +2,7 @@
 #include "effect_vulkan/rendering/render_context.h"
 #include "effect_vulkan/scene/scene_data.h"
 #include "effect_vulkan/scene/scene_renderer.h"
+#include <cstdint>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 
@@ -36,14 +37,19 @@ void SceneRenderer::draw(const RenderContext& ctx, vk::CommandBuffer cmd) {
     cmd.setViewport(0, ctx.viewport);
     cmd.setScissor(0, ctx.scissor);
     const auto push_constants =
-        PushConstants{ctx.vertex_buffer, ctx.instance_buffer};
+        VertexPushConstants{ctx.vertex_buffer, ctx.instance_buffer};
     cmd.pushConstants(ctx.pipeline_layout, vk::ShaderStageFlagBits::eVertex, 0,
-                      sizeof(PushConstants), &push_constants);
+                      sizeof(VertexPushConstants), &push_constants);
     cmd.bindIndexBuffer(ctx.index_buffer, 0, vk::IndexType::eUint32);
     cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
                            ctx.pipeline_layout, 0, ctx.descriptor_sets, {});
 
     for (auto& draw : ctx.draw_commands) {
+        auto push_constants =
+            FragmentPushConstants{draw.texture_idx, draw.sampler_idx};
+        cmd.pushConstants(ctx.pipeline_layout,
+                          vk::ShaderStageFlagBits::eFragment, 0,
+                          sizeof(FragmentPushConstants), &push_constants);
         cmd.drawIndexed(draw.index_count, draw.instance_count, draw.first_index,
                         draw.vertex_offset, draw.first_instance);
     }

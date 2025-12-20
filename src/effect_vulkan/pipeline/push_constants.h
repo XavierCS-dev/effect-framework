@@ -6,9 +6,14 @@
 namespace effect::api::vulkan {
 
 // Make sure this is aligned properly
-struct PushConstants {
+struct VertexPushConstants {
     vk::DeviceAddress vertex_buffer;
     vk::DeviceAddress entity_buffer;
+};
+
+struct FragmentPushConstants {
+    uint32_t texture_index;
+    uint32_t sampler_index;
 };
 } // namespace effect::api::vulkan
 
