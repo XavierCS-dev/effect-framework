@@ -73,7 +73,7 @@ void Renderer::draw() {
     auto sets = std::vector{m_scene_data.scene_set.set,
                             m_scene_data.textures.descriptor_set().set};
     render_ctx.descriptor_sets = sets;
-    auto draw_cmds = std::vector{DrawCmd{36, 1, 0, 0, 0}};
+    auto draw_cmds = std::vector{DrawCmd{36, 1, 0, 0, 0, 0, 0}};
     render_ctx.draw_commands = draw_cmds;
 
     m_scene_renderer.draw(render_ctx, cmd);
