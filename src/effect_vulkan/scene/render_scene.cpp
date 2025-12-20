@@ -1,4 +1,4 @@
-#include "effect/debug/logger.h"
+/* #include "effect/debug/logger.h"
 #include "effect/gltf/gltf_loader.h"
 #include "effect/primitives/vertex.h"
 #include "effect_vulkan/common.h"
@@ -152,4 +152,4 @@ RenderScene::node_from_gltf(const Device& device, DataWriter& writer,
     auto mesh_id = m_meshes.insert(scene_mesh);
     scene_node.mesh = mesh_id;
     return m_nodes.insert(scene_node);
-}
+} */

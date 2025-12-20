@@ -13,6 +13,7 @@ struct SceneData {
     Buffer vertex_buffer;
     Buffer index_buffer;
     Buffer instance_buffer;
+    Buffer uniform_data;
     DrawImage target_image;
     // contains both the global scene and the texturepool descriptors
     Pipeline pipeline;

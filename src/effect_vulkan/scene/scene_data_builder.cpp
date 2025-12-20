@@ -43,6 +43,12 @@ SceneData SceneDataBuilder::build(const Device& device) {
                                .set_initial_size(128000)
                                .set_buffer_type(BufferType::eGeneral)
                                .build(device);
+
+    auto uniform_buffer = BufferBuilder{}
+                              .set_initial_size(256)
+                              .set_buffer_type(BufferType::eUniform)
+                              .build(device);
+
     auto texture_pool = TexturePoolBuilder{}
                             .set_sampler_limit(1000000)
                             .set_texture_limit(1000000)
@@ -69,8 +75,13 @@ SceneData SceneDataBuilder::build(const Device& device) {
                             .set_stage(vk::ShaderStageFlagBits::eFragment))
             .build(device);
 
-    return {std::move(vertex_buffer),   std::move(index_buffer),
-            std::move(instance_buffer), std::move(target_image),
-            std::move(pipeline),        std::move(texture_pool),
-            std::move(descriptor_pool), descriptor_set};
+    return {std::move(vertex_buffer),
+            std::move(index_buffer),
+            std::move(instance_buffer),
+            std::move(uniform_buffer),
+            std::move(target_image),
+            std::move(pipeline),
+            std::move(texture_pool),
+            std::move(descriptor_pool),
+            descriptor_set};
 }
