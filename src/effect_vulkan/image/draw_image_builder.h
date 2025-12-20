@@ -14,6 +14,7 @@ class DrawImageBuilder {
   public:
     SETTER(vk::Extent2D, extent, extent)
     SETTER(vk::Filter, filtering, filter)
+    SETTER(vk::Format, format, format)
 
     vk::Extent2D extent{};
     const vk::Format format{vk::Format::eR8G8B8A8Srgb};

@@ -8,6 +8,7 @@ namespace effect::api::vulkan {
 struct DescriptorSet {
     vk::DescriptorSet set{nullptr};
     vk::DescriptorSetLayout layout{};
+    uint32_t slot{};
 };
 
 } // namespace effect::api::vulkan

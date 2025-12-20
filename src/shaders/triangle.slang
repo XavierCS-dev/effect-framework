@@ -8,38 +8,43 @@ struct Vertex {
     float3 position;
     float uv_x;
     float uv_y;
-    uint texture_idx;
+    uint texture_idx; // needed until draw indirect is being used
 };
 
 struct EntityData {
     float4x4 transformation;  
 };
 
-struct UniformData {
+// Is uniform data
+struct SceneData {
   float4x4 projection;
   float4x4 view;
+  double4x4 _padding;
 };
 
-struct DrawData {
-    UniformData uniform_data; // Vertex Only
-    SamplerState sampler; // Fragment Only
-    Texture2D[] textures; // Fragment Only
-};
+[[vk::binding(0, 0)]]
+SceneData scene_data;
 
-ParameterBlock<DrawData> draw_data;
 
 [shader("vertex")]
 VertexOutput vertMain(uint vid : SV_VertexID, uint iid: SV_InstanceID, uniform Vertex* vertices, uniform EntityData* entity_data) {
     VertexOutput output;
-    output.sv_position = mul(draw_data.uniform_data.projection, mul(draw_data.uniform_data.view, mul(entity_data[iid].transformation, float4(vertices[vid].position, 1.0))));
+    output.sv_position = mul(scene_data.projection, mul(scene_data.view, mul(entity_data[iid].transformation, float4(vertices[vid].position, 1.0))));
     output.uv = float2(vertices[vid].uv_x, vertices[vid].uv_y);
     output.texture_idx = vertices[vid].texture_idx;
     return output;
 }
 
 
+[[vk::binding(0, 1)]]
+SamplerState[] samplers;
+[[vk::binding(1, 1)]]
+Texture2D[] textures;
+
 [shader("fragment")]
 float4 fragMain(VertexOutput inVert) : SV_Target
 {
-    return draw_data.textures[NonUniformResourceIndex(inVert.texture_idx)].Sample(draw_data.sampler, inVert.uv);
+    SamplerState sampler = samplers[NonUniformResourceIndex(inVert.texture_idx)];
+    Texture2D texture = textures[NonUniformResourceIndex(inVert.texture_idx)];
+    return texture.Sample(sampler, inVert.uv);
 }

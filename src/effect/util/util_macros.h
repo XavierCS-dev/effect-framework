@@ -68,4 +68,12 @@
 #define GETTER_VEC(member)                                                     \
     auto member(uint32_t index) { return this->m_##member[index]; }
 
+#ifndef NDEBUG
+#define CHECK_OPTIONAL(optional_var) assert(optional_var.has_value())
+#else
+#define CHECK_OPTIONAL(optional_var)                                           \
+    do {                                                                       \
+    } while (0)
+#endif
+
 #endif

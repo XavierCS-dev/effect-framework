@@ -44,6 +44,7 @@ class Buffer {
     VmaAllocationInfo m_allocation_info{};
     VmaAllocationCreateInfo m_allocation_create_info{};
     BufferType m_buffer_type{};
+    uint32_t m_back{};
 };
 
 } // namespace effect::api::vulkan
