@@ -10,6 +10,9 @@ namespace effect {
 struct Vertex {
     glm::vec3 position;
     glm::vec2 uv;
+    // Will be moved into submesh data later
+    uint32_t texture_index;
+    uint32_t sampler_index;
 };
 
 } // namespace effect

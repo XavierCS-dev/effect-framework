@@ -2,6 +2,7 @@ struct VertexOutput {
     float2 uv;
     float4 sv_position : SV_Position;
     uint texture_idx;
+    uint sampler_idx;
 };
 
 struct Vertex {
@@ -9,6 +10,7 @@ struct Vertex {
     float uv_x;
     float uv_y;
     uint texture_idx; // needed until draw indirect is being used
+    uint sampler_idx;
 };
 
 struct EntityData {
@@ -29,9 +31,12 @@ SceneData scene_data;
 [shader("vertex")]
 VertexOutput vertMain(uint vid : SV_VertexID, uint iid: SV_InstanceID, uniform Vertex* vertices, uniform EntityData* entity_data) {
     VertexOutput output;
-    output.sv_position = mul(scene_data.projection, mul(scene_data.view, mul(entity_data[iid].transformation, float4(vertices[vid].position, 1.0))));
-    output.uv = float2(vertices[vid].uv_x, vertices[vid].uv_y);
-    output.texture_idx = vertices[vid].texture_idx;
+    Vertex vertex = vertices[vid];
+    EntityData entity = entity_data[iid];
+    output.sv_position = mul(scene_data.projection, mul(scene_data.view, mul(entity.transformation, float4(vertex.position, 1.0))));
+    output.uv = float2(vertex.uv_x, vertex.uv_y);
+    output.texture_idx = vertex.texture_idx;
+    output.sampler_idx = vertex.sampler_idx;
     return output;
 }
 
@@ -44,7 +49,7 @@ Texture2D[] textures;
 [shader("fragment")]
 float4 fragMain(VertexOutput inVert) : SV_Target
 {
-    SamplerState sampler = samplers[NonUniformResourceIndex(inVert.texture_idx)];
+    SamplerState sampler = samplers[NonUniformResourceIndex(inVert.sampler_idx)];
     Texture2D texture = textures[NonUniformResourceIndex(inVert.texture_idx)];
     return texture.Sample(sampler, inVert.uv);
 }
