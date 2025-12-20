@@ -1,7 +1,11 @@
+#include "effect_vulkan/buffers/buffer_builder.h"
+#include "effect_vulkan/common.h"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/descriptors/descriptor_pool_builder.h"
 #include "effect_vulkan/descriptors/descriptor_set_builder.h"
+#include "effect_vulkan/pipeline/pipeline_builder.h"
 #include "effect_vulkan/scene/render_scene_builder.h"
+#include "effect_vulkan/texture/texture_pool_builder.h"
 #include <vulkan/vulkan_structs.hpp>
 
 using namespace effect::api::vulkan;
@@ -26,5 +30,35 @@ RenderScene RenderSceneBuilder::build(const Device& device) {
         DescriptorSetBuilder{}.set_layout_info(layout_info).build(device);
     descriptor_pool.allocate_descriptor_set(device, descriptor_set);
 
-    // TODO: init pipelines etc
+    auto vertex_buffer = BufferBuilder{}
+                             .set_initial_size(128000)
+                             .set_buffer_type(BufferType::eVertex)
+                             .build(device);
+    auto index_buffer = BufferBuilder{}
+                            .set_initial_size(128000)
+                            .set_buffer_type(BufferType::eIndex)
+                            .build(device);
+    auto texture_pool = TexturePoolBuilder{}
+                            .set_sampler_limit(1000000)
+                            .set_texture_limit(1000000)
+                            .build(device);
+    auto pipeline =
+        PipelineBuilder{}
+            .add_layout(texture_pool.descriptor_set().layout)
+            .add_layout(descriptor_set.layout)
+            .set_out_attachment_format(vk::Format::eR8G8B8A8Srgb)
+            .set_pipeline_type(PipelineType::eDraw)
+            .add_shader(ShaderStage{}
+                            .set_entry_point("vertMain")
+                            .set_path("triangle.spv")
+                            .set_stage(vk::ShaderStageFlagBits::eVertex))
+            .add_shader(ShaderStage{}
+                            .set_entry_point("fragMain")
+                            .set_path("triangle.spv")
+                            .set_stage(vk::ShaderStageFlagBits::eFragment))
+            .build(device);
+
+    return {std::move(descriptor_pool), descriptor_set,
+            std::move(pipeline),        std::move(texture_pool),
+            std::move(vertex_buffer),   std::move(index_buffer)};
 }

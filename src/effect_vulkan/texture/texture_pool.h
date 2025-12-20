@@ -25,6 +25,8 @@ namespace effect::api::vulkan {
 // then for id tracking, including in scene, just a custom generational vector?
 class TexturePool {
   public:
+    GETTER(descriptor_set)
+
     TexturePool(DescriptorPool descriptor_pool, DescriptorSet descriptor_set,
                 uint32_t texture_limit, uint32_t sampler_limit)
         : m_descriptor_pool{std::move(descriptor_pool)},

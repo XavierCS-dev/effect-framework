@@ -11,7 +11,6 @@
 using namespace effect::api::vulkan;
 
 TexturePool TexturePoolBuilder::build(const Device& device) {
-    // TODO: Move uniform buffer to render scene descriptor pool
     auto descriptor_pool =
         DescriptorPoolBuilder{}
             .add_pool_size(vk::DescriptorPoolSize{}
