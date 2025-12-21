@@ -3,6 +3,9 @@ project(EffectRenderer VERSION 0.0.1)
 set(CXX_STANDARD_REQUIRED ON)
 set(CXX_STANDARD 26)
 
+set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
+
+
 # Will need to sort out a for loop or recursive macro at some point for this and target_include_directories
 file(GLOB SRC CONFIGURE_DEPENDS 
   main.cpp
@@ -20,18 +23,8 @@ file(GLOB SRC_LIB CONFIGURE_DEPENDS
   deps/include/*.cpp
 )
 
-file(GLOB MODULES_SRC CONFIGURE_DEPENDS 
-  src/*.ixx
-  src/*/*.ixx
-  src/*/*/*.ixx
-)
-
-
 add_executable(EffectRenderer ${SRC})
 add_library(EffectRendererLib STATIC ${SRC_LIB})
-
-target_sources(EffectRenderer PRIVATE FILE_SET CXX_MODULES FILES ${MODULES_SRC})
-target_sources(EffectRendererLib PRIVATE FILE_SET CXX_MODULES FILES ${MODULES_SRC})
 
 find_package(Vulkan REQUIRED)
 
