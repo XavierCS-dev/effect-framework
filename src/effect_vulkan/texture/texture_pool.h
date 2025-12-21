@@ -43,10 +43,12 @@ class TexturePool {
     TexturePool& operator=(TexturePool&&) = delete;
     ~TexturePool() = default;
 
+    [[nodiscard]]
     TextureID create_texture(const Device& device, const Queue& queue,
                              DataWriter& writer, const ImageData& img_data,
                              SamplerID sampler_id);
 
+    [[nodiscard]]
     SamplerID create_sampler(const Device& device,
                              const SamplerInfo& sampler_info);
 

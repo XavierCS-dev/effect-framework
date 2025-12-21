@@ -4,6 +4,10 @@
 #include "SDL3/SDL_vulkan.h"
 #include "effect/gltf/gltf_loader.h"
 #include "stb_image.h"
+#include <cstdlib>
+#include <iostream>
+#include <ostream>
+#include <print>
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
 
@@ -28,12 +32,17 @@ int main(void) {
     SDL_Vulkan_CreateSurface(window, instance.instance(), nullptr,
                              reinterpret_cast<VkSurfaceKHR*>(&surface));
 
+    std::println("Building renderer");
     // C wrapper API will have custom present mode, extent etc types
     auto renderer = effect::api::vulkan::RendererBuilder()
                         .set_window_dimensions({2560, 1440})
                         .set_present_mode(vk::PresentModeKHR::eFifo)
                         .set_surface(surface)
                         .build(std::move(instance));
+
+    renderer.load_node(loader, 0);
+    std::println("Loaded Node");
+    std::cout << std::endl;
 
     auto running = true;
 

@@ -48,7 +48,8 @@ void SceneRenderer::draw(const RenderContext& ctx, vk::CommandBuffer cmd) {
         auto push_constants =
             FragmentPushConstants{draw.texture_idx, draw.sampler_idx};
         cmd.pushConstants(ctx.pipeline_layout,
-                          vk::ShaderStageFlagBits::eFragment, 0,
+                          vk::ShaderStageFlagBits::eFragment,
+                          sizeof(VertexPushConstants),
                           sizeof(FragmentPushConstants), &push_constants);
         cmd.drawIndexed(draw.index_count, draw.instance_count, draw.first_index,
                         draw.vertex_offset, draw.first_instance);

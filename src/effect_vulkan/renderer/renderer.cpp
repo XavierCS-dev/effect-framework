@@ -1,4 +1,6 @@
+#include "effect/gltf/gltf_loader.h"
 #include "effect_vulkan/constants.h"
+#include "effect_vulkan/data/load_data.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/renderer/renderer.h"
 #include "effect_vulkan/rendering/draw_cmd.h"
@@ -6,6 +8,8 @@
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/synchronisation/barriers.h"
 
+#include <iostream>
+#include <print>
 #include <vector>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
@@ -38,6 +42,14 @@ std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
     return {std::move(m_instance), surface};
 }
 
+void Renderer::load_node(effect::GLTFLoader& loader, uint32_t node_idx) {
+    std::println("Loading a Node");
+    std::cout << std::endl;
+
+    m_loaded_node = load_gltf_node(m_device, m_queue, m_data_writer, loader,
+                                   m_scene_data, node_idx);
+}
+
 void Renderer::draw() {
     auto frame_num = m_frame % FRAMES_IN_FLIGHT;
     auto& current_frame = m_frames.at(frame_num);
@@ -64,7 +76,7 @@ void Renderer::draw() {
             .setMaxDepth(1.0)
             .setWidth(m_swapchain.extent().width)
             .setHeight(-static_cast<int32_t>(m_swapchain.extent().height));
-    render_ctx.scissor = vk::Rect2D{vk::Offset2D{0, 0}};
+    render_ctx.scissor = vk::Rect2D{vk::Offset2D{0, 0}, m_swapchain.extent()};
     render_ctx.index_buffer = m_scene_data.index_buffer.buffer();
     render_ctx.instance_buffer = m_scene_data.instance_buffer.address(m_device);
     render_ctx.vertex_buffer = m_scene_data.vertex_buffer.address(m_device);
@@ -73,8 +85,7 @@ void Renderer::draw() {
     auto sets = std::vector{m_scene_data.scene_set.set,
                             m_scene_data.textures.descriptor_set().set};
     render_ctx.descriptor_sets = sets;
-    auto draw_cmds = std::vector{DrawCmd{36, 1, 0, 0, 0, 0, 0}};
-    render_ctx.draw_commands = draw_cmds;
+    render_ctx.draw_commands = m_loaded_node.draws;
 
     m_scene_renderer.draw(render_ctx, cmd);
 

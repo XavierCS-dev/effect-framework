@@ -19,6 +19,9 @@
 #include "glm/ext/matrix_float4x4.hpp"
 #include "glm/ext/matrix_transform.hpp"
 #include "glm/trigonometric.hpp"
+#include <effect/primitives/uniform_data.h>
+#include <print>
+#include <vector>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -74,6 +77,12 @@ Renderer RendererBuilder::build(Instance&& instance) {
                                 .build(device);
     post_process_pool.allocate_descriptor_set(device, post_process_set);
 
+    post_process_pool.write_image_descriptor_set(
+        device, post_process_set, vk::ImageLayout::eReadOnlyOptimal,
+        vk::DescriptorType::eCombinedImageSampler,
+        scene_data.target_image.image_view(),
+        scene_data.target_image.sampler());
+
     auto post_process_pipeline =
         PipelineBuilder{}
             .add_shader(ShaderStage{}
@@ -95,10 +104,34 @@ Renderer RendererBuilder::build(Instance&& instance) {
         10000.0f, 0.1f);
 
     glm::mat4 view_matrix =
-        glm::lookAtLH(glm::vec3{0.0f, 0.0f, 0.0f}, glm::vec3{0.0f, 0.0f, 1.0f},
+        glm::lookAtLH(glm::vec3{4.0f, 4.0f, -5.0f}, glm::vec3{0.0f, 0.0f, 1.0f},
                       glm::vec3{0.0f, 1.0f, 0.0f});
 
     auto data_writer = DataWriterBuilder{}.build(device);
+
+    std::array<UniformData, 1> uniform_data = {effect::UniformData{}};
+    uniform_data[0].projection_matrix = projection_matrix;
+    uniform_data[0].view_matrix = view_matrix;
+
+    data_writer.write_data<UniformData>(device, queue, uniform_data,
+                                        scene_data.uniform_data, 0);
+
+    std::vector<glm::mat4> transformation_data = {glm::identity<glm::mat4>()};
+    data_writer.write_data<glm::mat4>(device, queue, transformation_data,
+                                      scene_data.instance_buffer, 0);
+    auto uniform_desc_info = vk::DescriptorBufferInfo{}
+                                 .setBuffer(scene_data.uniform_data.buffer())
+                                 .setOffset(0)
+                                 .setRange(vk::WholeSize);
+    auto uniform_desc_write =
+        vk::WriteDescriptorSet{}
+            .setPBufferInfo(&uniform_desc_info)
+            .setDstArrayElement(0)
+            .setDstBinding(0)
+            .setDescriptorCount(1)
+            .setDescriptorType(vk::DescriptorType::eUniformBuffer)
+            .setDstSet(scene_data.scene_set.set);
+    device.device().updateDescriptorSets(uniform_desc_write, {});
 
     return {std::move(scene_data),
             scene_renderer,

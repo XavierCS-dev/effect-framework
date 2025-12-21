@@ -5,6 +5,7 @@
 #include "effect_vulkan/pipeline/push_constants.h"
 #include "effect_vulkan/util/util.h"
 #include <cstdlib>
+#include <iostream>
 #include <print>
 #include <source_location>
 #include <vulkan/vulkan_enums.hpp>
@@ -142,9 +143,15 @@ Pipeline PipelineBuilder::build(const Device& device) {
                              .setPDynamicState(&dynamic_state_info)
                              .setLayout(pipeline_layout)
                              .setPNext(&pipeline_rendering_info);
+
+    std::println("Building graphics pipeline");
+    std::cout << std::endl;
     auto [res, pipelines] =
         device.device().createGraphicsPipelines(nullptr, pipeline_info);
     api::vulkan::check_result(res, std::source_location::current(), true);
+
+    std::println("Destroying shader modules");
+    std::cout << std::endl;
 
     for (auto module : modules) {
         device.device().destroyShaderModule(module);

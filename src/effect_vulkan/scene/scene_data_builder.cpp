@@ -6,6 +6,8 @@
 #include "effect_vulkan/scene/scene_data.h"
 #include "effect_vulkan/scene/scene_data_builder.h"
 #include "effect_vulkan/texture/texture_pool_builder.h"
+#include <iostream>
+#include <print>
 #include <vulkan/vulkan_enums.hpp>
 
 using namespace effect::api::vulkan;
@@ -58,10 +60,11 @@ SceneData SceneDataBuilder::build(const Device& device) {
                             .set_extent(target_extent)
                             .set_filtering(vk::Filter::eLinear)
                             .build(device);
+
     auto pipeline =
         PipelineBuilder{}
-            .add_layout(texture_pool.descriptor_set().layout)
             .add_layout(descriptor_set.layout)
+            .add_layout(texture_pool.descriptor_set().layout)
             .set_out_attachment_format(vk::Format::eR8G8B8A8Srgb)
             .set_pipeline_type(PipelineType::eDraw)
             .add_shader(ShaderStage{}

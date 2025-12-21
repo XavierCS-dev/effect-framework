@@ -1,9 +1,11 @@
 #ifndef EFFECT_VULKAN_RENDERER_H
 #define EFFECT_VULKAN_RENDERER_H
 
+#include "effect/gltf/gltf_loader.h"
 #include "effect/image/image_data.h"
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/buffers/buffer.h"
+#include "effect_vulkan/data/load_data.h"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/descriptors/descriptor_set.h"
 #include "effect_vulkan/device/device.h"
@@ -48,6 +50,7 @@ class Renderer {
     GETTER_EMBEDDED(swapchain, surface)
 
     void draw();
+    void load_node(GLTFLoader& loader, uint32_t node_idx);
     void idle();
 
     void resize(uint32_t width, uint32_t height);
@@ -71,6 +74,7 @@ class Renderer {
     glm::mat4 m_view;
     DataWriter m_data_writer;
     Instance m_instance;
+    LoadedNode m_loaded_node;
 };
 } // namespace effect::api::vulkan
 

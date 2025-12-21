@@ -168,7 +168,7 @@ void GLTFLoader::load_data(std::filesystem::path asset_path) {
                 asset.get(), position_accessor,
                 [&](glm::vec3 pos, uint32_t index) {
                     primitive.vertices[index].position = pos;
-                    primitive.vertices[index].position.z *= -1.0f;
+                    primitive.vertices[index].position.z *= 1.0f;
                 });
 
             auto find_normal = asset_primitive.findAttribute("NORMAL");
@@ -184,7 +184,7 @@ void GLTFLoader::load_data(std::filesystem::path asset_path) {
                 asset.get(), normal_accessor,
                 [&](glm::vec3 normal, uint32_t index) {
                     primitive.vertices[index].normal = normal;
-                    primitive.vertices[index].normal.z *= -1.0f;
+                    primitive.vertices[index].normal.z *= 1.0f;
                 });
 
             // TODO: load UV

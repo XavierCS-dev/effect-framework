@@ -21,7 +21,7 @@ struct SceneData {
 };
 
 [[vk::binding(0, 0)]]
-SceneData scene_data;
+ConstantBuffer<SceneData> scene_data;
 
 
 [shader("vertex")]
@@ -46,4 +46,5 @@ float4 fragMain(VertexOutput inVert, uniform uint texture_idx, uniform uint samp
     SamplerState sampler = samplers[NonUniformResourceIndex(sampler_idx)];
     Texture2D texture = textures[NonUniformResourceIndex(texture_idx)];
     return texture.Sample(sampler, inVert.uv);
+    return float4(1.0, 1.0, 1.0, 1.0);
 }
