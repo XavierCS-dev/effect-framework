@@ -44,7 +44,7 @@ void DataWriter::write_data_direct(const Device& device, std::span<T> data,
 
     vmaCopyMemoryToAllocation(device.allocator(), data.data(), dst.m_allocation,
                               dst_offset, data_size);
-    dst.m_back = size_needed;
+    dst.m_end = size_needed;
 }
 
 template <typename T>
@@ -68,7 +68,7 @@ void DataWriter::write_data(const Device& device, const Queue& queue,
                                .setSize(data_size);
         cmd.copyBuffer(m_staging_buffer.buffer(), dst.buffer(), copy_region);
     });
-    dst.m_back = size_needed;
+    dst.m_end = size_needed;
 }
 
 } // namespace effect::api::vulkan

@@ -44,7 +44,8 @@ class Buffer {
     VmaAllocationInfo m_allocation_info{};
     VmaAllocationCreateInfo m_allocation_create_info{};
     BufferType m_buffer_type{};
-    uint32_t m_back{};
+    // The first byte beyond the end of the last valid block of data
+    uint64_t m_end{};
 };
 
 } // namespace effect::api::vulkan
