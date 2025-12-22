@@ -1,6 +1,8 @@
 #ifndef EFFECT_VULKAN_DRAW_CMD_H
 #define EFFECT_VULKAN_DRAW_CMD_H
 
+#include "effect_vulkan/pipeline/push_constants.h"
+#include <array>
 #include <cstdint>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
@@ -19,8 +21,7 @@ struct DrawCmd {
     uint32_t vertex_offset;
     uint32_t first_instance;
     // Temp until draw indirect
-    uint32_t texture_idx;
-    uint32_t sampler_idx;
+    FragmentPushConstants texturing_ids{};
 };
 
 } // namespace effect::api::vulkan

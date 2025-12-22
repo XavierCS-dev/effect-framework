@@ -17,6 +17,8 @@
 int main(void) {
 
     [[maybe_unused]]
+    /* auto loader = effect::GLTFLoader{"test_assets/Sponza/glTF/Sponza.gltf"};
+     */
     auto loader = effect::GLTFLoader{"test_assets/cube.glb"};
 
     auto instance = effect::api::vulkan::InstanceBuilder{}

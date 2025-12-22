@@ -3,6 +3,7 @@
 #include "effect/primitives/vertex.h"
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/data/load_data.h"
+#include "effect_vulkan/pipeline/push_constants.h"
 #include "effect_vulkan/scene/scene_data.h"
 #include "effect_vulkan/texture/sampler.h"
 #include <cassert>
@@ -90,11 +91,14 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
         auto first_index = index_off;
         auto vertex_offset = vertex_off;
         auto first_instance = 0;
+        auto texturing_ids =
+            FragmentPushConstants{static_cast<uint32_t>(texture_id.index),
+                                  static_cast<uint32_t>(sampler_id.index)};
         auto texture_idx = texture_id.index;
         auto sampler_idx = sampler_id.index;
         loaded_node.draws.emplace_back(index_count, instance_count, first_index,
                                        vertex_offset, first_instance,
-                                       texture_index, sampler_idx);
+                                       texturing_ids);
         std::vector<Vertex> vertices{};
         for (auto& vertex : primitive.vertices) {
             vertices.emplace_back(vertex.position, vertex.uv);

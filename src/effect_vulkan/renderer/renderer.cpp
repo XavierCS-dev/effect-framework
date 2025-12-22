@@ -79,24 +79,17 @@ void Renderer::draw() {
             .setHeight(-static_cast<int32_t>(m_swapchain.extent().height));
     render_ctx.scissor = vk::Rect2D{vk::Offset2D{0, 0}, m_swapchain.extent()};
     render_ctx.index_buffer = m_scene_data.index_buffer.buffer();
-    render_ctx.instance_buffer = m_scene_data.instance_buffer.address(m_device);
-    render_ctx.vertex_buffer = m_scene_data.vertex_buffer.address(m_device);
+    render_ctx.buffer_addresses.entity_buffer =
+        m_scene_data.instance_buffer.address(m_device);
+    render_ctx.buffer_addresses.vertex_buffer =
+        m_scene_data.vertex_buffer.address(m_device);
     render_ctx.pipeline = m_scene_data.pipeline.pipeline();
     render_ctx.pipeline_layout = m_scene_data.pipeline.layout();
     auto sets = std::vector{m_scene_data.scene_set.set,
                             m_scene_data.textures.descriptor_set().set};
     render_ctx.descriptor_sets = sets;
     render_ctx.draw_commands = m_loaded_node.draws;
-    auto vpush =
-        VertexPushConstants{m_scene_data.vertex_buffer.address(m_device),
-                            m_scene_data.instance_buffer.address(m_device)};
-    auto frag_push_0 = FragmentPushConstants{0, 0};
-    auto frag_push_1 = FragmentPushConstants{1, 1};
-    auto frag_push_2 = FragmentPushConstants{2, 2};
-    auto fpush = std::array<FragmentPushConstants*, 3>{
-        &frag_push_0, &frag_push_1, &frag_push_2};
-
-    m_scene_renderer.draw(render_ctx, cmd, &vpush, fpush);
+    m_scene_renderer.draw(render_ctx, cmd);
 
     api::vulkan::insert_barrier(cmd, BarrierType::eDrawImageDrawToSampled,
                                 m_scene_data.target_image.image());

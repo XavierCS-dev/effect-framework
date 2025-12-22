@@ -10,9 +10,7 @@
 
 using namespace effect::api::vulkan;
 
-void SceneRenderer::draw(const RenderContext& ctx, vk::CommandBuffer cmd,
-                         VertexPushConstants* vpush,
-                         std::array<FragmentPushConstants*, 3> fpush) {
+void SceneRenderer::draw(const RenderContext& ctx, vk::CommandBuffer cmd) {
     // It is assumed the images have already been transitioned
     auto clear_value = vk::ClearValue{}.setColor({0.0f, 0.0, 0.0, 1.0});
     auto depth_clear = vk::ClearValue{}.setDepthStencil(
@@ -41,21 +39,18 @@ void SceneRenderer::draw(const RenderContext& ctx, vk::CommandBuffer cmd,
     cmd.setViewport(0, ctx.viewport);
     cmd.setScissor(0, ctx.scissor);
     cmd.pushConstants(ctx.pipeline_layout, vk::ShaderStageFlagBits::eVertex, 0,
-                      sizeof(VertexPushConstants), vpush);
+                      sizeof(VertexPushConstants), &ctx.buffer_addresses);
     cmd.bindIndexBuffer(ctx.index_buffer, 0, vk::IndexType::eUint32);
     cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
                            ctx.pipeline_layout, 0, ctx.descriptor_sets, {});
 
-    auto idx = 0;
     for (auto& draw : ctx.draw_commands) {
         cmd.pushConstants(ctx.pipeline_layout,
                           vk::ShaderStageFlagBits::eFragment,
                           sizeof(VertexPushConstants),
-                          sizeof(FragmentPushConstants), fpush[idx]);
+                          sizeof(FragmentPushConstants), &draw.texturing_ids);
         cmd.drawIndexed(draw.index_count, draw.instance_count, draw.first_index,
                         draw.vertex_offset, draw.first_instance);
-        ++idx;
     }
-
     cmd.endRendering();
 }

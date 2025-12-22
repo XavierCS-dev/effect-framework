@@ -10,9 +10,7 @@ namespace effect::api::vulkan {
 // Will need to wait on the transfer queue though`
 class SceneRenderer {
   public:
-    void draw(const RenderContext& ctx, vk::CommandBuffer cmd,
-              VertexPushConstants* vpush,
-              std::array<FragmentPushConstants*, 3> fpush);
+    void draw(const RenderContext& ctx, vk::CommandBuffer cmd);
 
   private:
 };

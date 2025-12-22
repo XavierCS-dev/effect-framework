@@ -1,6 +1,7 @@
 #ifndef EFFECT_VULKAN_RENDER_CONTEXT_H
 #define EFFECT_VULKAN_RENDER_CONTEXT_H
 
+#include "effect_vulkan/pipeline/push_constants.h"
 #include "effect_vulkan/rendering/draw_cmd.h"
 #include <span>
 #include <vulkan/vulkan.hpp>
@@ -18,9 +19,8 @@ struct RenderContext {
     vk::Pipeline pipeline;
     vk::PipelineLayout pipeline_layout;
     // Will need a submesh buffer soon!
-    vk::DeviceAddress vertex_buffer;
+    VertexPushConstants buffer_addresses{};
     vk::Buffer index_buffer;
-    vk::DeviceAddress instance_buffer;
     vk::Viewport viewport;
     vk::Rect2D scissor;
     vk::Rect2D render_area;
