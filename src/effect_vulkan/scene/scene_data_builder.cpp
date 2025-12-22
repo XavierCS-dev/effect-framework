@@ -73,7 +73,7 @@ SceneData SceneDataBuilder::build(const Device& device) {
                             .set_stage(vk::ShaderStageFlagBits::eVertex))
             .add_shader(ShaderStage{}
                             .set_entry_point("fragMain")
-                            .set_path("triangle.spv")
+                            .set_path("triangle_frag.spv")
                             .set_stage(vk::ShaderStageFlagBits::eFragment))
             .build(device);
 

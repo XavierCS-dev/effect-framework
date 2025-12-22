@@ -45,8 +45,6 @@ std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
 }
 
 void Renderer::load_node(effect::GLTFLoader& loader, uint32_t node_idx) {
-    std::cout << std::endl;
-
     m_loaded_node = load_gltf_node(m_device, m_queue, m_data_writer, loader,
                                    m_scene_data, node_idx);
 }
@@ -64,31 +62,9 @@ void Renderer::draw() {
     api::vulkan::insert_barrier(cmd, BarrierType::eDepthImageUndefinedToDraw,
                                 m_depth_image.image());
 
-    auto render_ctx = RenderContext{};
-    render_ctx.render_area =
-        vk::Rect2D{vk::Offset2D{0, 0}, m_scene_data.target_image.extent()};
-    render_ctx.target_view = m_scene_data.target_image.image_view();
-    render_ctx.depth_view = m_depth_image.image_view();
-    render_ctx.viewport =
-        vk::Viewport{}
-            .setX(0)
-            .setY(m_swapchain.extent().height)
-            .setMinDepth(0.0)
-            .setMaxDepth(1.0)
-            .setWidth(m_swapchain.extent().width)
-            .setHeight(-static_cast<int32_t>(m_swapchain.extent().height));
-    render_ctx.scissor = vk::Rect2D{vk::Offset2D{0, 0}, m_swapchain.extent()};
-    render_ctx.index_buffer = m_scene_data.index_buffer.buffer();
-    render_ctx.buffer_addresses.entity_buffer =
-        m_scene_data.instance_buffer.address(m_device);
-    render_ctx.buffer_addresses.vertex_buffer =
-        m_scene_data.vertex_buffer.address(m_device);
-    render_ctx.pipeline = m_scene_data.pipeline.pipeline();
-    render_ctx.pipeline_layout = m_scene_data.pipeline.layout();
-    auto sets = std::vector{m_scene_data.scene_set.set,
-                            m_scene_data.textures.descriptor_set().set};
-    render_ctx.descriptor_sets = sets;
-    render_ctx.draw_commands = m_loaded_node.draws;
+    auto render_ctx = RenderContext::from_scene(
+        m_device, m_scene_data, m_loaded_node.draws,
+        m_scene_data.target_image.extent(), m_depth_image.image_view());
     m_scene_renderer.draw(render_ctx, cmd);
 
     api::vulkan::insert_barrier(cmd, BarrierType::eDrawImageDrawToSampled,

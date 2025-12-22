@@ -7,6 +7,8 @@ namespace effect {
 struct UniformData {
     glm::mat4 projection_matrix;
     glm::mat4 view_matrix;
+    glm::mat4 _padding;
+    glm::mat4 __padding;
 };
 
 } // namespace effect

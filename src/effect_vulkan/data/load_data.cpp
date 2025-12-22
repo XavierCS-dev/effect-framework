@@ -67,6 +67,11 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
         case fastgltf::Filter::Linear:
             sampler_info.mag_filter = vk::Filter::eLinear;
             break;
+        case fastgltf::Filter::Nearest:
+        case fastgltf::Filter::NearestMipMapNearest:
+        case fastgltf::Filter::NearestMipMapLinear:
+        case fastgltf::Filter::LinearMipMapLinear:
+        case fastgltf::Filter::LinearMipMapNearest:
         default:
             sampler_info.mag_filter = vk::Filter::eNearest;
             break;
@@ -75,6 +80,11 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
         case fastgltf::Filter::Linear:
             sampler_info.min_filter = vk::Filter::eLinear;
             break;
+        case fastgltf::Filter::Nearest:
+        case fastgltf::Filter::NearestMipMapNearest:
+        case fastgltf::Filter::NearestMipMapLinear:
+        case fastgltf::Filter::LinearMipMapLinear:
+        case fastgltf::Filter::LinearMipMapNearest:
         default:
             sampler_info.min_filter = vk::Filter::eNearest;
             break;
@@ -94,8 +104,6 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
         auto texturing_ids =
             FragmentPushConstants{static_cast<uint32_t>(texture_id.index),
                                   static_cast<uint32_t>(sampler_id.index)};
-        auto texture_idx = texture_id.index;
-        auto sampler_idx = sampler_id.index;
         loaded_node.draws.emplace_back(index_count, instance_count, first_index,
                                        vertex_offset, first_instance,
                                        texturing_ids);
@@ -113,20 +121,6 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
                                     data.index_buffer.end());
         index_off += primitive.indices.size();
         vertex_off += primitive.vertices.size();
-        std::print("Vertices: ");
-        for (auto& vertex : primitive.vertices) {
-            std::print("x: {} y: {} z: {} || ", vertex.position.x,
-                       vertex.position.y, vertex.position.z);
-        }
-        std::println("");
-        std::print("Indices: ");
-        for (auto& index : primitive.indices) {
-            std::print("{}", index);
-        }
-        std::println("");
     }
-    std::println("Vbuffer end: {} Ibuffer end: {}",
-                 data.vertex_buffer.end() / sizeof(Vertex),
-                 data.index_buffer.end() / sizeof(uint32_t));
     return loaded_node;
 }

@@ -24,6 +24,7 @@ struct SceneData {
     void destroy(const Device& device) {
         vertex_buffer.destroy(device);
         index_buffer.destroy(device);
+        uniform_data.destroy(device);
         instance_buffer.destroy(device);
         target_image.destroy(device);
         pipeline.destroy(device);

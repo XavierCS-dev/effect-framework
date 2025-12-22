@@ -42,7 +42,6 @@ int main(void) {
                         .build(std::move(instance));
 
     renderer.load_node(loader, 0);
-    std::cout << std::endl;
 
     auto running = true;
 

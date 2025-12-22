@@ -144,12 +144,9 @@ Pipeline PipelineBuilder::build(const Device& device) {
                              .setLayout(pipeline_layout)
                              .setPNext(&pipeline_rendering_info);
 
-    std::cout << std::endl;
     auto [res, pipelines] =
         device.device().createGraphicsPipelines(nullptr, pipeline_info);
     api::vulkan::check_result(res, std::source_location::current(), true);
-
-    std::cout << std::endl;
 
     for (auto module : modules) {
         device.device().destroyShaderModule(module);
