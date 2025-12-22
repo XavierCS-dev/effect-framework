@@ -55,7 +55,7 @@ SamplerID TexturePool::create_sampler(const Device& device,
     auto img_info = vk::DescriptorImageInfo{}.setSampler(sampler);
     auto sampler_desc_write =
         vk::WriteDescriptorSet{}
-            .setDstBinding(1)
+            .setDstBinding(0)
             .setDstSet(m_descriptor_set.set)
             .setDstArrayElement(id.index)
             .setDescriptorCount(1)
@@ -102,7 +102,7 @@ TextureID TexturePool::create_texture(const Device& device, const Queue& queue,
 
     auto tex_desc_write =
         vk::WriteDescriptorSet{}
-            .setDstBinding(2)
+            .setDstBinding(1)
             .setDstSet(m_descriptor_set.set)
             .setDstArrayElement(id.index)
             .setDescriptorCount(1)

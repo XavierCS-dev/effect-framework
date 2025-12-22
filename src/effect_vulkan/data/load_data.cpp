@@ -82,23 +82,19 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
         // the code shouldn't know they share a sampler
         auto sampler_id = data.textures.create_sampler(device, sampler_info);
         loaded_node.samplers.push_back(sampler_id);
-        auto texuture_id = data.textures.create_texture(device, queue, writer,
-                                                        image, sampler_id);
-        loaded_node.textures.push_back(texuture_id);
+        auto texture_id = data.textures.create_texture(device, queue, writer,
+                                                       image, sampler_id);
+        loaded_node.textures.push_back(texture_id);
         auto index_count = primitive.indices.size();
         auto instance_count = 1;
         auto first_index = index_off;
         auto vertex_offset = vertex_off;
         auto first_instance = 0;
-        auto texture_idx = texuture_id.index;
+        auto texture_idx = texture_id.index;
         auto sampler_idx = sampler_id.index;
-        std::println("first_index: {}, vertex_offset: {}, ", first_index,
-                     vertex_offset);
         loaded_node.draws.emplace_back(index_count, instance_count, first_index,
                                        vertex_offset, first_instance,
-                                       texture_index, sampler_index);
-        std::println("Texture index: {}, sampler index: {}", texture_index,
-                     sampler_index);
+                                       texture_index, sampler_idx);
         std::vector<Vertex> vertices{};
         for (auto& vertex : primitive.vertices) {
             vertices.emplace_back(vertex.position, vertex.uv);

@@ -29,7 +29,7 @@ Pipeline PipelineBuilder::build(const Device& device) {
                 .setStageFlags(vk::ShaderStageFlagBits::eVertex));
         push_ranges.push_back(
             vk::PushConstantRange{}
-                .setOffset(0)
+                .setOffset(sizeof(VertexPushConstants))
                 .setSize(sizeof(FragmentPushConstants))
                 .setStageFlags(vk::ShaderStageFlagBits::eFragment));
         layout_info = layout_info.setPushConstantRanges(push_ranges);
@@ -144,13 +144,11 @@ Pipeline PipelineBuilder::build(const Device& device) {
                              .setLayout(pipeline_layout)
                              .setPNext(&pipeline_rendering_info);
 
-    std::println("Building graphics pipeline");
     std::cout << std::endl;
     auto [res, pipelines] =
         device.device().createGraphicsPipelines(nullptr, pipeline_info);
     api::vulkan::check_result(res, std::source_location::current(), true);
 
-    std::println("Destroying shader modules");
     std::cout << std::endl;
 
     for (auto module : modules) {

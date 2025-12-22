@@ -2,12 +2,14 @@
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/data/load_data.h"
 #include "effect_vulkan/device/device.h"
+#include "effect_vulkan/pipeline/push_constants.h"
 #include "effect_vulkan/renderer/renderer.h"
 #include "effect_vulkan/rendering/draw_cmd.h"
 #include "effect_vulkan/rendering/render_context.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/synchronisation/barriers.h"
 
+#include <array>
 #include <iostream>
 #include <print>
 #include <vector>
@@ -43,7 +45,6 @@ std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
 }
 
 void Renderer::load_node(effect::GLTFLoader& loader, uint32_t node_idx) {
-    std::println("Loading a Node");
     std::cout << std::endl;
 
     m_loaded_node = load_gltf_node(m_device, m_queue, m_data_writer, loader,
@@ -86,8 +87,16 @@ void Renderer::draw() {
                             m_scene_data.textures.descriptor_set().set};
     render_ctx.descriptor_sets = sets;
     render_ctx.draw_commands = m_loaded_node.draws;
+    auto vpush =
+        VertexPushConstants{m_scene_data.vertex_buffer.address(m_device),
+                            m_scene_data.instance_buffer.address(m_device)};
+    auto frag_push_0 = FragmentPushConstants{0, 0};
+    auto frag_push_1 = FragmentPushConstants{1, 1};
+    auto frag_push_2 = FragmentPushConstants{2, 2};
+    auto fpush = std::array<FragmentPushConstants*, 3>{
+        &frag_push_0, &frag_push_1, &frag_push_2};
 
-    m_scene_renderer.draw(render_ctx, cmd);
+    m_scene_renderer.draw(render_ctx, cmd, &vpush, fpush);
 
     api::vulkan::insert_barrier(cmd, BarrierType::eDrawImageDrawToSampled,
                                 m_scene_data.target_image.image());

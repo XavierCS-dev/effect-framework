@@ -32,16 +32,14 @@ int main(void) {
     SDL_Vulkan_CreateSurface(window, instance.instance(), nullptr,
                              reinterpret_cast<VkSurfaceKHR*>(&surface));
 
-    std::println("Building renderer");
     // C wrapper API will have custom present mode, extent etc types
     auto renderer = effect::api::vulkan::RendererBuilder()
                         .set_window_dimensions({2560, 1440})
-                        .set_present_mode(vk::PresentModeKHR::eFifo)
+                        .set_present_mode(vk::PresentModeKHR::eMailbox)
                         .set_surface(surface)
                         .build(std::move(instance));
 
     renderer.load_node(loader, 0);
-    std::println("Loaded Node");
     std::cout << std::endl;
 
     auto running = true;
