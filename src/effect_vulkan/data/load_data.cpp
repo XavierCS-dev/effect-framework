@@ -99,12 +99,27 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
         for (auto& vertex : primitive.vertices) {
             vertices.emplace_back(vertex.position, vertex.uv);
         }
+        auto indices = primitive.indices;
+        for (auto& index : indices) {
+            index += vertex_offset;
+        }
         writer.write_data<Vertex>(device, queue, vertices, data.vertex_buffer,
                                   data.vertex_buffer.end());
-        writer.write_data<uint32_t>(device, queue, primitive.indices,
-                                    data.index_buffer, data.index_buffer.end());
+        writer.write_data<uint32_t>(device, queue, indices, data.index_buffer,
+                                    data.index_buffer.end());
         index_off += primitive.indices.size();
         vertex_off += primitive.vertices.size();
+        std::print("Vertices: ");
+        for (auto& vertex : primitive.vertices) {
+            std::print("x: {} y: {} z: {} || ", vertex.position.x,
+                       vertex.position.y, vertex.position.z);
+        }
+        std::println("");
+        std::print("Indices: ");
+        for (auto& index : primitive.indices) {
+            std::print("{}", index);
+        }
+        std::println("");
     }
     std::println("Vbuffer end: {} Ibuffer end: {}",
                  data.vertex_buffer.end() / sizeof(Vertex),
