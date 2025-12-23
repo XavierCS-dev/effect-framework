@@ -5,7 +5,6 @@ set(CXX_STANDARD 26)
 
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
-
 # Will need to sort out a for loop or recursive macro at some point for this and target_include_directories
 file(GLOB SRC CONFIGURE_DEPENDS 
   main.cpp
@@ -92,7 +91,12 @@ set_source_files_properties(
 )
 
 if (DEFINED ENV{EFFECT_DEBUG_MODE})
-  target_compile_options(EffectRendererLib PRIVATE -fsanitize=address -fsanitize=leak -fno-omit-frame-pointer -Wall -Wextra -Werror -Wfatal-errors -Wswitch-enum)
+  target_compile_options(EffectRendererLib PRIVATE -Wall -Wextra -Werror -Wfatal-errors -Wswitch-enum)
+  target_link_options(EffectRendererLib PRIVATE -Wall -Wextra -Werror -Wfatal-errors -Wswitch-enum)
+  if (DEFINED ENV{EFFECT_DEBUG_ASAN})
+    set (CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -fno-omit-frame-pointer -fsanitize=address")
+    set (CMAKE_LINKER_FLAGS_DEBUG "${CMAKE_LINKER_FLAGS_DEBUG} -fno-omit-frame-pointer -fsanitize=address")
+  endif()
 endif()
 
 target_link_libraries(EffectRendererLib PRIVATE ${LIBS})
