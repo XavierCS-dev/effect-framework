@@ -86,8 +86,13 @@ target_include_directories(EffectRenderer PUBLIC
 set_target_properties(EffectRendererLib PROPERTIES CXX_STANDARD 26)
 set_target_properties(EffectRendererLib PROPERTIES EXPORT_COMPILE_COMMANDS ON)
 
+set_source_files_properties(
+    "deps/VulkanMemoryAllocator-3.3.0/include/vk_mem_alloc.h"
+    PROPERTIES APPEND_STRING PROPERTY COMPILE_FLAGS "-w"
+)
+
 if (DEFINED ENV{EFFECT_DEBUG_MODE})
-  target_compile_options(EffectRendererLib PRIVATE -Wall -Wextra -Werror -Wfatal-errors -Wswitch-enum -pedantic)
+  target_compile_options(EffectRendererLib PRIVATE -fsanitize=address -fsanitize=leak -fno-omit-frame-pointer -Wall -Wextra -Werror -Wfatal-errors -Wswitch-enum)
 endif()
 
 target_link_libraries(EffectRendererLib PRIVATE ${LIBS})

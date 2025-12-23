@@ -80,6 +80,8 @@ class GLTFLoader {
     std::vector<GLTFMesh> meshes{};
     std::vector<GLTFNode> nodes{};
 
+    void destroy();
+
     // look at destroy func or custom destructor etc to destroy stb image memory
 
   private:

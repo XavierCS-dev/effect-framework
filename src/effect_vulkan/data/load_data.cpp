@@ -8,6 +8,7 @@
 #include "effect_vulkan/texture/sampler.h"
 #include <cassert>
 #include <cstddef>
+#include <cstdlib>
 #include <fastgltf/types.hpp>
 #include <print>
 #include <vector>
@@ -19,31 +20,6 @@ LoadedNode
 effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
                                     DataWriter& writer, GLTFLoader& loader,
                                     SceneData& data, size_t node_idx) {
-    /*
-    auto loaded_node = LoadedNode{};
-    auto vertices = std::vector<Vertex>{{{1.0, 1.0, 3.0}, {1.0, 1.0}},
-                                        {{0.0, 1.0, 3.0}, {0.0, 1.0}},
-                                        {{0.0, 0.0, 3.0}, {0.0, 0.0}},
-                                        {{1.0, 0.0, 3.0}, {1.0, 0.0}}};
-    auto indices = std::vector<uint32_t>{0, 1, 2, 0, 2, 3};
-
-    writer.write_data<Vertex>(device, queue, vertices, data.vertex_buffer, 0);
-    writer.write_data<uint32_t>(device, queue, indices, data.index_buffer, 0);
-    auto sampler_info = SamplerInfo{};
-    sampler_info.mag_filter = vk::Filter::eNearest;
-    sampler_info.min_filter = vk::Filter::eNearest;
-
-    auto sampler_id = data.textures.create_sampler(device, sampler_info);
-
-    auto& image = loader.images.at(0);
-    [[maybe_unused]]
-    auto texure_id =
-        data.textures.create_texture(device, queue, writer, image, sampler_id);
-
-    loaded_node.draws.emplace_back(6, 1, 0, 0, 0, 0, 0);
-    return loaded_node;
-    */
-
     auto& node = loader.nodes.at(node_idx);
     auto& mesh_index = node.mesh_index.value();
     auto& mesh = loader.meshes.at(mesh_index);
@@ -52,6 +28,7 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
 
     uint32_t index_off{0};
     uint32_t vertex_off{0};
+    uint32_t max_index = 0;
 
     for (auto& primitive : mesh.primitives) {
         auto& material_index = primitive.material_index.value();
@@ -114,6 +91,9 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
         auto indices = primitive.indices;
         for (auto& index : indices) {
             index += vertex_offset;
+            if (index > max_index) {
+                max_index = index;
+            }
         }
         writer.write_data<Vertex>(device, queue, vertices, data.vertex_buffer,
                                   data.vertex_buffer.end());
@@ -122,5 +102,8 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
         index_off += primitive.indices.size();
         vertex_off += primitive.vertices.size();
     }
+    std::println("");
+    std::println("Total vertices: {}", vertex_off);
+    std::println("Max Index: {}", max_index);
     return loaded_node;
 }

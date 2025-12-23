@@ -23,8 +23,7 @@ using namespace effect::api::vulkan;
 void Renderer::idle() { m_device.device().waitIdle(); }
 
 void Renderer::resize(uint32_t width, uint32_t height) {
-    m_swapchain.resize_swapchain(m_device,
-                                 vk::Extent2D{width = width, height = height});
+    m_swapchain.resize_swapchain(m_device, vk::Extent2D{width, height});
 }
 
 std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {

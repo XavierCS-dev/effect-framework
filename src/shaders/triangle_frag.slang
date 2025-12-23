@@ -1,10 +1,7 @@
-
-
 struct VertexOutput {
     float2 uv;
     float4 sv_position : SV_Position;
 };
-
 
 struct PushConstants {
     [[vk::offset(16)]]
@@ -29,5 +26,6 @@ float4 fragMain(VertexOutput inVert) : SV_Target
     Texture2D texture = textures[NonUniformResourceIndex(pconstants.texture_idx)];
 
     return texture.Sample(sampler, inVert.uv);
+    // return float4(1.0, 1.0, 1.0, 1.0);
 }
 

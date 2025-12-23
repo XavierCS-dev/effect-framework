@@ -10,15 +10,23 @@
 #include "glm/gtc/quaternion.hpp"
 #include "gltf_loader.h"
 #include "stb_image.h"
+#include <cstdlib>
 #include <fastgltf/glm_element_traits.hpp>
 #include <fastgltf/math.hpp>
 #include <fastgltf/util.hpp>
 #include <filesystem>
 #include <format>
 #include <optional>
+#include <print>
 #include <variant>
 
 using namespace effect;
+
+void GLTFLoader::destroy() {
+    for (auto& image : images) {
+        stbi_image_free(image.data);
+    }
+}
 
 void GLTFLoader::load_data(std::filesystem::path asset_path) {
     auto data = fastgltf::GltfDataBuffer::FromPath(asset_path);
@@ -55,6 +63,14 @@ void GLTFLoader::load_data(std::filesystem::path asset_path) {
                 [](auto&) {
                     effect::log_err("Invalid variant when visit image data",
                                     std::source_location::current(), true);
+                },
+                [&](fastgltf::sources::Array& array) {
+                    image_data.data = stbi_load_from_memory(
+                        reinterpret_cast<const unsigned char*>(
+                            array.bytes.data()),
+                        static_cast<int>(array.bytes.size()), &image_data.width,
+                        &image_data.height, &image_data.channels, 4);
+                    image_data.channels = 4;
                 },
                 [&](fastgltf::sources::BufferView& buffer_view) {
                     auto& view =
@@ -157,7 +173,7 @@ void GLTFLoader::load_data(std::filesystem::path asset_path) {
             auto& position_accessor =
                 asset->accessors[find_position->accessorIndex];
             primitive.vertices =
-                std::move(std::vector(position_accessor.count, GLTFVertex{}));
+                std::vector(position_accessor.count, GLTFVertex{});
             if (!position_accessor.bufferViewIndex.has_value()) {
                 effect::log_err(
                     std::format("Couldn't find vertices for {}, for {}",

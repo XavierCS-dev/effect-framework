@@ -70,7 +70,9 @@ class Renderer {
     DescriptorPool m_post_process_pool;
     DescriptorSet m_post_process_set;
     uint64_t m_frame{0};
+    [[maybe_unused]]
     glm::mat4 m_projection;
+    [[maybe_unused]]
     glm::mat4 m_view;
     DataWriter m_data_writer;
     Instance m_instance;

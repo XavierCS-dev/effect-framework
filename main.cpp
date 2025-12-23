@@ -17,9 +17,8 @@
 int main(void) {
 
     [[maybe_unused]]
-    /* auto loader = effect::GLTFLoader{"test_assets/Sponza/glTF/Sponza.gltf"};
-     */
-    auto loader = effect::GLTFLoader{"test_assets/cube.glb"};
+    auto loader = effect::GLTFLoader{"test_assets/Suzanne/glTF/Suzanne.gltf"};
+    // auto loader = effect::GLTFLoader{"test_assets/cube.glb"};
 
     auto instance = effect::api::vulkan::InstanceBuilder{}
                         .set_app_name("My Renderer")
@@ -71,4 +70,5 @@ int main(void) {
     ninstance.destroy();
     SDL_DestroyWindow(window);
     SDL_Quit();
+    loader.destroy();
 }
