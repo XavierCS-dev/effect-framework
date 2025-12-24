@@ -23,15 +23,17 @@
 
 using namespace effect;
 
-void GLTFLoader::destroy() {
+void GLTFAssetLoader::destroy() {
     for (auto& image : images) {
-        stbi_image_free(image.data);
+        stbi_image_free(image.data.data);
     }
 }
 
-void GLTFLoader::m_load_samplers(fastgltf::Expected<fastgltf::Asset>& asset) {
+void GLTFAssetLoader::m_load_samplers(
+    fastgltf::Expected<fastgltf::Asset>& asset) {
     for (auto& asset_sampler : asset->samplers) {
         auto sampler = GLTFSampler{};
+        sampler.name = asset_sampler.name;
         sampler.min_filter =
             asset_sampler.minFilter.value_or(fastgltf::Filter::Nearest);
         sampler.mag_filter =
@@ -40,11 +42,12 @@ void GLTFLoader::m_load_samplers(fastgltf::Expected<fastgltf::Asset>& asset) {
     }
 }
 
-void GLTFLoader::m_load_images(fastgltf::Expected<fastgltf::Asset>& asset,
-                               std::string_view asset_path) {
+void GLTFAssetLoader::m_load_images(fastgltf::Expected<fastgltf::Asset>& asset,
+                                    std::string_view asset_path) {
     for (auto& asset_image : asset->images) {
-        auto image_data = ImageData{};
-        image_data.channel_byte_size = 1;
+        auto image = GLTFImage{};
+        image.name = asset_image.name;
+        image.data.channel_byte_size = 1;
         std::visit(
             fastgltf::visitor{
                 [](auto&) {
@@ -52,12 +55,12 @@ void GLTFLoader::m_load_images(fastgltf::Expected<fastgltf::Asset>& asset,
                                     std::source_location::current(), true);
                 },
                 [&](fastgltf::sources::Array& array) {
-                    image_data.data = stbi_load_from_memory(
+                    image.data.data = stbi_load_from_memory(
                         reinterpret_cast<const unsigned char*>(
                             array.bytes.data()),
-                        static_cast<int>(array.bytes.size()), &image_data.width,
-                        &image_data.height, &image_data.channels, 4);
-                    image_data.channels = 4;
+                        static_cast<int>(array.bytes.size()), &image.data.width,
+                        &image.data.height, &image.data.channels, 4);
+                    image.data.channels = 4;
                 },
                 [&](fastgltf::sources::BufferView& buffer_view) {
                     auto& view =
@@ -71,30 +74,30 @@ void GLTFLoader::m_load_images(fastgltf::Expected<fastgltf::Asset>& asset,
                                     std::source_location::current(), true);
                             },
                             [&](fastgltf::sources::Array& arr) {
-                                image_data.data = stbi_load_from_memory(
+                                image.data.data = stbi_load_from_memory(
                                     reinterpret_cast<const unsigned char*>(
                                         arr.bytes.data() + view.byteOffset),
                                     static_cast<int>(arr.bytes.size_bytes()),
-                                    &image_data.width, &image_data.height,
-                                    &image_data.channels, 4);
+                                    &image.data.width, &image.data.height,
+                                    &image.data.channels, 4);
                             },
                             [&](fastgltf::sources::Vector& vector) {
-                                image_data.data = stbi_load_from_memory(
+                                image.data.data = stbi_load_from_memory(
                                     reinterpret_cast<const unsigned char*>(
                                         vector.bytes.data()),
                                     static_cast<int>(vector.bytes.size()),
-                                    &image_data.width, &image_data.height,
-                                    &image_data.channels, 4);
+                                    &image.data.width, &image.data.height,
+                                    &image.data.channels, 4);
                             }},
                         buffer.data);
                 },
                 [&](fastgltf::sources::Vector& vector) {
-                    image_data.data = stbi_load_from_memory(
+                    image.data.data = stbi_load_from_memory(
                         reinterpret_cast<const unsigned char*>(
                             vector.bytes.data()),
                         static_cast<int>(vector.bytes.size()),
-                        &image_data.width, &image_data.height,
-                        &image_data.channels, 4);
+                        &image.data.width, &image.data.height,
+                        &image.data.channels, 4);
                 },
                 [&](fastgltf::sources::URI& path) {
                     if (path.fileByteOffset != 0) {
@@ -111,27 +114,31 @@ void GLTFLoader::m_load_images(fastgltf::Expected<fastgltf::Asset>& asset,
                                         path.uri.string(), asset_path),
                             std::source_location::current(), true);
                     }
-                    image_data.data =
-                        stbi_load(path.uri.c_str(), &image_data.width,
-                                  &image_data.height, &image_data.channels, 4);
+                    image.data.data =
+                        stbi_load(path.uri.c_str(), &image.data.width,
+                                  &image.data.height, &image.data.channels, 4);
                 }},
             asset_image.data);
-        images.push_back(image_data);
+        images.push_back(image);
     }
 }
 
-void GLTFLoader::m_load_textures(fastgltf::Expected<fastgltf::Asset>& asset) {
+void GLTFAssetLoader::m_load_textures(
+    fastgltf::Expected<fastgltf::Asset>& asset) {
     for (auto& asset_texture : asset->textures) {
         auto texture = GLTFTexture{};
+        texture.name = asset_texture.name;
         texture.image_index = asset_texture.imageIndex;
         texture.sampler_index = asset_texture.samplerIndex;
         textures.push_back(texture);
     }
 }
 
-void GLTFLoader::m_load_materials(fastgltf::Expected<fastgltf::Asset>& asset) {
+void GLTFAssetLoader::m_load_materials(
+    fastgltf::Expected<fastgltf::Asset>& asset) {
     for (auto& asset_material : asset->materials) {
         auto material = GLTFMaterial{};
+        material.name = asset_material.name;
         material.metallic = asset_material.pbrData.metallicFactor;
         material.roughness = asset_material.pbrData.roughnessFactor;
         material.texture_index =
@@ -144,10 +151,11 @@ void GLTFLoader::m_load_materials(fastgltf::Expected<fastgltf::Asset>& asset) {
     }
 }
 
-void GLTFLoader::m_load_meshes(fastgltf::Expected<fastgltf::Asset>& asset,
-                               std::string_view asset_path) {
+void GLTFAssetLoader::m_load_meshes(fastgltf::Expected<fastgltf::Asset>& asset,
+                                    std::string_view asset_path) {
     for (auto& asset_mesh : asset->meshes) {
         auto mesh = GLTFMesh{};
+        mesh.name = asset_mesh.name;
         mesh.primitives.reserve(asset_mesh.primitives.size());
         for (auto& asset_primitive : asset_mesh.primitives) {
             auto primitive = GLTFPrimitive{};
@@ -225,7 +233,7 @@ void GLTFLoader::m_load_meshes(fastgltf::Expected<fastgltf::Asset>& asset,
     }
 }
 
-void GLTFLoader::m_load_nodes(fastgltf::Expected<fastgltf::Asset>& asset) {
+void GLTFAssetLoader::m_load_nodes(fastgltf::Expected<fastgltf::Asset>& asset) {
     // TODO: only deals with mesh type nodes currently!
     for (auto& asset_node : asset->nodes) {
         auto node = GLTFNode{};
@@ -259,7 +267,7 @@ void GLTFLoader::m_load_nodes(fastgltf::Expected<fastgltf::Asset>& asset) {
     }
 }
 
-void GLTFLoader::m_load_data(std::filesystem::path asset_path) {
+void GLTFAssetLoader::m_load_data(std::filesystem::path asset_path) {
     auto data = fastgltf::GltfDataBuffer::FromPath(asset_path);
     if (data.error() != fastgltf::Error::None) {
         effect::log_err(

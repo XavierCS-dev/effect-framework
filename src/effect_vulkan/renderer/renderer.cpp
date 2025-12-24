@@ -43,7 +43,7 @@ std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
     return {std::move(m_instance), surface};
 }
 
-void Renderer::load_node(effect::GLTFLoader& loader, uint32_t node_idx) {
+void Renderer::load_node(effect::GLTFAssetLoader& loader, uint32_t node_idx) {
     m_loaded_node = load_gltf_node(m_device, m_queue, m_data_writer, loader,
                                    m_scene_data, node_idx);
 }

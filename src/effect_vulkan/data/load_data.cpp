@@ -18,7 +18,7 @@ using namespace effect::api::vulkan;
 
 LoadedNode
 effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
-                                    DataWriter& writer, GLTFLoader& loader,
+                                    DataWriter& writer, GLTFAssetLoader& loader,
                                     SceneData& data, size_t node_idx) {
     auto& node = loader.nodes.at(node_idx);
     auto& mesh_index = node.mesh_index.value();
@@ -36,7 +36,7 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
         auto& texture_index = material.texture_index.value();
         auto& texture = loader.textures.at(texture_index);
         auto& image_index = texture.image_index.value();
-        auto& image = loader.images.at(image_index);
+        auto& image = loader.images.at(image_index).data;
         auto& sampler_index = texture.sampler_index.value();
         auto& sampler = loader.samplers.at(sampler_index);
         auto sampler_info = SamplerInfo{};

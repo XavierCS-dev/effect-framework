@@ -50,7 +50,7 @@ class Renderer {
     GETTER_EMBEDDED(swapchain, surface)
 
     void draw();
-    void load_node(GLTFLoader& loader, uint32_t node_idx);
+    void load_node(GLTFAssetLoader& loader, uint32_t node_idx);
     void idle();
 
     void resize(uint32_t width, uint32_t height);

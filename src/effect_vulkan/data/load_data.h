@@ -20,7 +20,7 @@ struct LoadedNode {
 // Loader can't be const because compiler rejects conversion of const indices
 // vector to a const span
 LoadedNode load_gltf_node(const Device& device, const Queue& queue,
-                          DataWriter& writer, GLTFLoader& loader,
+                          DataWriter& writer, GLTFAssetLoader& loader,
                           SceneData& data, size_t node_idx);
 } // namespace effect::api::vulkan
 

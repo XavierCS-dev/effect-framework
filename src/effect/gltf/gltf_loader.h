@@ -29,17 +29,25 @@ enum class FilterType {
 };
 
 struct GLTFSampler {
+    std::string name;
     fastgltf::Filter mag_filter{};
     fastgltf::Filter min_filter{};
     // Sampler wrap is ignored
 };
 
+struct GLTFImage {
+    std::string name;
+    ImageData data;
+};
+
 struct GLTFTexture {
+    std::string name;
     std::optional<size_t> image_index{};
     std::optional<size_t> sampler_index;
 };
 
 struct GLTFMaterial {
+    std::string name;
     std::optional<uint32_t> texture_index{};
     float metallic{};
     float roughness{};
@@ -58,6 +66,7 @@ struct GLTFPrimitive {
 };
 
 struct GLTFMesh {
+    std::string name;
     std::vector<GLTFPrimitive> primitives{};
 };
 
@@ -69,13 +78,13 @@ struct GLTFNode {
 // The optionals will potentially damage performance..may be able to calculate
 // these, eg create a default material or texture where missing, calculate
 // perpendicular normal etc
-class GLTFLoader {
+class GLTFAssetLoader {
   public:
-    GLTFLoader() = delete;
-    GLTFLoader(std::filesystem::path path) { m_load_data(path); }
+    GLTFAssetLoader() = delete;
+    GLTFAssetLoader(std::filesystem::path path) { m_load_data(path); }
 
     std::vector<GLTFSampler> samplers{};
-    std::vector<ImageData> images{};
+    std::vector<GLTFImage> images{};
     std::vector<GLTFTexture> textures{};
     std::vector<GLTFMaterial> materials{};
     std::vector<GLTFMesh> meshes{};
@@ -96,7 +105,6 @@ class GLTFLoader {
     void m_load_meshes(fastgltf::Expected<fastgltf::Asset>& asset,
                        std::string_view asset_path);
     void m_load_nodes(fastgltf::Expected<fastgltf::Asset>& asset);
-    void m_load_scenes(fastgltf::Expected<fastgltf::Asset>& asset);
 };
 
 } // namespace effect
