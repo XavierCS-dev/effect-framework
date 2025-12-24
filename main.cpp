@@ -15,7 +15,6 @@
 #include "effect_vulkan/instance/instance_builder.h"
 #include "effect_vulkan/renderer/renderer_builder.h"
 int main(void) {
-    [[maybe_unused]]
     auto loader =
         effect::GLTFAssetLoader{"test_assets/Suzanne/glTF/Suzanne.gltf"};
     // auto loader = effect::GLTFLoader{"test_assets/cube.glb"};
