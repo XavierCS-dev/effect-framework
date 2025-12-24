@@ -12,6 +12,7 @@
 #include <cstddef>
 #include <filesystem>
 #include <optional>
+#include <string_view>
 #include <vector>
 namespace effect {
 // TODO: Reorganise to enable instancing easily
@@ -71,7 +72,7 @@ struct GLTFNode {
 class GLTFLoader {
   public:
     GLTFLoader() = delete;
-    GLTFLoader(std::filesystem::path path) { load_data(path); }
+    GLTFLoader(std::filesystem::path path) { m_load_data(path); }
 
     std::vector<GLTFSampler> samplers{};
     std::vector<ImageData> images{};
@@ -86,7 +87,16 @@ class GLTFLoader {
 
   private:
     // Called by constructor
-    void load_data(std::filesystem::path);
+    void m_load_data(std::filesystem::path asset_path);
+    void m_load_samplers(fastgltf::Expected<fastgltf::Asset>& asset);
+    void m_load_images(fastgltf::Expected<fastgltf::Asset>& asset,
+                       std::string_view asset_path);
+    void m_load_textures(fastgltf::Expected<fastgltf::Asset>& asset);
+    void m_load_materials(fastgltf::Expected<fastgltf::Asset>& asset);
+    void m_load_meshes(fastgltf::Expected<fastgltf::Asset>& asset,
+                       std::string_view asset_path);
+    void m_load_nodes(fastgltf::Expected<fastgltf::Asset>& asset);
+    void m_load_scenes(fastgltf::Expected<fastgltf::Asset>& asset);
 };
 
 } // namespace effect
