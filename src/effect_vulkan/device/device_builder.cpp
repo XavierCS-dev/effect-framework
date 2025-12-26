@@ -12,8 +12,7 @@
 
 using namespace effect::api::vulkan;
 
-// This check will fail on mobile
-bool check_rebar(vkb::Device& device) {
+bool check_uma(vkb::Device& device) {
     uint64_t vram_cap = 0;
 
     for (auto& heap : device.physical_device.memory_properties.memoryHeaps) {
@@ -118,7 +117,8 @@ Device DeviceBuilder::build(const vkb::Instance& instance) {
                               std::source_location::current(), true);
 
     auto feature_support = DeviceFeatureSupport{};
-    feature_support.resizable_bar = check_rebar(device);
+    feature_support.unified_memory_access =
+        disable_unified_memory_access ? false : check_uma(device);
 
     return Device{device.device, physical_device.physical_device, device,
                   allocator, feature_support};

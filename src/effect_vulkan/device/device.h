@@ -12,7 +12,7 @@
 namespace effect::api::vulkan {
 
 struct DeviceFeatureSupport {
-    bool resizable_bar;
+    bool unified_memory_access;
 };
 
 class Device {

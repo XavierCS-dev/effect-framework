@@ -11,9 +11,11 @@ namespace effect::api::vulkan {
 class DeviceBuilder {
   public:
     SETTER(vk::SurfaceKHR, surface, surface)
+    SETTER(bool, disable_unified_memory_access, disable)
     Device build(const vkb::Instance& instance);
 
     vk::SurfaceKHR surface{};
+    bool disable_unified_memory_access{};
 };
 
 } // namespace effect::api::vulkan
