@@ -81,12 +81,12 @@ Buffer BufferBuilder::build(const Device& device) {
     // Don't know if it is slower to check carefully before hand or fail the
     // allocations and continue
     if (allocation == nullptr) {
+        host_visible = false;
         if (buffer_type == BufferType::eStaging) {
             effect::log_err(std::format("Failed to allocate staging buffer! {}",
                                         string_VkResult(alloc_res)),
                             std::source_location::current(), true);
         }
-        host_visible = false;
         allocation_create_info.flags ^=
             VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT;
         alloc_res = vmaCreateBuffer(device.allocator(), &create_info,
