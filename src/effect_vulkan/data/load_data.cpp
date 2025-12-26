@@ -95,6 +95,8 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
                 max_index = index;
             }
         }
+        // INFO: Writing every loop probably unnessary since the offset is
+        // tracked. This whole thing will be rewritten anyway
         writer.write_data<Vertex>(device, queue, vertices, data.vertex_buffer,
                                   data.vertex_buffer.end());
         writer.write_data<uint32_t>(device, queue, indices, data.index_buffer,

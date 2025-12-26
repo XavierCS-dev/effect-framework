@@ -13,7 +13,6 @@ namespace effect::api::vulkan {
 
 struct DeviceFeatureSupport {
     bool resizable_bar;
-    bool transfer_queue;
 };
 
 class Device {

@@ -4,12 +4,58 @@
 #include "effect_vulkan/device/device_builder.h"
 #include "effect_vulkan/util/util.h"
 #include "vk_mem_alloc.h"
+#include <print>
 #include <source_location>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
 using namespace effect::api::vulkan;
+
+// This check will fail on mobile
+bool check_rebar(vkb::Device& device) {
+    uint64_t vram_cap = 0;
+
+    for (auto& heap : device.physical_device.memory_properties.memoryHeaps) {
+        if ((heap.flags & VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) ==
+            VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) {
+            vram_cap += heap.size;
+        }
+    }
+
+    for (auto& heap_type :
+         device.physical_device.memory_properties.memoryTypes) {
+        if (heap_type.propertyFlags & VK_MEMORY_PROPERTY_PROTECTED_BIT) {
+            uint64_t heap_size = device.physical_device.memory_properties
+                                     .memoryHeaps[heap_type.heapIndex]
+                                     .size;
+            if (heap_size > vram_cap) {
+                effect::log_err("Protected heaps greater than total device "
+                                "local vram capacity!",
+                                std::source_location::current(), true);
+            }
+            vram_cap -= heap_size;
+        }
+    }
+
+    uint32_t accessible_mem = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT |
+                              VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT;
+    for (auto& heap_type :
+         device.physical_device.memory_properties.memoryTypes) {
+        if ((heap_type.propertyFlags & accessible_mem) == accessible_mem) {
+            auto& heap = device.physical_device.memory_properties
+                             .memoryHeaps[heap_type.heapIndex];
+            if (heap.size == vram_cap) {
+                return true;
+            } else {
+                // If it is device local and host visible but not the full vram
+                // budget, probably not what we are looking for
+                break;
+            }
+        }
+    }
+    return false;
+}
 
 Device DeviceBuilder::build(const vkb::Instance& instance) {
     vkb::PhysicalDeviceSelector selector{instance};
@@ -31,22 +77,24 @@ Device DeviceBuilder::build(const vkb::Instance& instance) {
                           .setDynamicRendering(true);
     auto features14 =
         vk::PhysicalDeviceVulkan14Features{}.setDynamicRenderingLocalRead(true);
-    auto r_physical_device = selector.set_surface(surface)
-                                 .set_minimum_version(1, 4)
-                                 .set_required_features(features)
-                                 .set_required_features_11(features11)
-                                 .set_required_features_12(features12)
-                                 .set_required_features_13(features13)
-                                 .set_required_features_14(features14)
-                                 .select();
-    if (!r_physical_device.has_value()) {
+    auto r_physical_devices = selector.set_surface(surface)
+                                  .set_minimum_version(1, 4)
+                                  .set_required_features(features)
+                                  .set_required_features_11(features11)
+                                  .set_required_features_12(features12)
+                                  .set_required_features_13(features13)
+                                  .set_required_features_14(features14)
+                                  .select_devices();
+    if (!r_physical_devices.has_value()) {
         effect::log_err(
             std::format(
                 "Failed to select physical device supporting vulkan 1.4 {}",
-                r_physical_device.detailed_failure_reasons()),
+                r_physical_devices.detailed_failure_reasons()),
             std::source_location::current(), true);
     }
-    auto physical_device = r_physical_device.value();
+    auto physical_devices = r_physical_devices.value();
+
+    auto physical_device = physical_devices[0];
     vkb::DeviceBuilder builder{physical_device};
     auto r_device = builder.build();
     if (!r_device.has_value()) {
@@ -70,34 +118,7 @@ Device DeviceBuilder::build(const vkb::Instance& instance) {
                               std::source_location::current(), true);
 
     auto feature_support = DeviceFeatureSupport{};
-
-    uint32_t vram_cap = 0;
-    for (auto& heap : device.physical_device.memory_properties.memoryHeaps) {
-        if (heap.flags & VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) {
-            vram_cap += heap.size;
-        }
-    }
-
-    for (auto& heap_type :
-         device.physical_device.memory_properties.memoryTypes) {
-        if ((heap_type.propertyFlags & VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT) &&
-            heap_type.propertyFlags & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT) {
-            auto& heap = device.physical_device.memory_properties
-                             .memoryHeaps[heap_type.heapIndex];
-            if (heap.size == vram_cap) {
-                feature_support.resizable_bar = true;
-                break;
-            } else {
-                // If it is device local and host visible but not the full vram
-                // budget, probably not what we are looking for
-                break;
-            }
-        }
-    }
-
-    // TODO:
-    // Figure out if there is a graphics queue, then a separate queue to do
-    // transfers (doesn't have to be transfer only)
+    feature_support.resizable_bar = check_rebar(device);
 
     return Device{device.device, physical_device.physical_device, device,
                   allocator, feature_support};
