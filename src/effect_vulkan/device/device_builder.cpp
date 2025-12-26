@@ -12,38 +12,6 @@
 
 using namespace effect::api::vulkan;
 
-bool check_uma(vkb::Device& device) {
-    uint64_t vram_cap = 0;
-
-    // Maybe still not good, check for number of heaps
-    // Need to deal with protected memory as well
-
-    for (auto& heap : device.physical_device.memory_properties.memoryHeaps) {
-        if ((heap.flags & VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) ==
-            VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) {
-            vram_cap += heap.size;
-        }
-    }
-
-    uint32_t accessible_mem = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT |
-                              VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT;
-    for (auto& heap_type :
-         device.physical_device.memory_properties.memoryTypes) {
-        if ((heap_type.propertyFlags & accessible_mem) == accessible_mem) {
-            auto& heap = device.physical_device.memory_properties
-                             .memoryHeaps[heap_type.heapIndex];
-            if (heap.size == vram_cap) {
-                return true;
-            } else {
-                // If it is device local and host visible but not the full vram
-                // budget, probably not what we are looking for
-                break;
-            }
-        }
-    }
-    return false;
-}
-
 Device DeviceBuilder::build(const vkb::Instance& instance) {
     vkb::PhysicalDeviceSelector selector{instance};
     auto features =
@@ -104,10 +72,6 @@ Device DeviceBuilder::build(const vkb::Instance& instance) {
                                   &allocator_info, &allocator)),
                               std::source_location::current(), true);
 
-    auto feature_support = DeviceFeatureSupport{};
-    feature_support.unified_memory_access =
-        disable_unified_memory_access ? false : check_uma(device);
-
     return Device{device.device, physical_device.physical_device, device,
-                  allocator, feature_support};
+                  allocator};
 }

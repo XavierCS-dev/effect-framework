@@ -11,24 +11,17 @@
 
 namespace effect::api::vulkan {
 
-struct DeviceFeatureSupport {
-    bool unified_memory_access;
-};
-
 class Device {
   public:
     GETTER(device)
     GETTER_REF(vkb_device)
     GETTER(allocator)
     GETTER(physical_device)
-    GETTER_REF(feature_support)
 
     Device(vk::Device device, vk::PhysicalDevice physical_device,
-           vkb::Device vkb_device, VmaAllocator allocator,
-           DeviceFeatureSupport feature_support)
+           vkb::Device vkb_device, VmaAllocator allocator)
         : m_device{device}, m_physical_device{physical_device},
-          m_vkb_device{vkb_device}, m_allocator{allocator},
-          m_feature_support{feature_support} {}
+          m_vkb_device{vkb_device}, m_allocator{allocator} {}
 
     Device(const Device&) = delete;
     Device& operator=(const Device&) = delete;
@@ -36,8 +29,7 @@ class Device {
         : m_device{std::exchange(other.m_device, nullptr)},
           m_physical_device{std::exchange(other.m_physical_device, nullptr)},
           m_vkb_device{std::exchange(other.m_vkb_device, {})},
-          m_allocator{std::exchange(other.m_allocator, nullptr)},
-          m_feature_support{other.m_feature_support} {}
+          m_allocator{std::exchange(other.m_allocator, nullptr)} {}
     Device& operator=(Device&&) = delete;
     ~Device() = default;
 
@@ -48,7 +40,6 @@ class Device {
     vk::PhysicalDevice m_physical_device;
     vkb::Device m_vkb_device;
     VmaAllocator m_allocator;
-    const DeviceFeatureSupport m_feature_support;
 };
 
 } // namespace effect::api::vulkan
