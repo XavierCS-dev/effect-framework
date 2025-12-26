@@ -36,6 +36,8 @@ Buffer BufferBuilder::build(const Device& device) {
                         vk::BufferUsageFlagBits::eIndexBuffer;
         break;
     case BufferType::eStaging:
+        allocation_create_info.requiredFlags |=
+            VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT;
         buffer_usages = vk::BufferUsageFlagBits::eTransferSrc;
         break;
     case BufferType::eGeneral:
@@ -96,5 +98,6 @@ Buffer BufferBuilder::build(const Device& device) {
                                     string_VkResult(alloc_res)),
                         std::source_location::current(), true);
     }
+
     return {buffer, allocation, allocation_info, buffer_type, host_visible};
 }
