@@ -85,7 +85,7 @@ Buffer BufferBuilder::build(const Device& device) {
 
     auto host_visible = true;
 
-    // Don't no if it is slower to check carefully before hand or fail the
+    // Don't know if it is slower to check carefully before hand or fail the
     // allocations and continue
     if (allocation == nullptr) {
         if (buffer_type == BufferType::eStaging) {
