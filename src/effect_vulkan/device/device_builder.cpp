@@ -15,25 +15,13 @@ using namespace effect::api::vulkan;
 bool check_uma(vkb::Device& device) {
     uint64_t vram_cap = 0;
 
+    // Maybe still not good, check for number of heaps
+    // Need to deal with protected memory as well
+
     for (auto& heap : device.physical_device.memory_properties.memoryHeaps) {
         if ((heap.flags & VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) ==
             VK_MEMORY_HEAP_DEVICE_LOCAL_BIT) {
             vram_cap += heap.size;
-        }
-    }
-
-    for (auto& heap_type :
-         device.physical_device.memory_properties.memoryTypes) {
-        if (heap_type.propertyFlags & VK_MEMORY_PROPERTY_PROTECTED_BIT) {
-            uint64_t heap_size = device.physical_device.memory_properties
-                                     .memoryHeaps[heap_type.heapIndex]
-                                     .size;
-            if (heap_size > vram_cap) {
-                effect::log_err("Protected heaps greater than total device "
-                                "local vram capacity!",
-                                std::source_location::current(), true);
-            }
-            vram_cap -= heap_size;
         }
     }
 
