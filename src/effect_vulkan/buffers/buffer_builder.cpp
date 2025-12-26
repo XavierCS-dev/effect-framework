@@ -55,11 +55,6 @@ Buffer BufferBuilder::build(const Device& device) {
     }
 
     allocation_create_info.usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
-    if (buffer_type != BufferType::eStaging) {
-        allocation_create_info.requiredFlags =
-            VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT |
-            VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT;
-    }
     allocation_create_info.preferredFlags =
         VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT |
         VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT;
@@ -92,13 +87,6 @@ Buffer BufferBuilder::build(const Device& device) {
         host_visible = false;
         allocation_create_info.flags ^=
             VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT;
-        alloc_res = vmaCreateBuffer(device.allocator(), &create_info,
-                                    &allocation_create_info, &buffer,
-                                    &allocation, &allocation_info);
-    }
-    if (allocation == nullptr) {
-        allocation_create_info.requiredFlags ^=
-            VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT;
         alloc_res = vmaCreateBuffer(device.allocator(), &create_info,
                                     &allocation_create_info, &buffer,
                                     &allocation, &allocation_info);
