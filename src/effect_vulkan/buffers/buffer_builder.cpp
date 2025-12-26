@@ -54,10 +54,6 @@ Buffer BufferBuilder::build(const Device& device) {
                         std::source_location::current(), true);
     }
 
-    // Problem..prefer device..it is guaranteed to be host visible, so if there
-    // is not enough host visible device local memory, it might allocate host
-    // memory instead of choosing to allocate device local only memory
-
     allocation_create_info.usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
     if (buffer_type != BufferType::eStaging) {
         allocation_create_info.requiredFlags =
