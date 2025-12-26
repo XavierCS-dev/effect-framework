@@ -6,6 +6,7 @@
 #include "effect_vulkan/image/image.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/texture/texture.h"
+#include <print>
 #include <span>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
@@ -51,6 +52,10 @@ template <typename T>
 void DataWriter::write_data(const Device& device, const Queue& queue,
                             const std::span<T> data, Buffer& dst,
                             size_t dst_offset) {
+    if (dst.host_visible()) {
+        write_data_direct(device, data, dst, dst_offset);
+        return;
+    }
     auto data_size = data.size_bytes();
     auto size_needed = dst_offset + data_size;
     if (m_staging_buffer.m_allocation_info.size < data_size) {
