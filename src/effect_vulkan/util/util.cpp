@@ -1,7 +1,10 @@
 #include "effect/debug/logger.h"
+#include "effect_vulkan/common.h"
 #include "effect_vulkan/util/util.h"
 #include <source_location>
+#include <span>
 #include <vulkan/vulkan.hpp>
+#include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_to_string.hpp>
 
 using namespace effect::api::vulkan;

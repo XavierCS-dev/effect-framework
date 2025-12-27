@@ -3,6 +3,7 @@
 
 #include "effect/gen_vec/gen_vec.h"
 #include <cstdint>
+#include <vulkan/vulkan_core.h>
 namespace effect::api::vulkan {
 
 enum class BufferType {

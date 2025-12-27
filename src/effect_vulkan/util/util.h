@@ -1,6 +1,7 @@
 #ifndef EFFECT_VULKAN_UTIL_H
 #define EFFECT_VULKAN_UTIL_H
 
+#include "effect_vulkan/common.h"
 #include <source_location>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_core.h>
