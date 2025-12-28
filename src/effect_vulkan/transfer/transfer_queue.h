@@ -25,6 +25,21 @@ class TransferQueue {
           m_timeline_semaphore{timeline_semaphore}, m_pool{command_pool},
           m_cmd{command_buffer} {}
 
+    TransferQueue(const TransferQueue&) = delete;
+    TransferQueue& operator=(const TransferQueue&) = delete;
+    TransferQueue& operator=(TransferQueue&&) = delete;
+    TransferQueue(TransferQueue&& other)
+        : m_queue{std::exchange(other.m_queue, nullptr)},
+          m_queue_family{other.m_queue_family}, m_has_queue{other.m_has_queue},
+          m_timeline_semaphore{
+              std::exchange(other.m_timeline_semaphore, nullptr)},
+          m_pool{std::exchange(other.m_pool, nullptr)},
+          m_cmd{std::exchange(other.m_cmd, nullptr)},
+          m_target_index{other.m_target_index},
+          m_indirect_jobs{std::move(other.m_indirect_jobs)},
+          m_direct_jobs{std::move(other.m_direct_jobs)} {}
+    ~TransferQueue() = delete;
+
     // Need to figure out ownership, lifetime etc
     // Will need to spin up a thread for uma copies
     // Maybe choices left up to data writert
