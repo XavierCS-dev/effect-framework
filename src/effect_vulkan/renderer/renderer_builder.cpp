@@ -60,14 +60,14 @@ Renderer RendererBuilder::build(Instance&& instance) {
         DescriptorPoolBuilder{}
             .add_pool_size(
                 vk::DescriptorPoolSize{}.setDescriptorCount(1).setType(
-                    vk::DescriptorType::eCombinedImageSampler))
+                    vk::DescriptorType::eInputAttachment))
             .build(device);
 
     auto post_process_bindings =
         vk::DescriptorSetLayoutBinding{}
             .setBinding(0)
             .setDescriptorCount(1)
-            .setDescriptorType(vk::DescriptorType::eCombinedImageSampler)
+            .setDescriptorType(vk::DescriptorType::eInputAttachment)
             .setStageFlags(vk::ShaderStageFlagBits::eFragment)
             .setImmutableSamplers(scene_data.target_image.sampler());
     auto post_process_layout_info =
@@ -78,8 +78,8 @@ Renderer RendererBuilder::build(Instance&& instance) {
     post_process_pool.allocate_descriptor_set(device, post_process_set);
 
     post_process_pool.write_image_descriptor_set(
-        device, post_process_set, vk::ImageLayout::eReadOnlyOptimal,
-        vk::DescriptorType::eCombinedImageSampler,
+        device, post_process_set, vk::ImageLayout::eRenderingLocalRead,
+        vk::DescriptorType::eInputAttachment,
         scene_data.target_image.image_view(),
         scene_data.target_image.sampler());
 

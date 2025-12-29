@@ -15,7 +15,7 @@ DrawImage DrawImageBuilder::build(const Device& device) {
                      .set_format(vk::Format::eR8G8B8A8Srgb)
                      .set_memory_usage(VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE)
                      .set_usages(vk::ImageUsageFlagBits::eColorAttachment |
-                                 vk::ImageUsageFlagBits::eSampled)
+                                 vk::ImageUsageFlagBits::eInputAttachment)
                      .set_extent({extent.width, extent.height, 1})
                      .build(device);
 

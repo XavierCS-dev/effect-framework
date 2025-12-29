@@ -88,15 +88,17 @@ void draw_image_draw_to_sampled(vk::CommandBuffer cmd, vk::Image image) {
             .setSrcStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput)
             .setSrcAccessMask(vk::AccessFlagBits2::eColorAttachmentWrite)
             .setDstStageMask(vk::PipelineStageFlagBits2::eFragmentShader)
-            .setDstAccessMask(vk::AccessFlagBits2::eShaderRead)
+            .setDstAccessMask(vk::AccessFlagBits2::eShaderStorageRead)
             .setOldLayout(vk::ImageLayout::eColorAttachmentOptimal)
-            .setNewLayout(vk::ImageLayout::eShaderReadOnlyOptimal)
+            .setNewLayout(vk::ImageLayout::eRenderingLocalRead)
             .setSrcQueueFamilyIndex(vk::QueueFamilyIgnored)
             .setDstQueueFamilyIndex(vk::QueueFamilyIgnored)
             .setImage(image)
             .setSubresourceRange(subresource_range);
     auto dependency_info =
-        vk::DependencyInfo{}.setImageMemoryBarriers(image_barrier);
+        vk::DependencyInfo{}
+            .setImageMemoryBarriers(image_barrier)
+            .setDependencyFlags(vk::DependencyFlagBits::eByRegion);
     cmd.pipelineBarrier2(dependency_info);
 }
 
