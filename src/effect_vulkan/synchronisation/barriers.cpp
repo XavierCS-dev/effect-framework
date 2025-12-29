@@ -69,7 +69,7 @@ void draw_image_undefined_to_draw(vk::CommandBuffer cmd, vk::Image image) {
     cmd.pipelineBarrier2(dependency_info);
 }
 
-void draw_image_draw_to_sampled(vk::CommandBuffer cmd, vk::Image image) {
+void draw_image_draw_to_local_read(vk::CommandBuffer cmd, vk::Image image) {
 #ifndef NDEBUG
     if (image == nullptr) {
         effect::log_err("Received nullptr image!",
@@ -176,8 +176,8 @@ void effect::api::vulkan::insert_barrier(vk::CommandBuffer cmd,
     case BarrierType::eDrawImageUndefinedToDraw:
         draw_image_undefined_to_draw(cmd, image);
         break;
-    case BarrierType::eDrawImageDrawToSampled:
-        draw_image_draw_to_sampled(cmd, image);
+    case BarrierType::eDrawImageDrawToLocalRead:
+        draw_image_draw_to_local_read(cmd, image);
         break;
     case ::BarrierType::eDepthImageUndefinedToDraw:
         depth_image_undefined_to_draw(cmd, image);

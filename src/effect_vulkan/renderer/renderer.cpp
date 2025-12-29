@@ -66,7 +66,7 @@ void Renderer::draw() {
         m_scene_data.target_image.extent(), m_depth_image.image_view());
     m_scene_renderer.draw(render_ctx, cmd);
 
-    api::vulkan::insert_barrier(cmd, BarrierType::eDrawImageDrawToSampled,
+    api::vulkan::insert_barrier(cmd, BarrierType::eDrawImageDrawToLocalRead,
                                 m_scene_data.target_image.image());
 
     // ====================================================================
