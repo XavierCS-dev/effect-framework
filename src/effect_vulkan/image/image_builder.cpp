@@ -1,5 +1,6 @@
 #include "effect/debug/logger.h"
 #include "effect_vulkan/image/image_builder.h"
+#include <vulkan/vulkan_core.h>
 
 using namespace effect::api::vulkan;
 
@@ -20,6 +21,8 @@ Image ImageBuilder::build(const Device& device) {
             .setInitialLayout(vk::ImageLayout::eUndefined);
 
     VmaAllocationCreateInfo allocation_create_info{};
+    allocation_create_info.preferredFlags =
+        VK_MEMORY_PROPERTY_LAZILY_ALLOCATED_BIT;
     allocation_create_info.usage = memory_usage;
     allocation_create_info.flags = VMA_ALLOCATION_CREATE_DEDICATED_MEMORY_BIT;
     allocation_create_info.priority = 1.0;

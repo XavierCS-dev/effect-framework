@@ -15,9 +15,9 @@
 #include "effect_vulkan/instance/instance_builder.h"
 #include "effect_vulkan/renderer/renderer_builder.h"
 int main(void) {
-    auto loader =
-        effect::GLTFAssetLoader{"test_assets/Suzanne/glTF/Suzanne.gltf"};
-    // auto loader = effect::GLTFLoader{"test_assets/cube.glb"};
+    /* auto loader =
+        effect::GLTFAssetLoader{"test_assets/Suzanne/glTF/Suzanne.gltf"}; */
+    auto loader = effect::GLTFAssetLoader{"test_assets/cube.glb"};
 
     auto instance = effect::api::vulkan::InstanceBuilder{}
                         .set_app_name("My Renderer")
@@ -27,14 +27,14 @@ int main(void) {
 #endif
                         .build();
     SDL_Init(SDL_INIT_VIDEO);
-    auto window = SDL_CreateWindow("Memes", 2560, 1440, SDL_WINDOW_VULKAN);
+    auto window = SDL_CreateWindow("Memes", 1920, 1080, SDL_WINDOW_VULKAN);
     vk::SurfaceKHR surface;
     SDL_Vulkan_CreateSurface(window, instance.instance(), nullptr,
                              reinterpret_cast<VkSurfaceKHR*>(&surface));
 
     // C wrapper API will have custom present mode, extent etc types
     auto renderer = effect::api::vulkan::RendererBuilder()
-                        .set_window_dimensions({2560, 1440})
+                        .set_window_dimensions({1920, 1080})
                         .set_present_mode(vk::PresentModeKHR::eMailbox)
                         .set_surface(surface)
                         .build(std::move(instance));

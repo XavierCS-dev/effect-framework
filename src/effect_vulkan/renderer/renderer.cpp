@@ -60,6 +60,8 @@ void Renderer::draw() {
                                 m_scene_data.target_image.image());
     api::vulkan::insert_barrier(cmd, BarrierType::eDepthImageUndefinedToDraw,
                                 m_depth_image.image());
+    api::vulkan::insert_barrier(cmd, BarrierType::eSwapchainUndefinedToDraw,
+                                current_frame.swapchain_image);
 
     auto render_ctx = RenderContext::from_scene(
         m_device, m_scene_data, m_loaded_node.draws,
@@ -70,8 +72,6 @@ void Renderer::draw() {
                                 m_scene_data.target_image.image());
 
     // ====================================================================
-    api::vulkan::insert_barrier(cmd, BarrierType::eSwapchainUndefinedToDraw,
-                                current_frame.swapchain_image);
     auto rendering_attachment_info =
         vk::RenderingAttachmentInfo{}
             .setImageView(current_frame.swapchain_image_view)
