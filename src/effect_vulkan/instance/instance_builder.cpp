@@ -12,7 +12,7 @@ Instance InstanceBuilder::build() {
                                 .use_default_debug_messenger()
                                 .require_api_version(1, 4);
     if (debug_enable) {
-        instance_builder.add_validation_feature_enable(
+        instance_builder = instance_builder.add_validation_feature_enable(
             VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT);
     }
 
