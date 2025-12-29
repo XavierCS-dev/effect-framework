@@ -6,15 +6,17 @@
 using namespace effect::api::vulkan;
 
 Instance InstanceBuilder::build() {
-    auto vkb_instance_res =
-        vkb::InstanceBuilder{}
-            .set_app_name(app_name.c_str())
-            .request_validation_layers(debug_enable)
-            .use_default_debug_messenger()
-            .require_api_version(1, 4)
-            .add_validation_feature_enable(
-                VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT)
-            .build();
+    auto instance_builder = vkb::InstanceBuilder{}
+                                .set_app_name(app_name.c_str())
+                                .request_validation_layers(debug_enable)
+                                .use_default_debug_messenger()
+                                .require_api_version(1, 4);
+    if (debug_enable) {
+        instance_builder.add_validation_feature_enable(
+            VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT);
+    }
+
+    auto vkb_instance_res = instance_builder.build();
 
     if (!vkb_instance_res.has_value()) {
         effect::log_err(std::format("Failed to create instance: {}",
