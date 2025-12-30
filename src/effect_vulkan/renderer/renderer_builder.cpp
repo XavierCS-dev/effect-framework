@@ -32,7 +32,7 @@ Renderer RendererBuilder::build(Instance&& instance) {
     auto device =
         DeviceBuilder{}.set_surface(surface).build(instance.vkb_instance());
 
-    auto queue = QueueBuilder{}.set_graphics_queue(true).build(device);
+    auto queue = QueueBuilder{}.build(device);
 
     auto swapchain = SwapchainBuilder{}
                          .set_extent(window_dimensions)

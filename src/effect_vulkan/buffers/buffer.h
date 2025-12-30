@@ -3,6 +3,7 @@
 
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/device/device.h"
+#include "effect_vulkan/queue/queue.h"
 #include "vk_mem_alloc.h"
 #include <utility>
 #include <vulkan/vulkan.hpp>
@@ -38,6 +39,7 @@ class Buffer {
     ~Buffer() = default;
 
     void realloc_no_copy(const Device& device, size_t size);
+    void realloc(const Device& device, const Queue& queue, size_t size);
     vk::DeviceAddress address(const Device& device) const;
     void destroy(const Device& device);
 

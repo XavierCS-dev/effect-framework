@@ -2,8 +2,10 @@
 #include "effect/debug/logger.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/queue/queue_builder.h"
+#include <cstddef>
 #include <source_location>
 #include <vulkan/vulkan.hpp>
+#include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
 #include <vulkan/vulkan_to_string.hpp>
@@ -13,25 +15,24 @@ using namespace effect::api::vulkan;
 Queue QueueBuilder::build(const Device& device) {
     vk::Queue queue{};
     uint32_t queue_family{};
-    if (!graphics_queue) {
-        effect::log_err("Only graphics queues are supported!",
+    bool found_queue{false};
+    auto queue_families = device.vkb_device().queue_families;
+    VkQueueFlags desired_flags = VK_QUEUE_GRAPHICS_BIT | VK_QUEUE_COMPUTE_BIT;
+    for (size_t i = 0; i < queue_families.size(); ++i) {
+        auto& properties = queue_families[i];
+        if ((properties.queueFlags & desired_flags) == desired_flags) {
+            queue_family = i;
+            found_queue = true;
+            break;
+        }
+    }
+
+    if (!found_queue) {
+        effect::log_err(std::format("Failed to find suitable graphics queue"),
                         std::source_location::current(), true);
     }
-    auto r_queue = device.vkb_device().get_queue(vkb::QueueType::graphics);
-    if (!r_queue.has_value()) {
-        effect::log_err(std::format("Failed to get graphics queue: {}",
-                                    r_queue.error().message()),
-                        std::source_location::current(), true);
-    }
-    queue = r_queue.value();
-    auto r_queue_family =
-        device.vkb_device().get_queue_index(vkb::QueueType::graphics);
-    if (!r_queue_family.has_value()) {
-        effect::log_err(std::format("Failed to get graphics queue family: {}",
-                                    r_queue.error().message()),
-                        std::source_location::current(), true);
-    }
-    queue_family = r_queue_family.value();
+
+    queue = device.device().getQueue(queue_family, 0);
 
     auto pool_info =
         vk::CommandPoolCreateInfo{}.setQueueFamilyIndex(queue_family);

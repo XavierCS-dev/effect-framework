@@ -26,3 +26,14 @@ vk::DeviceAddress Buffer::address(const Device& device) const {
         vk::BufferDeviceAddressInfo{}.setBuffer(m_buffer);
     return device.device().getBufferAddress(&buffer_address_info);
 }
+
+void Buffer::realloc([[maybe_unused]] const Device& device,
+                     [[maybe_unused]] const Queue& _queue,
+                     [[maybe_unused]] size_t _size) {
+    // instant submit needed.
+    // create a new buffer.
+    // Copy over with instant submit.
+    // Copy over meta data
+    // Destroy old allocations
+    // Update allocation info
+};

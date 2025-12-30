@@ -2,15 +2,22 @@
 #define EFFECT_VULKAN_TRANSFER_QUEUE_H
 
 #include "effect/util/util_macros.h"
+#include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/device/device.h"
 #include "vulkan/vulkan.hpp"
 #include <atomic>
+#include <cstddef>
 #include <functional>
 #include <utility>
 #include <vector>
 #include <vulkan/vulkan.hpp>
 
 namespace effect::api::vulkan {
+
+struct DirectTransferInfo {
+    std::function<void()> transfer;
+    vk::BufferMemoryBarrier2 barrier;
+};
 
 class TransferQueue {
   public:
@@ -40,13 +47,21 @@ class TransferQueue {
           m_direct_jobs{std::move(other.m_direct_jobs)} {}
     ~TransferQueue() = delete;
 
+    // No point having one for staging specifically, as its a single buffer to
+    // buffer copy
+    // Create a new buffer, and return it back. The old contents won't but
+    // copied over until a submit has finished
+    Buffer resize_buffer(Buffer buffer, size_t new_size,
+                         vk::BufferMemoryBarrier2 memory_barrier,
+                         bool copy_data = true);
+
     // Need to figure out ownership, lifetime etc
     // Will need to spin up a thread for uma copies
     // Maybe choices left up to data writert
     void
     queue_indirect_transfer(std::function<void(vk::CommandBuffer)> transfer);
     void queue_direct_transfer(std::function<void()> transfer,
-                               vk::MemoryBarrier2 barrier);
+                               vk::BufferMemoryBarrier2 barrier);
     void submit();
     void destroy(const Device& device);
 
@@ -58,10 +73,8 @@ class TransferQueue {
     vk::CommandPool m_pool{};
     vk::CommandBuffer m_cmd{};
     uint64_t m_target_index{};
-    std::vector<
-        std::pair<std::function<void(vk::CommandBuffer)>, vk::MemoryBarrier2>>
-        m_indirect_jobs{};
-    std::vector<std::function<void()>> m_direct_jobs{};
+    std::vector<std::function<void(vk::CommandBuffer)>> m_indirect_jobs{};
+    std::vector<DirectTransferInfo> m_direct_jobs{};
 };
 
 } // namespace effect::api::vulkan
