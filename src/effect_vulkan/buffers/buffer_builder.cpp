@@ -13,17 +13,21 @@
 using namespace effect::api::vulkan;
 
 Buffer BufferBuilder::build(const Device& device) {
+    // 16 byte align
+    initial_size = 16u * ((initial_size + 15u) / 16u);
     vk::BufferUsageFlags buffer_usages{};
     VmaAllocationCreateInfo allocation_create_info{};
     switch (buffer_type) {
     case BufferType::eVertex:
         buffer_usages = vk::BufferUsageFlagBits::eTransferDst |
                         vk::BufferUsageFlagBits::eStorageBuffer |
-                        vk::BufferUsageFlagBits::eShaderDeviceAddress;
+                        vk::BufferUsageFlagBits::eShaderDeviceAddress |
+                        vk::BufferUsageFlagBits::eTransferSrc;
         break;
     case BufferType::eIndex:
         buffer_usages = vk::BufferUsageFlagBits::eTransferDst |
-                        vk::BufferUsageFlagBits::eIndexBuffer;
+                        vk::BufferUsageFlagBits::eIndexBuffer |
+                        vk::BufferUsageFlagBits::eTransferSrc;
         break;
     case BufferType::eStaging:
         allocation_create_info.requiredFlags |=
@@ -33,11 +37,13 @@ Buffer BufferBuilder::build(const Device& device) {
     case BufferType::eGeneral:
         buffer_usages = vk::BufferUsageFlagBits::eTransferDst |
                         vk::BufferUsageFlagBits::eStorageBuffer |
-                        vk::BufferUsageFlagBits::eShaderDeviceAddress;
+                        vk::BufferUsageFlagBits::eShaderDeviceAddress |
+                        vk::BufferUsageFlagBits::eTransferSrc;
         break;
     case BufferType::eUniform:
         buffer_usages = vk::BufferUsageFlagBits::eTransferDst |
-                        vk::BufferUsageFlagBits::eUniformBuffer;
+                        vk::BufferUsageFlagBits::eUniformBuffer |
+                        vk::BufferUsageFlagBits::eTransferSrc;
         break;
     [[unlikely]]
     default:

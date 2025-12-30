@@ -2,6 +2,7 @@
 #include "effect_vulkan/buffers/buffer_builder.h"
 #include "effect_vulkan/device/device.h"
 #include "vk_mem_alloc.h"
+#include "vulkan/vulkan.hpp"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
@@ -27,13 +28,23 @@ vk::DeviceAddress Buffer::address(const Device& device) const {
     return device.device().getBufferAddress(&buffer_address_info);
 }
 
-void Buffer::realloc([[maybe_unused]] const Device& device,
-                     [[maybe_unused]] const Queue& _queue,
-                     [[maybe_unused]] size_t _size) {
-    // instant submit needed.
-    // create a new buffer.
-    // Copy over with instant submit.
-    // Copy over meta data
-    // Destroy old allocations
-    // Update allocation info
+void Buffer::realloc(const Device& device, const Queue& queue, size_t size) {
+    auto new_buffer = BufferBuilder{}
+                          .set_buffer_type(m_buffer_type)
+                          .set_initial_size(size)
+                          .build(device);
+    queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
+        auto buffer_copy =
+            vk::BufferCopy2{}.setSrcOffset(0).setDstOffset(0).setSize(
+                m_allocation_info.size);
+        auto copy_info = vk::CopyBufferInfo2{}
+                             .setSrcBuffer(m_buffer)
+                             .setDstBuffer(new_buffer.m_buffer)
+                             .setRegions(buffer_copy);
+        cmd.copyBuffer2(copy_info);
+    });
+
+    new_buffer.m_end = m_end;
+    destroy(device);
+    *this = std::move(new_buffer);
 };

@@ -18,8 +18,8 @@ class DataWriter {
     DataWriter(Buffer staging_buffer)
         : m_staging_buffer{std::move(staging_buffer)} {}
     template <typename T>
-    void write_data_direct(const Device& device, std::span<T> data, Buffer& dst,
-                           size_t dst_offset);
+    void write_data_direct(const Device& device, const Queue& queue,
+                           std::span<T> data, Buffer& dst, size_t dst_offset);
 
     template <typename T>
     void write_data(const Device& device, const Queue& queue,
@@ -35,12 +35,13 @@ class DataWriter {
 };
 
 template <typename T>
-void DataWriter::write_data_direct(const Device& device, std::span<T> data,
-                                   Buffer& dst, size_t dst_offset) {
+void DataWriter::write_data_direct(const Device& device, const Queue& queue,
+                                   std::span<T> data, Buffer& dst,
+                                   size_t dst_offset) {
     auto data_size = data.size_bytes();
     auto size_needed = dst_offset + data_size;
     if (dst.m_allocation_info.size < size_needed) {
-        dst.realloc_no_copy(device, size_needed);
+        dst.realloc(device, queue, size_needed + (size_needed / 2));
     }
 
     vmaCopyMemoryToAllocation(device.allocator(), data.data(), dst.m_allocation,
@@ -53,16 +54,16 @@ void DataWriter::write_data(const Device& device, const Queue& queue,
                             const std::span<T> data, Buffer& dst,
                             size_t dst_offset) {
     if (dst.host_visible()) {
-        write_data_direct(device, data, dst, dst_offset);
+        write_data_direct(device, queue, data, dst, dst_offset);
         return;
     }
     auto data_size = data.size_bytes();
     auto size_needed = dst_offset + data_size;
     if (m_staging_buffer.m_allocation_info.size < data_size) {
-        m_staging_buffer.realloc_no_copy(device, data_size);
+        m_staging_buffer.realloc_no_copy(device, data_size + (data_size / 2));
     }
     if (dst.m_allocation_info.size < size_needed) {
-        dst.realloc_no_copy(device, size_needed);
+        dst.realloc(device, queue, size_needed + (size_needed / 2));
     }
 
     vmaCopyMemoryToAllocation(device.allocator(), data.data(),

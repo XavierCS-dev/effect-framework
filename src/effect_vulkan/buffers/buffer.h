@@ -45,7 +45,17 @@ class Buffer {
 
   private:
     // needed for realloc_no_copy
-    Buffer& operator=(Buffer&&) = default;
+    Buffer& operator=(Buffer&& other) {
+        m_buffer = std::exchange(other.m_buffer, nullptr);
+        m_allocation = std::exchange(other.m_allocation, nullptr);
+        m_allocation_info = std::move(other.m_allocation_info);
+        m_allocation_create_info = std::move(other.m_allocation_create_info);
+        m_buffer_type = other.m_buffer_type;
+        m_end = other.m_end;
+        m_host_visible = other.m_host_visible;
+
+        return *this;
+    }
     friend DataWriter;
     vk::Buffer m_buffer{};
     VmaAllocation m_allocation{};

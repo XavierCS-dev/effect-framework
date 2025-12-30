@@ -33,27 +33,27 @@ SceneData SceneDataBuilder::build(const Device& device) {
     descriptor_pool.allocate_descriptor_set(device, descriptor_set);
 
     auto vertex_buffer = BufferBuilder{}
-                             .set_initial_size(128000)
+                             .set_initial_size(1)
                              .set_buffer_type(BufferType::eVertex)
                              .build(device);
     auto index_buffer = BufferBuilder{}
-                            .set_initial_size(128000)
+                            .set_initial_size(1)
                             .set_buffer_type(BufferType::eIndex)
                             .build(device);
 
     auto instance_buffer = BufferBuilder{}
-                               .set_initial_size(128000)
+                               .set_initial_size(1)
                                .set_buffer_type(BufferType::eGeneral)
                                .build(device);
 
     auto uniform_buffer = BufferBuilder{}
-                              .set_initial_size(256)
+                              .set_initial_size(1)
                               .set_buffer_type(BufferType::eUniform)
                               .build(device);
 
     auto texture_pool = TexturePoolBuilder{}
-                            .set_sampler_limit(1000000)
-                            .set_texture_limit(1000000)
+                            .set_sampler_limit(16000)
+                            .set_texture_limit(16000)
                             .build(device);
 
     auto target_image = DrawImageBuilder{}
