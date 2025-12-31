@@ -56,20 +56,27 @@ void Renderer::draw() {
     auto cmd = current_frame.command_buffer();
     auto begin_info = vk::CommandBufferBeginInfo{};
     cmd.begin(begin_info);
-    api::vulkan::insert_barrier(cmd, BarrierType::eDrawImageUndefinedToDraw,
-                                m_scene_data.target_image.image());
-    api::vulkan::insert_barrier(cmd, BarrierType::eDepthImageUndefinedToDraw,
-                                m_depth_image.image());
-    api::vulkan::insert_barrier(cmd, BarrierType::eSwapchainUndefinedToDraw,
-                                current_frame.swapchain_image);
+    api::vulkan::insert_image_barrier(
+        cmd, BarrierType::eDrawImageUndefinedToDraw,
+        m_scene_data.target_image.image(),
+        m_scene_data.target_image.subresource_range());
+    api::vulkan::insert_image_barrier(
+        cmd, BarrierType::eDepthImageUndefinedToDraw, m_depth_image.image(),
+        m_depth_image.subresource_range());
+    api::vulkan::insert_image_barrier(cmd,
+                                      BarrierType::eSwapchainUndefinedToDraw,
+                                      current_frame.swapchain_image);
 
     auto render_ctx = RenderContext::from_scene(
         m_device, m_scene_data, m_loaded_node.draws,
         m_scene_data.target_image.extent(), m_depth_image.image_view());
     m_scene_renderer.draw(render_ctx, cmd);
 
-    api::vulkan::insert_barrier(cmd, BarrierType::eDrawImageDrawToLocalRead,
-                                m_scene_data.target_image.image());
+    api::vulkan::insert_image_barrier(
+        cmd, BarrierType::eDrawImageDrawToLocalRead,
+        m_scene_data.target_image.image(),
+        m_scene_data.target_image.subresource_range(),
+        vk::DependencyFlagBits::eByRegion);
 
     // ====================================================================
     auto rendering_attachment_info =
@@ -102,8 +109,8 @@ void Renderer::draw() {
     cmd.draw(3, 1, 0, 0);
     cmd.endRendering();
 
-    api::vulkan::insert_barrier(cmd, BarrierType::eSwapchainDrawToPresent,
-                                current_frame.swapchain_image);
+    api::vulkan::insert_image_barrier(cmd, BarrierType::eSwapchainDrawToPresent,
+                                      current_frame.swapchain_image);
     cmd.end();
     m_queue.submit(current_frame);
     m_swapchain.present(m_queue, m_device);

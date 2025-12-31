@@ -1,6 +1,8 @@
 #ifndef EFFECT_VULKAN_BARRIERS_H
 #define EFFECT_VULKAN_BARRIERS_H
 
+#include "effect_vulkan/image/image.h"
+#include <optional>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -15,8 +17,19 @@ enum class BarrierType {
     eDepthImageUndefinedToDraw,
 };
 
-void insert_barrier(vk::CommandBuffer cmd, BarrierType type,
-                    vk::Image image = nullptr);
+consteval vk::ImageSubresourceRange default_image_range() {
+    return vk::ImageSubresourceRange{}
+        .setAspectMask(vk::ImageAspectFlagBits::eColor)
+        .setBaseMipLevel(0)
+        .setLevelCount(1)
+        .setBaseArrayLayer(0)
+        .setLayerCount(1);
+}
+
+void insert_image_barrier(
+    vk::CommandBuffer cmd, BarrierType type, vk::Image image,
+    vk::ImageSubresourceRange subresource_range = default_image_range(),
+    vk::DependencyFlags dependency_flags = {});
 
 } // namespace effect::api::vulkan
 
