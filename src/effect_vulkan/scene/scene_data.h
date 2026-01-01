@@ -1,12 +1,12 @@
 #ifndef EFFECT_VULKAN_SCENE_DATA_H
 #define EFFECT_VULKAN_SCENE_DATA_H
 
+#include "effect/common.h"
 #include "effect/gen_vec/gen_vec.h"
 #include "effect/primitives/entity_data.h"
 #include "effect/primitives/model_data.h"
 #include "effect/primitives/vertex.h"
 #include "effect_vulkan/buffers/buffer.h"
-#include "effect_vulkan/common.h"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/draw_image.h"
@@ -33,13 +33,14 @@ struct SceneData {
     DescriptorPool scene_pool;
     DescriptorSet scene_set;
     GenVec<Material> materials;
+    GenVec<Mesh> meshes;
 
-    Mesh insert_mesh(const Device& device, const Queue& queue,
-                     DataWriter& data_writer, const ModelMesh& model_mesh);
-    void insert_material(ModelMaterial material);
+    MeshID insert_mesh(const Device& device, const Queue& queue,
+                       DataWriter& data_writer, const ModelMesh& model_mesh);
+    MaterialID insert_material(ModelMaterial material);
     // Maybe move sampelr ID etc to common
-    void insert_texture(ModelImage image, SamplerID sampler);
-    void insert_sampler(ModelSampler sampler);
+    TextureID insert_texture(ModelImage image, SamplerID sampler);
+    SamplerID insert_sampler(ModelSampler sampler);
 
     void destroy(const Device& device) {
         vertex_buffer.destroy(device);

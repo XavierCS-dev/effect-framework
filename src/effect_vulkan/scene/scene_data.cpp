@@ -11,9 +11,9 @@
 
 using namespace effect::api::vulkan;
 
-Mesh SceneData::insert_mesh(const Device& device, const Queue& queue,
-                            DataWriter& data_writer,
-                            const ModelMesh& model_mesh) {
+effect::MeshID SceneData::insert_mesh(const Device& device, const Queue& queue,
+                                      DataWriter& data_writer,
+                                      const ModelMesh& model_mesh) {
     auto mesh = Mesh{};
     auto vertices = std::vector<Vertex>{};
     auto vertex_offset = vertex_buffer.end();
@@ -50,5 +50,5 @@ Mesh SceneData::insert_mesh(const Device& device, const Queue& queue,
                                    vertex_buffer.end());
     data_writer.write_data<uint32_t>(device, queue, indices, index_buffer,
                                      index_buffer.end());
-    return mesh;
+    return meshes.insert(mesh);
 }

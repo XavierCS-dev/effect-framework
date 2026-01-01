@@ -83,5 +83,7 @@ SceneData SceneDataBuilder::build(const Device& device) {
             std::move(pipeline),
             std::move(texture_pool),
             std::move(descriptor_pool),
-            descriptor_set};
+            descriptor_set,
+            {},
+            {}};
 }

@@ -1,6 +1,7 @@
 #ifndef EFFECT_VULKAN_TEXTURE_BUILDER_H
 #define EFFECT_VULKAN_TEXTURE_BUILDER_H
 
+#include "effect/common.h"
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/texture/texture.h"
 #include <vulkan/vulkan.hpp>

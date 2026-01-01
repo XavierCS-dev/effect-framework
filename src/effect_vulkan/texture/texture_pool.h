@@ -1,10 +1,10 @@
 #ifndef EFFECT_VULKAN_TEXTURE_POOL_H
 #define EFFECT_VULKAN_TEXTURE_POOL_H
 
+#include "effect/common.h"
 #include "effect/gen_vec/gen_vec.h"
 #include "effect/image/image_data.h"
 #include "effect/util/util_macros.h"
-#include "effect_vulkan/common.h"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/descriptors/descriptor_set.h"
 #include "effect_vulkan/queue/queue.h"

@@ -1,6 +1,6 @@
+#include "effect/common.h"
 #include "effect/debug/logger.h"
 #include "effect/image/image_data.h"
-#include "effect_vulkan/common.h"
 #include "effect_vulkan/texture/sampler.h"
 #include "effect_vulkan/texture/texture_builder.h"
 #include "effect_vulkan/texture/texture_pool.h"
@@ -30,8 +30,8 @@ void TexturePool::destroy(const Device& device) {
     device.device().destroyDescriptorSetLayout(m_descriptor_set.layout);
 }
 
-SamplerID TexturePool::create_sampler(const Device& device,
-                                      const SamplerInfo& info) {
+effect::SamplerID TexturePool::create_sampler(const Device& device,
+                                              const SamplerInfo& info) {
     auto sampler_info =
         vk::SamplerCreateInfo{}
             .setMagFilter(info.mag_filter)
@@ -65,10 +65,11 @@ SamplerID TexturePool::create_sampler(const Device& device,
     return id;
 }
 
-TextureID TexturePool::create_texture(const Device& device, const Queue& queue,
-                                      DataWriter& writer,
-                                      const ImageData& img_data,
-                                      SamplerID sampler_id) {
+effect::TextureID TexturePool::create_texture(const Device& device,
+                                              const Queue& queue,
+                                              DataWriter& writer,
+                                              const ImageData& img_data,
+                                              SamplerID sampler_id) {
     if (!m_samplers.contains(sampler_id)) {
         effect::log_err(std::format("Supplied invalid SamplerID: idx: {} gen: "
                                     "{} when creating a texture!",
