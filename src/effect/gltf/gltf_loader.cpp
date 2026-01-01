@@ -1,5 +1,6 @@
 #include "effect/debug/logger.h"
 #include "effect/image/image_data.h"
+#include "effect/primitives/model_data.h"
 #include "fastgltf/core.hpp"
 #include "fastgltf/tools.hpp"
 #include "fastgltf/types.hpp"
@@ -23,6 +24,23 @@
 
 using namespace effect;
 
+ModelFilter fastgltf_to_effect(fastgltf::Filter filter) {
+    switch (filter) {
+    case fastgltf::Filter::Linear:
+        return ModelFilter::Linear;
+    case fastgltf::Filter::Nearest:
+        return ModelFilter::Nearest;
+    case fastgltf::Filter::NearestMipMapNearest:
+        return ModelFilter::NearestMipMapNearest;
+    case fastgltf::Filter::NearestMipMapLinear:
+        return ModelFilter::NearestMipMapLinear;
+    case fastgltf::Filter::LinearMipMapNearest:
+        return ModelFilter::LinearMipMapNearest;
+    case fastgltf::Filter::LinearMipMapLinear:
+        return ModelFilter::LinearMipMapLinear;
+    }
+}
+
 void GLTFAssetLoader::destroy() {
     for (auto& image : images) {
         stbi_image_free(image.data.data);
@@ -32,12 +50,12 @@ void GLTFAssetLoader::destroy() {
 void GLTFAssetLoader::m_load_samplers(
     fastgltf::Expected<fastgltf::Asset>& asset) {
     for (auto& asset_sampler : asset->samplers) {
-        auto sampler = GLTFSampler{};
+        auto sampler = ModelSampler{};
         sampler.name = asset_sampler.name;
-        sampler.min_filter =
-            asset_sampler.minFilter.value_or(fastgltf::Filter::Nearest);
-        sampler.mag_filter =
-            asset_sampler.magFilter.value_or(fastgltf::Filter::Nearest);
+        sampler.min_filter = fastgltf_to_effect(
+            asset_sampler.minFilter.value_or(fastgltf::Filter::Nearest));
+        sampler.mag_filter = fastgltf_to_effect(
+            asset_sampler.magFilter.value_or(fastgltf::Filter::Nearest));
         samplers.push_back(sampler);
     }
 }
@@ -45,7 +63,7 @@ void GLTFAssetLoader::m_load_samplers(
 void GLTFAssetLoader::m_load_images(fastgltf::Expected<fastgltf::Asset>& asset,
                                     std::string_view asset_path) {
     for (auto& asset_image : asset->images) {
-        auto image = GLTFImage{};
+        auto image = ModelImage{};
         image.name = asset_image.name;
         image.data.channel_byte_size = 1;
         std::visit(
@@ -126,7 +144,7 @@ void GLTFAssetLoader::m_load_images(fastgltf::Expected<fastgltf::Asset>& asset,
 void GLTFAssetLoader::m_load_textures(
     fastgltf::Expected<fastgltf::Asset>& asset) {
     for (auto& asset_texture : asset->textures) {
-        auto texture = GLTFTexture{};
+        auto texture = ModelTexture{};
         texture.name = asset_texture.name;
         texture.image_index = asset_texture.imageIndex;
         texture.sampler_index = asset_texture.samplerIndex;
@@ -137,7 +155,7 @@ void GLTFAssetLoader::m_load_textures(
 void GLTFAssetLoader::m_load_materials(
     fastgltf::Expected<fastgltf::Asset>& asset) {
     for (auto& asset_material : asset->materials) {
-        auto material = GLTFMaterial{};
+        auto material = ModelMaterial{};
         material.name = asset_material.name;
         material.metallic = asset_material.pbrData.metallicFactor;
         material.roughness = asset_material.pbrData.roughnessFactor;
@@ -154,11 +172,11 @@ void GLTFAssetLoader::m_load_materials(
 void GLTFAssetLoader::m_load_meshes(fastgltf::Expected<fastgltf::Asset>& asset,
                                     std::string_view asset_path) {
     for (auto& asset_mesh : asset->meshes) {
-        auto mesh = GLTFMesh{};
+        auto mesh = ModelMesh{};
         mesh.name = asset_mesh.name;
         mesh.primitives.reserve(asset_mesh.primitives.size());
         for (auto& asset_primitive : asset_mesh.primitives) {
-            auto primitive = GLTFPrimitive{};
+            auto primitive = ModelPrimitive{};
             primitive.material_index = asset_primitive.materialIndex;
             if (asset_primitive.indicesAccessor.has_value()) {
                 auto& accessor =
@@ -176,7 +194,7 @@ void GLTFAssetLoader::m_load_meshes(fastgltf::Expected<fastgltf::Asset>& asset,
             auto& position_accessor =
                 asset->accessors[find_position->accessorIndex];
             primitive.vertices =
-                std::vector(position_accessor.count, GLTFVertex{});
+                std::vector(position_accessor.count, ModelVertex{});
             if (!position_accessor.bufferViewIndex.has_value()) {
                 effect::log_err(
                     std::format("Couldn't find vertices for {}, for {}",
@@ -236,7 +254,7 @@ void GLTFAssetLoader::m_load_meshes(fastgltf::Expected<fastgltf::Asset>& asset,
 void GLTFAssetLoader::m_load_nodes(fastgltf::Expected<fastgltf::Asset>& asset) {
     // TODO: only deals with mesh type nodes currently!
     for (auto& asset_node : asset->nodes) {
-        auto node = GLTFNode{};
+        auto node = ModelNode{};
         node.mesh_index = asset_node.meshIndex;
         std::visit(
             fastgltf::visitor{

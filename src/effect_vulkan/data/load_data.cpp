@@ -1,5 +1,6 @@
 #include "effect/debug/logger.h"
 #include "effect/gltf/gltf_loader.h"
+#include "effect/primitives/model_data.h"
 #include "effect/primitives/vertex.h"
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/data/load_data.h"
@@ -41,27 +42,27 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
         auto& sampler = loader.samplers.at(sampler_index);
         auto sampler_info = SamplerInfo{};
         switch (sampler.mag_filter) {
-        case fastgltf::Filter::Linear:
+        case ModelFilter::Linear:
             sampler_info.mag_filter = vk::Filter::eLinear;
             break;
-        case fastgltf::Filter::Nearest:
-        case fastgltf::Filter::NearestMipMapNearest:
-        case fastgltf::Filter::NearestMipMapLinear:
-        case fastgltf::Filter::LinearMipMapLinear:
-        case fastgltf::Filter::LinearMipMapNearest:
+        case ModelFilter::Nearest:
+        case ModelFilter::NearestMipMapNearest:
+        case ModelFilter::NearestMipMapLinear:
+        case ModelFilter::LinearMipMapLinear:
+        case ModelFilter::LinearMipMapNearest:
         default:
             sampler_info.mag_filter = vk::Filter::eNearest;
             break;
         }
         switch (sampler.min_filter) {
-        case fastgltf::Filter::Linear:
+        case ModelFilter::Linear:
             sampler_info.min_filter = vk::Filter::eLinear;
             break;
-        case fastgltf::Filter::Nearest:
-        case fastgltf::Filter::NearestMipMapNearest:
-        case fastgltf::Filter::NearestMipMapLinear:
-        case fastgltf::Filter::LinearMipMapLinear:
-        case fastgltf::Filter::LinearMipMapNearest:
+        case ModelFilter::Nearest:
+        case ModelFilter::NearestMipMapNearest:
+        case ModelFilter::NearestMipMapLinear:
+        case ModelFilter::LinearMipMapLinear:
+        case ModelFilter::LinearMipMapNearest:
         default:
             sampler_info.min_filter = vk::Filter::eNearest;
             break;

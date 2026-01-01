@@ -18,15 +18,6 @@ enum class BufferType {
     eUniform,
 };
 
-using TextureID = GenIndex;
-using MaterialID = GenIndex;
-using PipelineID = GenIndex;
-using TransformID = GenIndex;
-using RenderObjectID = GenIndex;
-using SamplerID = GenIndex;
-using MeshID = GenIndex;
-using NodeID = GenIndex;
-
 enum class MaterialType : uint8_t {
     eOpaque,
     eTransparent,

@@ -1,17 +1,29 @@
 #ifndef EFFECT_VULKAN_SCENE_DATA_H
 #define EFFECT_VULKAN_SCENE_DATA_H
 
+#include "effect/gen_vec/gen_vec.h"
+#include "effect/primitives/entity_data.h"
+#include "effect/primitives/model_data.h"
+#include "effect/primitives/vertex.h"
 #include "effect_vulkan/buffers/buffer.h"
+#include "effect_vulkan/common.h"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/draw_image.h"
 #include "effect_vulkan/pipeline/pipeline.h"
+#include "effect_vulkan/queue/queue.h"
+#include "effect_vulkan/rendering/material.h"
+#include "effect_vulkan/rendering/mesh.h"
 #include "effect_vulkan/texture/texture_pool.h"
+#include "effect_vulkan/transfer/data_writer.h"
+#include <span>
 namespace effect::api::vulkan {
 
 struct SceneData {
     Buffer vertex_buffer;
     Buffer index_buffer;
+    // frames in flight, create an array of instance buffers then use frame in
+    // flight to get the right one.
     Buffer instance_buffer;
     Buffer uniform_data;
     DrawImage target_image;
@@ -20,6 +32,14 @@ struct SceneData {
     TexturePool textures;
     DescriptorPool scene_pool;
     DescriptorSet scene_set;
+    GenVec<Material> materials;
+
+    Mesh insert_mesh(const Device& device, const Queue& queue,
+                     DataWriter& data_writer, const ModelMesh& model_mesh);
+    void insert_material(ModelMaterial material);
+    // Maybe move sampelr ID etc to common
+    void insert_texture(ModelImage image, SamplerID sampler);
+    void insert_sampler(ModelSampler sampler);
 
     void destroy(const Device& device) {
         vertex_buffer.destroy(device);
