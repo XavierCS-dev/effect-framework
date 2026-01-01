@@ -2,6 +2,7 @@
 #define EFFECT_VULKAN_GRAPHICS_PIPELINE_BUILDER_H
 
 #include "effect/util/util_macros.h"
+#include "effect_vulkan/common.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/pipeline/pipeline.h"
 #include <vulkan/vulkan.hpp>
@@ -34,38 +35,30 @@ Maybe a unordered set in the renderer? Or in the frames in flight!
 
 namespace effect::api::vulkan {
 
-enum class PipelineType {
+enum class GraphicsPipelineType {
     eDraw,
     ePostProcess,
 };
 
-struct ShaderStage {
-    SETTER(vk::ShaderStageFlagBits, stage, stage)
-    SETTER(std::string, path, path)
-    SETTER(std::string, entry_point, entry_point)
-
-    vk::ShaderStageFlagBits stage{};
-    std::string path{};
-    std::string entry_point{};
-};
-
-class PipelineBuilder {
+class GraphicsPipelineBuilder {
   public:
     SETTER(vk::Format, out_attachment_format, format)
     SETTER(std::vector<ShaderStage>, shaders, shaders)
     SETTER_EMPLACE(ShaderStage, shaders, shader)
     SETTER(std::vector<vk::DescriptorSetLayout>, layouts, layout)
     SETTER_EMPLACE(vk::DescriptorSetLayout, layouts, layout)
-    SETTER(PipelineType, pipeline_type, pipeline_type)
+    SETTER(GraphicsPipelineType, pipeline_type, pipeline_type)
 
     vk::Format out_attachment_format{};
     std::vector<ShaderStage> shaders{};
     std::vector<vk::DescriptorSetLayout> layouts{};
-    PipelineType pipeline_type{};
+    GraphicsPipelineType pipeline_type{};
 
     Pipeline build(const Device& device);
 
   private:
+    Pipeline m_build_post_process_pipeline(const Device& device);
+    Pipeline m_build_draw_pipeline(const Device& device);
 };
 
 } // namespace effect::api::vulkan

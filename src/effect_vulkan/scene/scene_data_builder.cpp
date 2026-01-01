@@ -2,12 +2,10 @@
 #include "effect_vulkan/descriptors/descriptor_pool_builder.h"
 #include "effect_vulkan/descriptors/descriptor_set_builder.h"
 #include "effect_vulkan/image/draw_image_builder.h"
-#include "effect_vulkan/pipeline/pipeline_builder.h"
+#include "effect_vulkan/pipeline/graphics_pipeline_builder.h"
 #include "effect_vulkan/scene/scene_data.h"
 #include "effect_vulkan/scene/scene_data_builder.h"
 #include "effect_vulkan/texture/texture_pool_builder.h"
-#include <iostream>
-#include <print>
 #include <vulkan/vulkan_enums.hpp>
 
 using namespace effect::api::vulkan;
@@ -62,11 +60,11 @@ SceneData SceneDataBuilder::build(const Device& device) {
                             .build(device);
 
     auto pipeline =
-        PipelineBuilder{}
+        GraphicsPipelineBuilder{}
             .add_layout(descriptor_set.layout)
             .add_layout(texture_pool.descriptor_set().layout)
             .set_out_attachment_format(vk::Format::eR8G8B8A8Srgb)
-            .set_pipeline_type(PipelineType::eDraw)
+            .set_pipeline_type(GraphicsPipelineType::eDraw)
             .add_shader(ShaderStage{}
                             .set_entry_point("vertMain")
                             .set_path("triangle.spv")

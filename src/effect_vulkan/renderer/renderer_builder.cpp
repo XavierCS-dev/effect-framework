@@ -6,7 +6,7 @@
 #include "effect_vulkan/frame/frame.h"
 #include "effect_vulkan/frame/frame_builder.h"
 #include "effect_vulkan/image/depth_image_builder.h"
-#include "effect_vulkan/pipeline/pipeline_builder.h"
+#include "effect_vulkan/pipeline/graphics_pipeline_builder.h"
 #include "effect_vulkan/queue/queue_builder.h"
 #include "effect_vulkan/renderer/renderer.h"
 #include "effect_vulkan/renderer/renderer_builder.h"
@@ -84,7 +84,7 @@ Renderer RendererBuilder::build(Instance&& instance) {
         scene_data.target_image.sampler());
 
     auto post_process_pipeline =
-        PipelineBuilder{}
+        GraphicsPipelineBuilder{}
             .add_shader(ShaderStage{}
                             .set_entry_point("vertMain")
                             .set_path("post_process.spv")
@@ -94,7 +94,7 @@ Renderer RendererBuilder::build(Instance&& instance) {
                             .set_path("post_process.spv")
                             .set_stage(vk::ShaderStageFlagBits::eFragment))
             .set_out_attachment_format(swapchain.format())
-            .set_pipeline_type(PipelineType::ePostProcess)
+            .set_pipeline_type(GraphicsPipelineType::ePostProcess)
             .add_layout(post_process_set.layout)
             .build(device);
 
