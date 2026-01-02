@@ -1,3 +1,4 @@
+#include "effect/common.h"
 #include "effect/debug/logger.h"
 #include "effect/primitives/entity_data.h"
 #include "effect/primitives/model_data.h"

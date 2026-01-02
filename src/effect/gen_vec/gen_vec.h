@@ -5,10 +5,19 @@
 #include <deque>
 #include <functional>
 #include <optional>
+#include <tuple>
+#include <utility>
 #include <vector>
 namespace effect {
 
 template <typename T> struct GenEntry {
+    GenEntry<T>() = default;
+    GenEntry<T>(T&& value, uint32_t gen)
+        : entry{std::forward<T>(value)}, generation{gen} {}
+
+    template <typename... Args>
+    GenEntry<T>(Args&&... args, uint32_t gen)
+        : entry{std::forward<Args>(args)...}, generation{gen} {}
     T entry;
     uint32_t generation;
 };
@@ -22,8 +31,10 @@ template <typename T> class GenVec {
   public:
     [[nodiscard]]
     GenIndex insert(T value);
+    template <typename... Args>
     [[nodiscard]]
-    std::optional<std::reference_wrapper<T>> get(GenIndex index);
+    GenIndex emplace(Args&&... args);
+    [[nodiscard]] std::optional<std::reference_wrapper<T>> get(GenIndex index);
     std::optional<T> pop(GenIndex index);
     std::vector<std::optional<GenEntry<T>>> reset();
     std::vector<std::optional<GenEntry<T>>> clear();
@@ -74,14 +85,31 @@ template <typename T> GenIndex GenVec<T>::insert(T value) {
         auto index = m_free_indices.back();
         index.generation += 1;
         m_free_indices.pop_back();
-        m_entries[index.index] =
-            std::optional(GenEntry<T>{std::move(value), index.generation});
+        m_entries[index.index].emplace(std::move(value), index.generation);
         return index;
     }
     auto index = m_entries.size();
-    m_entries.emplace_back(GenEntry<T>{std::move(value), 0});
+    m_entries.emplace_back(std::in_place, std::move(value), 0);
     return {index, 0};
 }
+
+/*
+template <typename T>
+template <typename... Args>
+GenIndex GenVec<T>::emplace(Args&&... args) {
+    if (m_free_indices.size() > 0) {
+        auto index = m_free_indices.back();
+        index.generation += 1;
+        m_free_indices.pop_back();
+        m_entries[index.index].emplace(
+            std::in_place, std::forward<Args>(args)..., index.generation);
+        return index;
+    }
+    auto index = m_entries.size();
+    m_entries.emplace_back(std::in_place, std::forward<Args>(args)..., 0);
+    return {index, 0};
+}
+*/
 
 template <typename T> std::optional<T> GenVec<T>::pop(GenIndex index) {
     if (index.index >= m_entries.size()) {
