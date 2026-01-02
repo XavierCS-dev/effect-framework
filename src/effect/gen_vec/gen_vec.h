@@ -88,9 +88,8 @@ template <typename T> GenIndex GenVec<T>::insert(T value) {
         m_entries[index.index].emplace(std::move(value), index.generation);
         return index;
     }
-    auto index = m_entries.size();
     m_entries.emplace_back(std::in_place, std::move(value), 0);
-    return {index, 0};
+    return {m_entries.size(), 0};
 }
 
 /*
