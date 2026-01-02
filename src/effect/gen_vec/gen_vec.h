@@ -89,7 +89,7 @@ template <typename T> GenIndex GenVec<T>::insert(T value) {
         return index;
     }
     m_entries.emplace_back(std::in_place, std::move(value), 0);
-    return {m_entries.size(), 0};
+    return {m_entries.size() - 1, 0};
 }
 
 /*

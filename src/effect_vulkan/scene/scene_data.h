@@ -3,7 +3,7 @@
 
 #include "effect/common.h"
 #include "effect/gen_vec/gen_vec.h"
-#include "effect/primitives/entity_data.h"
+#include "effect/primitives/instance_data.h"
 #include "effect/primitives/model_data.h"
 #include "effect/primitives/vertex.h"
 #include "effect_vulkan/buffers/buffer.h"

@@ -1,6 +1,6 @@
 #include "effect/common.h"
 #include "effect/debug/logger.h"
-#include "effect/primitives/entity_data.h"
+#include "effect/primitives/instance_data.h"
 #include "effect/primitives/model_data.h"
 #include "effect/primitives/vertex.h"
 #include "effect_vulkan/queue/queue.h"
