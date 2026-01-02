@@ -134,3 +134,10 @@ void TexturePool::remove_sampler(SamplerID id, const Device& device) {
     auto sampler = m_samplers.pop(id).value();
     device.device().destroySampler(sampler);
 }
+
+bool TexturePool::contains_sampler(SamplerID id) {
+    return m_samplers.contains(id);
+}
+bool TexturePool::contains_texture(TextureID id) {
+    return m_textures.contains(id);
+}
