@@ -51,8 +51,6 @@ Renderer RendererBuilder::build(Instance&& instance) {
                           .set_target_format(vk::Format::eR8G8B8A8Srgb)
                           .build(device);
 
-    auto scene_renderer = SceneRenderer{};
-
     auto depth_image =
         DepthImageBuilder{}.set_extent(window_dimensions).build(device);
 
@@ -131,7 +129,6 @@ Renderer RendererBuilder::build(Instance&& instance) {
     device.device().updateDescriptorSets(uniform_desc_write, {});
 
     return {std::move(scene_data),
-            scene_renderer,
             std::move(device),
             std::move(queue),
             std::move(swapchain),

@@ -5,7 +5,6 @@ using namespace effect::api::vulkan;
 
 RenderContext RenderContext::from_scene(const Device& device,
                                         const SceneData& data,
-                                        std::span<DrawCmd> draw_commands,
                                         vk::Extent2D render_extent,
                                         vk::ImageView depth_view) {
     auto render_ctx = RenderContext{};
@@ -30,6 +29,5 @@ RenderContext RenderContext::from_scene(const Device& device,
     render_ctx.pipeline_layout = data.pipeline.layout();
     render_ctx.descriptor_sets = {data.scene_set.set,
                                   data.textures.descriptor_set().set};
-    render_ctx.draw_commands = draw_commands;
     return render_ctx;
 }

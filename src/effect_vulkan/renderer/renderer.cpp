@@ -6,6 +6,7 @@
 #include "effect_vulkan/renderer/renderer.h"
 #include "effect_vulkan/rendering/draw_cmd.h"
 #include "effect_vulkan/rendering/render_context.h"
+#include "effect_vulkan/scene/scene_renderer.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/synchronisation/barriers.h"
 #include "glm/ext/matrix_float4x4.hpp"
@@ -47,13 +48,17 @@ std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
 }
 
 void Renderer::load_node(effect::GLTFAssetLoader& loader, uint32_t node_idx) {
+
     loader.nodes[0].transform =
-        glm::translate(glm::identity<glm::mat4>(), {0.0f, 0.0, 0.0});
+        glm::translate(glm::identity<glm::mat4>(), {-2.0f, 0.0, 0.0});
 
     m_loaded_nodes.push_back(load_gltf_node(m_device, m_queue, m_data_writer,
                                             loader, m_scene_data, node_idx));
+
     loader.nodes[0].transform =
         glm::translate(glm::identity<glm::mat4>(), {1.0f, 0.0, 0.0});
+    loader.nodes[0].transform = glm::rotate(
+        loader.nodes[0].transform, glm::radians(60.0f), {1.0f, 0.0, 0.0});
 
     m_loaded_nodes.push_back(load_gltf_node(m_device, m_queue, m_data_writer,
                                             loader, m_scene_data, node_idx));
@@ -77,14 +82,16 @@ void Renderer::draw() {
     api::vulkan::insert_image_barrier(cmd,
                                       BarrierType::eSwapchainUndefinedToDraw,
                                       current_frame.swapchain_image);
+    auto render_ctx = RenderContext::from_scene(
+        m_device, m_scene_data, m_scene_data.target_image.extent(),
+        m_depth_image.image_view());
 
+    auto scene_renderer = SceneRenderer{render_ctx, cmd};
+    scene_renderer.begin();
     for (auto& node : m_loaded_nodes) {
-
-        auto render_ctx = RenderContext::from_scene(
-            m_device, m_scene_data, node.draws,
-            m_scene_data.target_image.extent(), m_depth_image.image_view());
-        m_scene_renderer.draw(render_ctx, cmd);
+        scene_renderer.draw(node.draws);
     }
+    scene_renderer.end();
 
     api::vulkan::insert_image_barrier(
         cmd, BarrierType::eDrawImageDrawToLocalRead,

@@ -30,15 +30,14 @@ const uint64_t MAX_FRAMES = 2;
 namespace effect::api::vulkan {
 class Renderer {
   public:
-    Renderer(SceneData scene_data, SceneRenderer scene_renderer, Device device,
-             Queue queue, Swapchain swapchain, DepthImage depth_image,
+    Renderer(SceneData scene_data, Device device, Queue queue,
+             Swapchain swapchain, DepthImage depth_image,
              std::vector<Frame> frames, Pipeline post_process_pipeline,
              DescriptorPool post_process_pool, DescriptorSet post_process_set,
              glm::mat4 projection, glm::mat4 view, DataWriter data_writer,
              Instance instance)
-        : m_scene_data{std::move(scene_data)}, m_scene_renderer{scene_renderer},
-          m_device{std::move(device)}, m_queue{std::move(queue)},
-          m_swapchain{std::move(swapchain)},
+        : m_scene_data{std::move(scene_data)}, m_device{std::move(device)},
+          m_queue{std::move(queue)}, m_swapchain{std::move(swapchain)},
           m_depth_image{std::move(depth_image)}, m_frames{std::move(frames)},
           m_post_process_pipeline{std::move(post_process_pipeline)},
           m_post_process_pool{std::move(post_process_pool)},
@@ -60,7 +59,6 @@ class Renderer {
 
   private:
     SceneData m_scene_data;
-    SceneRenderer m_scene_renderer;
     Device m_device;
     Queue m_queue;
     Swapchain m_swapchain;
