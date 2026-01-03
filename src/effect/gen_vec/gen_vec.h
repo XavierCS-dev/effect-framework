@@ -11,12 +11,12 @@
 namespace effect {
 
 template <typename T> struct GenEntry {
-    GenEntry<T>() = default;
-    GenEntry<T>(T&& value, uint32_t gen)
+    GenEntry() = default;
+    GenEntry(T&& value, uint32_t gen)
         : entry{std::forward<T>(value)}, generation{gen} {}
 
     template <typename... Args>
-    GenEntry<T>(Args&&... args, uint32_t gen)
+    GenEntry(Args&&... args, uint32_t gen)
         : entry{std::forward<Args>(args)...}, generation{gen} {}
     T entry;
     uint32_t generation;
