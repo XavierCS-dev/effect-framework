@@ -237,4 +237,5 @@ Pipeline GraphicsPipelineBuilder::build(const Device& device) {
     effect::log_err(std::format("Invalid pipeline type: {}",
                                 static_cast<uint32_t>(pipeline_type)),
                     std::source_location::current(), true);
+    std::abort();
 }
