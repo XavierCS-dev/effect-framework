@@ -15,12 +15,12 @@
 namespace effect {
 
 enum class ModelFilter : uint32_t {
-    Nearest = 9728,
-    Linear = 9729,
-    NearestMipMapNearest = 9984,
-    LinearMipMapNearest = 9985,
-    NearestMipMapLinear = 9986,
-    LinearMipMapLinear = 9987,
+    eNearest = 9728,
+    eLinear = 9729,
+    eNearestMipMapNearest = 9984,
+    eLinearMipMapNearest = 9985,
+    eNearestMipMapLinear = 9986,
+    eLinearMipMapLinear = 9987,
 };
 
 struct ModelSampler {
@@ -71,8 +71,12 @@ struct ModelMesh {
 struct ModelNode {
     glm::mat4 transform{glm::identity<glm::mat4>()};
     std::optional<size_t> mesh_index{};
+    std::optional<MeshID> mesh_id{};
 };
 
+struct ModelInstance {
+    glm::mat4 transform{glm::identity<glm::mat4>()};
+};
 } // namespace effect
 
 #endif

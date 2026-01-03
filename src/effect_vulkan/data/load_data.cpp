@@ -42,27 +42,27 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
         auto& sampler = loader.samplers.at(sampler_index);
         auto sampler_info = SamplerInfo{};
         switch (sampler.mag_filter) {
-        case ModelFilter::Linear:
+        case ModelFilter::eLinear:
             sampler_info.mag_filter = vk::Filter::eLinear;
             break;
-        case ModelFilter::Nearest:
-        case ModelFilter::NearestMipMapNearest:
-        case ModelFilter::NearestMipMapLinear:
-        case ModelFilter::LinearMipMapLinear:
-        case ModelFilter::LinearMipMapNearest:
+        case ModelFilter::eNearest:
+        case ModelFilter::eNearestMipMapNearest:
+        case ModelFilter::eNearestMipMapLinear:
+        case ModelFilter::eLinearMipMapLinear:
+        case ModelFilter::eLinearMipMapNearest:
         default:
             sampler_info.mag_filter = vk::Filter::eNearest;
             break;
         }
         switch (sampler.min_filter) {
-        case ModelFilter::Linear:
+        case ModelFilter::eLinear:
             sampler_info.min_filter = vk::Filter::eLinear;
             break;
-        case ModelFilter::Nearest:
-        case ModelFilter::NearestMipMapNearest:
-        case ModelFilter::NearestMipMapLinear:
-        case ModelFilter::LinearMipMapLinear:
-        case ModelFilter::LinearMipMapNearest:
+        case ModelFilter::eNearest:
+        case ModelFilter::eNearestMipMapNearest:
+        case ModelFilter::eNearestMipMapLinear:
+        case ModelFilter::eLinearMipMapLinear:
+        case ModelFilter::eLinearMipMapNearest:
         default:
             sampler_info.min_filter = vk::Filter::eNearest;
             break;

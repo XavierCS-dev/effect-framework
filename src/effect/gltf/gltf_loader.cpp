@@ -27,17 +27,17 @@ using namespace effect;
 ModelFilter fastgltf_to_effect(fastgltf::Filter filter) {
     switch (filter) {
     case fastgltf::Filter::Linear:
-        return ModelFilter::Linear;
+        return ModelFilter::eLinear;
     case fastgltf::Filter::Nearest:
-        return ModelFilter::Nearest;
+        return ModelFilter::eNearest;
     case fastgltf::Filter::NearestMipMapNearest:
-        return ModelFilter::NearestMipMapNearest;
+        return ModelFilter::eNearestMipMapNearest;
     case fastgltf::Filter::NearestMipMapLinear:
-        return ModelFilter::NearestMipMapLinear;
+        return ModelFilter::eNearestMipMapLinear;
     case fastgltf::Filter::LinearMipMapNearest:
-        return ModelFilter::LinearMipMapNearest;
+        return ModelFilter::eLinearMipMapNearest;
     case fastgltf::Filter::LinearMipMapLinear:
-        return ModelFilter::LinearMipMapLinear;
+        return ModelFilter::eLinearMipMapLinear;
     }
 }
 

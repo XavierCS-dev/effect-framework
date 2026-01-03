@@ -1,13 +1,15 @@
 #include "effect/common.h"
 #include "effect/debug/logger.h"
-#include "effect/primitives/instance_data.h"
 #include "effect/primitives/model_data.h"
+#include "effect/primitives/render_instance_data.h"
 #include "effect/primitives/vertex.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/rendering/material.h"
 #include "effect_vulkan/rendering/mesh.h"
 #include "effect_vulkan/scene/scene_data.h"
+#include "effect_vulkan/texture/sampler.h"
 #include "effect_vulkan/transfer/data_writer.h"
+#include "vulkan/vulkan.hpp"
 #include <format>
 #include <span>
 #include <vector>
@@ -88,4 +90,50 @@ effect::MaterialID SceneData::insert_material(ModelMaterial model_material) {
     material.sampler = *model_material.sampler_id;
     material.texture = *model_material.texture_id;
     return materials.insert(material);
+}
+
+effect::TextureID SceneData::insert_texture(const Device& device,
+                                            const Queue& queue,
+                                            DataWriter& writer,
+                                            const ModelImage& image,
+                                            SamplerID sampler) {
+    return textures.create_texture(device, queue, writer, image.data, sampler);
+}
+
+effect::SamplerID SceneData::insert_sampler(const Device& device,
+                                            ModelSampler sampler) {
+    auto sampler_info = SamplerInfo{};
+    switch (sampler.min_filter) {
+    case effect::ModelFilter::eLinear:
+        sampler_info.min_filter = vk::Filter::eLinear;
+        break;
+    case effect::ModelFilter::eNearest:
+        sampler_info.min_filter = vk::Filter::eLinear;
+        break;
+    case effect::ModelFilter::eNearestMipMapNearest:
+    case effect::ModelFilter::eNearestMipMapLinear:
+    case effect::ModelFilter::eLinearMipMapNearest:
+    case effect::ModelFilter::eLinearMipMapLinear:
+    default:
+        effect::log_err(std::format("Unsupport min sampler type: {}",
+                                    static_cast<uint32_t>(sampler.min_filter)),
+                        std::source_location::current(), true);
+    }
+    switch (sampler.mag_filter) {
+    case effect::ModelFilter::eLinear:
+        sampler_info.mag_filter = vk::Filter::eLinear;
+        break;
+    case effect::ModelFilter::eNearest:
+        sampler_info.mag_filter = vk::Filter::eLinear;
+        break;
+    case effect::ModelFilter::eNearestMipMapNearest:
+    case effect::ModelFilter::eNearestMipMapLinear:
+    case effect::ModelFilter::eLinearMipMapNearest:
+    case effect::ModelFilter::eLinearMipMapLinear:
+    default:
+        effect::log_err(std::format("Unsupport mag sampler type: {}",
+                                    static_cast<uint32_t>(sampler.mag_filter)),
+                        std::source_location::current(), true);
+    }
+    return textures.create_sampler(device, sampler_info);
 }

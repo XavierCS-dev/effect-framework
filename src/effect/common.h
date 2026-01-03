@@ -12,6 +12,7 @@ using RenderObjectID = GenIndex;
 using SamplerID = GenIndex;
 using MeshID = GenIndex;
 using NodeID = GenIndex;
+using RenderInstanceBlockID = GenIndex;
 
 } // namespace effect
 

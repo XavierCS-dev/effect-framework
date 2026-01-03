@@ -3,8 +3,8 @@
 
 #include "effect/common.h"
 #include "effect/gen_vec/gen_vec.h"
-#include "effect/primitives/instance_data.h"
 #include "effect/primitives/model_data.h"
+#include "effect/primitives/render_instance_data.h"
 #include "effect/primitives/vertex.h"
 #include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
@@ -14,6 +14,7 @@
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/rendering/material.h"
 #include "effect_vulkan/rendering/mesh.h"
+#include "effect_vulkan/rendering/render_instance.h"
 #include "effect_vulkan/texture/texture_pool.h"
 #include "effect_vulkan/transfer/data_writer.h"
 #include <span>
@@ -34,13 +35,18 @@ struct SceneData {
     DescriptorSet scene_set;
     GenVec<Material> materials;
     GenVec<Mesh> meshes;
+    GenVec<RenderInstanceBlock> instances;
 
     MeshID insert_mesh(const Device& device, const Queue& queue,
                        DataWriter& data_writer, const ModelMesh& model_mesh);
     MaterialID insert_material(ModelMaterial material);
     // Maybe move sampelr ID etc to common
-    TextureID insert_texture(ModelImage image, SamplerID sampler);
-    SamplerID insert_sampler(ModelSampler sampler);
+    TextureID insert_texture(const Device& device, const Queue& queue,
+                             DataWriter& data_writer, const ModelImage& image,
+                             SamplerID sampler);
+    SamplerID insert_sampler(const Device& device, ModelSampler sampler);
+    RenderInstanceBlockID insert_instances(std::span<ModelInstance> instance,
+                                           MeshID mesh);
 
     void destroy(const Device& device) {
         vertex_buffer.destroy(device);

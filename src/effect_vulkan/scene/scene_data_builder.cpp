@@ -85,5 +85,6 @@ SceneData SceneDataBuilder::build(const Device& device) {
             std::move(descriptor_pool),
             descriptor_set,
             {},
+            {},
             {}};
 }
