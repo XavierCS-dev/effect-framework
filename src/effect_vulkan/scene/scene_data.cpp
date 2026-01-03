@@ -6,6 +6,7 @@
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/rendering/material.h"
 #include "effect_vulkan/rendering/mesh.h"
+#include "effect_vulkan/rendering/render_instance.h"
 #include "effect_vulkan/scene/scene_data.h"
 #include "effect_vulkan/texture/sampler.h"
 #include "effect_vulkan/transfer/data_writer.h"
@@ -136,4 +137,21 @@ effect::SamplerID SceneData::insert_sampler(const Device& device,
                         std::source_location::current(), true);
     }
     return textures.create_sampler(device, sampler_info);
+}
+
+effect::RenderInstanceBlockID SceneData::insert_instances(
+    const Device& device, const Queue& queue, DataWriter& writer,
+    std::span<RenderInstanceData> instance_data, MeshID mesh) {
+    if (!meshes.contains(mesh)) {
+        effect::log_err(std::format("Invalid mesh: Gen: {}, idx: {}",
+                                    mesh.generation, mesh.index),
+                        std::source_location::current(), true);
+    }
+    auto instance_block = RenderInstanceBlock{};
+    instance_block.mesh = mesh;
+    instance_block.count = instance_data.size();
+    instance_block.instance_data_offset = instance_buffer.end();
+    writer.write_data(device, queue, instance_data, instance_buffer,
+                      instance_buffer.end());
+    return instances.insert(instance_block);
 }

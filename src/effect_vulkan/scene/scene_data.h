@@ -45,8 +45,10 @@ struct SceneData {
                              DataWriter& data_writer, const ModelImage& image,
                              SamplerID sampler);
     SamplerID insert_sampler(const Device& device, ModelSampler sampler);
-    RenderInstanceBlockID insert_instances(std::span<ModelInstance> instance,
-                                           MeshID mesh);
+    RenderInstanceBlockID
+    insert_instances(const Device& device, const Queue& queue,
+                     DataWriter& data_writer,
+                     std::span<RenderInstanceData> instances, MeshID mesh);
 
     void destroy(const Device& device) {
         vertex_buffer.destroy(device);
