@@ -45,7 +45,7 @@ class TransferQueue {
           m_target_index{other.m_target_index},
           m_indirect_jobs{std::move(other.m_indirect_jobs)},
           m_direct_jobs{std::move(other.m_direct_jobs)} {}
-    ~TransferQueue() = delete;
+    ~TransferQueue() = default;
 
     // No point having one for staging specifically, as its a single buffer to
     // buffer copy
