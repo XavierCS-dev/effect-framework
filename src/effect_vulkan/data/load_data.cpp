@@ -23,7 +23,6 @@ LoadedNode
 effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
                                     DataWriter& writer, GLTFAssetLoader& loader,
                                     SceneData& data, size_t node_idx) {
-
     auto& model_node = loader.nodes.at(node_idx);
     auto& model_mesh = loader.meshes.at(model_node.mesh_index.value());
     for (auto& model_primitive : model_mesh.primitives) {
@@ -44,6 +43,14 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
     auto mesh_id = data.insert_mesh(device, queue, writer, model_mesh);
     auto render_instance_data = std::vector<RenderInstanceData>{
         RenderInstanceData{model_node.transform}};
+
+    for (auto i = 0; i < 4; ++i) {
+        for (auto j = 0; j < 4; ++j) {
+            std::print("{} ", model_node.transform[i][j]);
+        }
+        std::println("");
+    }
+
     [[maybe_unused]]
     auto render_instance_block_id = data.insert_instances(
         device, queue, writer, render_instance_data, mesh_id);
@@ -53,7 +60,8 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
     for (auto& surface : mesh.surfaces) {
         auto& material = data.materials.get(surface.material).value().get();
         draws.emplace_back(surface.index_count, 1, surface.index_offset,
-                           surface.vertex_offset, 0,
+                           surface.vertex_offset,
+                           render_instance_block_id.index,
                            FragmentPushConstants{
                                static_cast<uint32_t>(material.texture.index),
                                static_cast<uint32_t>(material.sampler.index)});

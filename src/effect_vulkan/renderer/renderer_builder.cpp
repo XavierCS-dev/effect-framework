@@ -116,9 +116,6 @@ Renderer RendererBuilder::build(Instance&& instance) {
     data_writer.write_data<UniformData>(device, queue, uniform_data,
                                         scene_data.uniform_data, 0);
 
-    std::vector<glm::mat4> transformation_data = {glm::identity<glm::mat4>()};
-    data_writer.write_data<glm::mat4>(device, queue, transformation_data,
-                                      scene_data.instance_buffer, 0);
     auto uniform_desc_info = vk::DescriptorBufferInfo{}
                                  .setBuffer(scene_data.uniform_data.buffer())
                                  .setOffset(0)

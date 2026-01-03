@@ -8,6 +8,9 @@
 #include "effect_vulkan/rendering/render_context.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/synchronisation/barriers.h"
+#include "glm/ext/matrix_float4x4.hpp"
+#include "glm/ext/matrix_transform.hpp"
+#include "glm/trigonometric.hpp"
 
 #include <array>
 #include <iostream>
@@ -44,8 +47,16 @@ std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
 }
 
 void Renderer::load_node(effect::GLTFAssetLoader& loader, uint32_t node_idx) {
-    m_loaded_node = load_gltf_node(m_device, m_queue, m_data_writer, loader,
-                                   m_scene_data, node_idx);
+    loader.nodes[0].transform =
+        glm::translate(glm::identity<glm::mat4>(), {0.0f, 0.0, 0.0});
+
+    m_loaded_nodes.push_back(load_gltf_node(m_device, m_queue, m_data_writer,
+                                            loader, m_scene_data, node_idx));
+    loader.nodes[0].transform =
+        glm::translate(glm::identity<glm::mat4>(), {1.0f, 0.0, 0.0});
+
+    m_loaded_nodes.push_back(load_gltf_node(m_device, m_queue, m_data_writer,
+                                            loader, m_scene_data, node_idx));
 }
 
 void Renderer::draw() {
@@ -67,10 +78,13 @@ void Renderer::draw() {
                                       BarrierType::eSwapchainUndefinedToDraw,
                                       current_frame.swapchain_image);
 
-    auto render_ctx = RenderContext::from_scene(
-        m_device, m_scene_data, m_loaded_node.draws,
-        m_scene_data.target_image.extent(), m_depth_image.image_view());
-    m_scene_renderer.draw(render_ctx, cmd);
+    for (auto& node : m_loaded_nodes) {
+
+        auto render_ctx = RenderContext::from_scene(
+            m_device, m_scene_data, node.draws,
+            m_scene_data.target_image.extent(), m_depth_image.image_view());
+        m_scene_renderer.draw(render_ctx, cmd);
+    }
 
     api::vulkan::insert_image_barrier(
         cmd, BarrierType::eDrawImageDrawToLocalRead,

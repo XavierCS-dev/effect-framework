@@ -76,7 +76,7 @@ class Renderer {
     glm::mat4 m_view;
     DataWriter m_data_writer;
     Instance m_instance;
-    LoadedNode m_loaded_node;
+    std::vector<LoadedNode> m_loaded_nodes{};
 };
 } // namespace effect::api::vulkan
 
