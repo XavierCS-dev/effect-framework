@@ -39,6 +39,9 @@ ModelFilter fastgltf_to_effect(fastgltf::Filter filter) {
     case fastgltf::Filter::LinearMipMapLinear:
         return ModelFilter::eLinearMipMapLinear;
     }
+    effect::log_err("Invalid filter received", std::source_location::current(),
+                    true);
+    std::abort();
 }
 
 void GLTFAssetLoader::destroy() {

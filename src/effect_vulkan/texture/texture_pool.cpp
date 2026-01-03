@@ -41,8 +41,8 @@ effect::SamplerID TexturePool::create_sampler(const Device& device,
             .setAddressModeV(vk::SamplerAddressMode::eClampToEdge)
             .setAddressModeW(vk::SamplerAddressMode::eClampToEdge)
             .setMipLodBias(0)
-            .setAnisotropyEnable(true)
-            .setMaxAnisotropy(16.0)
+            .setAnisotropyEnable(false) // enable if gpu supports
+            .setMaxAnisotropy(1.0)      // max level up to 16
             .setCompareEnable(false)
             .setCompareOp(vk::CompareOp::eNever)
             .setMinLod(0)
