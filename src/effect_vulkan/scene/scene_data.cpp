@@ -22,8 +22,8 @@ effect::MeshID SceneData::insert_mesh(const Device& device, const Queue& queue,
                                       const ModelMesh& model_mesh) {
     auto mesh = Mesh{};
     auto vertices = std::vector<Vertex>{};
-    auto vertex_offset = vertex_buffer.end();
-    auto index_offset = index_buffer.end();
+    auto vertex_offset = vertex_buffer.size();
+    auto index_offset = index_buffer.size();
     auto indices = std::vector<uint32_t>{};
     for (auto& primitive : model_mesh.primitives) {
         auto surface = MeshSurface{};
@@ -42,7 +42,9 @@ effect::MeshID SceneData::insert_mesh(const Device& device, const Queue& queue,
         surface.vertex_offset = vertex_offset;
         surface.index_offset = index_offset;
         surface.index_count = primitive.indices.size();
-        indices.append_range(primitive.indices);
+        for (auto& index : primitive.indices) {
+            indices.push_back(index + vertex_offset);
+        }
         for (auto& vertex : primitive.vertices) {
             vertices.emplace_back(vertex.position, vertex.uv);
         }
@@ -51,11 +53,11 @@ effect::MeshID SceneData::insert_mesh(const Device& device, const Queue& queue,
         index_offset += primitive.indices.size();
     }
     mesh.vertex_count = vertices.size();
-    mesh.vertex_offset = vertex_buffer.end();
+    mesh.vertex_offset = vertex_buffer.size();
     data_writer.write_data<Vertex>(device, queue, vertices, vertex_buffer,
-                                   vertex_buffer.end());
+                                   vertex_buffer.end_bytes());
     data_writer.write_data<uint32_t>(device, queue, indices, index_buffer,
-                                     index_buffer.end());
+                                     index_buffer.end_bytes());
     return meshes.insert(mesh);
 }
 
@@ -108,13 +110,13 @@ effect::SamplerID SceneData::insert_sampler(const Device& device,
     case effect::ModelFilter::eLinear:
         sampler_info.min_filter = vk::Filter::eLinear;
         break;
-    case effect::ModelFilter::eNearest:
-        sampler_info.min_filter = vk::Filter::eLinear;
-        break;
     case effect::ModelFilter::eNearestMipMapNearest:
     case effect::ModelFilter::eNearestMipMapLinear:
     case effect::ModelFilter::eLinearMipMapNearest:
     case effect::ModelFilter::eLinearMipMapLinear:
+    case effect::ModelFilter::eNearest:
+        sampler_info.min_filter = vk::Filter::eNearest;
+        break;
     default:
         effect::log_err(std::format("Unsupport min sampler type: {}",
                                     static_cast<uint32_t>(sampler.min_filter)),
@@ -124,13 +126,13 @@ effect::SamplerID SceneData::insert_sampler(const Device& device,
     case effect::ModelFilter::eLinear:
         sampler_info.mag_filter = vk::Filter::eLinear;
         break;
-    case effect::ModelFilter::eNearest:
-        sampler_info.mag_filter = vk::Filter::eLinear;
-        break;
     case effect::ModelFilter::eNearestMipMapNearest:
     case effect::ModelFilter::eNearestMipMapLinear:
     case effect::ModelFilter::eLinearMipMapNearest:
     case effect::ModelFilter::eLinearMipMapLinear:
+    case effect::ModelFilter::eNearest:
+        sampler_info.mag_filter = vk::Filter::eNearest;
+        break;
     default:
         effect::log_err(std::format("Unsupport mag sampler type: {}",
                                     static_cast<uint32_t>(sampler.mag_filter)),
@@ -150,8 +152,8 @@ effect::RenderInstanceBlockID SceneData::insert_instances(
     auto instance_block = RenderInstanceBlock{};
     instance_block.mesh = mesh;
     instance_block.count = instance_data.size();
-    instance_block.instance_data_offset = instance_buffer.end();
+    instance_block.instance_data_offset = instance_buffer.end_bytes();
     writer.write_data(device, queue, instance_data, instance_buffer,
-                      instance_buffer.end());
+                      instance_buffer.end_bytes());
     return instances.insert(instance_block);
 }

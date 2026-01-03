@@ -17,7 +17,8 @@ class DataWriter;
 class Buffer {
   public:
     GETTER(buffer)
-    GETTER(end)
+    GETTER(end_bytes)
+    GETTER(size)
     GETTER(host_visible)
 
     Buffer(vk::Buffer buffer, VmaAllocation allocation,
@@ -34,8 +35,8 @@ class Buffer {
           m_allocation{std::exchange(other.m_allocation, nullptr)},
           m_allocation_info{std::exchange(other.m_allocation_info, {})},
           m_allocation_create_info{std::move(other.m_allocation_create_info)},
-          m_buffer_type{other.m_buffer_type},
-          m_host_visible{other.m_host_visible} {}
+          m_buffer_type{other.m_buffer_type}, m_end_bytes{other.m_end_bytes},
+          m_size{other.m_size}, m_host_visible{other.m_host_visible} {}
     ~Buffer() = default;
 
     void realloc_no_copy(const Device& device, size_t size);
@@ -51,7 +52,8 @@ class Buffer {
         m_allocation_info = std::move(other.m_allocation_info);
         m_allocation_create_info = std::move(other.m_allocation_create_info);
         m_buffer_type = other.m_buffer_type;
-        m_end = other.m_end;
+        m_end_bytes = other.m_end_bytes;
+        m_size = other.m_size;
         m_host_visible = other.m_host_visible;
 
         return *this;
@@ -63,7 +65,8 @@ class Buffer {
     VmaAllocationCreateInfo m_allocation_create_info{};
     BufferType m_buffer_type{};
     // The first byte beyond the end of the last valid block of data
-    uint64_t m_end{};
+    uint64_t m_end_bytes{};
+    uint64_t m_size{}; // element count of what the buffer holds
     bool m_host_visible{};
 };
 

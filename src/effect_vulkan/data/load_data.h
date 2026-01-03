@@ -1,6 +1,7 @@
 #ifndef EFFECT_VULKAN_LOAD_DATA_H
 #define EFFECT_VULKAN_LOAD_DATA_H
 
+#include "effect/common.h"
 #include "effect/gltf/gltf_loader.h"
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/device/device.h"
@@ -13,8 +14,7 @@ namespace effect::api::vulkan {
 
 struct LoadedNode {
     std::vector<DrawCmd> draws{};
-    std::vector<TextureID> textures{};
-    std::vector<SamplerID> samplers{};
+    MeshID mesh;
 };
 
 // Loader can't be const because compiler rejects conversion of const indices

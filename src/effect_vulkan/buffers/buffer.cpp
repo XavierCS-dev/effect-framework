@@ -44,7 +44,8 @@ void Buffer::realloc(const Device& device, const Queue& queue, size_t size) {
         cmd.copyBuffer2(copy_info);
     });
 
-    new_buffer.m_end = m_end;
+    new_buffer.m_end_bytes = m_end_bytes;
+    new_buffer.m_size = m_size;
     destroy(device);
     *this = std::move(new_buffer);
 };
