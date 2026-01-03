@@ -231,13 +231,10 @@ Pipeline GraphicsPipelineBuilder::build(const Device& device) {
     switch (pipeline_type) {
     case GraphicsPipelineType::eDraw:
         return m_build_draw_pipeline(device);
-        break;
     case GraphicsPipelineType::ePostProcess:
         return m_build_post_process_pipeline(device);
-        break;
-    default:
-        effect::log_err(std::format("Invalid pipeline type: {}",
-                                    static_cast<uint32_t>(pipeline_type)),
-                        std::source_location::current(), true);
     }
+    effect::log_err(std::format("Invalid pipeline type: {}",
+                                static_cast<uint32_t>(pipeline_type)),
+                    std::source_location::current(), true);
 }
