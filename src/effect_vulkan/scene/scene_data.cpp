@@ -42,9 +42,7 @@ effect::MeshID SceneData::insert_mesh(const Device& device, const Queue& queue,
         surface.vertex_offset = vertex_offset;
         surface.index_offset = index_offset;
         surface.index_count = primitive.indices.size();
-        for (auto& index : primitive.indices) {
-            indices.push_back(index + vertex_offset);
-        }
+        indices.append_range(primitive.indices);
         for (auto& vertex : primitive.vertices) {
             vertices.emplace_back(vertex.position, vertex.uv);
         }

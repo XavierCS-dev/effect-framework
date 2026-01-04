@@ -35,7 +35,7 @@ ConstantBuffer<SceneData> scene_data;
 
 
 [shader("vertex")]
-VertexOutput vertMain(uint vid : SV_VertexID, uint iid: SV_VulkanInstanceID) {
+VertexOutput vertMain(uint vid : SV_VulkanVertexID, uint iid: SV_VulkanInstanceID) {
     VertexOutput output;
     Vertex vertex = pconstants.vertices[vid];
     EntityData entity = pconstants.entity_data[iid];
