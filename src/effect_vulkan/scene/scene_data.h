@@ -7,6 +7,7 @@
 #include "effect/primitives/render_instance_data.h"
 #include "effect/primitives/vertex.h"
 #include "effect_vulkan/buffers/buffer.h"
+#include "effect_vulkan/constants.h"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/draw_image.h"
@@ -17,30 +18,44 @@
 #include "effect_vulkan/rendering/render_instance.h"
 #include "effect_vulkan/texture/texture_pool.h"
 #include "effect_vulkan/transfer/data_writer.h"
+#include "vulkan/vulkan.hpp"
+#include <array>
 #include <span>
 namespace effect::api::vulkan {
 
 struct SceneData {
+    struct Transfer {
+        vk::BufferCopy2 buffer_copy;
+    };
+    struct FrameData {
+        Buffer instance_buffer;
+        Buffer uniform_data;
+        DescriptorPool descriptor_pool;
+        // The uniform buffer shouldn't grow in size, therefore no realloc and
+        // descriptor set doesn't need to be updated
+        DescriptorSet descriptor_set;
+        std::vector<Transfer> transfers{};
+    };
+
+    std::vector<FrameData> frame_data;
     Buffer vertex_buffer;
     Buffer index_buffer;
-    // frames in flight, create an array of instance buffers then use frame in
-    // flight to get the right one.
-    Buffer instance_buffer;
-    Buffer uniform_data;
     DrawImage target_image;
     // contains both the global scene and the texturepool descriptors
     Pipeline pipeline;
     TexturePool textures;
-    DescriptorPool scene_pool;
-    DescriptorSet scene_set;
+    Buffer frame_staging_buffer;
     GenVec<Material> materials;
     GenVec<Mesh> meshes;
     GenVec<RenderInstanceBlock> instances;
+    // Required to make sure per frame data is coherent between each other
+
+    void flush_transfers(const Device& device, const Queue& queue,
+                         DataWriter& data_writer, uint64_t frame);
 
     MeshID insert_mesh(const Device& device, const Queue& queue,
                        DataWriter& data_writer, const ModelMesh& model_mesh);
     MaterialID insert_material(ModelMaterial material);
-    // Maybe move sampelr ID etc to common
     TextureID insert_texture(const Device& device, const Queue& queue,
                              DataWriter& data_writer, const ModelImage& image,
                              SamplerID sampler);
@@ -48,18 +63,27 @@ struct SceneData {
     RenderInstanceBlockID
     insert_instances(const Device& device, const Queue& queue,
                      DataWriter& data_writer,
-                     std::span<RenderInstanceData> instances, MeshID mesh);
+                     std::span<RenderInstanceData> instances, MeshID mesh,
+                     uint32_t current_frame);
+
+    void update_instances(const Device& device, const Queue& queue,
+                          DataWriter& data_writer, RenderInstanceBlockID id,
+                          std::span<RenderInstanceData> data,
+                          uint64_t current_frame);
 
     void destroy(const Device& device) {
         vertex_buffer.destroy(device);
         index_buffer.destroy(device);
-        uniform_data.destroy(device);
-        instance_buffer.destroy(device);
+        for (auto& frame : frame_data) {
+            frame.uniform_data.destroy(device);
+            frame.instance_buffer.destroy(device);
+            frame.descriptor_pool.destroy(device);
+            frame.descriptor_set.destroy(device);
+        }
+        frame_staging_buffer.destroy(device);
         target_image.destroy(device);
         pipeline.destroy(device);
         textures.destroy(device);
-        scene_pool.destroy(device);
-        scene_set.destroy(device);
     }
 };
 } // namespace effect::api::vulkan

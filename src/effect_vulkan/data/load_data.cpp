@@ -53,7 +53,7 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
 
     [[maybe_unused]]
     auto render_instance_block_id = data.insert_instances(
-        device, queue, writer, render_instance_data, mesh_id);
+        device, queue, writer, render_instance_data, mesh_id, 0);
     auto loaded_node = LoadedNode{};
     std::vector<DrawCmd> draws{};
     auto& mesh = data.meshes.get(mesh_id).value().get();

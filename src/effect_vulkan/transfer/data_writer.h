@@ -6,6 +6,7 @@
 #include "effect_vulkan/image/image.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/texture/texture.h"
+#include "vulkan/vulkan.hpp"
 #include <print>
 #include <span>
 #include <vulkan/vulkan.hpp>
@@ -27,6 +28,8 @@ class DataWriter {
     void write_image_packed(const Device& device, Texture& texture,
                             const ImageData& data, const Queue& queue,
                             vk::ImageLayout dst_layout);
+    void copy_buffers(const Device& device, const Queue& queue,
+                      const Buffer& src, Buffer& dst, vk::BufferCopy2 region);
 
     void destroy(const Device& device);
 

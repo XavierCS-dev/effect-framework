@@ -29,6 +29,7 @@
 using namespace effect::api::vulkan;
 
 Renderer RendererBuilder::build(Instance&& instance) {
+    static_assert(FRAMES_IN_FLIGHT > 0);
     auto device =
         DeviceBuilder{}.set_surface(surface).build(instance.vkb_instance());
 
@@ -111,22 +112,25 @@ Renderer RendererBuilder::build(Instance&& instance) {
     uniform_data[0].projection_matrix = projection_matrix;
     uniform_data[0].view_matrix = view_matrix;
 
-    data_writer.write_data<UniformData>(device, queue, uniform_data,
-                                        scene_data.uniform_data, 0);
+    for (auto& frame : scene_data.frame_data) {
 
-    auto uniform_desc_info = vk::DescriptorBufferInfo{}
-                                 .setBuffer(scene_data.uniform_data.buffer())
-                                 .setOffset(0)
-                                 .setRange(vk::WholeSize);
-    auto uniform_desc_write =
-        vk::WriteDescriptorSet{}
-            .setPBufferInfo(&uniform_desc_info)
-            .setDstArrayElement(0)
-            .setDstBinding(0)
-            .setDescriptorCount(1)
-            .setDescriptorType(vk::DescriptorType::eUniformBuffer)
-            .setDstSet(scene_data.scene_set.set);
-    device.device().updateDescriptorSets(uniform_desc_write, {});
+        data_writer.write_data<UniformData>(device, queue, uniform_data,
+                                            frame.uniform_data, 0);
+
+        auto uniform_desc_info = vk::DescriptorBufferInfo{}
+                                     .setBuffer(frame.uniform_data.buffer())
+                                     .setOffset(0)
+                                     .setRange(vk::WholeSize);
+        auto uniform_desc_write =
+            vk::WriteDescriptorSet{}
+                .setPBufferInfo(&uniform_desc_info)
+                .setDstArrayElement(0)
+                .setDstBinding(0)
+                .setDescriptorCount(1)
+                .setDescriptorType(vk::DescriptorType::eUniformBuffer)
+                .setDstSet(frame.descriptor_set.set);
+        device.device().updateDescriptorSets(uniform_desc_write, {});
+    }
 
     return {std::move(scene_data),
             std::move(device),

@@ -26,7 +26,7 @@ struct RenderContext {
 
     static RenderContext from_scene(const Device& device, const SceneData& data,
                                     vk::Extent2D render_extent,
-                                    vk::ImageView depth_view);
+                                    vk::ImageView depth_view, uint64_t frame);
 };
 
 } // namespace effect::api::vulkan

@@ -62,12 +62,19 @@ void Renderer::load_node(effect::GLTFAssetLoader& loader, uint32_t node_idx) {
 
     m_loaded_nodes.push_back(load_gltf_node(m_device, m_queue, m_data_writer,
                                             loader, m_scene_data, node_idx));
+    loader.nodes[0].transform =
+        glm::translate(glm::identity<glm::mat4>(), {0.0f, 0.0, 0.0});
+    loader.nodes[0].transform = glm::rotate(
+        loader.nodes[0].transform, glm::radians(60.0f), {.0f, 1.0, 0.0});
+    m_loaded_nodes.push_back(load_gltf_node(m_device, m_queue, m_data_writer,
+                                            loader, m_scene_data, node_idx));
 }
 
 void Renderer::draw() {
     auto frame_num = m_frame % FRAMES_IN_FLIGHT;
     auto& current_frame = m_frames.at(frame_num);
     current_frame.wait_and_reset(m_device);
+    m_scene_data.flush_transfers(m_device, m_queue, m_data_writer, frame_num);
     m_swapchain.next_image(m_device, current_frame, frame_num);
     auto cmd = current_frame.command_buffer();
     auto begin_info = vk::CommandBufferBeginInfo{};
@@ -84,7 +91,7 @@ void Renderer::draw() {
                                       current_frame.swapchain_image);
     auto render_ctx = RenderContext::from_scene(
         m_device, m_scene_data, m_scene_data.target_image.extent(),
-        m_depth_image.image_view());
+        m_depth_image.image_view(), frame_num);
 
     auto scene_renderer = SceneRenderer{render_ctx, cmd};
     scene_renderer.begin();

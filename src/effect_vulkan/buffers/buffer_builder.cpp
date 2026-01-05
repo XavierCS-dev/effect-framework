@@ -32,7 +32,8 @@ Buffer BufferBuilder::build(const Device& device) {
     case BufferType::eStaging:
         allocation_create_info.requiredFlags |=
             VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT;
-        buffer_usages = vk::BufferUsageFlagBits::eTransferSrc;
+        buffer_usages = vk::BufferUsageFlagBits::eTransferSrc |
+                        vk::BufferUsageFlagBits::eTransferDst;
         break;
     case BufferType::eGeneral:
         buffer_usages = vk::BufferUsageFlagBits::eTransferDst |

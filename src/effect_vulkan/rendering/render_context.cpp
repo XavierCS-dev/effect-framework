@@ -6,7 +6,8 @@ using namespace effect::api::vulkan;
 RenderContext RenderContext::from_scene(const Device& device,
                                         const SceneData& data,
                                         vk::Extent2D render_extent,
-                                        vk::ImageView depth_view) {
+                                        vk::ImageView depth_view,
+                                        uint64_t frame) {
     auto render_ctx = RenderContext{};
     render_ctx.render_area = vk::Rect2D{vk::Offset2D{0, 0}, render_extent};
     render_ctx.target_view = data.target_image.image_view();
@@ -22,12 +23,12 @@ RenderContext RenderContext::from_scene(const Device& device,
     render_ctx.scissor = vk::Rect2D{vk::Offset2D{0, 0}, render_extent};
     render_ctx.index_buffer = data.index_buffer.buffer();
     render_ctx.buffer_addresses.entity_buffer =
-        data.instance_buffer.address(device);
+        data.frame_data[frame].instance_buffer.address(device);
     render_ctx.buffer_addresses.vertex_buffer =
         data.vertex_buffer.address(device);
     render_ctx.pipeline = data.pipeline.pipeline();
     render_ctx.pipeline_layout = data.pipeline.layout();
-    render_ctx.descriptor_sets = {data.scene_set.set,
+    render_ctx.descriptor_sets = {data.frame_data[0].descriptor_set.set,
                                   data.textures.descriptor_set().set};
     return render_ctx;
 }

@@ -1,4 +1,5 @@
 #include "effect_vulkan/buffers/buffer_builder.h"
+#include "effect_vulkan/constants.h"
 #include "effect_vulkan/descriptors/descriptor_pool_builder.h"
 #include "effect_vulkan/descriptors/descriptor_set_builder.h"
 #include "effect_vulkan/image/draw_image_builder.h"
@@ -11,24 +12,6 @@
 using namespace effect::api::vulkan;
 
 SceneData SceneDataBuilder::build(const Device& device) {
-    auto descriptor_pool =
-        DescriptorPoolBuilder{}
-            .add_pool_size(
-                vk::DescriptorPoolSize{}.setDescriptorCount(1).setType(
-                    vk::DescriptorType::eUniformBuffer))
-            .set_flags(vk::DescriptorPoolCreateFlagBits::eUpdateAfterBind)
-            .build(device);
-    auto binding = vk::DescriptorSetLayoutBinding{}
-                       .setBinding(0)
-                       .setDescriptorCount(1)
-                       .setDescriptorType(vk::DescriptorType::eUniformBuffer)
-                       .setStageFlags(vk::ShaderStageFlagBits::eAllGraphics);
-    auto layout_info =
-        vk::DescriptorSetLayoutCreateInfo{}.setBindings(binding).setFlags(
-            vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool);
-    auto descriptor_set =
-        DescriptorSetBuilder{}.set_layout_info(layout_info).build(device);
-    descriptor_pool.allocate_descriptor_set(device, descriptor_set);
 
     auto vertex_buffer = BufferBuilder{}
                              .set_initial_size(1)
@@ -38,16 +21,45 @@ SceneData SceneDataBuilder::build(const Device& device) {
                             .set_initial_size(1)
                             .set_buffer_type(BufferType::eIndex)
                             .build(device);
-
-    auto instance_buffer = BufferBuilder{}
-                               .set_initial_size(1)
-                               .set_buffer_type(BufferType::eGeneral)
-                               .build(device);
-
-    auto uniform_buffer = BufferBuilder{}
+    auto staging_buffer = BufferBuilder{}
                               .set_initial_size(1)
-                              .set_buffer_type(BufferType::eUniform)
+                              .set_buffer_type(BufferType::eStaging)
                               .build(device);
+
+    auto instance_buffer_builder =
+        BufferBuilder{}.set_initial_size(1).set_buffer_type(
+            BufferType::eGeneral);
+
+    auto uniform_buffer_builder =
+        BufferBuilder{}.set_initial_size(1).set_buffer_type(
+            BufferType::eUniform);
+    auto descriptor_pool_builder =
+        DescriptorPoolBuilder{}
+            .add_pool_size(
+                vk::DescriptorPoolSize{}.setDescriptorCount(1).setType(
+                    vk::DescriptorType::eUniformBuffer))
+            .set_flags(vk::DescriptorPoolCreateFlagBits::eUpdateAfterBind);
+    auto binding = vk::DescriptorSetLayoutBinding{}
+                       .setBinding(0)
+                       .setDescriptorCount(1)
+                       .setDescriptorType(vk::DescriptorType::eUniformBuffer)
+                       .setStageFlags(vk::ShaderStageFlagBits::eAllGraphics);
+    auto layout_info =
+        vk::DescriptorSetLayoutCreateInfo{}.setBindings(binding).setFlags(
+            vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool);
+    auto descriptor_set_builder =
+        DescriptorSetBuilder{}.set_layout_info(layout_info);
+
+    std::vector<SceneData::FrameData> frame_data{};
+    for (uint32_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
+        frame_data.emplace_back(instance_buffer_builder.build(device),
+                                uniform_buffer_builder.build(device),
+                                descriptor_pool_builder.build(device),
+                                descriptor_set_builder.build(device));
+        auto& frame = frame_data[i];
+        frame.descriptor_pool.allocate_descriptor_set(device,
+                                                      frame.descriptor_set);
+    }
 
     auto texture_pool = TexturePoolBuilder{}
                             .set_sampler_limit(16000)
@@ -61,7 +73,7 @@ SceneData SceneDataBuilder::build(const Device& device) {
 
     auto pipeline =
         GraphicsPipelineBuilder{}
-            .add_layout(descriptor_set.layout)
+            .add_layout(frame_data[0].descriptor_set.layout)
             .add_layout(texture_pool.descriptor_set().layout)
             .set_out_attachment_format(vk::Format::eR8G8B8A8Srgb)
             .set_pipeline_type(GraphicsPipelineType::eDraw)
@@ -75,15 +87,13 @@ SceneData SceneDataBuilder::build(const Device& device) {
                             .set_stage(vk::ShaderStageFlagBits::eFragment))
             .build(device);
 
-    return {std::move(vertex_buffer),
+    return {std::move(frame_data),
+            std::move(vertex_buffer),
             std::move(index_buffer),
-            std::move(instance_buffer),
-            std::move(uniform_buffer),
             std::move(target_image),
             std::move(pipeline),
             std::move(texture_pool),
-            std::move(descriptor_pool),
-            descriptor_set,
+            std::move(staging_buffer),
             {},
             {},
             {}};

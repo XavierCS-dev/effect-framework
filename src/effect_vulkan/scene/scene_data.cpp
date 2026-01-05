@@ -3,6 +3,7 @@
 #include "effect/primitives/model_data.h"
 #include "effect/primitives/render_instance_data.h"
 #include "effect/primitives/vertex.h"
+#include "effect_vulkan/constants.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/rendering/material.h"
 #include "effect_vulkan/rendering/mesh.h"
@@ -139,9 +140,11 @@ effect::SamplerID SceneData::insert_sampler(const Device& device,
     return textures.create_sampler(device, sampler_info);
 }
 
-effect::RenderInstanceBlockID SceneData::insert_instances(
-    const Device& device, const Queue& queue, DataWriter& writer,
-    std::span<RenderInstanceData> instance_data, MeshID mesh) {
+effect::RenderInstanceBlockID
+SceneData::insert_instances(const Device& device, const Queue& queue,
+                            DataWriter& writer,
+                            std::span<RenderInstanceData> instance_data,
+                            MeshID mesh, uint32_t current_frame) {
     if (!meshes.contains(mesh)) {
         effect::log_err(std::format("Invalid mesh: Gen: {}, idx: {}",
                                     mesh.generation, mesh.index),
@@ -150,8 +153,38 @@ effect::RenderInstanceBlockID SceneData::insert_instances(
     auto instance_block = RenderInstanceBlock{};
     instance_block.mesh = mesh;
     instance_block.count = instance_data.size();
+    auto& instance_buffer = frame_data[current_frame].instance_buffer;
     instance_block.instance_data_offset = instance_buffer.end_bytes();
+    auto instance_data_offset = instance_buffer.end_bytes();
+    auto staging_buffer_offset = frame_staging_buffer.end_bytes();
     writer.write_data(device, queue, instance_data, instance_buffer,
-                      instance_buffer.end_bytes());
+                      instance_data_offset);
+    // Copy to staging buffer as well so the staging buffer is a source of
+    // copies to the other buffers
+    writer.write_data(device, queue, instance_data, frame_staging_buffer,
+                      staging_buffer_offset);
+    auto copy_region = vk::BufferCopy2{}
+                           .setSrcOffset(instance_data_offset)
+                           .setDstOffset(staging_buffer_offset)
+                           .setSize(instance_data.size_bytes());
+    for (uint32_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
+        if (i == current_frame) {
+            continue;
+        }
+        auto& frame = frame_data[i];
+        frame.transfers.emplace_back(copy_region);
+    }
     return instances.insert(instance_block);
+}
+
+void SceneData::flush_transfers(const Device& device, const Queue& queue,
+                                DataWriter& data_writer, uint64_t frame_index) {
+    auto& frame = frame_data[frame_index];
+
+    for (auto& transfer : frame.transfers) {
+        data_writer.copy_buffers(device, queue, frame_staging_buffer,
+                                 frame.instance_buffer, transfer.buffer_copy);
+    }
+
+    frame.transfers.clear();
 }

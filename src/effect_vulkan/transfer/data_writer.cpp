@@ -78,3 +78,19 @@ void DataWriter::write_image_packed(const Device& device, Texture& texure,
         cmd.pipelineBarrier2(dependency_info_after);
     });
 }
+
+void DataWriter::copy_buffers(const Device& device, const Queue& queue,
+                              const Buffer& src, Buffer& dst,
+                              vk::BufferCopy2 region) {
+    auto size_needed = region.dstOffset + region.size;
+    if (dst.size() < size_needed) {
+        dst.realloc(device, queue, size_needed + (size_needed / 2));
+    }
+    auto copy_buffer_info = vk::CopyBufferInfo2{}
+                                .setRegions(region)
+                                .setSrcBuffer(src.buffer())
+                                .setDstBuffer(dst.buffer());
+    queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
+        cmd.copyBuffer2(copy_buffer_info);
+    });
+}
