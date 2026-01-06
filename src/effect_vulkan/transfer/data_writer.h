@@ -57,7 +57,8 @@ void DataWriter::write_block_direct(const Device& device, const Queue& queue,
                                     size_t block_size, size_t element_offset) {
     assert(data.size() <= block_size);
     auto data_size = data.size_bytes();
-    auto size_needed = (element_offset + block_size) * sizeof(T);
+    auto element_size = element_offset + block_size;
+    auto size_needed = element_size * sizeof(T);
     if (dst.m_allocation_info.size < size_needed) {
         dst.realloc(device, queue, size_needed);
     }
@@ -66,6 +67,7 @@ void DataWriter::write_block_direct(const Device& device, const Queue& queue,
                               element_offset * sizeof(T), data_size);
     if (dst.m_end_bytes < size_needed) {
         dst.m_end_bytes = size_needed;
+        dst.m_end = element_size;
     }
 }
 
@@ -80,7 +82,8 @@ void DataWriter::write_block(const Device& device, const Queue& queue,
         return;
     }
     auto data_size = data.size_bytes();
-    auto size_needed = (element_offset + block_size) * sizeof(T);
+    auto element_size = element_offset + block_size;
+    auto size_needed = element_size * sizeof(T);
     if (m_staging_buffer.m_allocation_info.size < data_size) {
         m_staging_buffer.realloc_no_copy(device, data_size);
     }
@@ -99,6 +102,7 @@ void DataWriter::write_block(const Device& device, const Queue& queue,
     });
     if (dst.m_end_bytes < size_needed) {
         dst.m_end_bytes = size_needed;
+        dst.m_end = element_size;
     }
 }
 
@@ -121,6 +125,8 @@ void DataWriter::write_bytes(const Device& device, const Queue& queue,
     }
 #endif
     auto data_size = data.size_bytes();
+    auto element_size =
+        (dst_offset_bytes / sizeof(U)) + (data_size / sizeof(U));
     auto size_needed = dst_offset_bytes + data.size_bytes();
     if (dst.m_allocation_info.size < size_needed) {
         dst.realloc(device, queue, size_needed / sizeof(U));
@@ -130,6 +136,7 @@ void DataWriter::write_bytes(const Device& device, const Queue& queue,
                               dst_offset_bytes, data_size);
     if (dst.m_end_bytes < size_needed) {
         dst.m_end_bytes = size_needed;
+        dst.m_end = element_size;
     }
 }
 
@@ -137,6 +144,8 @@ template <typename T, typename U>
 void DataWriter::copy_buffers(const Device& device, const Queue& queue,
                               const Buffer<T>& src, Buffer<U>& dst,
                               vk::BufferCopy2 region, size_t block_size_bytes) {
+    auto element_size =
+        (block_size_bytes / sizeof(U)) + (region.dstOffset / sizeof(U));
     auto size_needed = region.dstOffset + block_size_bytes;
     if (dst.m_allocation_info.size < size_needed) {
         dst.realloc(device, queue, size_needed / sizeof(U));
@@ -151,6 +160,7 @@ void DataWriter::copy_buffers(const Device& device, const Queue& queue,
 
     if (dst.m_end_bytes < size_needed) {
         dst.m_end_bytes = size_needed;
+        dst.m_end = element_size;
     }
 }
 

@@ -25,8 +25,8 @@ effect::MeshID SceneData::insert_mesh(const Device& device, const Queue& queue,
     // Now..how to ger appropriate index and vertex offsets
     auto mesh = Mesh{};
     auto vertices = std::vector<Vertex>{};
-    auto vertex_offset = vertex_buffer.end_bytes() / sizeof(Vertex);
-    auto index_offset = index_buffer.end_bytes() / sizeof(uint32_t);
+    auto vertex_offset = vertex_buffer.end();
+    auto index_offset = index_buffer.end();
     std::println("Vertex offset: {}, Index offset: {}", vertex_offset,
                  index_offset);
     auto indices = std::vector<uint32_t>{};
@@ -56,12 +56,11 @@ effect::MeshID SceneData::insert_mesh(const Device& device, const Queue& queue,
         index_offset += primitive.indices.size();
     }
     mesh.vertex_count = vertices.size();
-    mesh.vertex_offset = vertex_buffer.end_bytes() / sizeof(Vertex);
+    mesh.vertex_offset = vertex_buffer.end();
     data_writer.write_data<Vertex>(device, queue, vertices, vertex_buffer,
-                                   vertex_buffer.end_bytes() / sizeof(Vertex));
+                                   vertex_buffer.end());
     data_writer.write_data<uint32_t>(device, queue, indices, index_buffer,
-                                     index_buffer.end_bytes() /
-                                         sizeof(uint32_t));
+                                     index_buffer.end());
     std::println("Vertex Count: {}, Index Count: {}", vertices.size(),
                  indices.size());
     return meshes.insert(mesh);
@@ -165,18 +164,17 @@ SceneData::insert_instances(const Device& device, const Queue& queue,
     instance_block.first_instance =
         instance_buffer.end_bytes() / sizeof(RenderInstanceData);
     instance_block.byte_offset = instance_buffer.end_bytes();
-    auto instance_data_offset = instance_buffer.end_bytes();
-    auto staging_buffer_offset = frame_staging_buffer.end_bytes();
+    auto instance_data_byte_offset = instance_buffer.end_bytes();
+    auto staging_buffer_byte_offset = frame_staging_buffer.end_bytes();
     writer.write_block(device, queue, instance_data, instance_buffer,
-                       instance_block.count,
-                       instance_data_offset / sizeof(RenderInstanceData));
+                       instance_block.count, instance_buffer.end());
     // Copy to staging buffer as well so the staging buffer is a source of
     // copies to the other buffers
     writer.write_bytes(device, queue, instance_data, frame_staging_buffer,
-                       staging_buffer_offset);
+                       staging_buffer_byte_offset);
     auto copy_region = vk::BufferCopy2{}
-                           .setSrcOffset(staging_buffer_offset)
-                           .setDstOffset(instance_data_offset)
+                           .setSrcOffset(staging_buffer_byte_offset)
+                           .setDstOffset(instance_data_byte_offset)
                            .setSize(instance_data.size_bytes());
 
     schedule_transfers(copy_region, instance_block.size_bytes, current_frame);
