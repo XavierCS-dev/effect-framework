@@ -113,7 +113,7 @@ effect::TextureID TexturePool::create_texture(const Device& device,
     return id;
 }
 
-void TexturePool::remove_texture(TextureID id, const Device& device) {
+void TexturePool::remove_texture(const Device& device, TextureID id) {
     if (!m_textures.contains(id)) {
         effect::log_err(std::format("Supplied invalid TextureID: idx: {} gen: "
                                     "{} when removing a sampler",
@@ -124,7 +124,7 @@ void TexturePool::remove_texture(TextureID id, const Device& device) {
     tex.image.destroy(device);
 }
 
-void TexturePool::remove_sampler(SamplerID id, const Device& device) {
+void TexturePool::remove_sampler(const Device& device, SamplerID id) {
     if (!m_samplers.contains(id)) {
         effect::log_err(std::format("Supplied invalid SamplerID: idx: {} gen: "
                                     "{} when removing a sampler",

@@ -52,8 +52,8 @@ class TexturePool {
     SamplerID create_sampler(const Device& device,
                              const SamplerInfo& sampler_info);
 
-    void remove_texture(TextureID id, const Device& device);
-    void remove_sampler(SamplerID id, const Device& device);
+    void remove_texture(const Device& device, TextureID texture);
+    void remove_sampler(const Device& device, SamplerID sampler);
 
     bool contains_sampler(SamplerID id);
     bool contains_texture(TextureID id);
