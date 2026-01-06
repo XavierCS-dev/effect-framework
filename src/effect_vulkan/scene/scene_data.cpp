@@ -274,3 +274,12 @@ void SceneData::update_uniforms(const Device& device, const Queue& queue,
 }
 
 void SceneData::remove_mesh(MeshID id) { meshes.pop(id).value(); }
+
+void SceneData::remove_material(MaterialID id) { materials.pop(id); }
+
+void SceneData::remove_sampler(const Device& device, SamplerID sampler) {
+    textures.remove_sampler(sampler, device);
+}
+void SceneData::remove_texture(const Device& device, TextureID texture) {
+    textures.remove_texture(texture, device);
+}

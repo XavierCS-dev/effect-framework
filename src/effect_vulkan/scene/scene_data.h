@@ -81,8 +81,8 @@ struct SceneData {
 
     void remove_mesh(MeshID id);
     void remove_material(MaterialID material);
-    void remove_texture(SamplerID sampler);
-    void remove_sampler();
+    void remove_sampler(const Device& device, SamplerID sampler);
+    void remove_texture(const Device& device, TextureID texture);
     void remove_instance_block();
 
     void destroy(const Device& device) {
