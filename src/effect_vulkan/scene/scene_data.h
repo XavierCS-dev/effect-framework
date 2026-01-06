@@ -83,7 +83,7 @@ struct SceneData {
     void remove_material(MaterialID material);
     void remove_sampler(const Device& device, SamplerID sampler);
     void remove_texture(const Device& device, TextureID texture);
-    void remove_instance_block();
+    void remove_instance_block(RenderInstanceBlockID id);
 
     void destroy(const Device& device) {
         vertex_buffer.destroy(device);

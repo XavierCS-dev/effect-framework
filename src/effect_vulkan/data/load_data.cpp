@@ -59,11 +59,13 @@ void LoadedNode::regenerate_draws(SceneData& data) {
     draws.clear();
 #ifndef NDEBUG
     assert(data.meshes.contains(mesh));
+    assert(data.instances.contains(instance_block));
     auto& mesh_data = data.meshes.get(mesh).value().get();
+    auto& render_instance = data.instances.get(instance_block).value().get();
 #else
     auto& mesh_data = (*data.meshes.get(mesh)).get();
+    auto& render_instance = (*data.instances.get(instance_block)).get();
 #endif
-    auto& render_instance = data.instances.get(instance_block).value().get();
     for (auto& surface : mesh_data.surfaces) {
 #ifndef NDEBUG
         assert(data.materials.contains(surface.material));

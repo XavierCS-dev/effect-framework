@@ -283,3 +283,7 @@ void SceneData::remove_sampler(const Device& device, SamplerID sampler) {
 void SceneData::remove_texture(const Device& device, TextureID texture) {
     textures.remove_texture(device, texture);
 }
+
+void SceneData::remove_instance_block(RenderInstanceBlockID id) {
+    instances.pop(id);
+}
