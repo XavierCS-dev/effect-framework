@@ -161,8 +161,8 @@ SceneData::insert_instances(const Device& device, const Queue& queue,
     instance_block.count = instance_data.size();
     instance_block.size_bytes = instance_data.size_bytes();
     auto& instance_buffer = frame_data[current_frame].instance_buffer;
-    instance_block.first_instance =
-        instance_buffer.end_bytes() / sizeof(RenderInstanceData);
+    instance_block.size = instance_data.size();
+    instance_block.first_instance = instance_buffer.end();
     instance_block.byte_offset = instance_buffer.end_bytes();
     auto instance_data_byte_offset = instance_buffer.end_bytes();
     auto staging_buffer_byte_offset = frame_staging_buffer.end_bytes();
@@ -210,21 +210,22 @@ void SceneData::update_instances(const Device& device, const Queue& queue,
             std::source_location::current(), true);
     }
     auto& render_instance_block = render_instance_block_res.value().get();
-    render_instance_block.count = data.size();
     auto& frame = frame_data[current_frame];
     // This is the part where instance blocks have to be moved around if they
     // are too large. May actually be time to implement the buffer free ranges
     // now....
+    render_instance_block.count = data.size();
     vk::BufferCopy2 buffer_copy{};
-    if (data.size() <= render_instance_block.count) {
+    if (data.size() <= render_instance_block.size) {
         data_writer.write_data(device, queue, data, frame.instance_buffer,
                                render_instance_block.first_instance);
     } else {
         render_instance_block.size_bytes = data.size_bytes() * 2;
         render_instance_block.size = data.size() * 2;
-        render_instance_block.count = data.size();
         render_instance_block.byte_offset = frame.instance_buffer.end_bytes();
         render_instance_block.first_instance = frame.instance_buffer.end();
+        std::println("First instance: {}",
+                     render_instance_block.first_instance);
         data_writer.write_block(device, queue, data, frame.instance_buffer,
                                 render_instance_block.size,
                                 render_instance_block.first_instance);
@@ -236,6 +237,8 @@ void SceneData::update_instances(const Device& device, const Queue& queue,
                             frame_staging_buffer.end_bytes());
     schedule_transfers(buffer_copy, render_instance_block.size_bytes,
                        current_frame);
+    render_instance_block_res = instances.get(id);
+    render_instance_block = render_instance_block_res.value().get();
 }
 
 void SceneData::schedule_transfers(vk::BufferCopy2 copy_region,

@@ -55,8 +55,8 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
     auto& mesh = data.meshes.get(mesh_id).value().get();
     for (auto& surface : mesh.surfaces) {
         auto& material = data.materials.get(surface.material).value().get();
-        draws.emplace_back(surface.index_count, 1, surface.index_offset,
-                           surface.vertex_offset,
+        draws.emplace_back(surface.index_count, render_instance.count,
+                           surface.index_offset, surface.vertex_offset,
                            render_instance.first_instance,
                            FragmentPushConstants{
                                static_cast<uint32_t>(material.texture.index),

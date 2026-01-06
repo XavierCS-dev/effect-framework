@@ -83,10 +83,18 @@ void Renderer::draw() {
     render_instance_data.transformation =
         glm::translate(glm::identity<glm::mat4>(), {0.0f, 0.0, 0.0});
 
+    auto another_instance = render_instance_data;
+    another_instance.transformation =
+        glm::translate(glm::identity<glm::mat4>(), {0.0f, 0.0, 3.0});
+
     render_instance_data.transformation =
         glm::rotate(render_instance_data.transformation, glm::radians(rot),
                     {0.0f, 1.0, 0.0});
-    std::vector<RenderInstanceData> instance_data = {render_instance_data};
+    another_instance.transformation =
+        glm::rotate(another_instance.transformation, glm::radians(rot * 2),
+                    {0.0f, 1.0, 0.0});
+    std::vector<RenderInstanceData> instance_data = {render_instance_data,
+                                                     another_instance};
     m_scene_data.update_instances(m_device, m_queue, m_data_writer, {2, 0},
                                   instance_data, frame_num);
     rot += 1.0;
@@ -110,6 +118,8 @@ void Renderer::draw() {
 
     auto scene_renderer = SceneRenderer{render_ctx, cmd};
     scene_renderer.begin();
+    m_loaded_nodes[2].draws[0].first_instance = 3;
+    m_loaded_nodes[2].draws[0].instance_count = 2;
     for (auto& node : m_loaded_nodes) {
         scene_renderer.draw(node.draws);
     }
