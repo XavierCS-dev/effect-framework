@@ -2,6 +2,7 @@
 #include "effect/debug/logger.h"
 #include "effect/primitives/model_data.h"
 #include "effect/primitives/render_instance_data.h"
+#include "effect/primitives/uniform_data.h"
 #include "effect/primitives/vertex.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/queue/queue.h"
@@ -242,12 +243,32 @@ void SceneData::update_instances(const Device& device, const Queue& queue,
 }
 
 void SceneData::schedule_transfers(vk::BufferCopy2 copy_region,
-                                   size_t block_size, uint64_t current_frame) {
+                                   size_t block_size_bytes,
+                                   uint64_t current_frame) {
     for (uint32_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
         if (i == current_frame) {
             continue;
         }
         auto& frame = frame_data[i];
-        frame.transfers.emplace_back(copy_region, block_size);
+        frame.transfers.emplace_back(copy_region, block_size_bytes);
     }
+}
+
+void SceneData::update_uniforms(const Device& device, const Queue& queue,
+                                DataWriter& data_writer,
+                                const UniformData& data,
+                                uint64_t current_frame) {
+    auto& frame = frame_data[current_frame];
+    std::array<UniformData, 1> uniform_data = {data};
+    data_writer.write_data<UniformData>(device, queue, uniform_data,
+                                        frame.uniform_data, 0);
+    auto staging_offset = frame_staging_buffer.end_bytes();
+    data_writer.write_bytes<UniformData, uint8_t>(
+        device, queue, uniform_data, frame_staging_buffer,
+        frame_staging_buffer.end_bytes());
+    auto copy_region = vk::BufferCopy2{}
+                           .setSize(sizeof(UniformData))
+                           .setSrcOffset(0)
+                           .setDstOffset(staging_offset);
+    schedule_transfers(copy_region, sizeof(UniformData), current_frame);
 }

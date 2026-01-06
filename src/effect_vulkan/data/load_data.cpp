@@ -9,6 +9,7 @@
 #include "effect_vulkan/rendering/draw_cmd.h"
 #include "effect_vulkan/scene/scene_data.h"
 #include "effect_vulkan/texture/sampler.h"
+#include <algorithm>
 #include <cassert>
 #include <cstddef>
 #include <cstdlib>

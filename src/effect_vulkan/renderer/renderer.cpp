@@ -1,5 +1,6 @@
 #include "effect/gltf/gltf_loader.h"
 #include "effect/primitives/render_instance_data.h"
+#include "effect/primitives/uniform_data.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/data/load_data.h"
 #include "effect_vulkan/device/device.h"
@@ -10,8 +11,10 @@
 #include "effect_vulkan/scene/scene_renderer.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/synchronisation/barriers.h"
+#include "glm/ext/matrix_clip_space.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
 #include "glm/ext/matrix_transform.hpp"
+#include "glm/ext/vector_float3.hpp"
 #include "glm/trigonometric.hpp"
 
 #include <array>
@@ -88,7 +91,7 @@ void Renderer::draw() {
         glm::translate(glm::identity<glm::mat4>(), {0.0f, 0.0, 3.0});
 
     render_instance_data.transformation =
-        glm::rotate(render_instance_data.transformation, glm::radians(rot),
+        glm::rotate(render_instance_data.transformation, glm::radians(rot * 4),
                     {0.0f, 1.0, 0.0});
     another_instance.transformation =
         glm::rotate(another_instance.transformation, glm::radians(rot * 2),
@@ -100,6 +103,23 @@ void Renderer::draw() {
                                   instance_data, frame_num);
     m_loaded_nodes[2].regenerate_draws(m_scene_data);
     rot += 1.0;
+    [[maybe_unused]]
+    glm::mat4 view_matrix =
+        glm::lookAtLH(glm::vec3{0.0f, 0.0f, -10.0f},
+                      glm::vec3{0.0f, 0.0f, 1.0f}, glm::vec3{0.0f, 1.0f, 0.0f});
+    auto projection_matrix =
+        glm::perspective(glm::radians(60.0f),
+                         static_cast<float>(m_swapchain.extent().width) /
+                             m_swapchain.extent().height,
+                         10000.0f, 0.1f);
+
+    view_matrix =
+        glm::rotate(view_matrix, glm::radians(rot), glm::vec3{0.0f, 1.0, 0.0});
+    auto data = UniformData{};
+    data.view_matrix = view_matrix;
+    data.projection_matrix = projection_matrix;
+    m_scene_data.update_uniforms(m_device, m_queue, m_data_writer, data,
+                                 frame_num);
 
     auto cmd = current_frame.command_buffer();
     auto begin_info = vk::CommandBufferBeginInfo{};

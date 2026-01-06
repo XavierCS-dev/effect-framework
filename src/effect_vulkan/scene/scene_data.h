@@ -54,8 +54,8 @@ struct SceneData {
 
     void flush_transfers(const Device& device, const Queue& queue,
                          DataWriter& data_writer, uint64_t frame);
-    void schedule_transfers(vk::BufferCopy2 copy_region, size_t block_size,
-                            uint64_t current_frame);
+    void schedule_transfers(vk::BufferCopy2 copy_region,
+                            size_t block_size_bytes, uint64_t current_frame);
 
     MeshID insert_mesh(const Device& device, const Queue& queue,
                        DataWriter& data_writer, const ModelMesh& model_mesh);
@@ -74,6 +74,10 @@ struct SceneData {
                           DataWriter& data_writer, RenderInstanceBlockID id,
                           std::span<RenderInstanceData> data,
                           uint64_t current_frame);
+
+    void update_uniforms(const Device& device, const Queue& queue,
+                         DataWriter& data_writer, const UniformData& data,
+                         uint64_t frame);
 
     void destroy(const Device& device) {
         vertex_buffer.destroy(device);

@@ -103,8 +103,8 @@ Renderer RendererBuilder::build(Instance&& instance) {
         10000.0f, 0.1f);
 
     glm::mat4 view_matrix =
-        glm::lookAtLH(glm::vec3{4.0f, 4.0f, -5.0f}, glm::vec3{0.0f, 0.0f, 1.0f},
-                      glm::vec3{0.0f, 1.0f, 0.0f});
+        glm::lookAtLH(glm::vec3{0.0f, 0.0f, -10.0f},
+                      glm::vec3{0.0f, 0.0f, 1.0f}, glm::vec3{0.0f, 1.0f, 0.0f});
 
     auto data_writer = DataWriterBuilder{}.build(device);
 
