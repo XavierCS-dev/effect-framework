@@ -28,8 +28,10 @@ template <typename T> class BufferBuilder {
 };
 
 template <typename T> Buffer<T> BufferBuilder<T>::build(const Device& device) {
-    // 16 byte align
-    auto initial_size_bytes = 16u * (((initial_size * sizeof(T)) + 15u) / 16u);
+    // 16 byte align, may not be correct for all allocations..more research
+    // needed
+    auto initial_size_bytes =
+        256u * (((initial_size * sizeof(T)) + 255u) / 256u);
     vk::BufferUsageFlags buffer_usages{};
     VmaAllocationCreateInfo allocation_create_info{};
     switch (buffer_type) {
