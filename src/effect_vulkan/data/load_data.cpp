@@ -44,16 +44,12 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
     auto render_instance_data = std::vector<RenderInstanceData>{
         RenderInstanceData{model_node.transform}};
 
-    for (auto i = 0; i < 4; ++i) {
-        for (auto j = 0; j < 4; ++j) {
-            std::print("{} ", model_node.transform[i][j]);
-        }
-        std::println("");
-    }
-
     [[maybe_unused]]
     auto render_instance_block_id = data.insert_instances(
         device, queue, writer, render_instance_data, mesh_id, 0);
+    auto render_instance_ref =
+        data.instances.get(render_instance_block_id).value();
+    const auto& render_instance = render_instance_ref.get();
     auto loaded_node = LoadedNode{};
     std::vector<DrawCmd> draws{};
     auto& mesh = data.meshes.get(mesh_id).value().get();
@@ -61,18 +57,10 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
         auto& material = data.materials.get(surface.material).value().get();
         draws.emplace_back(surface.index_count, 1, surface.index_offset,
                            surface.vertex_offset,
-                           render_instance_block_id.index,
+                           render_instance.first_instance,
                            FragmentPushConstants{
                                static_cast<uint32_t>(material.texture.index),
                                static_cast<uint32_t>(material.sampler.index)});
-    }
-
-    std::println("Total vertices: {}", mesh.vertex_count);
-    for (auto& draw : draws) {
-        std::println("index count: {}, instance_count: {}, first_index: {}, "
-                     "vertex_offset: {}, first_instance: {}",
-                     draw.index_count, draw.instance_count, draw.first_index,
-                     draw.vertex_offset, draw.first_instance);
     }
 
     loaded_node.draws = draws;

@@ -2,6 +2,7 @@
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/image.h"
 #include "effect_vulkan/transfer/data_writer.h"
+#include <print>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -21,7 +22,8 @@ void DataWriter::write_image_packed(const Device& device, Texture& texure,
                        img_data.channel_byte_size;
     std::vector<unsigned char> data(img_data.data, img_data.data + data_size);
 
-    write_data_direct<unsigned char>(device, queue, data, m_staging_buffer, 0);
+    write_bytes<unsigned char, uint8_t>(device, queue, data, m_staging_buffer,
+                                        0);
 
     queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
         auto subresource_range =
@@ -76,21 +78,5 @@ void DataWriter::write_image_packed(const Device& device, Texture& texure,
         auto dependency_info_after =
             vk::DependencyInfo{}.setImageMemoryBarriers(image_barrier_after);
         cmd.pipelineBarrier2(dependency_info_after);
-    });
-}
-
-void DataWriter::copy_buffers(const Device& device, const Queue& queue,
-                              const Buffer& src, Buffer& dst,
-                              vk::BufferCopy2 region) {
-    auto size_needed = region.dstOffset + region.size;
-    if (dst.size() < size_needed) {
-        dst.realloc(device, queue, size_needed + (size_needed / 2));
-    }
-    auto copy_buffer_info = vk::CopyBufferInfo2{}
-                                .setRegions(region)
-                                .setSrcBuffer(src.buffer())
-                                .setDstBuffer(dst.buffer());
-    queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
-        cmd.copyBuffer2(copy_buffer_info);
     });
 }

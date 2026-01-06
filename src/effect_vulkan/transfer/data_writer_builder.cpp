@@ -6,7 +6,7 @@
 using namespace effect::api::vulkan;
 
 DataWriter DataWriterBuilder::build(const Device& device) {
-    auto staging_buffer = BufferBuilder{}
+    auto staging_buffer = BufferBuilder<uint8_t>{}
                               .set_initial_size(128000000)
                               .set_buffer_type(BufferType::eStaging)
                               .build(device);

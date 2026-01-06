@@ -5,6 +5,7 @@
 #include "effect/gen_vec/gen_vec.h"
 #include "effect/primitives/model_data.h"
 #include "effect/primitives/render_instance_data.h"
+#include "effect/primitives/uniform_data.h"
 #include "effect/primitives/vertex.h"
 #include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/constants.h"
@@ -26,10 +27,11 @@ namespace effect::api::vulkan {
 struct SceneData {
     struct Transfer {
         vk::BufferCopy2 buffer_copy;
+        size_t block_size;
     };
     struct FrameData {
-        Buffer instance_buffer;
-        Buffer uniform_data;
+        Buffer<RenderInstanceData> instance_buffer;
+        Buffer<UniformData> uniform_data;
         DescriptorPool descriptor_pool;
         // The uniform buffer shouldn't grow in size, therefore no realloc and
         // descriptor set doesn't need to be updated
@@ -38,13 +40,13 @@ struct SceneData {
     };
 
     std::vector<FrameData> frame_data;
-    Buffer vertex_buffer;
-    Buffer index_buffer;
+    Buffer<Vertex> vertex_buffer;
+    Buffer<uint32_t> index_buffer;
     DrawImage target_image;
     // contains both the global scene and the texturepool descriptors
     Pipeline pipeline;
     TexturePool textures;
-    Buffer frame_staging_buffer;
+    Buffer<uint8_t> frame_staging_buffer;
     GenVec<Material> materials;
     GenVec<Mesh> meshes;
     GenVec<RenderInstanceBlock> instances;
@@ -52,6 +54,8 @@ struct SceneData {
 
     void flush_transfers(const Device& device, const Queue& queue,
                          DataWriter& data_writer, uint64_t frame);
+    void schedule_transfers(vk::BufferCopy2 copy_region, size_t block_size,
+                            uint64_t current_frame);
 
     MeshID insert_mesh(const Device& device, const Queue& queue,
                        DataWriter& data_writer, const ModelMesh& model_mesh);

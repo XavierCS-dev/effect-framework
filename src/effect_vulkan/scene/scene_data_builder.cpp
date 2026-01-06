@@ -1,3 +1,5 @@
+#include "effect/primitives/render_instance_data.h"
+#include "effect/primitives/uniform_data.h"
 #include "effect_vulkan/buffers/buffer_builder.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/descriptors/descriptor_pool_builder.h"
@@ -13,25 +15,25 @@ using namespace effect::api::vulkan;
 
 SceneData SceneDataBuilder::build(const Device& device) {
 
-    auto vertex_buffer = BufferBuilder{}
+    auto vertex_buffer = BufferBuilder<Vertex>{}
                              .set_initial_size(1)
                              .set_buffer_type(BufferType::eVertex)
                              .build(device);
-    auto index_buffer = BufferBuilder{}
+    auto index_buffer = BufferBuilder<uint32_t>{}
                             .set_initial_size(1)
                             .set_buffer_type(BufferType::eIndex)
                             .build(device);
-    auto staging_buffer = BufferBuilder{}
+    auto staging_buffer = BufferBuilder<uint8_t>{}
                               .set_initial_size(1)
                               .set_buffer_type(BufferType::eStaging)
                               .build(device);
 
     auto instance_buffer_builder =
-        BufferBuilder{}.set_initial_size(1).set_buffer_type(
+        BufferBuilder<RenderInstanceData>{}.set_initial_size(1).set_buffer_type(
             BufferType::eGeneral);
 
     auto uniform_buffer_builder =
-        BufferBuilder{}.set_initial_size(1).set_buffer_type(
+        BufferBuilder<UniformData>{}.set_initial_size(1).set_buffer_type(
             BufferType::eUniform);
     auto descriptor_pool_builder =
         DescriptorPoolBuilder{}

@@ -6,7 +6,9 @@
 namespace effect::api::vulkan {
 
 struct RenderInstanceBlock {
-    vk::DeviceAddress instance_data_offset{};
+    vk::DeviceAddress byte_offset;
+    uint32_t first_instance;
+    vk::DeviceSize size_bytes;
     uint32_t count;
     MeshID mesh;
 };

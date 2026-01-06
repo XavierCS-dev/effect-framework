@@ -35,7 +35,7 @@ int main(void) {
     // C wrapper API will have custom present mode, extent etc types
     auto renderer = effect::api::vulkan::RendererBuilder()
                         .set_window_dimensions({1920, 1080})
-                        .set_present_mode(vk::PresentModeKHR::eMailbox)
+                        .set_present_mode(vk::PresentModeKHR::eFifo)
                         .set_surface(surface)
                         .build(std::move(instance));
 

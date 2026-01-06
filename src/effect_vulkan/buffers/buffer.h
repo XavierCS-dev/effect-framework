@@ -1,6 +1,7 @@
 #ifndef EFFECT_VULKAN_BUFFER_H
 #define EFFECT_VULKAN_BUFFER_H
 
+#include "effect_vulkan/buffers/buffer_builder.h"
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/queue/queue.h"
@@ -14,11 +15,10 @@ namespace effect::api::vulkan {
 
 class DataWriter;
 
-class Buffer {
+template <typename T> class Buffer {
   public:
     GETTER(buffer)
     GETTER(end_bytes)
-    GETTER(size)
     GETTER(host_visible)
 
     Buffer(vk::Buffer buffer, VmaAllocation allocation,
@@ -36,11 +36,11 @@ class Buffer {
           m_allocation_info{std::exchange(other.m_allocation_info, {})},
           m_allocation_create_info{std::move(other.m_allocation_create_info)},
           m_buffer_type{other.m_buffer_type}, m_end_bytes{other.m_end_bytes},
-          m_size{other.m_size}, m_host_visible{other.m_host_visible} {}
+          m_host_visible{other.m_host_visible} {}
     ~Buffer() = default;
 
-    void realloc_no_copy(const Device& device, size_t size);
-    void realloc(const Device& device, const Queue& queue, size_t size);
+    void realloc_no_copy(const Device& device, size_t elements);
+    void realloc(const Device& device, const Queue& queue, size_t elements);
     vk::DeviceAddress address(const Device& device) const;
     void destroy(const Device& device);
 
@@ -53,7 +53,6 @@ class Buffer {
         m_allocation_create_info = std::move(other.m_allocation_create_info);
         m_buffer_type = other.m_buffer_type;
         m_end_bytes = other.m_end_bytes;
-        m_size = other.m_size;
         m_host_visible = other.m_host_visible;
 
         return *this;
@@ -66,8 +65,53 @@ class Buffer {
     BufferType m_buffer_type{};
     // The first byte beyond the end of the last valid block of data
     uint64_t m_end_bytes{};
-    uint64_t m_size{}; // element count of what the buffer holds
     bool m_host_visible{};
+};
+
+template <typename T> void Buffer<T>::destroy(const Device& device) {
+    vmaDestroyBuffer(device.allocator(), m_buffer, m_allocation);
+}
+
+template <typename T>
+void Buffer<T>::realloc_no_copy(const Device& device, size_t elements) {
+    auto buffer_type = m_buffer_type;
+    auto new_buffer = BufferBuilder<T>{}
+                          .set_initial_size(elements * sizeof(T))
+                          .set_buffer_type(buffer_type)
+                          .build(device);
+    destroy(device);
+    *this = std::move(new_buffer);
+}
+
+template <typename T>
+vk::DeviceAddress Buffer<T>::address(const Device& device) const {
+    auto buffer_address_info =
+        vk::BufferDeviceAddressInfo{}.setBuffer(m_buffer);
+    return device.device().getBufferAddress(&buffer_address_info);
+}
+
+template <typename T>
+void Buffer<T>::realloc(const Device& device, const Queue& queue,
+                        size_t elements) {
+    assert(elements * sizeof(T) > m_allocation_info.size);
+    auto new_buffer = BufferBuilder<T>{}
+                          .set_buffer_type(m_buffer_type)
+                          .set_initial_size(elements * sizeof(T))
+                          .build(device);
+    queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
+        auto buffer_copy =
+            vk::BufferCopy2{}.setSrcOffset(0).setDstOffset(0).setSize(
+                m_allocation_info.size);
+        auto copy_info = vk::CopyBufferInfo2{}
+                             .setSrcBuffer(m_buffer)
+                             .setDstBuffer(new_buffer.m_buffer)
+                             .setRegions(buffer_copy);
+        cmd.copyBuffer2(copy_info);
+    });
+
+    new_buffer.m_end_bytes = m_end_bytes;
+    destroy(device);
+    *this = std::move(new_buffer);
 };
 
 } // namespace effect::api::vulkan

@@ -51,9 +51,10 @@ class TransferQueue {
     // buffer copy
     // Create a new buffer, and return it back. The old contents won't but
     // copied over until a submit has finished
-    Buffer resize_buffer(Buffer buffer, size_t new_size,
-                         vk::BufferMemoryBarrier2 memory_barrier,
-                         bool copy_data = true);
+    template <typename T>
+    Buffer<T> resize_buffer(Buffer<T> buffer, size_t new_size,
+                            vk::BufferMemoryBarrier2 memory_barrier,
+                            bool copy_data = true);
 
     // Need to figure out ownership, lifetime etc
     // Will need to spin up a thread for uma copies
