@@ -13,6 +13,11 @@
 
 namespace effect::api::vulkan {
 
+struct MemoryBlock {
+    uint64_t element_offset;
+    uint64_t element_count;
+};
+
 class DataWriter;
 
 template <typename T> class Buffer {

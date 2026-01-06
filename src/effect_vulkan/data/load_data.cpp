@@ -57,10 +57,18 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
 
 void LoadedNode::regenerate_draws(SceneData& data) {
     draws.clear();
+#ifndef NDEBUG
     auto& mesh_data = data.meshes.get(mesh).value().get();
+#else
+    auto& mesh_data = (*data.meshes.get(mesh)).get();
+#endif
     auto& render_instance = data.instances.get(instance_block).value().get();
     for (auto& surface : mesh_data.surfaces) {
         auto& material = data.materials.get(surface.material).value().get();
+#ifndef NDEBUG
+        assert(data.textures.contains_texture(material.texture));
+        assert(data.textures.contains_sampler(material.sampler));
+#endif
         draws.emplace_back(surface.index_count, render_instance.count,
                            surface.index_offset, surface.vertex_offset,
                            render_instance.first_instance,
