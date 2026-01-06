@@ -64,7 +64,11 @@ void LoadedNode::regenerate_draws(SceneData& data) {
 #endif
     auto& render_instance = data.instances.get(instance_block).value().get();
     for (auto& surface : mesh_data.surfaces) {
+#ifndef NDEBUG
         auto& material = data.materials.get(surface.material).value().get();
+#else
+        auto& material = (*data.materials.get(surface.material)).get();
+#endif
 #ifndef NDEBUG
         assert(data.textures.contains_texture(material.texture));
         assert(data.textures.contains_sampler(material.sampler));
