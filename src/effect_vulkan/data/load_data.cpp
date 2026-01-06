@@ -44,16 +44,21 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
     auto render_instance_data = std::vector<RenderInstanceData>{
         RenderInstanceData{model_node.transform}};
 
-    [[maybe_unused]]
     auto render_instance_block_id = data.insert_instances(
         device, queue, writer, render_instance_data, mesh_id, 0);
-    auto render_instance_ref =
-        data.instances.get(render_instance_block_id).value();
-    const auto& render_instance = render_instance_ref.get();
     auto loaded_node = LoadedNode{};
-    std::vector<DrawCmd> draws{};
-    auto& mesh = data.meshes.get(mesh_id).value().get();
-    for (auto& surface : mesh.surfaces) {
+    loaded_node.draws = {};
+    loaded_node.mesh = mesh_id;
+    loaded_node.instance_block = render_instance_block_id;
+    loaded_node.regenerate_draws(data);
+    return loaded_node;
+}
+
+void LoadedNode::regenerate_draws(SceneData& data) {
+    draws.clear();
+    auto& mesh_data = data.meshes.get(mesh).value().get();
+    auto& render_instance = data.instances.get(instance_block).value().get();
+    for (auto& surface : mesh_data.surfaces) {
         auto& material = data.materials.get(surface.material).value().get();
         draws.emplace_back(surface.index_count, render_instance.count,
                            surface.index_offset, surface.vertex_offset,
@@ -62,8 +67,4 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
                                static_cast<uint32_t>(material.texture.index),
                                static_cast<uint32_t>(material.sampler.index)});
     }
-
-    loaded_node.draws = draws;
-    loaded_node.mesh = mesh_id;
-    return loaded_node;
 }

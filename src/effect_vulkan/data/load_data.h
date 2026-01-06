@@ -15,6 +15,8 @@ namespace effect::api::vulkan {
 struct LoadedNode {
     std::vector<DrawCmd> draws{};
     MeshID mesh;
+    RenderInstanceBlockID instance_block;
+    void regenerate_draws(SceneData& data);
 };
 
 // Loader can't be const because compiler rejects conversion of const indices
