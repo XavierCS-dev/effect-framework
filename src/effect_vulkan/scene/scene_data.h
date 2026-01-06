@@ -79,9 +79,9 @@ struct SceneData {
                          DataWriter& data_writer, const UniformData& data,
                          uint64_t frame);
 
-    void remove_mesh();
-    void remove_material();
-    void remove_texture();
+    void remove_mesh(MeshID id);
+    void remove_material(MaterialID material);
+    void remove_texture(SamplerID sampler);
     void remove_sampler();
     void remove_instance_block();
 

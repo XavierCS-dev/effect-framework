@@ -102,6 +102,7 @@ void Renderer::draw() {
                                   m_loaded_nodes[2].instance_block,
                                   instance_data, frame_num);
     m_loaded_nodes[2].regenerate_draws(m_scene_data);
+    m_loaded_nodes[0].regenerate_draws(m_scene_data);
     rot += 1.0;
     [[maybe_unused]]
     glm::mat4 view_matrix =

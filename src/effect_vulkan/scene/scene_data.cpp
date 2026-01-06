@@ -272,3 +272,5 @@ void SceneData::update_uniforms(const Device& device, const Queue& queue,
                            .setDstOffset(staging_offset);
     schedule_transfers(copy_region, sizeof(UniformData), current_frame);
 }
+
+void SceneData::remove_mesh(MeshID id) { meshes.pop(id).value(); }
