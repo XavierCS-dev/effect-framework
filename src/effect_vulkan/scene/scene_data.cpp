@@ -195,7 +195,6 @@ void SceneData::flush_transfers(const Device& device, const Queue& queue,
     frame.transfers.clear();
 }
 
-/*
 void SceneData::update_instances(const Device& device, const Queue& queue,
                                  DataWriter& data_writer,
                                  RenderInstanceBlockID id,
@@ -217,27 +216,27 @@ void SceneData::update_instances(const Device& device, const Queue& queue,
     // are too large. May actually be time to implement the buffer free ranges
     // now....
     vk::BufferCopy2 buffer_copy{};
-    if (data.size_bytes() <= render_instance_block.size) {
+    if (data.size() <= render_instance_block.count) {
         data_writer.write_data(device, queue, data, frame.instance_buffer,
-                               render_instance_block.byte_offset);
-        buffer_copy.setDstOffset(render_instance_block.byte_offset);
+                               render_instance_block.first_instance);
     } else {
-        render_instance_block.size = data.size_bytes() * 2;
+        render_instance_block.size_bytes = data.size_bytes() * 2;
+        render_instance_block.size = data.size() * 2;
+        render_instance_block.count = data.size();
         render_instance_block.byte_offset = frame.instance_buffer.end_bytes();
-        render_instance_block.first_instance =
-            frame.instance_buffer.end_bytes() / sizeof(RenderInstanceData);
+        render_instance_block.first_instance = frame.instance_buffer.end();
         data_writer.write_block(device, queue, data, frame.instance_buffer,
-                                render_instance_block.byte_offset,
-                                render_instance_block.size);
-        buffer_copy.setDstOffset(render_instance_block.byte_offset);
+                                render_instance_block.size,
+                                render_instance_block.first_instance);
     }
+    buffer_copy.setDstOffset(render_instance_block.byte_offset);
     buffer_copy.setSize(data.size_bytes())
         .setSrcOffset(frame_staging_buffer.end_bytes());
-    data_writer.write_data(device, queue, data, frame_staging_buffer,
-                           frame_staging_buffer.end_bytes());
-    schedule_transfers(buffer_copy, render_instance_block.size, current_frame);
+    data_writer.write_bytes(device, queue, data, frame_staging_buffer,
+                            frame_staging_buffer.end_bytes());
+    schedule_transfers(buffer_copy, render_instance_block.size_bytes,
+                       current_frame);
 }
-*/
 
 void SceneData::schedule_transfers(vk::BufferCopy2 copy_region,
                                    size_t block_size, uint64_t current_frame) {
@@ -247,6 +246,5 @@ void SceneData::schedule_transfers(vk::BufferCopy2 copy_region,
         }
         auto& frame = frame_data[i];
         frame.transfers.emplace_back(copy_region, block_size);
-        std::println("Transfer block size: {}", block_size);
     }
 }

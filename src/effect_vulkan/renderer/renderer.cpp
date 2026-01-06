@@ -1,4 +1,5 @@
 #include "effect/gltf/gltf_loader.h"
+#include "effect/primitives/render_instance_data.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/data/load_data.h"
 #include "effect_vulkan/device/device.h"
@@ -76,6 +77,20 @@ void Renderer::draw() {
     current_frame.wait_and_reset(m_device);
     m_scene_data.flush_transfers(m_device, m_queue, m_data_writer, frame_num);
     m_swapchain.next_image(m_device, current_frame, frame_num);
+
+    static float rot = 0.0;
+    auto render_instance_data = RenderInstanceData{};
+    render_instance_data.transformation =
+        glm::translate(glm::identity<glm::mat4>(), {0.0f, 0.0, 0.0});
+
+    render_instance_data.transformation =
+        glm::rotate(render_instance_data.transformation, glm::radians(rot),
+                    {0.0f, 1.0, 0.0});
+    std::vector<RenderInstanceData> instance_data = {render_instance_data};
+    m_scene_data.update_instances(m_device, m_queue, m_data_writer, {2, 0},
+                                  instance_data, frame_num);
+    rot += 1.0;
+
     auto cmd = current_frame.command_buffer();
     auto begin_info = vk::CommandBufferBeginInfo{};
     cmd.begin(begin_info);
