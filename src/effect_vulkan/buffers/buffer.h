@@ -26,6 +26,7 @@ template <typename T> class Buffer {
     GETTER(end)
     GETTER(end_bytes)
     GETTER(host_visible)
+    GETTER(alive)
 
     Buffer(vk::Buffer buffer, VmaAllocation allocation,
            VmaAllocationInfo allocation_info, BufferType buffer_type,
@@ -42,11 +43,15 @@ template <typename T> class Buffer {
           m_allocation_info{std::exchange(other.m_allocation_info, {})},
           m_allocation_create_info{std::move(other.m_allocation_create_info)},
           m_buffer_type{other.m_buffer_type}, m_end_bytes{other.m_end_bytes},
-          m_end{other.m_end}, m_host_visible{other.m_host_visible} {}
+          m_end{other.m_end}, m_host_visible{other.m_host_visible},
+          m_free_blocks{other.m_free_blocks},
+          m_alive{std::exchange(other.m_alive, false)} {}
     ~Buffer() = default;
 
     void realloc_no_copy(const Device& device, size_t elements);
     void realloc(const Device& device, const Queue& queue, size_t elements);
+    void allocate_range(MemoryBlock range);
+    void free_range(MemoryBlock range);
     vk::DeviceAddress address(const Device& device) const;
     void destroy(const Device& device);
 
@@ -61,6 +66,8 @@ template <typename T> class Buffer {
         m_end_bytes = other.m_end_bytes;
         m_end = other.m_end;
         m_host_visible = other.m_host_visible;
+        m_free_blocks = other.m_free_blocks;
+        m_alive = std::exchange(other.m_alive, false);
 
         return *this;
     }
@@ -75,10 +82,19 @@ template <typename T> class Buffer {
     // The first element beyond the end of the last valid block written
     uint64_t m_end{};
     bool m_host_visible{};
+    std::vector<MemoryBlock> m_free_blocks{};
+    bool m_alive{true};
 };
 
 template <typename T> void Buffer<T>::destroy(const Device& device) {
+    if (!m_alive) {
+        return;
+    }
     vmaDestroyBuffer(device.allocator(), m_buffer, m_allocation);
+    m_buffer = nullptr;
+    m_allocation = {};
+    m_allocation_info = {};
+    m_alive = false;
 }
 
 template <typename T>
@@ -102,7 +118,8 @@ vk::DeviceAddress Buffer<T>::address(const Device& device) const {
 template <typename T>
 void Buffer<T>::realloc(const Device& device, const Queue& queue,
                         size_t elements) {
-    assert(elements * sizeof(T) > m_allocation_info.size);
+    assert(elements * sizeof(T) > m_allocation_info.size &&
+           "Shrinking buffers must be done via defragmentation");
     auto new_buffer = BufferBuilder<T>{}
                           .set_buffer_type(m_buffer_type)
                           .set_initial_size(elements * sizeof(T))
