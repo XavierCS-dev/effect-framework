@@ -89,14 +89,8 @@ SceneData SceneDataBuilder::build(const Device& device) {
                             .set_stage(vk::ShaderStageFlagBits::eFragment))
             .build(device);
 
-    return {std::move(frame_data),
-            std::move(vertex_buffer),
-            std::move(index_buffer),
-            std::move(target_image),
-            std::move(pipeline),
-            std::move(texture_pool),
-            std::move(staging_buffer),
-            {},
-            {},
-            {}};
+    return {std::move(vertex_buffer), std::move(index_buffer),
+            std::move(target_image),  std::move(pipeline),
+            std::move(texture_pool),  std::move(staging_buffer),
+            std::move(frame_data)};
 }

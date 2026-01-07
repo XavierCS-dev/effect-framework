@@ -23,14 +23,25 @@ using namespace effect::api::vulkan;
 effect::MeshID SceneData::insert_mesh(const Device& device, const Queue& queue,
                                       DataWriter& data_writer,
                                       const ModelMesh& model_mesh) {
-    // Now..how to ger appropriate index and vertex offsets
-    auto mesh = Mesh{};
     auto vertices = std::vector<Vertex>{};
-    auto vertex_offset = vertex_buffer.end();
-    auto index_offset = index_buffer.end();
-    std::println("Vertex offset: {}, Index offset: {}", vertex_offset,
-                 index_offset);
     auto indices = std::vector<uint32_t>{};
+    for (auto& primitive : model_mesh.primitives) {
+        indices.append_range(primitive.indices);
+        for (auto& vertex : primitive.vertices) {
+            vertices.emplace_back(vertex.position, vertex.uv);
+        }
+    }
+    auto vertex_block =
+        data_writer.write_data<Vertex>(device, queue, vertices, vertex_buffer);
+    auto index_block =
+        data_writer.write_data<uint32_t>(device, queue, indices, index_buffer);
+    auto mesh = Mesh{};
+    mesh.vertex_memory_info = vertex_block;
+    mesh.index_memory_info = index_block;
+    mesh.vertex_offset = mesh.vertex_memory_info.element_offset;
+    mesh.vertex_count = vertices.size();
+    auto vertex_offset = mesh.vertex_memory_info.element_offset;
+    auto index_offset = mesh.index_memory_info.element_offset;
     for (auto& primitive : model_mesh.primitives) {
         auto surface = MeshSurface{};
         if (!primitive.material_id) {
@@ -48,22 +59,11 @@ effect::MeshID SceneData::insert_mesh(const Device& device, const Queue& queue,
         surface.vertex_offset = vertex_offset;
         surface.index_offset = index_offset;
         surface.index_count = primitive.indices.size();
-        indices.append_range(primitive.indices);
-        for (auto& vertex : primitive.vertices) {
-            vertices.emplace_back(vertex.position, vertex.uv);
-        }
-        mesh.surfaces.emplace_back(surface);
-        vertex_offset += primitive.vertices.size();
-        index_offset += primitive.indices.size();
+        mesh.surfaces.push_back(surface);
+        auto vertex_offset = vertex_buffer.end();
+        auto index_offset = index_buffer.end();
     }
-    mesh.vertex_count = vertices.size();
-    mesh.vertex_offset = vertex_buffer.end();
-    data_writer.write_data<Vertex>(device, queue, vertices, vertex_buffer,
-                                   vertex_buffer.end());
-    data_writer.write_data<uint32_t>(device, queue, indices, index_buffer,
-                                     index_buffer.end());
-    std::println("Vertex Count: {}, Index Count: {}", vertices.size(),
-                 indices.size());
+
     return meshes.insert(mesh);
 }
 
@@ -157,28 +157,34 @@ SceneData::insert_instances(const Device& device, const Queue& queue,
                                     mesh.generation, mesh.index),
                         std::source_location::current(), true);
     }
+
+    auto& instance_buffer = frame_data[current_frame].instance_buffer;
     auto instance_block = RenderInstanceBlock{};
+    instance_block.memory_info =
+        writer.write_data(device, queue, instance_data, instance_buffer);
     instance_block.mesh = mesh;
     instance_block.count = instance_data.size();
-    instance_block.size_bytes = instance_data.size_bytes();
-    auto& instance_buffer = frame_data[current_frame].instance_buffer;
-    instance_block.size = instance_data.size();
-    instance_block.first_instance = instance_buffer.end();
-    instance_block.byte_offset = instance_buffer.end_bytes();
-    auto instance_data_byte_offset = instance_buffer.end_bytes();
-    auto staging_buffer_byte_offset = frame_staging_buffer.end_bytes();
-    writer.write_block(device, queue, instance_data, instance_buffer,
-                       instance_block.count, instance_buffer.end());
+    instance_block.first_instance = instance_block.memory_info.element_offset;
+    auto instance_data_byte_offset =
+        instance_block.memory_info.element_offset * sizeof(RenderInstanceData);
     // Copy to staging buffer as well so the staging buffer is a source of
     // copies to the other buffers
-    writer.write_bytes(device, queue, instance_data, frame_staging_buffer,
-                       staging_buffer_byte_offset);
+    // TODO: Check correctness of write bytes and what it returns
+    auto staging_block =
+        writer.write_bytes(device, queue, instance_data, frame_staging_buffer);
+    auto staging_buffer_byte_offset = staging_block.element_offset;
     auto copy_region = vk::BufferCopy2{}
                            .setSrcOffset(staging_buffer_byte_offset)
                            .setDstOffset(instance_data_byte_offset)
                            .setSize(instance_data.size_bytes());
 
-    schedule_transfers(copy_region, instance_block.size_bytes, current_frame);
+    // TODO This doesn't work because all the book keep in the buffer is not
+    // performed!
+    asdaskd;
+    aksld Transfer transfer{};
+    transfer.copy_region = copy_region;
+    transfer.block_byte_size = instance_data.size_bytes();
+    schedule_transfers(transfer, current_frame);
 
     return instances.insert(instance_block);
 }
@@ -188,12 +194,24 @@ void SceneData::flush_transfers(const Device& device, const Queue& queue,
     auto& frame = frame_data[frame_index];
 
     for (auto& transfer : frame.transfers) {
+        // Should be identical so already returned when instances updated or
+        // inserted
         data_writer.copy_buffers(device, queue, frame_staging_buffer,
-                                 frame.instance_buffer, transfer.buffer_copy,
-                                 transfer.block_size);
+                                 frame.instance_buffer, transfer.copy_region,
+                                 transfer.block_byte_size);
     }
 
     frame.transfers.clear();
+}
+
+void SceneData::schedule_transfers(Transfer transfer, uint64_t current_frame) {
+    for (uint32_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
+        if (i == current_frame) {
+            continue;
+        }
+        auto& frame = frame_data[i];
+        frame.transfers.push_back(transfer);
+    }
 }
 
 void SceneData::update_instances(const Device& device, const Queue& queue,
@@ -240,18 +258,6 @@ void SceneData::update_instances(const Device& device, const Queue& queue,
                        current_frame);
     render_instance_block_res = instances.get(id);
     render_instance_block = render_instance_block_res.value().get();
-}
-
-void SceneData::schedule_transfers(vk::BufferCopy2 copy_region,
-                                   size_t block_size_bytes,
-                                   uint64_t current_frame) {
-    for (uint32_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
-        if (i == current_frame) {
-            continue;
-        }
-        auto& frame = frame_data[i];
-        frame.transfers.emplace_back(copy_region, block_size_bytes);
-    }
 }
 
 void SceneData::update_uniforms(const Device& device, const Queue& queue,

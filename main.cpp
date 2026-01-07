@@ -33,11 +33,16 @@ int main(void) {
                              reinterpret_cast<VkSurfaceKHR*>(&surface));
 
     // C wrapper API will have custom present mode, extent etc types
-    auto renderer = effect::api::vulkan::RendererBuilder()
-                        .set_window_dimensions({1920, 1080})
-                        .set_present_mode(vk::PresentModeKHR::eFifo)
-                        .set_surface(surface)
-                        .build(std::move(instance));
+    int window_width;
+    int window_height;
+    SDL_GetWindowSize(window, &window_width, &window_height);
+    auto renderer =
+        effect::api::vulkan::RendererBuilder()
+            .set_window_dimensions({static_cast<uint32_t>(window_width),
+                                    static_cast<uint32_t>(window_height)})
+            .set_present_mode(vk::PresentModeKHR::eFifo)
+            .set_surface(surface)
+            .build(std::move(instance));
 
     renderer.load_node(loader, 0);
 

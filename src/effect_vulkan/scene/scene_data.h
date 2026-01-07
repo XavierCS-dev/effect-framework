@@ -7,6 +7,7 @@
 #include "effect/primitives/render_instance_data.h"
 #include "effect/primitives/uniform_data.h"
 #include "effect/primitives/vertex.h"
+#include "effect/util/util_macros.h"
 #include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
@@ -22,13 +23,27 @@
 #include "vulkan/vulkan.hpp"
 #include <array>
 #include <span>
+#include <utility>
+#include <vulkan/vulkan_core.h>
 namespace effect::api::vulkan {
 
-struct SceneData {
+class SceneData {
+  public:
+    GETTER_REF(vertex_buffer)
+    GETTER_REF(index_buffer)
+    GETTER_REF(target_image)
+    GETTER_REF(pipeline)
+    GETTER_REF(textures)
+    GETTER_REF(materials)
+    GETTER_REF(meshes)
+    GETTER_REF(instances)
+    GETTER_REF(frame_data)
+
     struct Transfer {
-        vk::BufferCopy2 buffer_copy;
-        size_t block_size;
+        vk::BufferCopy2 copy_region;
+        size_t block_byte_size;
     };
+
     struct FrameData {
         Buffer<RenderInstanceData> instance_buffer;
         Buffer<UniformData> uniform_data;
@@ -39,23 +54,19 @@ struct SceneData {
         std::vector<Transfer> transfers{};
     };
 
-    std::vector<FrameData> frame_data;
-    Buffer<Vertex> vertex_buffer;
-    Buffer<uint32_t> index_buffer;
-    DrawImage target_image;
-    // contains both the global scene and the texturepool descriptors
-    Pipeline pipeline;
-    TexturePool textures;
-    Buffer<uint8_t> frame_staging_buffer;
-    GenVec<Material> materials;
-    GenVec<Mesh> meshes;
-    GenVec<RenderInstanceBlock> instances;
-    // Required to make sure per frame data is coherent between each other
+    SceneData(Buffer<Vertex> vertex_buffer, Buffer<uint32_t> index_buffer,
+              DrawImage target_image, Pipeline pipeline, TexturePool textures,
+              Buffer<uint8_t> frame_staging_buffer,
+              std::vector<FrameData> frame_data)
+        : m_vertex_buffer{std::move(vertex_buffer)},
+          m_index_buffer{std::move(index_buffer)},
+          m_target_image{std::move(target_image)},
+          m_pipeline{std::move(pipeline)}, m_textures{std::move(textures)},
+          m_frame_staging_buffer{std::move(frame_staging_buffer)},
+          m_frame_data{std::move(frame_data)} {}
 
     void flush_transfers(const Device& device, const Queue& queue,
                          DataWriter& data_writer, uint64_t frame);
-    void schedule_transfers(vk::BufferCopy2 copy_region,
-                            size_t block_size_bytes, uint64_t current_frame);
 
     MeshID insert_mesh(const Device& device, const Queue& queue,
                        DataWriter& data_writer, const ModelMesh& model_mesh);
@@ -86,19 +97,35 @@ struct SceneData {
     void remove_instance_block(RenderInstanceBlockID id);
 
     void destroy(const Device& device) {
-        vertex_buffer.destroy(device);
-        index_buffer.destroy(device);
-        for (auto& frame : frame_data) {
+        m_vertex_buffer.destroy(device);
+        m_index_buffer.destroy(device);
+        for (auto& frame : m_frame_data) {
             frame.uniform_data.destroy(device);
             frame.instance_buffer.destroy(device);
             frame.descriptor_pool.destroy(device);
             frame.descriptor_set.destroy(device);
         }
-        frame_staging_buffer.destroy(device);
-        target_image.destroy(device);
-        pipeline.destroy(device);
-        textures.destroy(device);
+        m_frame_staging_buffer.destroy(device);
+        m_target_image.destroy(device);
+        m_pipeline.destroy(device);
+        m_textures.destroy(device);
     }
+
+  private:
+    void m_schedule_transfers(Transfer transfer, uint64_t current_frame);
+    Buffer<Vertex> m_vertex_buffer;
+    Buffer<uint32_t> m_index_buffer;
+    DrawImage m_target_image;
+    Pipeline m_pipeline;
+    TexturePool m_textures;
+    GenVec<Material> m_materials;
+    GenVec<Mesh> m_meshes;
+    GenVec<RenderInstanceBlock> m_instances;
+    BufferAllocator<RenderInstanceData> m_instance_buffer_allocator{};
+    BufferAllocator<RenderInstanceData> m_vertex_buffer_allocator{};
+    BufferAllocator<RenderInstanceData> m_index_buffer_allocator{};
+    Buffer<uint8_t> m_frame_staging_buffer;
+    std::vector<FrameData> m_frame_data;
 };
 } // namespace effect::api::vulkan
 

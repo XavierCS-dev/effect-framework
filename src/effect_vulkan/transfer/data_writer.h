@@ -4,6 +4,7 @@
 #include "effect/debug/logger.h"
 #include "effect/image/image_data.h"
 #include "effect_vulkan/buffers/buffer.h"
+#include "effect_vulkan/buffers/buffer_allocator.h"
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/image/image.h"
 #include "effect_vulkan/queue/queue.h"
@@ -23,100 +24,106 @@ class DataWriter {
     DataWriter(Buffer<T> staging_buffer)
         : m_staging_buffer{std::move(staging_buffer)} {}
     template <typename T>
-    void write_data(const Device& device, const Queue& queue,
-                    const std::span<T> data, Buffer<T>& dst, size_t dst_offset);
+    [[nodiscard]]
+    MemoryBlock write_data(const Device& device, const Queue& queue,
+                           const std::span<T> data, Buffer<T>& dst,
+                           BufferAllocator<T>& dst_allocator,
+                           MemoryBlock block);
     template <typename T>
-    void write_block(const Device& device, const Queue& queue,
-                     const std::span<T> data, Buffer<T>& dst, size_t block_size,
-                     size_t dst_offset);
+    [[nodiscard]]
+    MemoryBlock write_data(const Device& device, const Queue& queue,
+                           const std::span<T> data, Buffer<T>& dst,
+                           BufferAllocator<T>& dst_allocator);
     template <typename T>
-    void write_block_direct(const Device& device, const Queue& queue,
-                            const std::span<T> data, Buffer<T>& dst,
-                            size_t block_size, size_t dst_offset);
-    template <typename T, typename U>
-    void write_bytes(const Device& device, const Queue& queue,
-                     const std::span<T> data, Buffer<U>& dst,
-                     size_t dst_offset_bytes);
+    [[nodiscard]]
+    MemoryBlock write_bytes(const Device& device, const Queue& queue,
+                            const std::span<T> data, Buffer<uint8_t>& dst,
+                            BufferAllocator<T>& dst_allocator);
     void write_image_packed(const Device& device, Texture& texture,
                             const ImageData& data, const Queue& queue,
                             vk::ImageLayout dst_layout);
     template <typename T, typename U>
     void copy_buffers(const Device& device, const Queue& queue,
                       const Buffer<T>& src, Buffer<U>& dst,
-                      vk::BufferCopy2 region, size_t block_size);
+                      BufferAllocator<U>& dst_allocator, vk::BufferCopy2 region,
+                      size_t block_size);
 
     void destroy(const Device& device);
 
   private:
+    template <typename T>
+    void m_write_block(const Device& device, const Queue& queue,
+                       const std::span<T> data, Buffer<T>& dst,
+                       MemoryBlock block);
+    template <typename T>
+    void m_write_block_direct(const Device& device, const Queue& queue,
+                              const std::span<T> data, Buffer<T>& dst,
+                              MemoryBlock block);
+
     Buffer<uint8_t> m_staging_buffer;
+    BufferAllocator<uint8_t> m_staging_allocator;
 };
 
 template <typename T>
-void DataWriter::write_block_direct(const Device& device, const Queue& queue,
-                                    const std::span<T> data, Buffer<T>& dst,
-                                    size_t block_size, size_t element_offset) {
-    assert(data.size() <= block_size);
-    auto data_size = data.size_bytes();
-    auto element_size = element_offset + block_size;
-    auto size_needed = element_size * sizeof(T);
-    if (dst.m_allocation_info.size < size_needed) {
-        dst.realloc(device, queue, size_needed);
+MemoryBlock DataWriter::write_data(const Device& device, const Queue& queue,
+                                   const std::span<T> data, Buffer<T>& dst,
+                                   BufferAllocator<T>& dst_allocator,
+                                   MemoryBlock block) {
+    if (block.element_count < data.size()) {
+        block = dst.grow_block(device, queue, block, data.size());
     }
-
-    vmaCopyMemoryToAllocation(device.allocator(), data.data(), dst.m_allocation,
-                              element_offset * sizeof(T), data_size);
-    if (dst.m_end_bytes < size_needed) {
-        dst.m_end_bytes = size_needed;
-        dst.m_end = element_size;
+    if (dst.host_visible()) {
+        m_write_block_direct(device, queue, data, dst, block);
+    } else {
+        m_write_block(device, queue, data, dst, block);
     }
+    return block;
 }
 
 template <typename T>
-void DataWriter::write_block(const Device& device, const Queue& queue,
-                             const std::span<T> data, Buffer<T>& dst,
-                             size_t block_size, size_t element_offset) {
-    assert(data.size() <= block_size);
-    if (dst.host_visible()) {
-        write_block_direct(device, queue, data, dst, block_size,
-                           element_offset);
-        return;
-    }
-    auto data_size = data.size_bytes();
-    auto element_size = element_offset + block_size;
-    auto size_needed = element_size * sizeof(T);
-    if (m_staging_buffer.m_allocation_info.size < data_size) {
-        m_staging_buffer.realloc_no_copy(device, data_size);
-    }
-    if (dst.m_allocation_info.size < size_needed) {
-        dst.realloc(device, queue, size_needed);
+MemoryBlock DataWriter::write_data(const Device& device, const Queue& queue,
+                                   const std::span<T> data, Buffer<T>& dst,
+                                   BufferAllocator<T>& dst_allocator) {
+    auto block =
+        dst_allocator.allocate_elements(device, queue, dst, data.size());
+    return write_data(device, queue, data, dst, block);
+}
+
+template <typename T>
+void DataWriter::m_write_block_direct(const Device& device, const Queue& queue,
+                                      const std::span<T> data, Buffer<T>& dst,
+                                      MemoryBlock block) {
+    vmaCopyMemoryToAllocation(device.allocator(), data.data(), dst.m_allocation,
+                              block.element_offset * sizeof(T),
+                              data.size_bytes());
+}
+
+template <typename T>
+void DataWriter::m_write_block(const Device& device, const Queue& queue,
+                               const std::span<T> data, Buffer<T>& dst,
+                               MemoryBlock block) {
+    if (m_staging_buffer.m_allocation_info.size < data.size_bytes()) {
+        m_staging_allocator.realloc_no_copy(device, m_staging_buffer,
+                                            data.size_bytes());
     }
 
     vmaCopyMemoryToAllocation(device.allocator(), data.data(),
-                              m_staging_buffer.m_allocation, 0, data_size);
+                              m_staging_buffer.m_allocation, 0,
+                              data.size_bytes());
     queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
         auto copy_region = vk::BufferCopy{}
                                .setSrcOffset(0)
-                               .setDstOffset(element_offset * sizeof(T))
-                               .setSize(data_size);
+                               .setDstOffset(block.element_offset * sizeof(T))
+                               .setSize(data.size_bytes());
         cmd.copyBuffer(m_staging_buffer.buffer(), dst.buffer(), copy_region);
     });
-    if (dst.m_end_bytes < size_needed) {
-        dst.m_end_bytes = size_needed;
-        dst.m_end = element_size;
-    }
 }
 
 template <typename T>
-void DataWriter::write_data(const Device& device, const Queue& queue,
-                            const std::span<T> data, Buffer<T>& dst,
-                            size_t element_offset) {
-    write_block(device, queue, data, dst, data.size(), element_offset);
-}
-
-template <typename T, typename U>
-void DataWriter::write_bytes(const Device& device, const Queue& queue,
-                             const std::span<T> data, Buffer<U>& dst,
-                             size_t dst_offset_bytes) {
+MemoryBlock DataWriter::write_bytes(const Device& device, const Queue& queue,
+                                    const std::span<T> data,
+                                    Buffer<uint8_t>& dst,
+                                    BufferAllocator<T>& dst_allocator) {
 #ifndef NDEBUG
     if (dst.m_buffer_type != BufferType::eStaging) {
         effect::log_err("Write_bytes is being used to upload data to "
@@ -124,31 +131,24 @@ void DataWriter::write_bytes(const Device& device, const Queue& queue,
                         std::source_location::current(), true);
     }
 #endif
-    auto data_size = data.size_bytes();
-    auto element_size =
-        (dst_offset_bytes / sizeof(U)) + (data_size / sizeof(U));
-    auto size_needed = dst_offset_bytes + data.size_bytes();
-    if (dst.m_allocation_info.size < size_needed) {
-        dst.realloc(device, queue, size_needed / sizeof(U));
-    }
+    auto dst_block =
+        dst_allocator.allocate_elements(device, queue, dst, data.size_bytes());
 
     vmaCopyMemoryToAllocation(device.allocator(), data.data(), dst.m_allocation,
-                              dst_offset_bytes, data_size);
-    if (dst.m_end_bytes < size_needed) {
-        dst.m_end_bytes = size_needed;
-        dst.m_end = element_size;
-    }
+                              dst_block.element_offset, data.size_bytes());
 }
 
 template <typename T, typename U>
 void DataWriter::copy_buffers(const Device& device, const Queue& queue,
                               const Buffer<T>& src, Buffer<U>& dst,
+                              BufferAllocator<U>& dst_allocator,
                               vk::BufferCopy2 region, size_t block_size_bytes) {
+    // Actually figuring out how to do this is sorta complicated...
     auto element_size =
         (block_size_bytes / sizeof(U)) + (region.dstOffset / sizeof(U));
     auto size_needed = region.dstOffset + block_size_bytes;
     if (dst.m_allocation_info.size < size_needed) {
-        dst.realloc(device, queue, size_needed / sizeof(U));
+        dst_allocator.realloc(device, queue, dst, size_needed / sizeof(U));
     }
     auto copy_buffer_info = vk::CopyBufferInfo2{}
                                 .setRegions(region)
