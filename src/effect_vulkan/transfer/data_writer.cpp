@@ -22,8 +22,8 @@ void DataWriter::write_image_packed(const Device& device, Texture& texure,
                        img_data.channel_byte_size;
     std::vector<unsigned char> data(img_data.data, img_data.data + data_size);
 
-    write_bytes<unsigned char, uint8_t>(device, queue, data, m_staging_buffer,
-                                        0);
+    auto dst_block = write_bytes<unsigned char>(
+        device, queue, data, m_staging_buffer, m_staging_allocator);
 
     queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
         auto subresource_range =
@@ -50,7 +50,8 @@ void DataWriter::write_image_packed(const Device& device, Texture& texure,
         cmd.pipelineBarrier2(dependency_info);
 
         auto buffer_copy =
-            vk::BufferImageCopy{}
+            vk::BufferImageCopy{} // element is bytes, so fine
+                .setBufferOffset(dst_block.element_offset)
                 .setImageSubresource(
                     vk::ImageSubresourceLayers{}
                         .setAspectMask(vk::ImageAspectFlagBits::eColor)

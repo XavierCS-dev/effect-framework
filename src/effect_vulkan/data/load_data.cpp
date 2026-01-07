@@ -58,24 +58,24 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
 void LoadedNode::regenerate_draws(SceneData& data) {
     draws.clear();
 #ifndef NDEBUG
-    assert(data.meshes.contains(mesh));
-    assert(data.instances.contains(instance_block));
-    auto& mesh_data = data.meshes.get(mesh).value().get();
-    auto& render_instance = data.instances.get(instance_block).value().get();
+    assert(data.meshes().contains(mesh));
+    assert(data.instances().contains(instance_block));
+    auto& mesh_data = data.meshes().get(mesh).value().get();
+    auto& render_instance = data.instances().get(instance_block).value().get();
 #else
     auto& mesh_data = (*data.meshes.get(mesh)).get();
     auto& render_instance = (*data.instances.get(instance_block)).get();
 #endif
     for (auto& surface : mesh_data.surfaces) {
 #ifndef NDEBUG
-        assert(data.materials.contains(surface.material));
-        auto& material = data.materials.get(surface.material).value().get();
+        assert(data.materials().contains(surface.material));
+        auto& material = data.materials().get(surface.material).value().get();
 #else
         auto& material = (*data.materials.get(surface.material)).get();
 #endif
 #ifndef NDEBUG
-        assert(data.textures.contains_texture(material.texture));
-        assert(data.textures.contains_sampler(material.sampler));
+        assert(data.textures().contains_texture(material.texture));
+        assert(data.textures().contains_sampler(material.sampler));
 #endif
         draws.emplace_back(surface.index_count, render_instance.count,
                            surface.index_offset, surface.vertex_offset,

@@ -38,7 +38,7 @@ template <typename T> class GenVec {
     std::optional<T> pop(GenIndex index);
     std::vector<std::optional<GenEntry<T>>> reset();
     std::vector<std::optional<GenEntry<T>>> clear();
-    bool contains(GenIndex index);
+    bool contains(GenIndex index) const;
 
   private:
     std::vector<std::optional<GenEntry<T>>> m_entries{};
@@ -125,7 +125,7 @@ template <typename T> std::optional<T> GenVec<T>::pop(GenIndex index) {
     return std::nullopt;
 }
 
-template <typename T> bool GenVec<T>::contains(GenIndex index) {
+template <typename T> bool GenVec<T>::contains(GenIndex index) const {
     if (index.index > m_entries.size()) {
         return false;
     }

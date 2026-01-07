@@ -4,6 +4,7 @@
 #include "effect/primitives/render_instance_data.h"
 #include "effect/primitives/uniform_data.h"
 #include "effect/primitives/vertex.h"
+#include "effect_vulkan/buffers/buffer_allocator.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/rendering/material.h"
@@ -31,10 +32,10 @@ effect::MeshID SceneData::insert_mesh(const Device& device, const Queue& queue,
             vertices.emplace_back(vertex.position, vertex.uv);
         }
     }
-    auto vertex_block =
-        data_writer.write_data<Vertex>(device, queue, vertices, vertex_buffer);
-    auto index_block =
-        data_writer.write_data<uint32_t>(device, queue, indices, index_buffer);
+    auto vertex_block = data_writer.write_data<Vertex>(
+        device, queue, vertices, m_vertex_buffer, m_vertex_buffer_allocator);
+    auto index_block = data_writer.write_data<uint32_t>(
+        device, queue, indices, m_index_buffer, m_index_buffer_allocator);
     auto mesh = Mesh{};
     mesh.vertex_memory_info = vertex_block;
     mesh.index_memory_info = index_block;
@@ -48,7 +49,7 @@ effect::MeshID SceneData::insert_mesh(const Device& device, const Queue& queue,
             effect::log_err("TODO: create a default material",
                             std::source_location::current(), true);
         }
-        if (!materials.contains(*primitive.material_id)) {
+        if (!m_materials.contains(*primitive.material_id)) {
             effect::log_err(
                 std::format("Invalid material ID provided! Idx: {} Gen: {}",
                             primitive.material_id->index,
@@ -60,11 +61,11 @@ effect::MeshID SceneData::insert_mesh(const Device& device, const Queue& queue,
         surface.index_offset = index_offset;
         surface.index_count = primitive.indices.size();
         mesh.surfaces.push_back(surface);
-        auto vertex_offset = vertex_buffer.end();
-        auto index_offset = index_buffer.end();
+        vertex_offset += primitive.vertices.size();
+        index_offset += primitive.indices.size();
     }
 
-    return meshes.insert(mesh);
+    return m_meshes.insert(mesh);
 }
 
 effect::MaterialID SceneData::insert_material(ModelMaterial model_material) {
@@ -78,7 +79,7 @@ effect::MaterialID SceneData::insert_material(ModelMaterial model_material) {
                                     model_material.name),
                         std::source_location::current(), true);
     }
-    if (!textures.contains_sampler(*model_material.sampler_id)) {
+    if (!m_textures.contains_sampler(*model_material.sampler_id)) {
         effect::log_err(
             std::format("Invalid sampler id for material {}, Gen: {} Index: {}",
                         model_material.name,
@@ -86,7 +87,7 @@ effect::MaterialID SceneData::insert_material(ModelMaterial model_material) {
                         model_material.sampler_id->index),
             std::source_location::current(), true);
     }
-    if (!textures.contains_texture(*model_material.sampler_id)) {
+    if (!m_textures.contains_texture(*model_material.sampler_id)) {
         effect::log_err(
             std::format("Invalid texture id for material {}, Gen: {} Index: {}",
                         model_material.name,
@@ -98,7 +99,7 @@ effect::MaterialID SceneData::insert_material(ModelMaterial model_material) {
     Material material{};
     material.sampler = *model_material.sampler_id;
     material.texture = *model_material.texture_id;
-    return materials.insert(material);
+    return m_materials.insert(material);
 }
 
 effect::TextureID SceneData::insert_texture(const Device& device,
@@ -106,7 +107,8 @@ effect::TextureID SceneData::insert_texture(const Device& device,
                                             DataWriter& writer,
                                             const ModelImage& image,
                                             SamplerID sampler) {
-    return textures.create_texture(device, queue, writer, image.data, sampler);
+    return m_textures.create_texture(device, queue, writer, image.data,
+                                     sampler);
 }
 
 effect::SamplerID SceneData::insert_sampler(const Device& device,
@@ -144,7 +146,7 @@ effect::SamplerID SceneData::insert_sampler(const Device& device,
                                     static_cast<uint32_t>(sampler.mag_filter)),
                         std::source_location::current(), true);
     }
-    return textures.create_sampler(device, sampler_info);
+    return m_textures.create_sampler(device, sampler_info);
 }
 
 effect::RenderInstanceBlockID
@@ -152,16 +154,17 @@ SceneData::insert_instances(const Device& device, const Queue& queue,
                             DataWriter& writer,
                             std::span<RenderInstanceData> instance_data,
                             MeshID mesh, uint32_t current_frame) {
-    if (!meshes.contains(mesh)) {
+    if (!m_meshes.contains(mesh)) {
         effect::log_err(std::format("Invalid mesh: Gen: {}, idx: {}",
                                     mesh.generation, mesh.index),
                         std::source_location::current(), true);
     }
 
-    auto& instance_buffer = frame_data[current_frame].instance_buffer;
+    auto& instance_buffer = m_frame_data[current_frame].instance_buffer;
     auto instance_block = RenderInstanceBlock{};
     instance_block.memory_info =
-        writer.write_data(device, queue, instance_data, instance_buffer);
+        writer.write_data(device, queue, instance_data, instance_buffer,
+                          m_instance_buffer_allocator);
     instance_block.mesh = mesh;
     instance_block.count = instance_data.size();
     instance_block.first_instance = instance_block.memory_info.element_offset;
@@ -170,46 +173,46 @@ SceneData::insert_instances(const Device& device, const Queue& queue,
     // Copy to staging buffer as well so the staging buffer is a source of
     // copies to the other buffers
     // TODO: Check correctness of write bytes and what it returns
-    auto staging_block =
-        writer.write_bytes(device, queue, instance_data, frame_staging_buffer);
+    auto staging_block = writer.write_bytes<RenderInstanceData>(
+        device, queue, instance_data, m_frame_staging_buffer,
+        m_staging_allocator);
     auto staging_buffer_byte_offset = staging_block.element_offset;
     auto copy_region = vk::BufferCopy2{}
                            .setSrcOffset(staging_buffer_byte_offset)
                            .setDstOffset(instance_data_byte_offset)
                            .setSize(instance_data.size_bytes());
 
-    // TODO This doesn't work because all the book keep in the buffer is not
-    // performed!
-    asdaskd;
-    aksld Transfer transfer{};
+    Transfer transfer{};
     transfer.copy_region = copy_region;
     transfer.block_byte_size = instance_data.size_bytes();
-    schedule_transfers(transfer, current_frame);
+    m_schedule_transfers(transfer, current_frame);
 
-    return instances.insert(instance_block);
+    return m_instances.insert(instance_block);
 }
 
 void SceneData::flush_transfers(const Device& device, const Queue& queue,
                                 DataWriter& data_writer, uint64_t frame_index) {
-    auto& frame = frame_data[frame_index];
+    auto& frame = m_frame_data[frame_index];
 
     for (auto& transfer : frame.transfers) {
         // Should be identical so already returned when instances updated or
         // inserted
-        data_writer.copy_buffers(device, queue, frame_staging_buffer,
-                                 frame.instance_buffer, transfer.copy_region,
-                                 transfer.block_byte_size);
+        data_writer.copy_buffers(
+            device, queue, m_frame_staging_buffer, frame.instance_buffer,
+            m_instance_buffer_allocator, transfer.copy_region,
+            transfer.block_byte_size);
     }
 
     frame.transfers.clear();
 }
 
-void SceneData::schedule_transfers(Transfer transfer, uint64_t current_frame) {
+void SceneData::m_schedule_transfers(Transfer transfer,
+                                     uint64_t current_frame) {
     for (uint32_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
         if (i == current_frame) {
             continue;
         }
-        auto& frame = frame_data[i];
+        auto& frame = m_frame_data[i];
         frame.transfers.push_back(transfer);
     }
 }
@@ -220,7 +223,7 @@ void SceneData::update_instances(const Device& device, const Queue& queue,
                                  std::span<RenderInstanceData> data,
                                  uint64_t current_frame) {
     // Rewrite all of this
-    auto render_instance_block_res = instances.get(id);
+    auto render_instance_block_res = m_instances.get(id);
     if (!render_instance_block_res) {
         effect::log_err(
             std::format(
@@ -229,7 +232,7 @@ void SceneData::update_instances(const Device& device, const Queue& queue,
             std::source_location::current(), true);
     }
     auto& render_instance_block = render_instance_block_res.value().get();
-    auto& frame = frame_data[current_frame];
+    auto& frame = m_frame_data[current_frame];
     // This is the part where instance blocks have to be moved around if they
     // are too large. May actually be time to implement the buffer free ranges
     // now....
@@ -264,10 +267,13 @@ void SceneData::update_uniforms(const Device& device, const Queue& queue,
                                 DataWriter& data_writer,
                                 const UniformData& data,
                                 uint64_t current_frame) {
-    auto& frame = frame_data[current_frame];
+    auto& frame = m_frame_data[current_frame];
     std::array<UniformData, 1> uniform_data = {data};
-    data_writer.write_data<UniformData>(device, queue, uniform_data,
-                                        frame.uniform_data, 0);
+    [[maybe_unused]]
+    auto _ = data_writer.write_data<UniformData>(
+        device, queue, uniform_data, frame.uniform_data,
+        m_uniform_buffer_allocator, MemoryBlock{0, 1});
+
     auto staging_offset = frame_staging_buffer.end_bytes();
     data_writer.write_bytes<UniformData, uint8_t>(
         device, queue, uniform_data, frame_staging_buffer,

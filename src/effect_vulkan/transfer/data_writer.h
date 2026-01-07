@@ -34,11 +34,12 @@ class DataWriter {
     MemoryBlock write_data(const Device& device, const Queue& queue,
                            const std::span<T> data, Buffer<T>& dst,
                            BufferAllocator<T>& dst_allocator);
+
     template <typename T>
     [[nodiscard]]
     MemoryBlock write_bytes(const Device& device, const Queue& queue,
                             const std::span<T> data, Buffer<uint8_t>& dst,
-                            BufferAllocator<T>& dst_allocator);
+                            BufferAllocator<uint8_t>& dst_allocator);
     void write_image_packed(const Device& device, Texture& texture,
                             const ImageData& data, const Queue& queue,
                             vk::ImageLayout dst_layout);
@@ -123,7 +124,7 @@ template <typename T>
 MemoryBlock DataWriter::write_bytes(const Device& device, const Queue& queue,
                                     const std::span<T> data,
                                     Buffer<uint8_t>& dst,
-                                    BufferAllocator<T>& dst_allocator) {
+                                    BufferAllocator<uint8_t>& dst_allocator) {
 #ifndef NDEBUG
     if (dst.m_buffer_type != BufferType::eStaging) {
         effect::log_err("Write_bytes is being used to upload data to "
@@ -136,6 +137,7 @@ MemoryBlock DataWriter::write_bytes(const Device& device, const Queue& queue,
 
     vmaCopyMemoryToAllocation(device.allocator(), data.data(), dst.m_allocation,
                               dst_block.element_offset, data.size_bytes());
+    return dst_block;
 }
 
 template <typename T, typename U>

@@ -29,15 +29,15 @@ namespace effect::api::vulkan {
 
 class SceneData {
   public:
-    GETTER_REF(vertex_buffer)
-    GETTER_REF(index_buffer)
-    GETTER_REF(target_image)
-    GETTER_REF(pipeline)
-    GETTER_REF(textures)
-    GETTER_REF(materials)
-    GETTER_REF(meshes)
-    GETTER_REF(instances)
-    GETTER_REF(frame_data)
+    GETTER_REF_MUT(vertex_buffer)
+    GETTER_REF_MUT(index_buffer)
+    GETTER_REF_MUT(target_image)
+    GETTER_REF_MUT(pipeline)
+    GETTER_REF_MUT(textures)
+    GETTER_REF_MUT(materials)
+    GETTER_REF_MUT(meshes)
+    GETTER_REF_MUT(instances)
+    GETTER_REF_MUT(frame_data)
 
     struct Transfer {
         vk::BufferCopy2 copy_region;
@@ -122,8 +122,10 @@ class SceneData {
     GenVec<Mesh> m_meshes;
     GenVec<RenderInstanceBlock> m_instances;
     BufferAllocator<RenderInstanceData> m_instance_buffer_allocator{};
-    BufferAllocator<RenderInstanceData> m_vertex_buffer_allocator{};
-    BufferAllocator<RenderInstanceData> m_index_buffer_allocator{};
+    BufferAllocator<Vertex> m_vertex_buffer_allocator{};
+    BufferAllocator<uint32_t> m_index_buffer_allocator{};
+    BufferAllocator<UniformData> m_uniform_buffer_allocator{};
+    BufferAllocator<uint8_t> m_staging_allocator{};
     Buffer<uint8_t> m_frame_staging_buffer;
     std::vector<FrameData> m_frame_data;
 };
