@@ -68,7 +68,7 @@ Renderer RendererBuilder::build(Instance&& instance) {
             .setDescriptorCount(1)
             .setDescriptorType(vk::DescriptorType::eInputAttachment)
             .setStageFlags(vk::ShaderStageFlagBits::eFragment)
-            .setImmutableSamplers(scene_data.target_image.sampler());
+            .setImmutableSamplers(scene_data.target_image().sampler());
     auto post_process_layout_info =
         vk::DescriptorSetLayoutCreateInfo{}.setBindings(post_process_bindings);
     auto post_process_set = DescriptorSetBuilder{}
@@ -79,8 +79,8 @@ Renderer RendererBuilder::build(Instance&& instance) {
     post_process_pool.write_image_descriptor_set(
         device, post_process_set, vk::ImageLayout::eRenderingLocalRead,
         vk::DescriptorType::eInputAttachment,
-        scene_data.target_image.image_view(),
-        scene_data.target_image.sampler());
+        scene_data.target_image().image_view(),
+        scene_data.target_image().sampler());
 
     auto post_process_pipeline =
         GraphicsPipelineBuilder{}
@@ -108,14 +108,12 @@ Renderer RendererBuilder::build(Instance&& instance) {
 
     auto data_writer = DataWriterBuilder{}.build(device);
 
-    std::array<UniformData, 1> uniform_data = {effect::UniformData{}};
-    uniform_data[0].projection_matrix = projection_matrix;
-    uniform_data[0].view_matrix = view_matrix;
+    auto uniform_data = effect::UniformData{};
+    uniform_data.projection_matrix = projection_matrix;
+    uniform_data.view_matrix = view_matrix;
 
-    for (auto& frame : scene_data.frame_data) {
-
-        data_writer.write_data<UniformData>(device, queue, uniform_data,
-                                            frame.uniform_data, 0);
+    for (auto& frame : scene_data.frame_data()) {
+        scene_data.update_uniforms(device, queue, data_writer, uniform_data, 0);
 
         auto uniform_desc_info = vk::DescriptorBufferInfo{}
                                      .setBuffer(frame.uniform_data.buffer())
