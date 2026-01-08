@@ -287,7 +287,11 @@ void SceneData::update_uniforms(const Device& device, const Queue& queue,
     m_schedule_transfers(transfer, current_frame);
 }
 
-void SceneData::remove_mesh(MeshID id) { m_meshes.pop(id).value(); }
+void SceneData::remove_mesh(MeshID id) {
+    auto mesh = m_meshes.pop(id).value();
+    m_vertex_buffer_allocator.free_range(mesh.vertex_memory_info);
+    m_index_buffer_allocator.free_range(mesh.index_memory_info);
+}
 
 void SceneData::remove_material(MaterialID id) { m_materials.pop(id); }
 
@@ -299,5 +303,6 @@ void SceneData::remove_texture(const Device& device, TextureID texture) {
 }
 
 void SceneData::remove_instance_block(RenderInstanceBlockID id) {
-    m_instances.pop(id);
+    auto block = m_instances.pop(id).value();
+    m_instance_buffer_allocator.free_range(block.memory_info);
 }

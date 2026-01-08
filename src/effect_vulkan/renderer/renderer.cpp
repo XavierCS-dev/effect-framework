@@ -66,6 +66,7 @@ void Renderer::load_node(effect::GLTFAssetLoader& loader, uint32_t node_idx) {
 
     m_loaded_nodes.push_back(load_gltf_node(m_device, m_queue, m_data_writer,
                                             loader, m_scene_data, node_idx));
+
     loader.nodes[0].transform =
         glm::translate(glm::identity<glm::mat4>(), {0.0f, 0.0, 0.0});
     loader.nodes[0].transform = glm::rotate(
