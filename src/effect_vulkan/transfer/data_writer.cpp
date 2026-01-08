@@ -22,8 +22,9 @@ void DataWriter::write_image_packed(const Device& device, Texture& texure,
                        img_data.channel_byte_size;
     std::vector<unsigned char> data(img_data.data, img_data.data + data_size);
 
-    auto dst_block = write_bytes<unsigned char>(
-        device, queue, data, m_staging_buffer, m_staging_allocator);
+    auto dst_block = write_bytes<unsigned char>(device, queue, data,
+                                                m_staging_buffer.unmanaged(),
+                                                m_staging_buffer.allocator());
 
     queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
         auto subresource_range =

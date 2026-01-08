@@ -1,7 +1,7 @@
 #ifndef EFFECT_VULKAN_BUFFER_H
 #define EFFECT_VULKAN_BUFFER_H
 
-#include "effect_vulkan/buffers/buffer_builder.h"
+#include "effect/util/util_macros.h"
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/queue/queue.h"
@@ -19,22 +19,22 @@ namespace effect::api::vulkan {
 class DataWriter;
 template <typename T> class BufferAllocator;
 
-template <typename T> class Buffer {
+template <typename T> class UnmanagedBuffer {
   public:
     GETTER(buffer)
     GETTER(host_visible)
     GETTER(alive)
 
-    Buffer(vk::Buffer buffer, VmaAllocation allocation,
-           VmaAllocationInfo allocation_info, BufferType buffer_type,
-           bool host_visible)
+    UnmanagedBuffer(vk::Buffer buffer, VmaAllocation allocation,
+                    VmaAllocationInfo allocation_info, BufferType buffer_type,
+                    bool host_visible)
         : m_buffer{buffer}, m_allocation{allocation},
           m_allocation_info{allocation_info}, m_buffer_type{buffer_type},
           m_host_visible{host_visible} {}
 
-    Buffer(const Buffer&) = delete;
-    Buffer& operator=(const Buffer&) = delete;
-    Buffer(Buffer&& other)
+    UnmanagedBuffer(const UnmanagedBuffer&) = delete;
+    UnmanagedBuffer& operator=(const UnmanagedBuffer&) = delete;
+    UnmanagedBuffer(UnmanagedBuffer&& other)
         : m_buffer{std::exchange(other.m_buffer, nullptr)},
           m_allocation{std::exchange(other.m_allocation, nullptr)},
           m_allocation_info{std::exchange(other.m_allocation_info, {})},
@@ -43,14 +43,14 @@ template <typename T> class Buffer {
           m_host_visible{other.m_host_visible},
 
           m_alive{std::exchange(other.m_alive, false)} {}
-    ~Buffer() = default;
+    ~UnmanagedBuffer() = default;
 
     vk::DeviceAddress address(const Device& device) const;
     void destroy(const Device& device);
 
   private:
     // needed for realloc_no_copy
-    Buffer& operator=(Buffer&& other) {
+    UnmanagedBuffer& operator=(UnmanagedBuffer&& other) {
         m_buffer = std::exchange(other.m_buffer, nullptr);
         m_allocation = std::exchange(other.m_allocation, nullptr);
         m_allocation_info = std::move(other.m_allocation_info);
@@ -72,7 +72,28 @@ template <typename T> class Buffer {
     bool m_alive{true};
 };
 
-template <typename T> void Buffer<T>::destroy(const Device& device) {
+template <typename T> class ManagedBuffer {
+  public:
+    GETTER_REF_MUT(allocator)
+    GETTER_EMBEDDED(buffer, buffer)
+    GETTER_EMBEDDED(buffer, host_visible)
+    GETTER_EMBEDDED(buffer, alive)
+
+    ManagedBuffer(UnmanagedBuffer<T> buffer, BufferAllocator<T> allocator)
+        : m_buffer(std::move(buffer)), m_allocator{std::move(allocator)} {}
+
+    UnmanagedBuffer<T>& unmanaged() { return m_buffer; }
+
+    void destroy(const Device& device) { m_buffer.destroy(device); }
+
+  private:
+    friend DataWriter;
+    friend BufferAllocator<T>;
+    UnmanagedBuffer<T> m_buffer;
+    BufferAllocator<T> m_allocator;
+};
+
+template <typename T> void UnmanagedBuffer<T>::destroy(const Device& device) {
     if (!m_alive) {
         return;
     }
@@ -84,7 +105,7 @@ template <typename T> void Buffer<T>::destroy(const Device& device) {
 }
 
 template <typename T>
-vk::DeviceAddress Buffer<T>::address(const Device& device) const {
+vk::DeviceAddress UnmanagedBuffer<T>::address(const Device& device) const {
     auto buffer_address_info =
         vk::BufferDeviceAddressInfo{}.setBuffer(m_buffer);
     return device.device().getBufferAddress(&buffer_address_info);

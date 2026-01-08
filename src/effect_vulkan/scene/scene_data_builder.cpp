@@ -18,15 +18,15 @@ SceneData SceneDataBuilder::build(const Device& device) {
     auto vertex_buffer = BufferBuilder<Vertex>{}
                              .set_initial_size(1)
                              .set_buffer_type(BufferType::eVertex)
-                             .build(device);
+                             .build_managed(device);
     auto index_buffer = BufferBuilder<uint32_t>{}
                             .set_initial_size(1)
                             .set_buffer_type(BufferType::eIndex)
-                            .build(device);
+                            .build_managed(device);
     auto staging_buffer = BufferBuilder<uint8_t>{}
                               .set_initial_size(1)
                               .set_buffer_type(BufferType::eStaging)
-                              .build(device);
+                              .build_managed(device);
 
     auto instance_buffer_builder =
         BufferBuilder<RenderInstanceData>{}.set_initial_size(1).set_buffer_type(
@@ -54,8 +54,8 @@ SceneData SceneDataBuilder::build(const Device& device) {
 
     std::vector<SceneData::FrameData> frame_data{};
     for (uint32_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
-        frame_data.emplace_back(instance_buffer_builder.build(device),
-                                uniform_buffer_builder.build(device),
+        frame_data.emplace_back(instance_buffer_builder.build_unmanaged(device),
+                                uniform_buffer_builder.build_unmanaged(device),
                                 descriptor_pool_builder.build(device),
                                 descriptor_set_builder.build(device));
         auto& frame = frame_data[i];

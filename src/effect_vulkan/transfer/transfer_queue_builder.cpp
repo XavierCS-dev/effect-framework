@@ -1,4 +1,4 @@
-#include "VkBootstrap.h"
+/* #include "VkBootstrap.h"
 #include "effect/debug/logger.h"
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/transfer/transfer_queue.h"
@@ -56,4 +56,4 @@ TransferQueue TransferQueueBuilder::build(const Device& device) {
             semaphore,
             command_pool,
             command_buffer};
-}
+} */

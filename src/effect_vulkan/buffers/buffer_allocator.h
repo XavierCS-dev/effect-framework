@@ -2,6 +2,7 @@
 #define EFFECT_VULKAN_BUFFER_ALLOCATOR_H
 
 #include "effect_vulkan/buffers/buffer.h"
+#include "effect_vulkan/buffers/buffer_builder.h"
 #include "effect_vulkan/device/device.h"
 #include <cstdint>
 #include <vector>
@@ -14,16 +15,18 @@ struct MemoryBlock {
 
 template <typename T> class BufferAllocator {
   public:
-    void realloc_no_copy(const Device& device, Buffer<T>& buffer,
+    GETTER(end);
+    void realloc_no_copy(const Device& device, UnmanagedBuffer<T>& buffer,
                          uint64_t elements);
-    void realloc(const Device& device, const Queue& queue, Buffer<T>& buffer,
-                 uint64_t elements);
+    void realloc(const Device& device, const Queue& queue,
+                 UnmanagedBuffer<T>& buffer, uint64_t elements);
     [[nodiscard]]
     MemoryBlock allocate_elements(const Device& device, const Queue& queue,
-                                  Buffer<T>& buffer, uint64_t elements);
+                                  UnmanagedBuffer<T>& buffer,
+                                  uint64_t elements);
     [[nodiscard]]
     MemoryBlock grow_block(const Device& device, const Queue& queue,
-                           Buffer<T>& buffer, MemoryBlock block,
+                           UnmanagedBuffer<T>& buffer, MemoryBlock block,
                            uint64_t elements_required);
     void free_range(MemoryBlock range);
 
@@ -45,25 +48,27 @@ template <typename T> class BufferAllocator {
 
 template <typename T>
 void BufferAllocator<T>::realloc_no_copy(const Device& device,
-                                         Buffer<T>& buffer, uint64_t elements) {
+                                         UnmanagedBuffer<T>& buffer,
+                                         uint64_t elements) {
     auto buffer_type = buffer.m_buffer_type;
     auto new_buffer = BufferBuilder<T>{}
                           .set_initial_size(elements * sizeof(T))
                           .set_buffer_type(buffer_type)
-                          .build(device);
+                          .build_unmanaged(device);
     buffer.destroy(device);
     buffer = std::move(new_buffer);
 }
 
 template <typename T>
 void BufferAllocator<T>::realloc(const Device& device, const Queue& queue,
-                                 Buffer<T>& buffer, uint64_t elements) {
+                                 UnmanagedBuffer<T>& buffer,
+                                 uint64_t elements) {
     assert(elements * sizeof(T) > buffer.m_allocation_info.size &&
            "Shrinking buffers must be done via defragmentation");
     auto new_buffer = BufferBuilder<T>{}
                           .set_buffer_type(buffer.m_buffer_type)
                           .set_initial_size(elements * sizeof(T))
-                          .build(device);
+                          .build_unmanaged(device);
     queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
         auto buffer_copy =
             vk::BufferCopy2{}.setSrcOffset(0).setDstOffset(0).setSize(
@@ -81,9 +86,10 @@ void BufferAllocator<T>::realloc(const Device& device, const Queue& queue,
 
 // Allocate the number of requested elements
 template <typename T>
-MemoryBlock
-BufferAllocator<T>::allocate_elements(const Device& device, const Queue& queue,
-                                      Buffer<T>& buffer, uint64_t elements) {
+MemoryBlock BufferAllocator<T>::allocate_elements(const Device& device,
+                                                  const Queue& queue,
+                                                  UnmanagedBuffer<T>& buffer,
+                                                  uint64_t elements) {
     size_t smallest_suitable_idx{0};
     size_t smallest_suitable_size{SIZE_MAX};
     bool suitable_found{false};
@@ -222,10 +228,10 @@ template <typename T> void BufferAllocator<T>::free_range(MemoryBlock range) {
 // Look at free blocks list. Grow in place if possible.
 // Otherwise realloc and then free.
 template <typename T>
-MemoryBlock BufferAllocator<T>::grow_block(const Device& device,
-                                           const Queue& queue,
-                                           Buffer<T>& buffer, MemoryBlock block,
-                                           uint64_t elements_required) {
+MemoryBlock
+BufferAllocator<T>::grow_block(const Device& device, const Queue& queue,
+                               UnmanagedBuffer<T>& buffer, MemoryBlock block,
+                               uint64_t elements_required) {
     if (elements_required <= block.element_count) {
         return block;
     }

@@ -24,7 +24,7 @@ RenderContext RenderContext::from_scene(const Device& device, SceneData& data,
     render_ctx.buffer_addresses.entity_buffer =
         data.frame_data()[frame].instance_buffer.address(device);
     render_ctx.buffer_addresses.vertex_buffer =
-        data.vertex_buffer().address(device);
+        data.vertex_buffer().unmanaged().address(device);
     render_ctx.pipeline = data.pipeline().pipeline();
     render_ctx.pipeline_layout = data.pipeline().layout();
     render_ctx.descriptor_sets = {data.frame_data()[0].descriptor_set.set,

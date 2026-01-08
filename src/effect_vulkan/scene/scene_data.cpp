@@ -33,9 +33,11 @@ effect::MeshID SceneData::insert_mesh(const Device& device, const Queue& queue,
         }
     }
     auto vertex_block = data_writer.write_data<Vertex>(
-        device, queue, vertices, m_vertex_buffer, m_vertex_buffer_allocator);
+        device, queue, vertices, m_vertex_buffer.unmanaged(),
+        m_vertex_buffer.allocator());
     auto index_block = data_writer.write_data<uint32_t>(
-        device, queue, indices, m_index_buffer, m_index_buffer_allocator);
+        device, queue, indices, m_index_buffer.unmanaged(),
+        m_index_buffer.allocator());
     auto mesh = Mesh{};
     mesh.vertex_memory_info = vertex_block;
     mesh.index_memory_info = index_block;
@@ -174,8 +176,8 @@ SceneData::insert_instances(const Device& device, const Queue& queue,
     // copies to the other buffers
     // TODO: Check correctness of write bytes and what it returns
     auto staging_block = writer.write_bytes<RenderInstanceData>(
-        device, queue, instance_data, m_frame_staging_buffer,
-        m_staging_allocator);
+        device, queue, instance_data, m_frame_staging_buffer.unmanaged(),
+        m_frame_staging_buffer.allocator());
     auto staging_buffer_byte_offset = staging_block.element_offset;
     auto copy_region = vk::BufferCopy2{}
                            .setSrcOffset(staging_buffer_byte_offset)
@@ -193,6 +195,9 @@ SceneData::insert_instances(const Device& device, const Queue& queue,
 
 void SceneData::flush_transfers(const Device& device, const Queue& queue,
                                 DataWriter& data_writer, uint64_t frame_index) {
+    static_assert(FRAMES_IN_FLIGHT == 2,
+                  "Transfer flushing made with only 2 FIF in mind, to make it "
+                  "easier to track with done staging buffer memory ranges");
     auto& frame = m_frame_data[frame_index];
 
     for (auto& transfer : frame.transfers) {
@@ -200,15 +205,17 @@ void SceneData::flush_transfers(const Device& device, const Queue& queue,
         // inserted
         if (transfer.instance_transfer) {
             data_writer.copy_buffers(
-                device, queue, m_frame_staging_buffer, frame.instance_buffer,
-                m_instance_buffer_allocator, transfer.copy_region,
-                transfer.block_byte_size);
+                device, queue, m_frame_staging_buffer.unmanaged(),
+                frame.instance_buffer, m_instance_buffer_allocator,
+                transfer.copy_region, transfer.block_byte_size);
         } else {
             data_writer.copy_buffers(
-                device, queue, m_frame_staging_buffer, frame.uniform_data,
-                m_uniform_buffer_allocator, transfer.copy_region,
-                transfer.block_byte_size);
+                device, queue, m_frame_staging_buffer.unmanaged(),
+                frame.uniform_data, m_uniform_buffer_allocator,
+                transfer.copy_region, transfer.block_byte_size);
         }
+        m_frame_staging_buffer.allocator().free_range(
+            {transfer.copy_region.srcOffset, transfer.copy_region.size});
     }
     frame.transfers.clear();
 }
@@ -251,7 +258,8 @@ void SceneData::update_instances(const Device& device, const Queue& queue,
     render_instance_block.first_instance =
         render_instance_block.memory_info.element_offset;
     auto staging_block = data_writer.write_bytes(
-        device, queue, data, m_frame_staging_buffer, m_staging_allocator);
+        device, queue, data, m_frame_staging_buffer.unmanaged(),
+        m_frame_staging_buffer.allocator());
     buffer_copy.setSrcOffset(staging_block.element_offset)
         .setDstOffset(render_instance_block.memory_info.element_offset *
                       sizeof(RenderInstanceData))
@@ -274,8 +282,8 @@ void SceneData::update_uniforms(const Device& device, const Queue& queue,
                                              frame.uniform_data, 0);
 
     auto staging_block = data_writer.write_bytes<UniformData>(
-        device, queue, uniform_data, m_frame_staging_buffer,
-        m_staging_allocator);
+        device, queue, uniform_data, m_frame_staging_buffer.unmanaged(),
+        m_frame_staging_buffer.allocator());
     auto copy_region = vk::BufferCopy2{}
                            .setSize(sizeof(UniformData))
                            .setSrcOffset(staging_block.element_offset)
@@ -289,8 +297,8 @@ void SceneData::update_uniforms(const Device& device, const Queue& queue,
 
 void SceneData::remove_mesh(MeshID id) {
     auto mesh = m_meshes.pop(id).value();
-    m_vertex_buffer_allocator.free_range(mesh.vertex_memory_info);
-    m_index_buffer_allocator.free_range(mesh.index_memory_info);
+    m_vertex_buffer.allocator().free_range(mesh.vertex_memory_info);
+    m_index_buffer.allocator().free_range(mesh.index_memory_info);
 }
 
 void SceneData::remove_material(MaterialID id) { m_materials.pop(id); }

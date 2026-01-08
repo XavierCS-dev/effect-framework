@@ -47,8 +47,8 @@ class SceneData {
     };
 
     struct FrameData {
-        Buffer<RenderInstanceData> instance_buffer;
-        Buffer<UniformData> uniform_data;
+        UnmanagedBuffer<RenderInstanceData> instance_buffer;
+        UnmanagedBuffer<UniformData> uniform_data;
         DescriptorPool descriptor_pool;
         // The uniform buffer shouldn't grow in size, therefore no realloc and
         // descriptor set doesn't need to be updated
@@ -56,9 +56,10 @@ class SceneData {
         std::vector<Transfer> transfers{};
     };
 
-    SceneData(Buffer<Vertex> vertex_buffer, Buffer<uint32_t> index_buffer,
-              DrawImage target_image, Pipeline pipeline, TexturePool textures,
-              Buffer<uint8_t> frame_staging_buffer,
+    SceneData(ManagedBuffer<Vertex> vertex_buffer,
+              ManagedBuffer<uint32_t> index_buffer, DrawImage target_image,
+              Pipeline pipeline, TexturePool textures,
+              ManagedBuffer<uint8_t> frame_staging_buffer,
               std::vector<FrameData> frame_data)
         : m_vertex_buffer{std::move(vertex_buffer)},
           m_index_buffer{std::move(index_buffer)},
@@ -115,8 +116,8 @@ class SceneData {
 
   private:
     void m_schedule_transfers(Transfer transfer, uint64_t current_frame);
-    Buffer<Vertex> m_vertex_buffer;
-    Buffer<uint32_t> m_index_buffer;
+    ManagedBuffer<Vertex> m_vertex_buffer;
+    ManagedBuffer<uint32_t> m_index_buffer;
     DrawImage m_target_image;
     Pipeline m_pipeline;
     TexturePool m_textures;
@@ -124,11 +125,8 @@ class SceneData {
     GenVec<Mesh> m_meshes;
     GenVec<RenderInstanceBlock> m_instances;
     BufferAllocator<RenderInstanceData> m_instance_buffer_allocator{};
-    BufferAllocator<Vertex> m_vertex_buffer_allocator{};
-    BufferAllocator<uint32_t> m_index_buffer_allocator{};
     BufferAllocator<UniformData> m_uniform_buffer_allocator{};
-    BufferAllocator<uint8_t> m_staging_allocator{};
-    Buffer<uint8_t> m_frame_staging_buffer;
+    ManagedBuffer<uint8_t> m_frame_staging_buffer;
     std::vector<FrameData> m_frame_data;
 };
 } // namespace effect::api::vulkan

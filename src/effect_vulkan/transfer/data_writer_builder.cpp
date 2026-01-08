@@ -9,6 +9,6 @@ DataWriter DataWriterBuilder::build(const Device& device) {
     auto staging_buffer = BufferBuilder<uint8_t>{}
                               .set_initial_size(128000000)
                               .set_buffer_type(BufferType::eStaging)
-                              .build(device);
+                              .build_managed(device);
     return {std::move(staging_buffer)};
 }

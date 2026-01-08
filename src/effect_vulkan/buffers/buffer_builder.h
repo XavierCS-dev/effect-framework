@@ -3,6 +3,7 @@
 
 #include "effect/debug/logger.h"
 #include "effect/util/util_macros.h"
+#include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/device/device.h"
 #include <cstddef>
@@ -22,12 +23,19 @@ template <typename T> class BufferBuilder {
 
     size_t initial_size{};
     BufferType buffer_type{};
-    Buffer<T> build(const Device& device);
+    UnmanagedBuffer<T> build_unmanaged(const Device& device);
+    ManagedBuffer<T> build_managed(const Device& device);
 
   private:
 };
 
-template <typename T> Buffer<T> BufferBuilder<T>::build(const Device& device) {
+template <typename T>
+ManagedBuffer<T> BufferBuilder<T>::build_managed(const Device& device) {
+    return {build_unmanaged(device), BufferAllocator<T>{}};
+}
+
+template <typename T>
+UnmanagedBuffer<T> BufferBuilder<T>::build_unmanaged(const Device& device) {
     // 16 byte align, may not be correct for all allocations..more research
     // needed
     auto initial_size_bytes =

@@ -22,36 +22,37 @@ namespace effect::api::vulkan {
 class DataWriter {
   public:
     template <typename T>
-    DataWriter(Buffer<T> staging_buffer)
+    DataWriter(ManagedBuffer<T> staging_buffer)
         : m_staging_buffer{std::move(staging_buffer)} {}
     template <typename T>
     [[nodiscard]]
     MemoryBlock write_data(const Device& device, const Queue& queue,
-                           const std::span<T> data, Buffer<T>& dst,
+                           const std::span<T> data, UnmanagedBuffer<T>& dst,
                            BufferAllocator<T>& dst_allocator,
                            MemoryBlock block);
     template <typename T>
     [[nodiscard]]
     MemoryBlock write_data(const Device& device, const Queue& queue,
-                           const std::span<T> data, Buffer<T>& dst,
+                           const std::span<T> data, UnmanagedBuffer<T>& dst,
                            BufferAllocator<T>& dst_allocator);
 
     template <typename T>
     [[nodiscard]]
     MemoryBlock write_bytes(const Device& device, const Queue& queue,
-                            const std::span<T> data, Buffer<uint8_t>& dst,
+                            const std::span<T> data,
+                            UnmanagedBuffer<uint8_t>& dst,
                             BufferAllocator<uint8_t>& dst_allocator);
 
     template <typename T>
     void write_unchecked(const Device& device, const Queue& queue,
-                         const std::span<T> data, Buffer<T>& dst,
+                         const std::span<T> data, UnmanagedBuffer<T>& dst,
                          uint64_t offset);
     void write_image_packed(const Device& device, Texture& texture,
                             const ImageData& data, const Queue& queue,
                             vk::ImageLayout dst_layout);
     template <typename T, typename U>
     void copy_buffers(const Device& device, const Queue& queue,
-                      const Buffer<T>& src, Buffer<U>& dst,
+                      const UnmanagedBuffer<T>& src, UnmanagedBuffer<U>& dst,
                       BufferAllocator<U>& dst_allocator, vk::BufferCopy2 region,
                       size_t block_size);
 
@@ -60,21 +61,20 @@ class DataWriter {
   private:
     template <typename T>
     void m_write_block(const Device& device, const Queue& queue,
-                       const std::span<T> data, Buffer<T>& dst,
+                       const std::span<T> data, UnmanagedBuffer<T>& dst,
                        MemoryBlock block);
     template <typename T>
     void m_write_block_direct(const Device& device, const std::span<T> data,
-                              Buffer<T>& dst, MemoryBlock block);
+                              UnmanagedBuffer<T>& dst, MemoryBlock block);
 
-    Buffer<uint8_t> m_staging_buffer;
-    BufferAllocator<uint8_t> m_staging_allocator;
+    ManagedBuffer<uint8_t> m_staging_buffer;
 };
 
 template <typename T>
-MemoryBlock DataWriter::write_data(const Device& device, const Queue& queue,
-                                   const std::span<T> data, Buffer<T>& dst,
-                                   BufferAllocator<T>& dst_allocator,
-                                   MemoryBlock block) {
+MemoryBlock
+DataWriter::write_data(const Device& device, const Queue& queue,
+                       const std::span<T> data, UnmanagedBuffer<T>& dst,
+                       BufferAllocator<T>& dst_allocator, MemoryBlock block) {
     if (block.element_count < data.size()) {
         block =
             dst_allocator.grow_block(device, queue, dst, block, data.size());
@@ -89,7 +89,8 @@ MemoryBlock DataWriter::write_data(const Device& device, const Queue& queue,
 
 template <typename T>
 MemoryBlock DataWriter::write_data(const Device& device, const Queue& queue,
-                                   const std::span<T> data, Buffer<T>& dst,
+                                   const std::span<T> data,
+                                   UnmanagedBuffer<T>& dst,
                                    BufferAllocator<T>& dst_allocator) {
     auto block =
         dst_allocator.allocate_elements(device, queue, dst, data.size());
@@ -98,7 +99,8 @@ MemoryBlock DataWriter::write_data(const Device& device, const Queue& queue,
 
 template <typename T>
 void DataWriter::m_write_block_direct(const Device& device,
-                                      const std::span<T> data, Buffer<T>& dst,
+                                      const std::span<T> data,
+                                      UnmanagedBuffer<T>& dst,
                                       MemoryBlock block) {
     vmaCopyMemoryToAllocation(device.allocator(), data.data(), dst.m_allocation,
                               block.element_offset * sizeof(T),
@@ -107,29 +109,31 @@ void DataWriter::m_write_block_direct(const Device& device,
 
 template <typename T>
 void DataWriter::m_write_block(const Device& device, const Queue& queue,
-                               const std::span<T> data, Buffer<T>& dst,
+                               const std::span<T> data, UnmanagedBuffer<T>& dst,
                                MemoryBlock block) {
-    if (m_staging_buffer.m_allocation_info.size < data.size_bytes()) {
-        m_staging_allocator.realloc_no_copy(device, m_staging_buffer,
-                                            data.size_bytes());
+    if (m_staging_buffer.unmanaged().m_allocation_info.size <
+        data.size_bytes()) {
+        m_staging_buffer.allocator().realloc_no_copy(
+            device, m_staging_buffer.unmanaged(), data.size_bytes());
     }
 
     vmaCopyMemoryToAllocation(device.allocator(), data.data(),
-                              m_staging_buffer.m_allocation, 0,
+                              m_staging_buffer.unmanaged().m_allocation, 0,
                               data.size_bytes());
     queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
         auto copy_region = vk::BufferCopy{}
                                .setSrcOffset(0)
                                .setDstOffset(block.element_offset * sizeof(T))
                                .setSize(data.size_bytes());
-        cmd.copyBuffer(m_staging_buffer.buffer(), dst.buffer(), copy_region);
+        cmd.copyBuffer(m_staging_buffer.unmanaged().m_buffer, dst.buffer(),
+                       copy_region);
     });
 }
 
 template <typename T>
 MemoryBlock DataWriter::write_bytes(const Device& device, const Queue& queue,
                                     const std::span<T> data,
-                                    Buffer<uint8_t>& dst,
+                                    UnmanagedBuffer<uint8_t>& dst,
                                     BufferAllocator<uint8_t>& dst_allocator) {
 #ifndef NDEBUG
     if (dst.m_buffer_type != BufferType::eStaging) {
@@ -148,7 +152,8 @@ MemoryBlock DataWriter::write_bytes(const Device& device, const Queue& queue,
 
 template <typename T, typename U>
 void DataWriter::copy_buffers(const Device& device, const Queue& queue,
-                              const Buffer<T>& src, Buffer<U>& dst,
+                              const UnmanagedBuffer<T>& src,
+                              UnmanagedBuffer<U>& dst,
                               BufferAllocator<U>& dst_allocator,
                               vk::BufferCopy2 region, size_t block_size_bytes) {
     auto size_needed = region.dstOffset + block_size_bytes;
@@ -166,14 +171,19 @@ void DataWriter::copy_buffers(const Device& device, const Queue& queue,
 
 template <typename T>
 void DataWriter::write_unchecked(const Device& device, const Queue& queue,
-                                 const std::span<T> data, Buffer<T>& dst,
-                                 uint64_t offset) {
+                                 const std::span<T> data,
+                                 UnmanagedBuffer<T>& dst, uint64_t offset) {
     if (dst.host_visible()) {
         vmaCopyMemoryToAllocation(device.allocator(), data.data(),
                                   dst.m_allocation, offset, data.size_bytes());
     } else {
+        if (m_staging_buffer.unmanaged().m_allocation_info.size <
+            data.size_bytes()) {
+            m_staging_buffer.allocator().realloc(
+                device, queue, m_staging_buffer.unmanaged(), data.size_bytes());
+        }
         vmaCopyMemoryToAllocation(device.allocator(), data.data(),
-                                  m_staging_buffer.m_allocation, 0,
+                                  m_staging_buffer.unmanaged().m_allocation, 0,
                                   data.size_bytes());
         queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
             auto copy_region =

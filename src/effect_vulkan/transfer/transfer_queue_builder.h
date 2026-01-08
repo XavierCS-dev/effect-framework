@@ -1,7 +1,7 @@
 #ifndef EFFECT_VULKAN_TRANSFER_QUEUE_BUILDER_H
 #define EFFECT_VULKAN_TRANSFER_QUEUE_BUILDER_H
 
-#include "effect/util/util_macros.h"
+/* #include "effect/util/util_macros.h"
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/transfer/transfer_queue.h"
@@ -29,6 +29,6 @@ class TransferQueueBuilder {
   private:
 };
 
-} // namespace effect::api::vulkan
+} // namespace effect::api::vulkan */
 
 #endif

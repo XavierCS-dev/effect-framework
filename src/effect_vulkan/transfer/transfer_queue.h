@@ -1,6 +1,7 @@
 #ifndef EFFECT_VULKAN_TRANSFER_QUEUE_H
 #define EFFECT_VULKAN_TRANSFER_QUEUE_H
 
+/*
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/device/device.h"
@@ -79,5 +80,6 @@ class TransferQueue {
 };
 
 } // namespace effect::api::vulkan
+*/
 
 #endif
