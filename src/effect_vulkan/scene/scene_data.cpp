@@ -70,6 +70,51 @@ effect::MeshID SceneData::insert_mesh(const Device& device, const Queue& queue,
     return m_meshes.insert(mesh);
 }
 
+effect::MeshID SceneData::insert_mesh(const Device& device, const Queue& queue,
+                                      DataWriter& data_writer,
+                                      const CombinedMesh& model_mesh) {
+    auto vertices = std::vector<Vertex>{};
+    auto indices = std::vector<uint32_t>{};
+    for (auto& primitive : model_mesh.primitives) {
+        indices.append_range(primitive.indices);
+        for (auto& vertex : primitive.vertices) {
+            vertices.emplace_back(vertex.position, vertex.uv);
+        }
+    }
+    auto vertex_block = data_writer.write_data<Vertex>(
+        device, queue, vertices, m_vertex_buffer.unmanaged(),
+        m_vertex_buffer.allocator());
+    auto index_block = data_writer.write_data<uint32_t>(
+        device, queue, indices, m_index_buffer.unmanaged(),
+        m_index_buffer.allocator());
+    auto mesh = Mesh{};
+    mesh.vertex_memory_info = vertex_block;
+    mesh.index_memory_info = index_block;
+    mesh.vertex_offset = mesh.vertex_memory_info.element_offset;
+    mesh.vertex_count = vertices.size();
+    auto vertex_offset = mesh.vertex_memory_info.element_offset;
+    auto index_offset = mesh.index_memory_info.element_offset;
+    for (auto& primitive : model_mesh.primitives) {
+        auto surface = MeshSurface{};
+        if (!m_materials.contains(primitive.material)) {
+            effect::log_err(
+                std::format("Invalid material ID provided! Idx: {} Gen: {}",
+                            primitive.material.index,
+                            primitive.material.generation),
+                std::source_location::current(), true);
+        }
+        surface.material = primitive.material;
+        surface.vertex_offset = vertex_offset;
+        surface.index_offset = index_offset;
+        surface.index_count = primitive.indices.size();
+        mesh.surfaces.push_back(surface);
+        vertex_offset += primitive.vertices.size();
+        index_offset += primitive.indices.size();
+    }
+
+    return m_meshes.insert(mesh);
+}
+
 effect::MaterialID SceneData::insert_material(ModelMaterial model_material) {
     if (!model_material.texture_id) {
         effect::log_err(std::format("Missing texture id for material {}",

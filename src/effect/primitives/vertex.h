@@ -6,6 +6,8 @@
 
 namespace effect {
 
+using Index = uint32_t;
+
 // Not sure if I need to pad this
 struct Vertex {
     glm::vec3 position;

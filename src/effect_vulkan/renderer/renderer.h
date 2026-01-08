@@ -1,8 +1,12 @@
 #ifndef EFFECT_VULKAN_RENDERER_H
 #define EFFECT_VULKAN_RENDERER_H
 
+#include "effect/common.h"
 #include "effect/gltf/gltf_loader.h"
 #include "effect/image/image_data.h"
+#include "effect/primitives/camera.h"
+#include "effect/primitives/model_data.h"
+#include "effect/primitives/render_instance_data.h"
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/data/load_data.h"
@@ -11,6 +15,7 @@
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/depth_image.h"
 #include "effect_vulkan/image/draw_image.h"
+#include "effect_vulkan/image/image.h"
 #include "effect_vulkan/instance/instance.h"
 #include "effect_vulkan/pipeline/pipeline.h"
 #include "effect_vulkan/queue/queue.h"
@@ -49,7 +54,26 @@ class Renderer {
     GETTER_EMBEDDED(swapchain, surface)
 
     void draw();
+    // TODO: Make frame dependent:
     void load_node(GLTFAssetLoader& loader, uint32_t node_idx);
+    TextureID load_texture(const CombinedImage& image, SamplerID sampler);
+    SamplerID load_sampler(const CombinedSampler& sampler);
+    MaterialID load_material(const CombinedMaterial& material);
+    MeshID load_mesh(const CombinedMesh& mesh);
+    RenderInstanceBlockID load_instances(std::span<RenderInstanceData> data,
+                                         MeshID mesh);
+    void update_camera(const Camera& camera);
+    void update_instances(RenderInstanceBlockID block_id,
+                          std::span<RenderInstanceData> data);
+
+    void remove_texture(TextureID id);
+    void remove_instance_block(RenderInstanceBlockID id);
+    void remove_mesh(MeshID id);
+    void remove_material(MaterialID id);
+    void remove_sampler(SamplerID id);
+
+    void regenerate_draws(std::span<RenderNode> nodes);
+
     void idle();
 
     void resize(uint32_t width, uint32_t height);
@@ -74,7 +98,7 @@ class Renderer {
     glm::mat4 m_view;
     DataWriter m_data_writer;
     Instance m_instance;
-    std::vector<LoadedNode> m_loaded_nodes{};
+    std::vector<RenderNode> m_loaded_nodes{};
 };
 } // namespace effect::api::vulkan
 

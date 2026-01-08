@@ -1,4 +1,5 @@
 #include "effect/gltf/gltf_loader.h"
+#include "effect/primitives/model_data.h"
 #include "effect/primitives/render_instance_data.h"
 #include "effect/primitives/uniform_data.h"
 #include "effect_vulkan/constants.h"
@@ -52,27 +53,103 @@ std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
 }
 
 void Renderer::load_node(effect::GLTFAssetLoader& loader, uint32_t node_idx) {
-
-    loader.nodes[0].transform =
-        glm::translate(glm::identity<glm::mat4>(), {-2.0f, 0.0, 0.0});
-
     m_loaded_nodes.push_back(load_gltf_node(m_device, m_queue, m_data_writer,
                                             loader, m_scene_data, node_idx));
+}
 
-    loader.nodes[0].transform =
-        glm::translate(glm::identity<glm::mat4>(), {1.0f, 0.0, 0.0});
-    loader.nodes[0].transform = glm::rotate(
-        loader.nodes[0].transform, glm::radians(60.0f), {1.0f, 0.0, 0.0});
+effect::TextureID Renderer::load_texture(const CombinedImage& image,
+                                         SamplerID sampler) {
+    ModelImage model_image{image.name, image.data};
+    return m_scene_data.insert_texture(m_device, m_queue, m_data_writer,
+                                       model_image, sampler);
+}
 
-    m_loaded_nodes.push_back(load_gltf_node(m_device, m_queue, m_data_writer,
-                                            loader, m_scene_data, node_idx));
+effect::SamplerID Renderer::load_sampler(const CombinedSampler& sampler) {
+    ModelSampler model_sampler{"", sampler.mag_filter, sampler.min_filter};
+    return m_scene_data.insert_sampler(m_device, model_sampler);
+}
 
-    loader.nodes[0].transform =
-        glm::translate(glm::identity<glm::mat4>(), {0.0f, 0.0, 0.0});
-    loader.nodes[0].transform = glm::rotate(
-        loader.nodes[0].transform, glm::radians(60.0f), {.0f, 1.0, 0.0});
-    m_loaded_nodes.push_back(load_gltf_node(m_device, m_queue, m_data_writer,
-                                            loader, m_scene_data, node_idx));
+effect::MaterialID Renderer::load_material(const CombinedMaterial& material) {
+    ModelMaterial model_material{material.name,     {},
+                                 material.texture,  material.sampler,
+                                 material.metallic, material.roughness};
+    return m_scene_data.insert_material(model_material);
+}
+
+effect::MeshID Renderer::load_mesh(const CombinedMesh& mesh) {
+    return m_scene_data.insert_mesh(m_device, m_queue, m_data_writer, mesh);
+}
+
+effect::RenderInstanceBlockID
+Renderer::load_instances(std::span<RenderInstanceData> data, MeshID mesh) {
+    return m_scene_data.insert_instances(m_device, m_queue, m_data_writer, data,
+                                         mesh, m_frame % FRAMES_IN_FLIGHT);
+}
+
+void Renderer::update_camera(const Camera& camera) {
+    UniformData uniform_data{camera.projection, camera.view, {}, {}};
+    m_scene_data.update_uniforms(m_device, m_queue, m_data_writer, uniform_data,
+                                 m_frame % FRAMES_IN_FLIGHT);
+}
+
+void Renderer::update_instances(RenderInstanceBlockID block_id,
+                                std::span<RenderInstanceData> data) {
+    m_scene_data.update_instances(m_device, m_queue, m_data_writer, block_id,
+                                  data, m_frame % FRAMES_IN_FLIGHT);
+}
+
+void Renderer::remove_texture(TextureID id) {
+    m_scene_data.remove_texture(m_device, id);
+}
+
+void Renderer::remove_instance_block(RenderInstanceBlockID id) {
+    m_scene_data.remove_instance_block(id);
+}
+
+void Renderer::remove_mesh(MeshID id) { m_scene_data.remove_mesh(id); }
+
+void Renderer::remove_material(MaterialID id) {
+    m_scene_data.remove_material(id);
+}
+
+void Renderer::remove_sampler(SamplerID id) {
+    m_scene_data.remove_sampler(m_device, id);
+}
+
+void Renderer::regenerate_draws(std::span<RenderNode> nodes) {
+    for (auto& node : nodes) {
+        node.draws.clear();
+#ifndef NDEBUG
+        assert(m_scene_data.meshes().contains(node.mesh));
+        assert(m_scene_data.instances().contains(node.instance_block));
+        auto& mesh_data = m_scene_data.meshes().get(node.mesh).value().get();
+        auto& render_instance =
+            m_scene_data.instances().get(node.instance_block).value().get();
+#else
+        auto& mesh_data = (*data.meshes.get(mesh)).get();
+        auto& render_instance = (*data.instances.get(instance_block)).get();
+#endif
+        for (auto& surface : mesh_data.surfaces) {
+#ifndef NDEBUG
+            assert(m_scene_data.materials().contains(surface.material));
+            auto& material =
+                m_scene_data.materials().get(surface.material).value().get();
+#else
+            auto& material = (*data.materials.get(surface.material)).get();
+#endif
+#ifndef NDEBUG
+            assert(m_scene_data.textures().contains_texture(material.texture));
+            assert(m_scene_data.textures().contains_sampler(material.sampler));
+#endif
+            node.draws.emplace_back(
+                surface.index_count, render_instance.count,
+                surface.index_offset, surface.vertex_offset,
+                render_instance.first_instance,
+                FragmentPushConstants{
+                    static_cast<uint32_t>(material.texture.index),
+                    static_cast<uint32_t>(material.sampler.index)});
+        }
+    }
 }
 
 void Renderer::draw() {
@@ -81,48 +158,7 @@ void Renderer::draw() {
     current_frame.wait_and_reset(m_device);
     m_scene_data.flush_transfers(m_device, m_queue, m_data_writer, frame_num);
     m_swapchain.next_image(m_device, current_frame, frame_num);
-
-    static float rot = 0.0;
-    auto render_instance_data = RenderInstanceData{};
-    render_instance_data.transformation =
-        glm::translate(glm::identity<glm::mat4>(), {0.0f, 0.0, 0.0});
-
-    auto another_instance = render_instance_data;
-    another_instance.transformation =
-        glm::translate(glm::identity<glm::mat4>(), {0.0f, 0.0, 3.0});
-
-    render_instance_data.transformation =
-        glm::rotate(render_instance_data.transformation, glm::radians(rot * 4),
-                    {0.0f, 1.0, 0.0});
-    another_instance.transformation =
-        glm::rotate(another_instance.transformation, glm::radians(rot * 2),
-                    {0.0f, 1.0, 0.0});
-    std::vector<RenderInstanceData> instance_data = {render_instance_data,
-                                                     another_instance};
-    m_scene_data.update_instances(m_device, m_queue, m_data_writer,
-                                  m_loaded_nodes[2].instance_block,
-                                  instance_data, frame_num);
-    m_loaded_nodes[2].regenerate_draws(m_scene_data);
-    m_loaded_nodes[0].regenerate_draws(m_scene_data);
-    rot += 1.0;
-    [[maybe_unused]]
-    glm::mat4 view_matrix =
-        glm::lookAtLH(glm::vec3{0.0f, 0.0f, -10.0f},
-                      glm::vec3{0.0f, 0.0f, 1.0f}, glm::vec3{0.0f, 1.0f, 0.0f});
-    auto projection_matrix =
-        glm::perspective(glm::radians(60.0f),
-                         static_cast<float>(m_swapchain.extent().width) /
-                             m_swapchain.extent().height,
-                         10000.0f, 0.1f);
-
-    view_matrix =
-        glm::rotate(view_matrix, glm::radians(rot), glm::vec3{0.0f, 1.0, 0.0});
-    auto data = UniformData{};
-    data.view_matrix = view_matrix;
-    data.projection_matrix = projection_matrix;
-    m_scene_data.update_uniforms(m_device, m_queue, m_data_writer, data,
-                                 frame_num);
-
+    regenerate_draws(m_loaded_nodes);
     auto cmd = current_frame.command_buffer();
     auto begin_info = vk::CommandBufferBeginInfo{};
     cmd.begin(begin_info);

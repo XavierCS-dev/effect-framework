@@ -73,6 +73,8 @@ class SceneData {
 
     MeshID insert_mesh(const Device& device, const Queue& queue,
                        DataWriter& data_writer, const ModelMesh& model_mesh);
+    MeshID insert_mesh(const Device& device, const Queue& queue,
+                       DataWriter& data_writer, const CombinedMesh& model_mesh);
     MaterialID insert_material(ModelMaterial material);
     TextureID insert_texture(const Device& device, const Queue& queue,
                              DataWriter& data_writer, const ModelImage& image,

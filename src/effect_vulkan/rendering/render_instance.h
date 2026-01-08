@@ -3,6 +3,7 @@
 
 #include "effect/common.h"
 #include "effect_vulkan/buffers/buffer.h"
+#include "effect_vulkan/buffers/buffer_allocator.h"
 #include <vulkan/vulkan.hpp>
 namespace effect::api::vulkan {
 

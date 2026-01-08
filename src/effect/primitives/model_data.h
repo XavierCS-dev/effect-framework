@@ -3,6 +3,7 @@
 
 #include "effect/common.h"
 #include "effect/image/image_data.h"
+#include "effect/primitives/vertex.h"
 #include "glm/ext/matrix_float4x4.hpp"
 #include "glm/ext/matrix_transform.hpp"
 #include "glm/ext/vector_float2.hpp"
@@ -77,6 +78,36 @@ struct ModelNode {
 struct ModelInstance {
     glm::mat4 transform{glm::identity<glm::mat4>()};
 };
+
+struct CombinedImage {
+    std::string name;
+    ImageData data;
+};
+
+struct CombinedSampler {
+    ModelFilter mag_filter;
+    ModelFilter min_filter;
+};
+
+struct CombinedMaterial {
+    std::string name;
+    SamplerID sampler;
+    TextureID texture;
+    float metallic;
+    float roughness;
+};
+
+struct CombinedPrimitive {
+    std::vector<Vertex> vertices{};
+    std::vector<Index> indices{};
+    MaterialID material{};
+};
+
+struct CombinedMesh {
+    std::string name;
+    std::vector<CombinedPrimitive> primitives;
+};
+
 } // namespace effect
 
 #endif

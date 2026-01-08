@@ -3,6 +3,8 @@
 #include "SDL3/SDL_video.h"
 #include "SDL3/SDL_vulkan.h"
 #include "effect/gltf/gltf_loader.h"
+#include "effect/primitives/camera.h"
+#include "glm/ext/matrix_clip_space.hpp"
 #include "stb_image.h"
 #include <cstdlib>
 #include <iostream>
