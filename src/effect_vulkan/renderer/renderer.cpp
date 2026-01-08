@@ -11,6 +11,7 @@
 #include "effect_vulkan/scene/scene_renderer.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/synchronisation/barriers.h"
+#include <print>
 #include <span>
 #include <vector>
 #include <vulkan/vulkan.hpp>
@@ -41,6 +42,11 @@ std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
     m_post_process_set.destroy(m_device);
     m_device.destroy();
     return {std::move(m_instance), surface};
+}
+
+void Renderer::begin_frame(uint64_t frame_index) {
+    m_frame_indices = {.frame_index = frame_index,
+                       .flight_index = frame_index % FRAMES_IN_FLIGHT};
 }
 
 effect::RenderNode Renderer::load_node(RenderInstanceBlockID instance_block,
@@ -74,19 +80,19 @@ effect::MeshID Renderer::load_mesh(const CombinedMesh& mesh) {
 effect::RenderInstanceBlockID
 Renderer::load_instances(std::span<RenderInstanceData> data, MeshID mesh) {
     return m_scene_data.insert_instances(m_device, m_queue, m_data_writer, data,
-                                         mesh, m_frame % FRAMES_IN_FLIGHT);
+                                         mesh, m_frame_indices.flight_index);
 }
 
 void Renderer::update_camera(const Camera& camera) {
     UniformData uniform_data{camera.projection, camera.view, {}, {}};
     m_scene_data.update_uniforms(m_device, m_queue, m_data_writer, uniform_data,
-                                 m_frame % FRAMES_IN_FLIGHT);
+                                 m_frame_indices.flight_index);
 }
 
 void Renderer::update_instances(RenderInstanceBlockID block_id,
                                 std::span<RenderInstanceData> data) {
     m_scene_data.update_instances(m_device, m_queue, m_data_writer, block_id,
-                                  data, m_frame % FRAMES_IN_FLIGHT);
+                                  data, m_frame_indices.flight_index);
 }
 
 void Renderer::remove_texture(TextureID id) {
@@ -144,7 +150,7 @@ void Renderer::regenerate_draws(std::span<RenderNode> nodes) {
 }
 
 void Renderer::draw(std::span<RenderNode> render_nodes) {
-    auto frame_num = m_frame % FRAMES_IN_FLIGHT;
+    auto frame_num = m_frame_indices.flight_index;
     auto& current_frame = m_frames.at(frame_num);
     current_frame.wait_and_reset(m_device);
     m_scene_data.flush_transfers(m_device, m_queue, m_data_writer, frame_num);
@@ -215,5 +221,4 @@ void Renderer::draw(std::span<RenderNode> render_nodes) {
     cmd.end();
     m_queue.submit(current_frame);
     m_swapchain.present(m_queue, m_device);
-    m_frame += 1;
 }

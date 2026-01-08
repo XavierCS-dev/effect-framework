@@ -28,6 +28,12 @@ const uint64_t MAX_FRAMES = 2;
 
 #include "effect_vulkan/frame/frame.h"
 namespace effect::api::vulkan {
+
+struct FrameIndices {
+    uint64_t frame_index;
+    uint64_t flight_index;
+};
+
 class Renderer {
   public:
     GETTER_REF_MUT(scene_data)
@@ -51,6 +57,7 @@ class Renderer {
     GETTER_REF_MUT(instance)
     GETTER_EMBEDDED(swapchain, surface)
 
+    void begin_frame(uint64_t frame_index);
     void draw(std::span<RenderNode> nodes);
     // TODO: Make frame dependent:
     RenderNode load_node(RenderInstanceBlockID instance_block, MeshID mesh);
@@ -89,9 +96,9 @@ class Renderer {
     Pipeline m_post_process_pipeline;
     DescriptorPool m_post_process_pool;
     DescriptorSet m_post_process_set;
-    uint64_t m_frame{0};
     DataWriter m_data_writer;
     Instance m_instance;
+    FrameIndices m_frame_indices;
 };
 } // namespace effect::api::vulkan
 

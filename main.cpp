@@ -56,7 +56,9 @@ int main(void) {
 
     auto running = true;
 
+    uint64_t frame;
     while (running) {
+        renderer.begin_frame(frame);
         SDL_Event event;
         while (SDL_PollEvent(&event)) {
             switch (event.type) {
@@ -75,6 +77,7 @@ int main(void) {
         }
         renderer.regenerate_draws(render_nodes);
         renderer.draw(render_nodes);
+        ++frame;
     }
 
     renderer.idle();
