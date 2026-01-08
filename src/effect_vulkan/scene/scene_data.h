@@ -9,6 +9,7 @@
 #include "effect/primitives/vertex.h"
 #include "effect/util/util_macros.h"
 #include "effect_vulkan/buffers/buffer.h"
+#include "effect_vulkan/common.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/device/device.h"
@@ -42,6 +43,7 @@ class SceneData {
     struct Transfer {
         vk::BufferCopy2 copy_region;
         size_t block_byte_size;
+        bool instance_transfer;
     };
 
     struct FrameData {

@@ -185,6 +185,7 @@ SceneData::insert_instances(const Device& device, const Queue& queue,
     Transfer transfer{};
     transfer.copy_region = copy_region;
     transfer.block_byte_size = instance_data.size_bytes();
+    transfer.instance_transfer = true;
     m_schedule_transfers(transfer, current_frame);
 
     return m_instances.insert(instance_block);
@@ -197,12 +198,18 @@ void SceneData::flush_transfers(const Device& device, const Queue& queue,
     for (auto& transfer : frame.transfers) {
         // Should be identical so already returned when instances updated or
         // inserted
-        data_writer.copy_buffers(
-            device, queue, m_frame_staging_buffer, frame.instance_buffer,
-            m_instance_buffer_allocator, transfer.copy_region,
-            transfer.block_byte_size);
+        if (transfer.instance_transfer) {
+            data_writer.copy_buffers(
+                device, queue, m_frame_staging_buffer, frame.instance_buffer,
+                m_instance_buffer_allocator, transfer.copy_region,
+                transfer.block_byte_size);
+        } else {
+            data_writer.copy_buffers(
+                device, queue, m_frame_staging_buffer, frame.uniform_data,
+                m_uniform_buffer_allocator, transfer.copy_region,
+                transfer.block_byte_size);
+        }
     }
-
     frame.transfers.clear();
 }
 
@@ -253,6 +260,7 @@ void SceneData::update_instances(const Device& device, const Queue& queue,
     transfer.copy_region = buffer_copy;
     transfer.block_byte_size = render_instance_block.memory_info.element_count *
                                sizeof(RenderInstanceData);
+    transfer.instance_transfer = true;
     m_schedule_transfers(transfer, current_frame);
 }
 
@@ -262,10 +270,8 @@ void SceneData::update_uniforms(const Device& device, const Queue& queue,
                                 uint64_t current_frame) {
     auto& frame = m_frame_data[current_frame];
     std::array<UniformData, 1> uniform_data = {data};
-    [[maybe_unused]]
-    auto _ = data_writer.write_data<UniformData>(
-        device, queue, uniform_data, frame.uniform_data,
-        m_uniform_buffer_allocator, MemoryBlock{0, 1});
+    data_writer.write_unchecked<UniformData>(device, queue, uniform_data,
+                                             frame.uniform_data, 0);
 
     auto staging_block = data_writer.write_bytes<UniformData>(
         device, queue, uniform_data, m_frame_staging_buffer,
@@ -277,6 +283,7 @@ void SceneData::update_uniforms(const Device& device, const Queue& queue,
     auto transfer = Transfer{};
     transfer.block_byte_size = sizeof(UniformData);
     transfer.copy_region = copy_region;
+    transfer.instance_transfer = false;
     m_schedule_transfers(transfer, current_frame);
 }
 

@@ -6,6 +6,7 @@
 #include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/buffers/buffer_allocator.h"
 #include "effect_vulkan/common.h"
+#include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/image.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/texture/texture.h"
@@ -40,6 +41,11 @@ class DataWriter {
     MemoryBlock write_bytes(const Device& device, const Queue& queue,
                             const std::span<T> data, Buffer<uint8_t>& dst,
                             BufferAllocator<uint8_t>& dst_allocator);
+
+    template <typename T>
+    void write_unchecked(const Device& device, const Queue& queue,
+                         const std::span<T> data, Buffer<T>& dst,
+                         uint64_t offset);
     void write_image_packed(const Device& device, Texture& texture,
                             const ImageData& data, const Queue& queue,
                             vk::ImageLayout dst_layout);
@@ -156,6 +162,27 @@ void DataWriter::copy_buffers(const Device& device, const Queue& queue,
     queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
         cmd.copyBuffer2(copy_buffer_info);
     });
+}
+
+template <typename T>
+void DataWriter::write_unchecked(const Device& device, const Queue& queue,
+                                 const std::span<T> data, Buffer<T>& dst,
+                                 uint64_t offset) {
+    if (dst.host_visible()) {
+        vmaCopyMemoryToAllocation(device.allocator(), data.data(),
+                                  dst.m_allocation, offset, data.size_bytes());
+    } else {
+        vmaCopyMemoryToAllocation(device.allocator(), data.data(),
+                                  m_staging_buffer.m_allocation, 0,
+                                  data.size_bytes());
+        queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
+            auto copy_region =
+                vk::BufferCopy{}.setSrcOffset(0).setDstOffset(offset).setSize(
+                    data.size_bytes());
+            cmd.copyBuffer(m_staging_buffer.buffer(), dst.buffer(),
+                           copy_region);
+        });
+    }
 }
 
 } // namespace effect::api::vulkan
