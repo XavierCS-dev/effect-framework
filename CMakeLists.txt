@@ -28,7 +28,7 @@ add_library(EffectRendererLib STATIC ${SRC_LIB})
 find_package(Vulkan REQUIRED)
 
 set(CMAKE_CXX_FLAGS_RELEASE "-O3")
-set(CMAKE_CXX_FLAGS_DEBUG "-O1")
+set(CMAKE_CXX_FLAGS_DEBUG "-O1 -fdiagnostics-all-candidates")
 
 if(DEFINED ENV{EFFECT_DEBUG_MODE})
   set(CMAKE_BUILD_TYPE Debug)

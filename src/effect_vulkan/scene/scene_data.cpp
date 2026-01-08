@@ -238,29 +238,22 @@ void SceneData::update_instances(const Device& device, const Queue& queue,
     // now....
     render_instance_block.count = data.size();
     vk::BufferCopy2 buffer_copy{};
-    if (data.size() <= render_instance_block.size) {
-        data_writer.write_data(device, queue, data, frame.instance_buffer,
-                               render_instance_block.first_instance);
-    } else {
-        render_instance_block.size_bytes = data.size_bytes() * 2;
-        render_instance_block.size = data.size() * 2;
-        render_instance_block.byte_offset = frame.instance_buffer.end_bytes();
-        render_instance_block.first_instance = frame.instance_buffer.end();
-        std::println("First instance: {}",
-                     render_instance_block.first_instance);
-        data_writer.write_block(device, queue, data, frame.instance_buffer,
-                                render_instance_block.size,
-                                render_instance_block.first_instance);
-    }
-    buffer_copy.setDstOffset(render_instance_block.byte_offset);
-    buffer_copy.setSize(data.size_bytes())
-        .setSrcOffset(frame_staging_buffer.end_bytes());
-    data_writer.write_bytes(device, queue, data, frame_staging_buffer,
-                            frame_staging_buffer.end_bytes());
-    schedule_transfers(buffer_copy, render_instance_block.size_bytes,
-                       current_frame);
-    render_instance_block_res = instances.get(id);
-    render_instance_block = render_instance_block_res.value().get();
+    render_instance_block.memory_info = data_writer.write_data(
+        device, queue, data, frame.instance_buffer, m_instance_buffer_allocator,
+        render_instance_block.memory_info);
+    render_instance_block.first_instance =
+        render_instance_block.memory_info.element_offset;
+    auto staging_block = data_writer.write_bytes(
+        device, queue, data, m_frame_staging_buffer, m_staging_allocator);
+    buffer_copy.setSrcOffset(staging_block.element_offset)
+        .setDstOffset(render_instance_block.memory_info.element_offset *
+                      sizeof(RenderInstanceData))
+        .setSize(data.size_bytes());
+    auto transfer = Transfer{};
+    transfer.copy_region = buffer_copy;
+    transfer.block_byte_size = render_instance_block.memory_info.element_count *
+                               sizeof(RenderInstanceData);
+    m_schedule_transfers(transfer, current_frame);
 }
 
 void SceneData::update_uniforms(const Device& device, const Queue& queue,
@@ -274,28 +267,30 @@ void SceneData::update_uniforms(const Device& device, const Queue& queue,
         device, queue, uniform_data, frame.uniform_data,
         m_uniform_buffer_allocator, MemoryBlock{0, 1});
 
-    auto staging_offset = frame_staging_buffer.end_bytes();
-    data_writer.write_bytes<UniformData, uint8_t>(
-        device, queue, uniform_data, frame_staging_buffer,
-        frame_staging_buffer.end_bytes());
+    auto staging_block = data_writer.write_bytes<UniformData>(
+        device, queue, uniform_data, m_frame_staging_buffer,
+        m_staging_allocator);
     auto copy_region = vk::BufferCopy2{}
                            .setSize(sizeof(UniformData))
-                           .setSrcOffset(0)
-                           .setDstOffset(staging_offset);
-    schedule_transfers(copy_region, sizeof(UniformData), current_frame);
+                           .setSrcOffset(staging_block.element_offset)
+                           .setDstOffset(0);
+    auto transfer = Transfer{};
+    transfer.block_byte_size = sizeof(UniformData);
+    transfer.copy_region = copy_region;
+    m_schedule_transfers(transfer, current_frame);
 }
 
-void SceneData::remove_mesh(MeshID id) { meshes.pop(id).value(); }
+void SceneData::remove_mesh(MeshID id) { m_meshes.pop(id).value(); }
 
-void SceneData::remove_material(MaterialID id) { materials.pop(id); }
+void SceneData::remove_material(MaterialID id) { m_materials.pop(id); }
 
 void SceneData::remove_sampler(const Device& device, SamplerID sampler) {
-    textures.remove_sampler(device, sampler);
+    m_textures.remove_sampler(device, sampler);
 }
 void SceneData::remove_texture(const Device& device, TextureID texture) {
-    textures.remove_texture(device, texture);
+    m_textures.remove_texture(device, texture);
 }
 
 void SceneData::remove_instance_block(RenderInstanceBlockID id) {
-    instances.pop(id);
+    m_instances.pop(id);
 }

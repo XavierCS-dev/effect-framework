@@ -24,7 +24,7 @@ struct RenderContext {
     vk::Rect2D scissor;
     vk::Rect2D render_area;
 
-    static RenderContext from_scene(const Device& device, const SceneData& data,
+    static RenderContext from_scene(const Device& device, SceneData& data,
                                     vk::Extent2D render_extent,
                                     vk::ImageView depth_view, uint64_t frame);
 };

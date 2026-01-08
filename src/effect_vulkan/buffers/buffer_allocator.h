@@ -15,9 +15,9 @@ struct MemoryBlock {
 template <typename T> class BufferAllocator {
   public:
     void realloc_no_copy(const Device& device, Buffer<T>& buffer,
-                         size_t elements);
+                         uint64_t elements);
     void realloc(const Device& device, const Queue& queue, Buffer<T>& buffer,
-                 size_t elements);
+                 uint64_t elements);
     [[nodiscard]]
     MemoryBlock allocate_elements(const Device& device, const Queue& queue,
                                   Buffer<T>& buffer, uint64_t elements);
@@ -25,7 +25,7 @@ template <typename T> class BufferAllocator {
     MemoryBlock grow_block(const Device& device, const Queue& queue,
                            Buffer<T>& buffer, MemoryBlock block,
                            uint64_t elements_required);
-    void free_range(Buffer<T>& buffer, MemoryBlock range);
+    void free_range(MemoryBlock range);
 
     // Prevent careless copies
     BufferAllocator& operator=(const BufferAllocator&) = delete;
@@ -45,7 +45,7 @@ template <typename T> class BufferAllocator {
 
 template <typename T>
 void BufferAllocator<T>::realloc_no_copy(const Device& device,
-                                         Buffer<T>& buffer, size_t elements) {
+                                         Buffer<T>& buffer, uint64_t elements) {
     auto buffer_type = buffer.m_buffer_type;
     auto new_buffer = BufferBuilder<T>{}
                           .set_initial_size(elements * sizeof(T))
@@ -57,7 +57,7 @@ void BufferAllocator<T>::realloc_no_copy(const Device& device,
 
 template <typename T>
 void BufferAllocator<T>::realloc(const Device& device, const Queue& queue,
-                                 Buffer<T>& buffer, size_t elements) {
+                                 Buffer<T>& buffer, uint64_t elements) {
     assert(elements * sizeof(T) > buffer.m_allocation_info.size &&
            "Shrinking buffers must be done via defragmentation");
     auto new_buffer = BufferBuilder<T>{}
@@ -75,8 +75,6 @@ void BufferAllocator<T>::realloc(const Device& device, const Queue& queue,
         cmd.copyBuffer2(copy_info);
     });
 
-    new_buffer.m_end_bytes = m_end_bytes;
-    new_buffer.m_end = m_end;
     buffer.destroy(device);
     buffer = std::move(new_buffer);
 };
@@ -125,10 +123,10 @@ BufferAllocator<T>::allocate_elements(const Device& device, const Queue& queue,
             (m_end + memory_block.element_count)) {
             uint64_t regular_increase = m_end + (m_end / 2);
             uint64_t minimum_increase = m_end + memory_block.element_count;
-            auto elements_needed = minimum_increase > regular_increase
-                                       ? minimum_increase
-                                       : regular_increase;
-            realloc(device, queue, elements_needed);
+            uint64_t elements_needed = minimum_increase > regular_increase
+                                           ? minimum_increase
+                                           : regular_increase;
+            realloc(device, queue, buffer, elements_needed);
             m_end = minimum_increase;
             m_end_bytes = m_end * sizeof(T);
         } else {
@@ -142,8 +140,7 @@ BufferAllocator<T>::allocate_elements(const Device& device, const Queue& queue,
 // Insert a free range into the free list and merge any free ranges
 // Costly in term of performance, but reduces fragmentation, users should avoid
 // abusing alloc and free
-template <typename T>
-void BufferAllocator<T>::free_range(Buffer<T>& buffer, MemoryBlock range) {
+template <typename T> void BufferAllocator<T>::free_range(MemoryBlock range) {
     auto range_end = range.element_offset + range.element_count;
     auto range_start = range.element_offset;
     // Unsigned ints so > 0 check not needed.
@@ -183,7 +180,7 @@ void BufferAllocator<T>::free_range(Buffer<T>& buffer, MemoryBlock range) {
     // All inserts will be merged earlier if possible, therefore 3-way merges
     // won't occur, so only one loop required.
     auto new_free_blocks = std::vector<MemoryBlock>{};
-    for (auto i = 0; i + 1 < m_free_blocks.size(); ++i) {
+    for (uint64_t i = 0; i + 1 < m_free_blocks.size(); ++i) {
         auto& current_block = m_free_blocks[i];
         auto& next_block = m_free_blocks[i + 1];
         auto current_end =
@@ -234,7 +231,7 @@ MemoryBlock BufferAllocator<T>::grow_block(const Device& device,
     }
     auto new_block = MemoryBlock{};
     uint64_t current_block_end = block.element_offset + block.element_count;
-    for (auto i = 0; i < m_free_blocks.size(); ++i) {
+    for (uint64_t i = 0; i < m_free_blocks.size(); ++i) {
         auto& free_block = m_free_blocks[i];
         if (current_block_end == free_block.element_offset) {
             if ((free_block.element_count + block.element_count) >=
@@ -255,7 +252,7 @@ MemoryBlock BufferAllocator<T>::grow_block(const Device& device,
             }
         }
     }
-    new_block = allocate_elements(device, queue, elements_required);
+    new_block = allocate_elements(device, queue, buffer, elements_required);
 
     auto buffer_copy = vk::BufferCopy2{}
                            .setSrcOffset(block.element_offset * sizeof(T))

@@ -127,8 +127,8 @@ void Renderer::draw() {
     cmd.begin(begin_info);
     api::vulkan::insert_image_barrier(
         cmd, BarrierType::eDrawImageUndefinedToDraw,
-        m_scene_data.target_image.image(),
-        m_scene_data.target_image.subresource_range());
+        m_scene_data.target_image().image(),
+        m_scene_data.target_image().subresource_range());
     api::vulkan::insert_image_barrier(
         cmd, BarrierType::eDepthImageUndefinedToDraw, m_depth_image.image(),
         m_depth_image.subresource_range());
@@ -136,7 +136,7 @@ void Renderer::draw() {
                                       BarrierType::eSwapchainUndefinedToDraw,
                                       current_frame.swapchain_image);
     auto render_ctx = RenderContext::from_scene(
-        m_device, m_scene_data, m_scene_data.target_image.extent(),
+        m_device, m_scene_data, m_scene_data.target_image().extent(),
         m_depth_image.image_view(), frame_num);
 
     auto scene_renderer = SceneRenderer{render_ctx, cmd};
@@ -148,8 +148,8 @@ void Renderer::draw() {
 
     api::vulkan::insert_image_barrier(
         cmd, BarrierType::eDrawImageDrawToLocalRead,
-        m_scene_data.target_image.image(),
-        m_scene_data.target_image.subresource_range(),
+        m_scene_data.target_image().image(),
+        m_scene_data.target_image().subresource_range(),
         vk::DependencyFlagBits::eByRegion);
 
     // ====================================================================

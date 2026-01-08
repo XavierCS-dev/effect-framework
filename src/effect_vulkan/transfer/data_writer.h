@@ -57,9 +57,8 @@ class DataWriter {
                        const std::span<T> data, Buffer<T>& dst,
                        MemoryBlock block);
     template <typename T>
-    void m_write_block_direct(const Device& device, const Queue& queue,
-                              const std::span<T> data, Buffer<T>& dst,
-                              MemoryBlock block);
+    void m_write_block_direct(const Device& device, const std::span<T> data,
+                              Buffer<T>& dst, MemoryBlock block);
 
     Buffer<uint8_t> m_staging_buffer;
     BufferAllocator<uint8_t> m_staging_allocator;
@@ -71,10 +70,11 @@ MemoryBlock DataWriter::write_data(const Device& device, const Queue& queue,
                                    BufferAllocator<T>& dst_allocator,
                                    MemoryBlock block) {
     if (block.element_count < data.size()) {
-        block = dst.grow_block(device, queue, block, data.size());
+        block =
+            dst_allocator.grow_block(device, queue, dst, block, data.size());
     }
     if (dst.host_visible()) {
-        m_write_block_direct(device, queue, data, dst, block);
+        m_write_block_direct(device, data, dst, block);
     } else {
         m_write_block(device, queue, data, dst, block);
     }
@@ -87,11 +87,11 @@ MemoryBlock DataWriter::write_data(const Device& device, const Queue& queue,
                                    BufferAllocator<T>& dst_allocator) {
     auto block =
         dst_allocator.allocate_elements(device, queue, dst, data.size());
-    return write_data(device, queue, data, dst, block);
+    return write_data<T>(device, queue, data, dst, dst_allocator, block);
 }
 
 template <typename T>
-void DataWriter::m_write_block_direct(const Device& device, const Queue& queue,
+void DataWriter::m_write_block_direct(const Device& device,
                                       const std::span<T> data, Buffer<T>& dst,
                                       MemoryBlock block) {
     vmaCopyMemoryToAllocation(device.allocator(), data.data(), dst.m_allocation,
@@ -145,9 +145,6 @@ void DataWriter::copy_buffers(const Device& device, const Queue& queue,
                               const Buffer<T>& src, Buffer<U>& dst,
                               BufferAllocator<U>& dst_allocator,
                               vk::BufferCopy2 region, size_t block_size_bytes) {
-    // Actually figuring out how to do this is sorta complicated...
-    auto element_size =
-        (block_size_bytes / sizeof(U)) + (region.dstOffset / sizeof(U));
     auto size_needed = region.dstOffset + block_size_bytes;
     if (dst.m_allocation_info.size < size_needed) {
         dst_allocator.realloc(device, queue, dst, size_needed / sizeof(U));
@@ -159,11 +156,6 @@ void DataWriter::copy_buffers(const Device& device, const Queue& queue,
     queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
         cmd.copyBuffer2(copy_buffer_info);
     });
-
-    if (dst.m_end_bytes < size_needed) {
-        dst.m_end_bytes = size_needed;
-        dst.m_end = element_size;
-    }
 }
 
 } // namespace effect::api::vulkan
