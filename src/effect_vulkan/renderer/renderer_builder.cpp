@@ -139,8 +139,6 @@ Renderer RendererBuilder::build(Instance&& instance) {
             std::move(post_process_pipeline),
             std::move(post_process_pool),
             post_process_set,
-            projection_matrix,
-            view_matrix,
             std::move(data_writer),
             std::move(instance)};
 }

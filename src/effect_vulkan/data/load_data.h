@@ -1,22 +1,13 @@
 #ifndef EFFECT_VULKAN_LOAD_DATA_H
 #define EFFECT_VULKAN_LOAD_DATA_H
 
-#include "effect/common.h"
 #include "effect/gltf/gltf_loader.h"
-#include "effect_vulkan/common.h"
+#include "effect/primitives/render_node.h"
 #include "effect_vulkan/device/device.h"
-#include "effect_vulkan/rendering/draw_cmd.h"
 #include "effect_vulkan/scene/scene_data.h"
 #include "effect_vulkan/transfer/data_writer.h"
 #include <cstddef>
-#include <vector>
 namespace effect::api::vulkan {
-
-struct RenderNode {
-    std::vector<DrawCmd> draws{};
-    MeshID mesh;
-    RenderInstanceBlockID instance_block;
-};
 
 // Loader can't be const because compiler rejects conversion of const indices
 // vector to a const span

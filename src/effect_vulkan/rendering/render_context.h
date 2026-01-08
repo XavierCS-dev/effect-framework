@@ -2,9 +2,7 @@
 #define EFFECT_VULKAN_RENDER_CONTEXT_H
 
 #include "effect_vulkan/pipeline/push_constants.h"
-#include "effect_vulkan/rendering/draw_cmd.h"
 #include "effect_vulkan/scene/scene_data.h"
-#include <span>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>

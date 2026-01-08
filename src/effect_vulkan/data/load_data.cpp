@@ -1,26 +1,19 @@
-#include "effect/debug/logger.h"
 #include "effect/gltf/gltf_loader.h"
 #include "effect/primitives/model_data.h"
 #include "effect/primitives/render_instance_data.h"
-#include "effect/primitives/vertex.h"
-#include "effect/util/util_macros.h"
+#include "effect/primitives/render_node.h"
 #include "effect_vulkan/data/load_data.h"
-#include "effect_vulkan/pipeline/push_constants.h"
-#include "effect_vulkan/rendering/draw_cmd.h"
 #include "effect_vulkan/scene/scene_data.h"
-#include "effect_vulkan/texture/sampler.h"
-#include <algorithm>
 #include <cassert>
 #include <cstddef>
 #include <cstdlib>
 #include <fastgltf/types.hpp>
-#include <print>
 #include <vector>
 #include <vulkan/vulkan_enums.hpp>
 
 using namespace effect::api::vulkan;
 
-RenderNode
+effect::RenderNode
 effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
                                     DataWriter& writer, GLTFAssetLoader& loader,
                                     SceneData& data, size_t node_idx) {

@@ -1,13 +1,10 @@
-#ifndef EFFECT_VULKAN_DRAW_CMD_H
-#define EFFECT_VULKAN_DRAW_CMD_H
+#ifndef EFFECT_EFFECT_DRAW_CMD_H
+#define EFFECT_EFFECT_DRAW_CMD_H
 
 #include "effect_vulkan/pipeline/push_constants.h"
-#include <array>
 #include <cstdint>
-#include <vulkan/vulkan.hpp>
-#include <vulkan/vulkan_handles.hpp>
 
-namespace effect::api::vulkan {
+namespace effect {
 
 // Think of this as an entity or instance to be drawn
 // This is rebuilt every frame
@@ -21,9 +18,9 @@ struct DrawCmd {
     uint32_t vertex_offset;
     uint32_t first_instance;
     // Temp until draw indirect
-    FragmentPushConstants texturing_ids{};
+    effect::api::vulkan::FragmentPushConstants texturing_ids{};
 };
 
-} // namespace effect::api::vulkan
+} // namespace effect
 
 #endif

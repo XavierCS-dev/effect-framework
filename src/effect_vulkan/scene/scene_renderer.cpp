@@ -1,11 +1,6 @@
 #include "effect_vulkan/pipeline/push_constants.h"
-#include "effect_vulkan/rendering/draw_cmd.h"
 #include "effect_vulkan/rendering/render_context.h"
-#include "effect_vulkan/scene/scene_data.h"
 #include "effect_vulkan/scene/scene_renderer.h"
-#include <array>
-#include <cstdint>
-#include <print>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 
@@ -48,7 +43,7 @@ void SceneRenderer::begin() {
                              {});
 }
 
-void SceneRenderer::draw(std::span<DrawCmd> draws) {
+void SceneRenderer::draw(std::span<const DrawCmd> draws) {
     // It is assumed the images have already been transitioned
 
     for (auto& draw : draws) {

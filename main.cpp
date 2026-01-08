@@ -4,6 +4,7 @@
 #include "SDL3/SDL_vulkan.h"
 #include "effect/gltf/gltf_loader.h"
 #include "effect/primitives/camera.h"
+#include "effect_vulkan/data/load_data.h"
 #include "glm/ext/matrix_clip_space.hpp"
 #include "stb_image.h"
 #include <cstdlib>
@@ -11,6 +12,7 @@
 #include <ostream>
 #include <print>
 #define STB_IMAGE_WRITE_IMPLEMENTATION
+#include "effect/primitives/render_node.h"
 #include "stb_image_write.h"
 
 #include "effect_vulkan/instance/instance.h"
@@ -46,7 +48,11 @@ int main(void) {
             .set_surface(surface)
             .build(std::move(instance));
 
-    renderer.load_node(loader, 0);
+    auto& scene_data = renderer.scene_data();
+    std::vector<effect::RenderNode> render_nodes = {
+        effect::api::vulkan::load_gltf_node(renderer.device(), renderer.queue(),
+                                            renderer.data_writer(), loader,
+                                            renderer.scene_data(), 0)};
 
     auto running = true;
 
@@ -67,7 +73,8 @@ int main(void) {
                 break;
             }
         }
-        renderer.draw();
+        renderer.regenerate_draws(render_nodes);
+        renderer.draw(render_nodes);
     }
 
     renderer.idle();

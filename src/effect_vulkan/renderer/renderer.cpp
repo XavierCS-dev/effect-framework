@@ -7,20 +7,11 @@
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/pipeline/push_constants.h"
 #include "effect_vulkan/renderer/renderer.h"
-#include "effect_vulkan/rendering/draw_cmd.h"
 #include "effect_vulkan/rendering/render_context.h"
 #include "effect_vulkan/scene/scene_renderer.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/synchronisation/barriers.h"
-#include "glm/ext/matrix_clip_space.hpp"
-#include "glm/ext/matrix_float4x4.hpp"
-#include "glm/ext/matrix_transform.hpp"
-#include "glm/ext/vector_float3.hpp"
-#include "glm/trigonometric.hpp"
-
-#include <array>
-#include <iostream>
-#include <print>
+#include <span>
 #include <vector>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
@@ -52,9 +43,9 @@ std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
     return {std::move(m_instance), surface};
 }
 
-void Renderer::load_node(effect::GLTFAssetLoader& loader, uint32_t node_idx) {
-    m_loaded_nodes.push_back(load_gltf_node(m_device, m_queue, m_data_writer,
-                                            loader, m_scene_data, node_idx));
+effect::RenderNode Renderer::load_node(RenderInstanceBlockID instance_block,
+                                       MeshID mesh) {
+    return {{}, mesh, instance_block};
 }
 
 effect::TextureID Renderer::load_texture(const CombinedImage& image,
@@ -152,13 +143,12 @@ void Renderer::regenerate_draws(std::span<RenderNode> nodes) {
     }
 }
 
-void Renderer::draw() {
+void Renderer::draw(std::span<RenderNode> render_nodes) {
     auto frame_num = m_frame % FRAMES_IN_FLIGHT;
     auto& current_frame = m_frames.at(frame_num);
     current_frame.wait_and_reset(m_device);
     m_scene_data.flush_transfers(m_device, m_queue, m_data_writer, frame_num);
     m_swapchain.next_image(m_device, current_frame, frame_num);
-    regenerate_draws(m_loaded_nodes);
     auto cmd = current_frame.command_buffer();
     auto begin_info = vk::CommandBufferBeginInfo{};
     cmd.begin(begin_info);
@@ -178,7 +168,7 @@ void Renderer::draw() {
 
     auto scene_renderer = SceneRenderer{render_ctx, cmd};
     scene_renderer.begin();
-    for (auto& node : m_loaded_nodes) {
+    for (const auto& node : render_nodes) {
         scene_renderer.draw(node.draws);
     }
     scene_renderer.end();
