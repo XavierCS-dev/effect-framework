@@ -35,16 +35,8 @@ add_subdirectory("deps/fastgltf-${FASTGLTF_VER}" SYSTEM)
 add_subdirectory("deps/stb")
 add_subdirectory("deps/include")
 
-set(LIBS
-DearImGUI
-glm
-vk-bootstrap
-Vulkan::Vulkan
-SDL3::SDL3
-fastgltf
-VmaLib
-stb
-)
+set(PRIVATE_LIBS vk-bootstrap VmaLib)
+set(PUBLIC_LIBS DearImGUI glm Vulkan::Vulkan SDL3::SDL3 fastgltf stb)
 
 
 # Will need to sort out a for loop or recursive macro at some point for this and target_include_directories
@@ -71,9 +63,9 @@ set_target_properties(EffectRendererLib PROPERTIES EXPORT_COMPILE_COMMANDS ON)
 
 target_include_directories(EffectRendererLib PRIVATE src)
 target_include_directories(EffectRendererLib PUBLIC include)
-target_link_libraries(EffectRendererLib PRIVATE ${LIBS})
+target_link_libraries(EffectRendererLib PRIVATE ${PRIVATE_LIBS} PUBLIC ${PUBLIC_LIBS})
 
-target_link_libraries(EffectRenderer PUBLIC ${LIBS} EffectRendererLib)
+target_link_libraries(EffectRenderer PUBLIC ${PUBLIC_LIBS} EffectRendererLib)
 
 target_include_directories(EffectRenderer PUBLIC STATIC include)
 
