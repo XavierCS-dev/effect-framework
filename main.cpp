@@ -15,10 +15,6 @@
 #include <effect_renderer/renderer/renderer_builder.hpp>
 
 int main(void) {
-    /* auto loader =
-        effect::GLTFAssetLoader{"test_assets/Suzanne/glTF/Suzanne.gltf"}; */
-    auto loader = effect::renderer::GLTFAssetLoader{"test_assets/cube.glb"};
-
     auto instance = effect::renderer::InstanceBuilder{}
                         .set_app_name("My Renderer")
                         .set_debug_enable(false)
@@ -74,5 +70,4 @@ int main(void) {
     ninstance.destroy();
     SDL_DestroyWindow(window);
     SDL_Quit();
-    loader.destroy();
 }
