@@ -1,21 +1,14 @@
-#ifndef EFFECT_GLTF_LOADER_H
-#define EFFECT_GLTF_LOADER_H
+#ifndef EFFECT_RENDERER_GLTF_LOADER_HPP
+#define EFFECT_RENDERER_GLTF_LOADER_HPP
 
-#include "effect/image/image_data.h"
 #include "fastgltf/core.hpp"
 #include "fastgltf/types.hpp"
-#include "glm/ext/matrix_float4x4.hpp"
-#include "glm/ext/matrix_transform.hpp"
-#include "glm/ext/vector_float2.hpp"
-#include "glm/ext/vector_float3.hpp"
 
-#include "effect/primitives/model_data.h"
-#include <cstddef>
+#include <effect_renderer/primitives/model_data.hpp>
 #include <filesystem>
-#include <optional>
 #include <string_view>
 #include <vector>
-namespace effect {
+namespace effect::renderer {
 
 // The optionals will potentially damage performance..may be able to calculate
 // these, eg create a default material or texture where missing, calculate
@@ -49,6 +42,6 @@ class GLTFAssetLoader {
     void m_load_nodes(fastgltf::Expected<fastgltf::Asset>& asset);
 };
 
-} // namespace effect
+} // namespace effect::renderer
 
 #endif
