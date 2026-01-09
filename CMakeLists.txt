@@ -5,7 +5,7 @@ set(CXX_STANDARD 26)
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 # These may be overriding other flags, rework
 set(CMAKE_CXX_FLAGS_RELEASE "-O3")
-set(CMAKE_CXX_FLAGS_DEBUG "-O1 -fdiagnostics-all-candidates")
+set(CMAKE_CXX_FLAGS_DEBUG "-O1")
 
 
 if(DEFINED ENV{EFFECT_DEBUG_MODE})

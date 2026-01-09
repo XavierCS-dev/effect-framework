@@ -98,7 +98,7 @@ class Renderer::Impl {
     api::vulkan::DescriptorSet m_post_process_set;
     api::vulkan::DataWriter m_data_writer;
     std::unique_ptr<renderer::Instance::Impl> m_instance;
-    api::vulkan::FrameIndices m_frame_indices;
+    api::vulkan::FrameIndices m_frame_indices{};
 };
 } // namespace effect::renderer
 
