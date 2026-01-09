@@ -2,13 +2,26 @@
 #define EFFECT_GLTF_LOADER_H
 
 #include "fastgltf/core.hpp"
+#include "fastgltf/tools.hpp"
 #include "fastgltf/types.hpp"
+#include "glm/detail/qualifier.hpp"
+#include "glm/ext/matrix_float4x4.hpp"
+#include "glm/ext/matrix_transform.hpp"
+#include "glm/fwd.hpp"
+#include "glm/gtc/quaternion.hpp"
 #include "stb_image.h"
+#include <cstdlib>
 #include <effect_renderer/debug/logger.hpp>
 #include <effect_renderer/image/image_data.hpp>
 #include <effect_renderer/primitives/model_data.hpp>
+#include <fastgltf/glm_element_traits.hpp>
+#include <fastgltf/math.hpp>
+#include <fastgltf/util.hpp>
 #include <filesystem>
+#include <format>
+#include <optional>
 #include <string_view>
+#include <variant>
 #include <vector>
 
 namespace effect::renderer {
@@ -45,7 +58,7 @@ class GLTFAssetLoader {
     void m_load_nodes(fastgltf::Expected<fastgltf::Asset>& asset);
 };
 
-ModelFilter fastgltf_to_effect(fastgltf::Filter filter) {
+inline ModelFilter fastgltf_to_effect(fastgltf::Filter filter) {
     switch (filter) {
     case fastgltf::Filter::Linear:
         return ModelFilter::eLinear;
@@ -65,14 +78,14 @@ ModelFilter fastgltf_to_effect(fastgltf::Filter filter) {
     std::abort();
 }
 
-void GLTFAssetLoader::destroy() {
+inline void GLTFAssetLoader::destroy() {
     for (auto& image : images) {
         stbi_image_free(image.data.data);
     }
 }
 
-void GLTFAssetLoader::m_load_samplers(
-    fastgltf::Expected<fastgltf::Asset>& asset) {
+inline void
+GLTFAssetLoader::m_load_samplers(fastgltf::Expected<fastgltf::Asset>& asset) {
     for (auto& asset_sampler : asset->samplers) {
         auto sampler = ModelSampler{};
         sampler.name = asset_sampler.name;
@@ -84,8 +97,9 @@ void GLTFAssetLoader::m_load_samplers(
     }
 }
 
-void GLTFAssetLoader::m_load_images(fastgltf::Expected<fastgltf::Asset>& asset,
-                                    std::string_view asset_path) {
+inline void
+GLTFAssetLoader::m_load_images(fastgltf::Expected<fastgltf::Asset>& asset,
+                               std::string_view asset_path) {
     for (auto& asset_image : asset->images) {
         auto image = ModelImage{};
         image.name = asset_image.name;
@@ -165,8 +179,8 @@ void GLTFAssetLoader::m_load_images(fastgltf::Expected<fastgltf::Asset>& asset,
     }
 }
 
-void GLTFAssetLoader::m_load_textures(
-    fastgltf::Expected<fastgltf::Asset>& asset) {
+inline void
+GLTFAssetLoader::m_load_textures(fastgltf::Expected<fastgltf::Asset>& asset) {
     for (auto& asset_texture : asset->textures) {
         auto texture = ModelTexture{};
         texture.name = asset_texture.name;
@@ -176,8 +190,8 @@ void GLTFAssetLoader::m_load_textures(
     }
 }
 
-void GLTFAssetLoader::m_load_materials(
-    fastgltf::Expected<fastgltf::Asset>& asset) {
+inline void
+GLTFAssetLoader::m_load_materials(fastgltf::Expected<fastgltf::Asset>& asset) {
     for (auto& asset_material : asset->materials) {
         auto material = ModelMaterial{};
         material.name = asset_material.name;
@@ -193,8 +207,9 @@ void GLTFAssetLoader::m_load_materials(
     }
 }
 
-void GLTFAssetLoader::m_load_meshes(fastgltf::Expected<fastgltf::Asset>& asset,
-                                    std::string_view asset_path) {
+inline void
+GLTFAssetLoader::m_load_meshes(fastgltf::Expected<fastgltf::Asset>& asset,
+                               std::string_view asset_path) {
     for (auto& asset_mesh : asset->meshes) {
         auto mesh = ModelMesh{};
         mesh.name = asset_mesh.name;
@@ -275,7 +290,8 @@ void GLTFAssetLoader::m_load_meshes(fastgltf::Expected<fastgltf::Asset>& asset,
     }
 }
 
-void GLTFAssetLoader::m_load_nodes(fastgltf::Expected<fastgltf::Asset>& asset) {
+inline void
+GLTFAssetLoader::m_load_nodes(fastgltf::Expected<fastgltf::Asset>& asset) {
     // TODO: only deals with mesh type nodes currently!
     for (auto& asset_node : asset->nodes) {
         auto node = ModelNode{};
@@ -309,7 +325,7 @@ void GLTFAssetLoader::m_load_nodes(fastgltf::Expected<fastgltf::Asset>& asset) {
     }
 }
 
-void GLTFAssetLoader::m_load_data(std::filesystem::path asset_path) {
+inline void GLTFAssetLoader::m_load_data(std::filesystem::path asset_path) {
     auto data = fastgltf::GltfDataBuffer::FromPath(asset_path);
     if (data.error() != fastgltf::Error::None) {
         effect::log_err(

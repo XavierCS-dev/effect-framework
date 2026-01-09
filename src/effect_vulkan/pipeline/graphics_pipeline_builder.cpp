@@ -1,12 +1,9 @@
-#include "effect/debug/logger.h"
-#include "effect/util/util.h"
 #include "effect_vulkan/pipeline/graphics_pipeline_builder.h"
 #include "effect_vulkan/pipeline/pipeline.h"
 #include "effect_vulkan/pipeline/push_constants.h"
 #include "effect_vulkan/util/util.h"
 #include <cstdlib>
-#include <iostream>
-#include <print>
+#include <effect_renderer/util/util.hpp>
 #include <source_location>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -22,7 +19,7 @@ GraphicsPipelineBuilder::m_build_post_process_pipeline(const Device& device) {
     std::vector<vk::PipelineShaderStageCreateInfo> shader_stage_infos{};
     std::vector<vk::ShaderModule> modules{};
     for (auto& shader_stage : shaders) {
-        auto shader_data = effect::util::as_bytes(shader_stage.path);
+        auto shader_data = util::as_bytes(shader_stage.path);
         auto module_info = vk::ShaderModuleCreateInfo{}.setCode(shader_data);
         auto module = device.device().createShaderModule(module_info);
         modules.emplace_back(module);

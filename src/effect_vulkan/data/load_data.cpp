@@ -1,22 +1,20 @@
-#include "effect/gltf/gltf_loader.h"
-#include "effect/primitives/model_data.h"
-#include "effect/primitives/render_instance_data.h"
-#include "effect/primitives/render_node.h"
+#include "effect_renderer/primitives/render_instance_data.hpp"
+#include "effect_renderer/primitives/render_node.hpp"
 #include "effect_vulkan/data/load_data.h"
 #include "effect_vulkan/scene/scene_data.h"
 #include <cassert>
 #include <cstddef>
 #include <cstdlib>
+#include <effect_renderer/gltf/gltf_loader.hpp>
 #include <fastgltf/types.hpp>
 #include <vector>
 #include <vulkan/vulkan_enums.hpp>
 
 using namespace effect::api::vulkan;
 
-effect::RenderNode
-effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
-                                    DataWriter& writer, GLTFAssetLoader& loader,
-                                    SceneData& data, size_t node_idx) {
+effect::renderer::RenderNode effect::api::vulkan::load_gltf_node(
+    const Device& device, const Queue& queue, DataWriter& writer,
+    renderer::GLTFAssetLoader& loader, SceneData& data, size_t node_idx) {
     auto& model_node = loader.nodes.at(node_idx);
     auto& model_mesh = loader.meshes.at(model_node.mesh_index.value());
     for (auto& model_primitive : model_mesh.primitives) {
@@ -35,12 +33,12 @@ effect::api::vulkan::load_gltf_node(const Device& device, const Queue& queue,
     }
 
     auto mesh_id = data.insert_mesh(device, queue, writer, model_mesh);
-    auto render_instance_data = std::vector<RenderInstanceData>{
-        RenderInstanceData{model_node.transform}};
+    auto render_instance_data = std::vector<renderer::RenderInstanceData>{
+        renderer::RenderInstanceData{model_node.transform}};
 
     auto render_instance_block_id = data.insert_instances(
         device, queue, writer, render_instance_data, mesh_id, 0);
-    auto loaded_node = RenderNode{};
+    auto loaded_node = renderer::RenderNode{};
     loaded_node.draws = {};
     loaded_node.mesh = mesh_id;
     loaded_node.instance_block = render_instance_block_id;

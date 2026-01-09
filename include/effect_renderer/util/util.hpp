@@ -10,7 +10,7 @@
 namespace effect::util {
 std::vector<uint32_t> as_bytes(std::string file_path);
 
-std::vector<uint32_t> as_bytes(std::string file_path) {
+inline std::vector<uint32_t> as_bytes(std::string file_path) {
     auto file_size = std::filesystem::file_size(file_path);
     std::vector<uint32_t> bytes(file_size / 4);
     auto file_data = std::ifstream{file_path, std::ios_base::binary};

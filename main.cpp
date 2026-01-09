@@ -8,6 +8,7 @@
 #include "stb_image.h"
 #include "vulkan/vulkan.hpp"
 #include <effect_renderer/gltf/gltf_loader.hpp>
+#include <print>
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
 #include <effect_renderer/renderer/instance_builder.hpp>
@@ -42,13 +43,6 @@ int main(void) {
                         .set_surface(surface)
                         .build(std::move(instance));
 
-    /*
-    auto& scene_data = renderer.scene_data();
-    std::vector<effect::renderer::RenderNode> render_nodes = {
-        effect::api::vulkan::load_gltf_node(renderer.device(), renderer.queue(),
-                                            renderer.data_writer(), loader,
-                                            renderer.scene_data(), 0)};
-
     auto running = true;
 
     uint64_t frame;
@@ -70,11 +64,10 @@ int main(void) {
                 break;
             }
         }
-        renderer.regenerate_draws(render_nodes);
-        renderer.draw(render_nodes);
+        renderer.regenerate_draws({});
+        renderer.draw({});
         ++frame;
     }
-    */
     renderer.idle();
     auto [ninstance, nsurface] = renderer.destroy();
     SDL_Vulkan_DestroySurface(ninstance.instance(), nsurface, nullptr);

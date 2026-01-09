@@ -30,6 +30,7 @@ Instance::Impl InstanceBuilder::Impl::build() {
 }
 
 Instance InstanceBuilder::build() {
+    m_impl = std::make_unique<InstanceBuilder::Impl>(InstanceBuilder::Impl{});
     m_impl->set_app_name(app_name);
     m_impl->set_debug_enable(debug_enable);
     return Instance{std::make_unique<Instance::Impl>(m_impl->build())};
@@ -37,3 +38,4 @@ Instance InstanceBuilder::build() {
 
 InstanceBuilder::InstanceBuilder() = default;
 InstanceBuilder::InstanceBuilder(InstanceBuilder&&) = default;
+InstanceBuilder::~InstanceBuilder() = default;

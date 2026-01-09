@@ -1,9 +1,8 @@
-#include "effect/common.h"
-#include "effect/debug/logger.h"
-#include "effect/primitives/model_data.h"
-#include "effect/primitives/render_instance_data.h"
-#include "effect/primitives/uniform_data.h"
-#include "effect/primitives/vertex.h"
+#include "effect_renderer/common.hpp"
+#include "effect_renderer/primitives/model_data.hpp"
+#include "effect_renderer/primitives/render_instance_data.hpp"
+#include "effect_renderer/primitives/uniform_data.hpp"
+#include "effect_renderer/primitives/vertex.hpp"
 #include "effect_vulkan/buffers/buffer_allocator.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/queue/queue.h"
@@ -15,16 +14,15 @@
 #include "effect_vulkan/transfer/data_writer.h"
 #include "vulkan/vulkan.hpp"
 #include <format>
-#include <print>
-#include <span>
 #include <vector>
 
 using namespace effect::api::vulkan;
 
-effect::MeshID SceneData::insert_mesh(const Device& device, const Queue& queue,
-                                      DataWriter& data_writer,
-                                      const ModelMesh& model_mesh) {
-    auto vertices = std::vector<Vertex>{};
+effect::renderer::MeshID
+SceneData::insert_mesh(const Device& device, const Queue& queue,
+                       DataWriter& data_writer,
+                       const renderer::ModelMesh& model_mesh) {
+    auto vertices = std::vector<renderer::Vertex>{};
     auto indices = std::vector<uint32_t>{};
     for (auto& primitive : model_mesh.primitives) {
         indices.append_range(primitive.indices);
@@ -32,7 +30,7 @@ effect::MeshID SceneData::insert_mesh(const Device& device, const Queue& queue,
             vertices.emplace_back(vertex.position, vertex.uv);
         }
     }
-    auto vertex_block = data_writer.write_data<Vertex>(
+    auto vertex_block = data_writer.write_data<renderer::Vertex>(
         device, queue, vertices, m_vertex_buffer.unmanaged(),
         m_vertex_buffer.allocator());
     auto index_block = data_writer.write_data<uint32_t>(
@@ -70,10 +68,11 @@ effect::MeshID SceneData::insert_mesh(const Device& device, const Queue& queue,
     return m_meshes.insert(mesh);
 }
 
-effect::MeshID SceneData::insert_mesh(const Device& device, const Queue& queue,
-                                      DataWriter& data_writer,
-                                      const CombinedMesh& model_mesh) {
-    auto vertices = std::vector<Vertex>{};
+effect::renderer::MeshID
+SceneData::insert_mesh(const Device& device, const Queue& queue,
+                       DataWriter& data_writer,
+                       const renderer::CombinedMesh& model_mesh) {
+    auto vertices = std::vector<renderer::Vertex>{};
     auto indices = std::vector<uint32_t>{};
     for (auto& primitive : model_mesh.primitives) {
         indices.append_range(primitive.indices);
@@ -81,7 +80,7 @@ effect::MeshID SceneData::insert_mesh(const Device& device, const Queue& queue,
             vertices.emplace_back(vertex.position, vertex.uv);
         }
     }
-    auto vertex_block = data_writer.write_data<Vertex>(
+    auto vertex_block = data_writer.write_data<renderer::Vertex>(
         device, queue, vertices, m_vertex_buffer.unmanaged(),
         m_vertex_buffer.allocator());
     auto index_block = data_writer.write_data<uint32_t>(
@@ -115,7 +114,8 @@ effect::MeshID SceneData::insert_mesh(const Device& device, const Queue& queue,
     return m_meshes.insert(mesh);
 }
 
-effect::MaterialID SceneData::insert_material(ModelMaterial model_material) {
+effect::renderer::MaterialID
+SceneData::insert_material(effect::renderer::ModelMaterial model_material) {
     if (!model_material.texture_id) {
         effect::log_err(std::format("Missing texture id for material {}",
                                     model_material.name),
@@ -149,27 +149,27 @@ effect::MaterialID SceneData::insert_material(ModelMaterial model_material) {
     return m_materials.insert(material);
 }
 
-effect::TextureID SceneData::insert_texture(const Device& device,
-                                            const Queue& queue,
-                                            DataWriter& writer,
-                                            const ModelImage& image,
-                                            SamplerID sampler) {
+effect::renderer::TextureID
+SceneData::insert_texture(const Device& device, const Queue& queue,
+                          DataWriter& writer, const renderer::ModelImage& image,
+                          renderer::SamplerID sampler) {
     return m_textures.create_texture(device, queue, writer, image.data,
                                      sampler);
 }
 
-effect::SamplerID SceneData::insert_sampler(const Device& device,
-                                            ModelSampler sampler) {
+effect::renderer::SamplerID
+SceneData::insert_sampler(const Device& device,
+                          renderer::ModelSampler sampler) {
     auto sampler_info = SamplerInfo{};
     switch (sampler.min_filter) {
-    case effect::ModelFilter::eLinear:
+    case effect::renderer::ModelFilter::eLinear:
         sampler_info.min_filter = vk::Filter::eLinear;
         break;
-    case effect::ModelFilter::eNearestMipMapNearest:
-    case effect::ModelFilter::eNearestMipMapLinear:
-    case effect::ModelFilter::eLinearMipMapNearest:
-    case effect::ModelFilter::eLinearMipMapLinear:
-    case effect::ModelFilter::eNearest:
+    case effect::renderer::ModelFilter::eNearestMipMapNearest:
+    case effect::renderer::ModelFilter::eNearestMipMapLinear:
+    case effect::renderer::ModelFilter::eLinearMipMapNearest:
+    case effect::renderer::ModelFilter::eLinearMipMapLinear:
+    case effect::renderer::ModelFilter::eNearest:
         sampler_info.min_filter = vk::Filter::eNearest;
         break;
     default:
@@ -178,14 +178,14 @@ effect::SamplerID SceneData::insert_sampler(const Device& device,
                         std::source_location::current(), true);
     }
     switch (sampler.mag_filter) {
-    case effect::ModelFilter::eLinear:
+    case effect::renderer::ModelFilter::eLinear:
         sampler_info.mag_filter = vk::Filter::eLinear;
         break;
-    case effect::ModelFilter::eNearestMipMapNearest:
-    case effect::ModelFilter::eNearestMipMapLinear:
-    case effect::ModelFilter::eLinearMipMapNearest:
-    case effect::ModelFilter::eLinearMipMapLinear:
-    case effect::ModelFilter::eNearest:
+    case effect::renderer::ModelFilter::eNearestMipMapNearest:
+    case effect::renderer::ModelFilter::eNearestMipMapLinear:
+    case effect::renderer::ModelFilter::eLinearMipMapNearest:
+    case effect::renderer::ModelFilter::eLinearMipMapLinear:
+    case effect::renderer::ModelFilter::eNearest:
         sampler_info.mag_filter = vk::Filter::eNearest;
         break;
     default:
@@ -196,11 +196,10 @@ effect::SamplerID SceneData::insert_sampler(const Device& device,
     return m_textures.create_sampler(device, sampler_info);
 }
 
-effect::RenderInstanceBlockID
-SceneData::insert_instances(const Device& device, const Queue& queue,
-                            DataWriter& writer,
-                            std::span<RenderInstanceData> instance_data,
-                            MeshID mesh, uint32_t current_frame) {
+effect::renderer::RenderInstanceBlockID SceneData::insert_instances(
+    const Device& device, const Queue& queue, DataWriter& writer,
+    std::span<renderer::RenderInstanceData> instance_data,
+    renderer::MeshID mesh, uint32_t current_frame) {
     if (!m_meshes.contains(mesh)) {
         effect::log_err(std::format("Invalid mesh: Gen: {}, idx: {}",
                                     mesh.generation, mesh.index),
@@ -215,12 +214,12 @@ SceneData::insert_instances(const Device& device, const Queue& queue,
     instance_block.mesh = mesh;
     instance_block.count = instance_data.size();
     instance_block.first_instance = instance_block.memory_info.element_offset;
-    auto instance_data_byte_offset =
-        instance_block.memory_info.element_offset * sizeof(RenderInstanceData);
+    auto instance_data_byte_offset = instance_block.memory_info.element_offset *
+                                     sizeof(renderer::RenderInstanceData);
     // Copy to staging buffer as well so the staging buffer is a source of
     // copies to the other buffers
     // TODO: Check correctness of write bytes and what it returns
-    auto staging_block = writer.write_bytes<RenderInstanceData>(
+    auto staging_block = writer.write_bytes<renderer::RenderInstanceData>(
         device, queue, instance_data, m_frame_staging_buffer.unmanaged(),
         m_frame_staging_buffer.allocator());
     auto staging_buffer_byte_offset = staging_block.element_offset;
@@ -278,8 +277,8 @@ void SceneData::m_schedule_transfers(Transfer transfer,
 
 void SceneData::update_instances(const Device& device, const Queue& queue,
                                  DataWriter& data_writer,
-                                 RenderInstanceBlockID id,
-                                 std::span<RenderInstanceData> data,
+                                 renderer::RenderInstanceBlockID id,
+                                 std::span<renderer::RenderInstanceData> data,
                                  uint64_t current_frame) {
     // Rewrite all of this
     auto render_instance_block_res = m_instances.get(id);
@@ -307,55 +306,60 @@ void SceneData::update_instances(const Device& device, const Queue& queue,
         m_frame_staging_buffer.allocator());
     buffer_copy.setSrcOffset(staging_block.element_offset)
         .setDstOffset(render_instance_block.memory_info.element_offset *
-                      sizeof(RenderInstanceData))
+                      sizeof(renderer::RenderInstanceData))
         .setSize(data.size_bytes());
     auto transfer = Transfer{};
     transfer.copy_region = buffer_copy;
     transfer.block_byte_size = render_instance_block.memory_info.element_count *
-                               sizeof(RenderInstanceData);
+                               sizeof(renderer::RenderInstanceData);
     transfer.instance_transfer = true;
     m_schedule_transfers(transfer, current_frame);
 }
 
 void SceneData::update_uniforms(const Device& device, const Queue& queue,
                                 DataWriter& data_writer,
-                                const UniformData& data,
+                                const renderer::UniformData& data,
                                 uint64_t current_frame) {
     auto& frame = m_frame_data[current_frame];
-    std::array<UniformData, 1> uniform_data = {data};
-    data_writer.write_unchecked<UniformData>(device, queue, uniform_data,
-                                             frame.uniform_data, 0);
+    std::array<renderer::UniformData, 1> uniform_data = {data};
+    data_writer.write_unchecked<renderer::UniformData>(
+        device, queue, uniform_data, frame.uniform_data, 0);
 
-    auto staging_block = data_writer.write_bytes<UniformData>(
+    auto staging_block = data_writer.write_bytes<renderer::UniformData>(
         device, queue, uniform_data, m_frame_staging_buffer.unmanaged(),
         m_frame_staging_buffer.allocator());
     auto copy_region = vk::BufferCopy2{}
-                           .setSize(sizeof(UniformData))
+                           .setSize(sizeof(renderer::UniformData))
                            .setSrcOffset(staging_block.element_offset)
                            .setDstOffset(0);
     auto transfer = Transfer{};
-    transfer.block_byte_size = sizeof(UniformData);
+    transfer.block_byte_size = sizeof(renderer::UniformData);
     transfer.copy_region = copy_region;
     transfer.instance_transfer = false;
     m_schedule_transfers(transfer, current_frame);
 }
 
-void SceneData::remove_mesh(MeshID id) {
+void SceneData::remove_mesh(effect::renderer::MeshID id) {
     auto mesh = m_meshes.pop(id).value();
     m_vertex_buffer.allocator().free_range(mesh.vertex_memory_info);
     m_index_buffer.allocator().free_range(mesh.index_memory_info);
 }
 
-void SceneData::remove_material(MaterialID id) { m_materials.pop(id); }
+void SceneData::remove_material(effect::renderer::MaterialID id) {
+    m_materials.pop(id);
+}
 
-void SceneData::remove_sampler(const Device& device, SamplerID sampler) {
+void SceneData::remove_sampler(const Device& device,
+                               renderer::SamplerID sampler) {
     m_textures.remove_sampler(device, sampler);
 }
-void SceneData::remove_texture(const Device& device, TextureID texture) {
+void SceneData::remove_texture(const Device& device,
+                               renderer::TextureID texture) {
     m_textures.remove_texture(device, texture);
 }
 
-void SceneData::remove_instance_block(RenderInstanceBlockID id) {
+void SceneData::remove_instance_block(
+    effect::renderer::RenderInstanceBlockID id) {
     auto block = m_instances.pop(id).value();
     m_instance_buffer_allocator.free_range(block.memory_info);
 }

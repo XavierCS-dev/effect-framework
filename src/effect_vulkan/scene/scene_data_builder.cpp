@@ -1,5 +1,5 @@
-#include "effect/primitives/render_instance_data.h"
-#include "effect/primitives/uniform_data.h"
+#include "effect_renderer/primitives/render_instance_data.hpp"
+#include "effect_renderer/primitives/vertex.hpp"
 #include "effect_vulkan/buffers/buffer_builder.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/descriptors/descriptor_pool_builder.h"
@@ -9,13 +9,14 @@
 #include "effect_vulkan/scene/scene_data.h"
 #include "effect_vulkan/scene/scene_data_builder.h"
 #include "effect_vulkan/texture/texture_pool_builder.h"
+#include <effect_renderer/primitives/uniform_data.hpp>
 #include <vulkan/vulkan_enums.hpp>
 
 using namespace effect::api::vulkan;
 
 SceneData SceneDataBuilder::build(const Device& device) {
 
-    auto vertex_buffer = BufferBuilder<Vertex>{}
+    auto vertex_buffer = BufferBuilder<renderer::Vertex>{}
                              .set_initial_size(1)
                              .set_buffer_type(BufferType::eVertex)
                              .build_managed(device);
@@ -28,13 +29,13 @@ SceneData SceneDataBuilder::build(const Device& device) {
                               .set_buffer_type(BufferType::eStaging)
                               .build_managed(device);
 
-    auto instance_buffer_builder =
-        BufferBuilder<RenderInstanceData>{}.set_initial_size(1).set_buffer_type(
-            BufferType::eGeneral);
+    auto instance_buffer_builder = BufferBuilder<renderer::RenderInstanceData>{}
+                                       .set_initial_size(1)
+                                       .set_buffer_type(BufferType::eGeneral);
 
-    auto uniform_buffer_builder =
-        BufferBuilder<UniformData>{}.set_initial_size(1).set_buffer_type(
-            BufferType::eUniform);
+    auto uniform_buffer_builder = BufferBuilder<renderer::UniformData>{}
+                                      .set_initial_size(1)
+                                      .set_buffer_type(BufferType::eUniform);
     auto descriptor_pool_builder =
         DescriptorPoolBuilder{}
             .add_pool_size(

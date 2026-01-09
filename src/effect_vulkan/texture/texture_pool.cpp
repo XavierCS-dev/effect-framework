@@ -1,10 +1,10 @@
-#include "effect/common.h"
-#include "effect/debug/logger.h"
-#include "effect/image/image_data.h"
+#include "effect_renderer/common.hpp"
+#include "effect_renderer/image/image_data.hpp"
 #include "effect_vulkan/texture/sampler.h"
 #include "effect_vulkan/texture/texture_builder.h"
 #include "effect_vulkan/texture/texture_pool.h"
 #include "effect_vulkan/transfer/data_writer.h"
+#include <effect_renderer/common.hpp>
 #include <format>
 #include <print>
 #include <utility>
@@ -30,8 +30,8 @@ void TexturePool::destroy(const Device& device) {
     device.device().destroyDescriptorSetLayout(m_descriptor_set.layout);
 }
 
-effect::SamplerID TexturePool::create_sampler(const Device& device,
-                                              const SamplerInfo& info) {
+effect::renderer::SamplerID
+TexturePool::create_sampler(const Device& device, const SamplerInfo& info) {
     auto sampler_info =
         vk::SamplerCreateInfo{}
             .setMagFilter(info.mag_filter)
@@ -65,11 +65,9 @@ effect::SamplerID TexturePool::create_sampler(const Device& device,
     return id;
 }
 
-effect::TextureID TexturePool::create_texture(const Device& device,
-                                              const Queue& queue,
-                                              DataWriter& writer,
-                                              const ImageData& img_data,
-                                              SamplerID sampler_id) {
+effect::renderer::TextureID TexturePool::create_texture(
+    const Device& device, const Queue& queue, DataWriter& writer,
+    const renderer::ImageData& img_data, renderer::SamplerID sampler_id) {
     if (!m_samplers.contains(sampler_id)) {
         effect::log_err(std::format("Supplied invalid SamplerID: idx: {} gen: "
                                     "{} when creating a texture!",
@@ -113,7 +111,7 @@ effect::TextureID TexturePool::create_texture(const Device& device,
     return id;
 }
 
-void TexturePool::remove_texture(const Device& device, TextureID id) {
+void TexturePool::remove_texture(const Device& device, renderer::TextureID id) {
     if (!m_textures.contains(id)) {
         effect::log_err(std::format("Supplied invalid TextureID: idx: {} gen: "
                                     "{} when removing a sampler",
@@ -124,7 +122,7 @@ void TexturePool::remove_texture(const Device& device, TextureID id) {
     tex.image.destroy(device);
 }
 
-void TexturePool::remove_sampler(const Device& device, SamplerID id) {
+void TexturePool::remove_sampler(const Device& device, renderer::SamplerID id) {
     if (!m_samplers.contains(id)) {
         effect::log_err(std::format("Supplied invalid SamplerID: idx: {} gen: "
                                     "{} when removing a sampler",
@@ -135,9 +133,9 @@ void TexturePool::remove_sampler(const Device& device, SamplerID id) {
     device.device().destroySampler(sampler);
 }
 
-bool TexturePool::contains_sampler(SamplerID id) {
+bool TexturePool::contains_sampler(renderer::SamplerID id) {
     return m_samplers.contains(id);
 }
-bool TexturePool::contains_texture(TextureID id) {
+bool TexturePool::contains_texture(renderer::TextureID id) {
     return m_textures.contains(id);
 }

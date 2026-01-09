@@ -146,6 +146,7 @@ effect::renderer::Renderer::Impl effect::renderer::RendererBuilder::Impl::build(
 
 effect::renderer::Renderer effect::renderer::RendererBuilder::build(
     effect::renderer::Instance&& instance) {
+    m_impl = std::make_unique<RendererBuilder::Impl>(RendererBuilder::Impl{});
     m_impl->surface = surface;
     m_impl->window_dimensions = vk::Extent2D{window_width, window_height};
     vk::PresentModeKHR vk_present_mode;
@@ -168,3 +169,4 @@ effect::renderer::RendererBuilder&
 effect::renderer::RendererBuilder::operator=(RendererBuilder&&) = default;
 effect::renderer::RendererBuilder::RendererBuilder(RendererBuilder&&) = default;
 effect::renderer::RendererBuilder::~RendererBuilder() = default;
+effect::renderer::RendererBuilder::RendererBuilder() = default;

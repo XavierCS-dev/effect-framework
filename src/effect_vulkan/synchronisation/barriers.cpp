@@ -1,4 +1,3 @@
-#include "effect/debug/logger.h"
 #include "effect_vulkan/synchronisation/barriers.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
