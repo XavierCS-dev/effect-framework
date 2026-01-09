@@ -1,42 +1,39 @@
-cmake_minimum_required(VERSION 3.28)
-project(EffectRenderer VERSION 0.0.1)
+cmake_minimum_required(VERSION 3.31..4.1)
+project(EffectRenderer VERSION 0.0.1 DESCRIPTION "Renderer created for the Effect Engine" LANGUAGES C CXX)
 set(CXX_STANDARD_REQUIRED ON)
 set(CXX_STANDARD 26)
-
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
-
-# Will need to sort out a for loop or recursive macro at some point for this and target_include_directories
-file(GLOB SRC CONFIGURE_DEPENDS 
-  main.cpp
-  src/*.cpp
-  src/*/*.cpp
-  src/*/*/*.cpp
-  deps/include/*.cpp
-)
-
-file(GLOB SRC_LIB CONFIGURE_DEPENDS 
-  main.c
-  src/*.cpp
-  src/*/*.cpp
-  src/*/*/*.cpp
-  deps/include/*.cpp
-)
-
-add_executable(EffectRenderer ${SRC})
-add_library(EffectRendererLib STATIC ${SRC_LIB})
-
-find_package(Vulkan REQUIRED)
-
+# These may be overriding other flags, rework
 set(CMAKE_CXX_FLAGS_RELEASE "-O3")
 set(CMAKE_CXX_FLAGS_DEBUG "-O1 -fdiagnostics-all-candidates")
 
+
 if(DEFINED ENV{EFFECT_DEBUG_MODE})
   set(CMAKE_BUILD_TYPE Debug)
+  message("EFFECT RENDERER: Compiling in debug mode!")
 else()
   set(CMAKE_BUILD_TYPE Release)
   add_compile_definitions(NDEBUG)
+  message("EFFECT_RENDERER: Compiling in release mode!")
+  message("EFFECT RENDERER: Set EFFECT_DEBUG_MODE env for debug mode.")
 endif()
 
+
+find_package(Vulkan REQUIRED)
+
+add_compile_definitions(GLM_FORCE_LEFT_HANDED GLM_FORCE_DEPTH_ZERO_TO_ONE)
+set(IMGUI_VER "1.90.9")
+set(GLM_VER "1.0.1")
+set(VMA_VER "3.3.0")
+set(VKBOOTSTRAP_VER "1.4.327")
+set(FASTGLTF_VER "0.9.0")
+add_subdirectory("deps/imgui-${IMGUI_VER}")
+add_subdirectory("deps/glm-${GLM_VER}")
+add_subdirectory("deps/vk-bootstrap-${VKBOOTSTRAP_VER}")
+add_subdirectory("deps/SDL")
+add_subdirectory("deps/fastgltf-${FASTGLTF_VER}" SYSTEM)
+add_subdirectory("deps/stb")
+add_subdirectory("deps/include")
 
 set(LIBS
 DearImGUI
@@ -49,41 +46,37 @@ VmaLib
 stb
 )
 
-set(IMGUI_VER "1.90.9")
-set(GLM_VER "1.0.1")
-set(VMA_VER "3.3.0")
-set(VKBOOTSTRAP_VER "1.4.327")
-set(FASTGLTF_VER "0.9.0")
 
-add_compile_definitions(GLM_FORCE_LEFT_HANDED GLM_FORCE_DEPTH_ZERO_TO_ONE)
+# Will need to sort out a for loop or recursive macro at some point for this and target_include_directories
+file(GLOB SRC CONFIGURE_DEPENDS 
+  main.cpp
+  deps/include/*.cpp
+)
 
-add_subdirectory("deps/imgui-${IMGUI_VER}")
-add_subdirectory("deps/glm-${GLM_VER}")
-add_subdirectory("deps/vk-bootstrap-${VKBOOTSTRAP_VER}")
-add_subdirectory("deps/SDL")
-add_subdirectory("deps/fastgltf-${FASTGLTF_VER}" SYSTEM)
-add_subdirectory("deps/stb")
-add_subdirectory("deps/include")
+file(GLOB SRC_LIB CONFIGURE_DEPENDS 
+  src/*.cpp
+  src/*/*.cpp
+  src/*/*/*.cpp
+  deps/include/*.cpp
+)
 
+add_executable(EffectRenderer ${SRC})
+add_library(EffectRendererLib STATIC ${SRC_LIB})
 
-if(DEFINED ENV{EFFECT_DEBUG_MODE})
-  message("EFFECT RENDERER: Compiling in debug mode!")
-else()
-  message("EFFECT_RENDERER: Compiling in release mode!")
-  message("EFFECT RENDERER: Set EFFECT_DEBUG_MODE env for debug mode.")
-endif()
 
 set_target_properties(EffectRenderer PROPERTIES CXX_STANDARD 26)
 set_target_properties(EffectRenderer PROPERTIES EXPORT_COMPILE_COMMANDS ON)
-
-target_link_libraries(EffectRenderer PUBLIC ${LIBS})
-
-target_include_directories(EffectRenderer PUBLIC
-                           "${PROJECT_SOURCE_DIR}/src/"
-)
-
 set_target_properties(EffectRendererLib PROPERTIES CXX_STANDARD 26)
 set_target_properties(EffectRendererLib PROPERTIES EXPORT_COMPILE_COMMANDS ON)
+
+target_include_directories(EffectRendererLib PRIVATE src)
+target_include_directories(EffectRendererLib PUBLIC include)
+target_link_libraries(EffectRendererLib PRIVATE ${LIBS})
+
+target_link_libraries(EffectRenderer PUBLIC ${LIBS} EffectRendererLib)
+
+target_include_directories(EffectRenderer PUBLIC STATIC include)
+
 
 set_source_files_properties(
     "deps/VulkanMemoryAllocator-3.3.0/include/vk_mem_alloc.h"
@@ -98,11 +91,5 @@ if (DEFINED ENV{EFFECT_DEBUG_MODE})
     set (CMAKE_LINKER_FLAGS_DEBUG "${CMAKE_LINKER_FLAGS_DEBUG} -fno-omit-frame-pointer -fsanitize=address")
   endif()
 endif()
-
-target_link_libraries(EffectRendererLib PRIVATE ${LIBS})
-
-target_include_directories(EffectRendererLib PUBLIC
-                           "${PROJECT_SOURCE_DIR}/src/"
-)
 
 
