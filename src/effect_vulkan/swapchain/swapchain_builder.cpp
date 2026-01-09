@@ -1,11 +1,8 @@
 #include "VkBootstrap.h"
-#include "effect/debug/logger.h"
+#include "effect_renderer/debug/logger.hpp"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/swapchain/swapchain_builder.h"
-#include <cmath>
-#include <exception>
-#include <print>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>

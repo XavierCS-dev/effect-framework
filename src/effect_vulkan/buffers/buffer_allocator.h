@@ -1,6 +1,7 @@
 #ifndef EFFECT_VULKAN_BUFFER_ALLOCATOR_H
 #define EFFECT_VULKAN_BUFFER_ALLOCATOR_H
 
+#include "effect_renderer/util/util_macros.hpp"
 #include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/buffers/buffer_builder.h"
 #include "effect_vulkan/device/device.h"

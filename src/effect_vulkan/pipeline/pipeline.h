@@ -1,7 +1,7 @@
 #ifndef EFFECT_VULKAN_PIPELINE_H
 #define EFFECT_VULKAN_PIPELINE_H
 
-#include "effect/util/util_macros.h"
+#include "effect_renderer/util/util_macros.hpp"
 #include "effect_vulkan/device/device.h"
 #include <utility>
 #include <vulkan/vulkan.hpp>

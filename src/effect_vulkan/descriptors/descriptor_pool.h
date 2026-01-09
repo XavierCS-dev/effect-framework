@@ -1,9 +1,9 @@
 #ifndef EFFECT_VULKAN_DESCRIPTOR_POOL_H
 #define EFFECT_VULKAN_DESCRIPTOR_POOL_H
 
-#include "effect/util/util_macros.h"
 #include "effect_vulkan/descriptors/descriptor_set.h"
 #include "effect_vulkan/device/device.h"
+#include <effect_renderer/util/util_macros.hpp>
 #include <unordered_map>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>

@@ -1,11 +1,11 @@
 #ifndef EFFECT_VULKAN_MATERIAL_H
 #define EFFECT_VULKAN_MATERIAL_H
 
-#include "effect/common.h"
+#include <effect_renderer/common.hpp>
 namespace effect::api::vulkan {
 struct Material {
-    TextureID texture;
-    SamplerID sampler;
+    renderer::TextureID texture;
+    renderer::SamplerID sampler;
 };
 } // namespace effect::api::vulkan
 

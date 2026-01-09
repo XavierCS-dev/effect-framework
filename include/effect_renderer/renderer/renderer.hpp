@@ -6,19 +6,16 @@
 #include <effect_renderer/primitives/model_data.hpp>
 #include <effect_renderer/primitives/render_instance_data.hpp>
 #include <effect_renderer/primitives/render_node.hpp>
+#include <effect_renderer/renderer/instance.hpp>
 #include <effect_renderer/util/util_macros.hpp>
 #include <span>
 
 namespace effect::renderer {
+
+class RendererBuilder;
+
 class Renderer {
   public:
-    GETTER_REF_MUT(scene_data)
-    GETTER_REF_MUT(device)
-    GETTER_REF_MUT(queue)
-    GETTER_REF_MUT(data_writer)
-    GETTER_REF_MUT(instance)
-    GETTER_EMBEDDED(swapchain, surface)
-
     void begin_frame(uint64_t frame_index);
     void draw(std::span<RenderNode> nodes);
     // TODO: Make frame dependent:
@@ -48,9 +45,17 @@ class Renderer {
     [[nodiscard]]
     std::pair<Instance, vk::SurfaceKHR> destroy();
 
+    Renderer(Renderer&&);
+    Renderer(const Renderer&) = delete;
+    Renderer& operator=(Renderer&&) = delete;
+    Renderer& operator=(const Renderer&) = delete;
+    ~Renderer();
+
   private:
     class Impl;
-    std::unique_ptr<Impl> impl;
+    Renderer(std::unique_ptr<Renderer::Impl> impl);
+    friend RendererBuilder;
+    std::unique_ptr<Impl> m_impl;
 };
 } // namespace effect::renderer
 

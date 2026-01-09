@@ -1,7 +1,7 @@
 #ifndef EFFECT_IMAGE_BUILDER_H
 #define EFFECT_IMAGE_BUILDER_H
 
-#include "effect/util/util_macros.h"
+#include "effect_renderer/util/util_macros.hpp"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/depth_image.h"
 #include <vulkan/vulkan.hpp>

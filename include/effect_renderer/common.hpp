@@ -15,6 +15,11 @@ using MeshID = GenIndex;
 using NodeID = GenIndex;
 using RenderInstanceBlockID = GenIndex;
 
+enum class PresentMode {
+    eVsync,
+    eUnlocked,
+};
+
 } // namespace effect::renderer
 
 #endif

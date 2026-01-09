@@ -1,18 +1,16 @@
 #ifndef EFFECT_VULKAN_DATA_WRITER_H
 #define EFFECT_VULKAN_DATA_WRITER_H
 
-#include "effect/debug/logger.h"
-#include "effect/image/image_data.h"
 #include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/buffers/buffer_allocator.h"
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/device/device.h"
-#include "effect_vulkan/image/image.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/texture/texture.h"
 #include "vulkan/vulkan.hpp"
 #include <cassert>
-#include <print>
+#include <effect_renderer/debug/logger.hpp>
+#include <effect_renderer/image/image_data.hpp>
 #include <span>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
@@ -48,7 +46,7 @@ class DataWriter {
                          const std::span<T> data, UnmanagedBuffer<T>& dst,
                          uint64_t offset);
     void write_image_packed(const Device& device, Texture& texture,
-                            const ImageData& data, const Queue& queue,
+                            const renderer::ImageData& data, const Queue& queue,
                             vk::ImageLayout dst_layout);
     template <typename T, typename U>
     void copy_buffers(const Device& device, const Queue& queue,

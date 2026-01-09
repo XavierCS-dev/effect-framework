@@ -1,7 +1,7 @@
 #ifndef EFFECT_VULKAN_BUFFER_H
 #define EFFECT_VULKAN_BUFFER_H
 
-#include "effect/util/util_macros.h"
+#include "effect_renderer/util/util_macros.hpp"
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/queue/queue.h"
@@ -9,6 +9,7 @@
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
 #include <cstdint>
+#include <effect_renderer/common.hpp>
 #include <utility>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>

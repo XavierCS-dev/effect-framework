@@ -1,50 +1,49 @@
-#ifndef EFFECT_VULKAN_RENDERER_H
-#define EFFECT_VULKAN_RENDERER_H
+#ifndef EFFECT_VULKAN_RENDERER_IMPL_H
+#define EFFECT_VULKAN_RENDERER_IMPL_H
 
-#include "effect/common.h"
-#include "effect/gltf/gltf_loader.h"
-#include "effect/image/image_data.h"
-#include "effect/primitives/camera.h"
-#include "effect/primitives/model_data.h"
-#include "effect/primitives/render_instance_data.h"
-#include "effect/primitives/render_node.h"
-#include "effect/util/util_macros.h"
-#include "effect_vulkan/buffers/buffer.h"
+#include "effect_renderer/renderer/instance.hpp"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/descriptors/descriptor_set.h"
 #include "effect_vulkan/device/device.h"
+#include "effect_vulkan/frame/frame.h"
 #include "effect_vulkan/image/depth_image.h"
-#include "effect_vulkan/instance/instance.h"
+#include "effect_vulkan/instance/instance_impl.h"
 #include "effect_vulkan/pipeline/pipeline.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/scene/scene_data.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/transfer/data_writer.h"
-
 #include <cstdint>
+#include <effect_renderer/renderer/renderer.hpp>
+#include <effect_renderer/util/util_macros.hpp>
+#include <memory>
 #include <vector>
 #include <vulkan/vulkan_core.h>
-const uint64_t MAX_FRAMES = 2;
 
-#include "effect_vulkan/frame/frame.h"
 namespace effect::api::vulkan {
 
 struct FrameIndices {
     uint64_t frame_index;
     uint64_t flight_index;
 };
+} // namespace effect::api::vulkan
 
-class Renderer {
+namespace effect::renderer {
+class Renderer::Impl {
   public:
     GETTER_REF_MUT(scene_data)
     GETTER_REF_MUT(device)
     GETTER_REF_MUT(queue)
     GETTER_REF_MUT(data_writer)
-    Renderer(SceneData scene_data, Device device, Queue queue,
-             Swapchain swapchain, DepthImage depth_image,
-             std::vector<Frame> frames, Pipeline post_process_pipeline,
-             DescriptorPool post_process_pool, DescriptorSet post_process_set,
-             DataWriter data_writer, Instance instance)
+    Impl(api::vulkan::SceneData scene_data, api::vulkan::Device device,
+         api::vulkan::Queue queue, api::vulkan::Swapchain swapchain,
+         api::vulkan::DepthImage depth_image,
+         std::vector<api::vulkan::Frame> frames,
+         api::vulkan::Pipeline post_process_pipeline,
+         api::vulkan::DescriptorPool post_process_pool,
+         api::vulkan::DescriptorSet post_process_set,
+         api::vulkan::DataWriter data_writer,
+         std::unique_ptr<renderer::Instance::Impl> instance)
         : m_scene_data{std::move(scene_data)}, m_device{std::move(device)},
           m_queue{std::move(queue)}, m_swapchain{std::move(swapchain)},
           m_depth_image{std::move(depth_image)}, m_frames{std::move(frames)},
@@ -84,22 +83,23 @@ class Renderer {
     void resize(uint32_t width, uint32_t height);
 
     [[nodiscard]]
-    std::pair<Instance, vk::SurfaceKHR> destroy();
+    std::pair<std::unique_ptr<renderer::Instance::Impl>, vk::SurfaceKHR>
+    destroy();
 
   private:
-    SceneData m_scene_data;
-    Device m_device;
-    Queue m_queue;
-    Swapchain m_swapchain;
-    DepthImage m_depth_image;
-    std::vector<Frame> m_frames;
-    Pipeline m_post_process_pipeline;
-    DescriptorPool m_post_process_pool;
-    DescriptorSet m_post_process_set;
-    DataWriter m_data_writer;
-    Instance m_instance;
-    FrameIndices m_frame_indices;
+    api::vulkan::SceneData m_scene_data;
+    api::vulkan::Device m_device;
+    api::vulkan::Queue m_queue;
+    api::vulkan::Swapchain m_swapchain;
+    api::vulkan::DepthImage m_depth_image;
+    std::vector<api::vulkan::Frame> m_frames;
+    api::vulkan::Pipeline m_post_process_pipeline;
+    api::vulkan::DescriptorPool m_post_process_pool;
+    api::vulkan::DescriptorSet m_post_process_set;
+    api::vulkan::DataWriter m_data_writer;
+    std::unique_ptr<renderer::Instance::Impl> m_instance;
+    api::vulkan::FrameIndices m_frame_indices;
 };
-} // namespace effect::api::vulkan
+} // namespace effect::renderer
 
 #endif

@@ -1,8 +1,8 @@
 #ifndef EFFECT_VULKAN_FRAME_H
 #define EFFECT_VULKAN_FRAME_H
 
-#include "effect/util/util_macros.h"
 #include "effect_vulkan/device/device.h"
+#include <effect_renderer/util/util_macros.hpp>
 #include <utility>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>

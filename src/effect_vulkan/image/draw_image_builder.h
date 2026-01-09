@@ -1,7 +1,6 @@
 #ifndef EFFECT_VULKAN_DRAW_IMAGE_BUILDER
 #define EFFECT_VULKAN_DRAW_IMAGE_BUILDER
-
-#include "effect/util/util_macros.h"
+#include "effect_renderer/util/util_macros.hpp"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/draw_image.h"
 #include <vulkan/vulkan.hpp>

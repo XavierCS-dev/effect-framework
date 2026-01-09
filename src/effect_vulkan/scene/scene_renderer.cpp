@@ -1,3 +1,4 @@
+#include "effect_renderer/primitives/draw_cmd.hpp"
 #include "effect_vulkan/pipeline/push_constants.h"
 #include "effect_vulkan/rendering/render_context.h"
 #include "effect_vulkan/scene/scene_renderer.h"
@@ -43,7 +44,7 @@ void SceneRenderer::begin() {
                              {});
 }
 
-void SceneRenderer::draw(std::span<const DrawCmd> draws) {
+void SceneRenderer::draw(std::span<const renderer::DrawCmd> draws) {
     // It is assumed the images have already been transitioned
 
     for (auto& draw : draws) {

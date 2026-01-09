@@ -1,8 +1,7 @@
 #ifndef EFFECT_VULKAN_COMMON_H
 #define EFFECT_VULKAN_COMMON_H
 
-#include "effect/gen_vec/gen_vec.h"
-#include "effect/util/util_macros.h"
+#include "effect_renderer/util/util_macros.hpp"
 #include <cstdint>
 #include <string>
 #include <vulkan/vulkan.hpp>

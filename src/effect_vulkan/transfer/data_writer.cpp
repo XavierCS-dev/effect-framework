@@ -1,3 +1,4 @@
+#include "effect_renderer/image/image_data.hpp"
 #include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/image.h"
@@ -14,7 +15,7 @@ void DataWriter::destroy(const Device& device) {
 }
 
 void DataWriter::write_image_packed(const Device& device, Texture& texure,
-                                    const ImageData& img_data,
+                                    const renderer::ImageData& img_data,
                                     const Queue& queue,
                                     vk::ImageLayout dst_layout) {
     auto& image = texure.image;

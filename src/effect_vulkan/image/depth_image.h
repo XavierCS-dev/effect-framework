@@ -1,10 +1,10 @@
 #ifndef EFFECT_VULKAN_DEPTH_IMAGE_H
 #define EFFECT_VULKAN_DEPTH_IMAGE_H
 
-#include "effect/util/util_macros.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/image.h"
 #include "vk_mem_alloc.h"
+#include <effect_renderer/util/util_macros.hpp>
 #include <utility>
 #include <vulkan/vulkan.hpp>
 

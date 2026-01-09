@@ -1,10 +1,9 @@
 #ifndef EFFECT_VULKAN_TEXTURE_POOL_H
 #define EFFECT_VULKAN_TEXTURE_POOL_H
 
-#include "effect/common.h"
-#include "effect/gen_vec/gen_vec.h"
-#include "effect/image/image_data.h"
-#include "effect/util/util_macros.h"
+#include "effect_renderer/common.hpp"
+#include "effect_renderer/gen_vec/gen_vec.hpp"
+#include "effect_renderer/image/image_data.hpp"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/descriptors/descriptor_set.h"
 #include "effect_vulkan/queue/queue.h"
@@ -12,6 +11,8 @@
 #include "effect_vulkan/texture/texture.h"
 #include "effect_vulkan/transfer/data_writer.h"
 #include <cstdint>
+#include <effect_renderer/image/image_data.hpp>
+#include <effect_renderer/util/util_macros.hpp>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -44,27 +45,28 @@ class TexturePool {
     ~TexturePool() = default;
 
     [[nodiscard]]
-    TextureID create_texture(const Device& device, const Queue& queue,
-                             DataWriter& writer, const ImageData& img_data,
-                             SamplerID sampler_id);
+    renderer::TextureID create_texture(const Device& device, const Queue& queue,
+                                       DataWriter& writer,
+                                       const renderer::ImageData& img_data,
+                                       renderer::SamplerID sampler_id);
 
     [[nodiscard]]
-    SamplerID create_sampler(const Device& device,
-                             const SamplerInfo& sampler_info);
+    renderer::SamplerID create_sampler(const Device& device,
+                                       const SamplerInfo& sampler_info);
 
-    void remove_texture(const Device& device, TextureID texture);
-    void remove_sampler(const Device& device, SamplerID sampler);
+    void remove_texture(const Device& device, renderer::TextureID texture);
+    void remove_sampler(const Device& device, renderer::SamplerID sampler);
 
-    bool contains_sampler(SamplerID id);
-    bool contains_texture(TextureID id);
+    bool contains_sampler(renderer::SamplerID id);
+    bool contains_texture(renderer::TextureID id);
 
     void destroy(const Device& device);
 
   private:
     DescriptorPool m_descriptor_pool;
     DescriptorSet m_descriptor_set;
-    GenVec<vk::Sampler> m_samplers{};
-    GenVec<Texture> m_textures{};
+    renderer::GenVec<vk::Sampler> m_samplers{};
+    renderer::GenVec<Texture> m_textures{};
     uint32_t m_texture_limit{};
     uint32_t m_sampler_limit{};
 };

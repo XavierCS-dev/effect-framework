@@ -1,7 +1,7 @@
 #ifndef EFFECT_VULKAN_SCENE_RENDERER_H
 #define EFFECT_VULKAN_SCENE_RENDERER_H
 
-#include "effect/primitives/draw_cmd.h"
+#include "effect_renderer/primitives/draw_cmd.hpp"
 #include "effect_vulkan/rendering/render_context.h"
 #include <vulkan/vulkan_handles.hpp>
 namespace effect::api::vulkan {
@@ -13,7 +13,7 @@ class SceneRenderer {
     SceneRenderer(const RenderContext& ctx, vk::CommandBuffer cmd)
         : m_ctx{ctx}, m_cmd{cmd} {}
     void begin();
-    void draw(std::span<const DrawCmd> draws);
+    void draw(std::span<const renderer::DrawCmd> draws);
     void end();
 
   private:

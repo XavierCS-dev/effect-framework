@@ -1,12 +1,12 @@
 #ifndef EFFECT_VULKAN_BUFFER_BUILDER_H
 #define EFFECT_VULKAN_BUFFER_BUILDER_H
 
-#include "effect/debug/logger.h"
-#include "effect/util/util_macros.h"
 #include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/device/device.h"
 #include <cstddef>
+#include <effect_renderer/debug/logger.hpp>
+#include <effect_renderer/util/util_macros.hpp>
 #include <source_location>
 #include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan.hpp>

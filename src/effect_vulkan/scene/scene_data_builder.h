@@ -1,7 +1,7 @@
 #ifndef EFFECT_VULKAN_SCENE_DATA_BUILDER_H
 #define EFFECT_VULKAN_SCENE_DATA_BUILDER_H
 
-#include "effect/util/util_macros.h"
+#include "effect_renderer/util/util_macros.hpp"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/scene/scene_data.h"
 #include <vulkan/vulkan_enums.hpp>

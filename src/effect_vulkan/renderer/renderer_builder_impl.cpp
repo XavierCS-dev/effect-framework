@@ -1,6 +1,8 @@
+#include "effect_renderer/common.hpp"
+#include "effect_renderer/primitives/uniform_data.hpp"
+#include "effect_renderer/renderer/instance.hpp"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/descriptors/descriptor_pool_builder.h"
-#include "effect_vulkan/descriptors/descriptor_set.h"
 #include "effect_vulkan/descriptors/descriptor_set_builder.h"
 #include "effect_vulkan/device/device_builder.h"
 #include "effect_vulkan/frame/frame.h"
@@ -8,30 +10,29 @@
 #include "effect_vulkan/image/depth_image_builder.h"
 #include "effect_vulkan/pipeline/graphics_pipeline_builder.h"
 #include "effect_vulkan/queue/queue_builder.h"
-#include "effect_vulkan/renderer/renderer.h"
-#include "effect_vulkan/renderer/renderer_builder.h"
+#include "effect_vulkan/renderer/renderer_builder_impl.h"
+#include "effect_vulkan/renderer/renderer_impl.h"
 #include "effect_vulkan/scene/scene_data_builder.h"
-#include "effect_vulkan/scene/scene_renderer.h"
 #include "effect_vulkan/swapchain/swapchain_builder.h"
-#include "effect_vulkan/transfer/data_writer.h"
 #include "effect_vulkan/transfer/data_writer_builder.h"
 #include "glm/ext/matrix_clip_space.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
 #include "glm/ext/matrix_transform.hpp"
 #include "glm/trigonometric.hpp"
-#include <effect/primitives/uniform_data.h>
-#include <print>
-#include <vector>
+#include <effect_renderer/renderer/renderer_builder.hpp>
+#include <effect_vulkan/instance/instance_impl.h>
+#include <memory>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
 using namespace effect::api::vulkan;
 
-Renderer RendererBuilder::build(Instance&& instance) {
+effect::renderer::Renderer::Impl effect::renderer::RendererBuilder::Impl::build(
+    std::unique_ptr<Instance::Impl> instance) {
     static_assert(FRAMES_IN_FLIGHT > 0);
     auto device =
-        DeviceBuilder{}.set_surface(surface).build(instance.vkb_instance());
+        DeviceBuilder{}.set_surface(surface).build(instance->vkb_instance());
 
     auto queue = QueueBuilder{}.build(device);
 
@@ -108,7 +109,7 @@ Renderer RendererBuilder::build(Instance&& instance) {
 
     auto data_writer = DataWriterBuilder{}.build(device);
 
-    auto uniform_data = effect::UniformData{};
+    auto uniform_data = effect::renderer::UniformData{};
     uniform_data.projection_matrix = projection_matrix;
     uniform_data.view_matrix = view_matrix;
 
@@ -142,3 +143,28 @@ Renderer RendererBuilder::build(Instance&& instance) {
             std::move(data_writer),
             std::move(instance)};
 }
+
+effect::renderer::Renderer effect::renderer::RendererBuilder::build(
+    effect::renderer::Instance&& instance) {
+    m_impl->surface = surface;
+    m_impl->window_dimensions = vk::Extent2D{window_width, window_height};
+    vk::PresentModeKHR vk_present_mode;
+    switch (present_mode) {
+    case effect::renderer::PresentMode::eUnlocked:
+        vk_present_mode = vk::PresentModeKHR::eMailbox;
+        break;
+    case effect::renderer::PresentMode::eVsync:
+        vk_present_mode = vk::PresentModeKHR::eFifo;
+        break;
+    default:
+        vk_present_mode = vk::PresentModeKHR::eFifo;
+    }
+    m_impl->present_mode = vk_present_mode;
+    return std::make_unique<Renderer::Impl>(
+        m_impl->build(std::move(instance.m_impl)));
+}
+
+effect::renderer::RendererBuilder&
+effect::renderer::RendererBuilder::operator=(RendererBuilder&&) = default;
+effect::renderer::RendererBuilder::RendererBuilder(RendererBuilder&&) = default;
+effect::renderer::RendererBuilder::~RendererBuilder() = default;

@@ -1,10 +1,11 @@
 #ifndef EFFECT_GLTF_LOADER_H
 #define EFFECT_GLTF_LOADER_H
 
-#include "effect/image/image_data.h"
 #include "fastgltf/core.hpp"
 #include "fastgltf/types.hpp"
+#include "stb_image.h"
 #include <effect_renderer/debug/logger.hpp>
+#include <effect_renderer/image/image_data.hpp>
 #include <effect_renderer/primitives/model_data.hpp>
 #include <filesystem>
 #include <string_view>
