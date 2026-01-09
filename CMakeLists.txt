@@ -6,18 +6,6 @@ set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3")
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -O1")
 
-
-if(DEFINED ENV{EFFECT_DEBUG_MODE})
-  set(CMAKE_BUILD_TYPE Debug)
-  message("EFFECT RENDERER: Compiling in debug mode!")
-else()
-  set(CMAKE_BUILD_TYPE Release)
-  add_compile_definitions(NDEBUG)
-  message("EFFECT_RENDERER: Compiling in release mode!")
-  message("EFFECT RENDERER: Set EFFECT_DEBUG_MODE env for debug mode.")
-endif()
-
-
 find_package(Vulkan REQUIRED)
 
 add_compile_definitions(GLM_FORCE_LEFT_HANDED GLM_FORCE_DEPTH_ZERO_TO_ONE)
@@ -37,12 +25,15 @@ add_subdirectory("deps/include")
 set(PRIVATE_LIBS vk-bootstrap VmaLib)
 set(PUBLIC_LIBS DearImGUI glm Vulkan::Vulkan SDL3::SDL3 fastgltf stb)
 
-
-# Will need to sort out a for loop or recursive macro at some point for this and target_include_directories
-file(GLOB SRC CONFIGURE_DEPENDS 
-  main.cpp
-  deps/include/*.cpp
-)
+if(DEFINED ENV{EFFECT_DEBUG_MODE})
+  set(CMAKE_BUILD_TYPE Debug)
+  message("EFFECT RENDERER: Compiling in debug mode!")
+else()
+  set(CMAKE_BUILD_TYPE Release)
+  add_compile_definitions(NDEBUG)
+  message("EFFECT_RENDERER: Compiling in release mode!")
+  message("EFFECT RENDERER: Set EFFECT_DEBUG_MODE env for debug mode.")
+endif()
 
 file(GLOB SRC_LIB CONFIGURE_DEPENDS 
   src/*.cpp
@@ -51,22 +42,14 @@ file(GLOB SRC_LIB CONFIGURE_DEPENDS
   deps/include/*.cpp
 )
 
-add_executable(EffectRenderer ${SRC})
 add_library(EffectRendererLib STATIC ${SRC_LIB})
 
-
-set_target_properties(EffectRenderer PROPERTIES CXX_STANDARD 26)
-set_target_properties(EffectRenderer PROPERTIES EXPORT_COMPILE_COMMANDS ON)
 set_target_properties(EffectRendererLib PROPERTIES CXX_STANDARD 26)
 set_target_properties(EffectRendererLib PROPERTIES EXPORT_COMPILE_COMMANDS ON)
 
 target_include_directories(EffectRendererLib PRIVATE src)
 target_include_directories(EffectRendererLib PUBLIC include)
 target_link_libraries(EffectRendererLib PRIVATE ${PRIVATE_LIBS} PUBLIC ${PUBLIC_LIBS})
-
-target_link_libraries(EffectRenderer PUBLIC ${PUBLIC_LIBS} EffectRendererLib)
-
-target_include_directories(EffectRenderer PUBLIC STATIC include)
 
 
 set_source_files_properties(
