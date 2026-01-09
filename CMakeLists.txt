@@ -66,4 +66,3 @@ if (DEFINED ENV{EFFECT_DEBUG_MODE})
   endif()
 endif()
 
-
