@@ -3,3 +3,5 @@
 /effect_engine/.cache
 /effect_renderer/.cache
 /effect_renderer/shaders/*.spv
+/build
+/.cache
