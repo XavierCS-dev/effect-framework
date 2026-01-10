@@ -1,7 +1,6 @@
 #include "effect_renderer/primitives/render_instance_data.hpp"
 #include "effect_renderer/primitives/render_node.hpp"
 #include "effect_vulkan/data/load_data.h"
-#include "effect_vulkan/scene/scene_data.h"
 #include <cassert>
 #include <cstddef>
 #include <cstdlib>
@@ -10,7 +9,7 @@
 #include <vector>
 #include <vulkan/vulkan_enums.hpp>
 
-using namespace effect::api::vulkan;
+/* using namespace effect::api::vulkan;
 
 effect::renderer::RenderNode effect::api::vulkan::load_gltf_node(
     const Device& device, const Queue& queue, DataWriter& writer,
@@ -43,4 +42,4 @@ effect::renderer::RenderNode effect::api::vulkan::load_gltf_node(
     loaded_node.mesh = mesh_id;
     loaded_node.instance_block = render_instance_block_id;
     return loaded_node;
-}
+} */

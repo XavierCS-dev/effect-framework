@@ -6,7 +6,6 @@
 #include "effect_vulkan/descriptors/descriptor_set_builder.h"
 #include "effect_vulkan/image/draw_image_builder.h"
 #include "effect_vulkan/pipeline/graphics_pipeline_builder.h"
-#include "effect_vulkan/scene/scene_data.h"
 #include "effect_vulkan/scene/scene_data_builder.h"
 #include "effect_vulkan/texture/texture_pool_builder.h"
 #include <effect_renderer/primitives/uniform_data.hpp>
@@ -14,7 +13,8 @@
 
 using namespace effect::api::vulkan;
 
-SceneData SceneDataBuilder::build(const Device& device) {
+effect::renderer::SceneData::Impl
+SceneDataBuilder::build(const Device& device) {
 
     auto vertex_buffer = BufferBuilder<renderer::Vertex>{}
                              .set_initial_size(1)
@@ -53,7 +53,7 @@ SceneData SceneDataBuilder::build(const Device& device) {
     auto descriptor_set_builder =
         DescriptorSetBuilder{}.set_layout_info(layout_info);
 
-    std::vector<SceneData::FrameData> frame_data{};
+    std::vector<effect::renderer::SceneData::Impl::FrameData> frame_data{};
     for (uint32_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
         frame_data.emplace_back(instance_buffer_builder.build_unmanaged(device),
                                 uniform_buffer_builder.build_unmanaged(device),
@@ -89,6 +89,22 @@ SceneData SceneDataBuilder::build(const Device& device) {
                             .set_path("triangle_frag.spv")
                             .set_stage(vk::ShaderStageFlagBits::eFragment))
             .build(device);
+
+    for (auto& frame : frame_data) {
+        auto uniform_desc_info = vk::DescriptorBufferInfo{}
+                                     .setBuffer(frame.uniform_data.buffer())
+                                     .setOffset(0)
+                                     .setRange(vk::WholeSize);
+        auto uniform_desc_write =
+            vk::WriteDescriptorSet{}
+                .setPBufferInfo(&uniform_desc_info)
+                .setDstArrayElement(0)
+                .setDstBinding(0)
+                .setDescriptorCount(1)
+                .setDescriptorType(vk::DescriptorType::eUniformBuffer)
+                .setDstSet(frame.descriptor_set.set);
+        device.device().updateDescriptorSets(uniform_desc_write, {});
+    }
 
     return {std::move(vertex_buffer), std::move(index_buffer),
             std::move(target_image),  std::move(pipeline),

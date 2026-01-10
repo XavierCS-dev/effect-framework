@@ -9,9 +9,16 @@
 #include <cstdint>
 #include <memory>
 
+// Inadventant exposure will need to be fixed at some point
+namespace effect::api::vulkan {
+struct RenderContext;
+class SceneDataBuilder;
+} // namespace effect::api::vulkan
+
 namespace effect::renderer {
 
 class Renderer;
+class RendererBuilder;
 
 class SceneData {
   public:
@@ -54,6 +61,9 @@ class SceneData {
   private:
     class Impl;
     friend Renderer;
+    friend RendererBuilder;
+    friend effect::api::vulkan::RenderContext;
+    friend effect::api::vulkan::SceneDataBuilder;
     SceneData(std::unique_ptr<Impl>);
     std::unique_ptr<Impl> m_impl;
 };

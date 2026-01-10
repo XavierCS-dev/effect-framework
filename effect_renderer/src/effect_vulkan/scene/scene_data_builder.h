@@ -3,7 +3,8 @@
 
 #include "effect_renderer/util/util_macros.hpp"
 #include "effect_vulkan/device/device.h"
-#include "effect_vulkan/scene/scene_data.h"
+#include "effect_vulkan/scene/scene_data_impl.h"
+#include <effect_renderer/scene_data/scene_data.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
@@ -13,7 +14,7 @@ class SceneDataBuilder {
     SETTER(vk::Extent2D, target_extent, extent)
     SETTER(vk::Format, target_format, format)
 
-    SceneData build(const Device& device);
+    renderer::SceneData::Impl build(const Device& device);
 
     vk::Extent2D target_extent{};
     vk::Format target_format{};

@@ -2,6 +2,7 @@
 #define EFFECT_VULKAN_RENDERER_IMPL_H
 
 #include "effect_renderer/renderer/instance.hpp"
+#include "effect_renderer/scene_data/scene_data.hpp"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/descriptors/descriptor_set.h"
 #include "effect_vulkan/device/device.h"
@@ -10,7 +11,7 @@
 #include "effect_vulkan/instance/instance_impl.h"
 #include "effect_vulkan/pipeline/pipeline.h"
 #include "effect_vulkan/queue/queue.h"
-#include "effect_vulkan/scene/scene_data.h"
+#include "effect_vulkan/scene/scene_data_impl.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/transfer/data_writer.h"
 #include <cstdint>
@@ -31,21 +32,19 @@ struct FrameIndices {
 namespace effect::renderer {
 class Renderer::Impl {
   public:
-    GETTER_REF_MUT(scene_data)
     GETTER_REF_MUT(device)
     GETTER_REF_MUT(queue)
     GETTER_REF_MUT(data_writer)
-    Impl(api::vulkan::SceneData scene_data, api::vulkan::Device device,
-         api::vulkan::Queue queue, api::vulkan::Swapchain swapchain,
-         api::vulkan::DepthImage depth_image,
+    Impl(api::vulkan::Device device, api::vulkan::Queue queue,
+         api::vulkan::Swapchain swapchain, api::vulkan::DepthImage depth_image,
          std::vector<api::vulkan::Frame> frames,
          api::vulkan::Pipeline post_process_pipeline,
          api::vulkan::DescriptorPool post_process_pool,
          api::vulkan::DescriptorSet post_process_set,
          api::vulkan::DataWriter data_writer,
          std::unique_ptr<renderer::Instance::Impl> instance)
-        : m_scene_data{std::move(scene_data)}, m_device{std::move(device)},
-          m_queue{std::move(queue)}, m_swapchain{std::move(swapchain)},
+        : m_device{std::move(device)}, m_queue{std::move(queue)},
+          m_swapchain{std::move(swapchain)},
           m_depth_image{std::move(depth_image)}, m_frames{std::move(frames)},
           m_post_process_pipeline{std::move(post_process_pipeline)},
           m_post_process_pool{std::move(post_process_pool)},
@@ -56,27 +55,16 @@ class Renderer::Impl {
     GETTER_REF_MUT(instance)
     GETTER_EMBEDDED(swapchain, surface)
 
-    void begin_frame(uint64_t frame_index);
-    void draw(std::span<RenderNode> nodes);
-    // TODO: Make frame dependent:
-    RenderNode load_node(RenderInstanceBlockID instance_block, MeshID mesh);
-    TextureID load_texture(const CombinedImage& image, SamplerID sampler);
-    SamplerID load_sampler(const CombinedSampler& sampler);
-    MaterialID load_material(const CombinedMaterial& material);
-    MeshID load_mesh(const CombinedMesh& mesh);
-    RenderInstanceBlockID load_instances(std::span<RenderInstanceData> data,
-                                         MeshID mesh);
-    void update_camera(const Camera& camera);
-    void update_instances(RenderInstanceBlockID block_id,
-                          std::span<RenderInstanceData> data);
+    void begin_frame(uint64_t frame_index,
+                     std::unique_ptr<SceneData::Impl>& scene_data);
+    void draw(std::span<RenderNode> nodes,
+              std::unique_ptr<SceneData::Impl>& scene_data);
 
-    void remove_texture(TextureID id);
-    void remove_instance_block(RenderInstanceBlockID id);
-    void remove_mesh(MeshID id);
-    void remove_material(MaterialID id);
-    void remove_sampler(SamplerID id);
-
-    void regenerate_draws(std::span<RenderNode> nodes);
+    void regenerate_draws(std::span<RenderNode> nodes,
+                          std::unique_ptr<SceneData::Impl>& scene_data);
+    SceneData::Impl allocate_scene_data(uint32_t target_width,
+                                        uint32_t target_height);
+    void destroy_scene_data(std::unique_ptr<SceneData::Impl> data);
 
     void idle();
 
@@ -87,7 +75,6 @@ class Renderer::Impl {
     destroy();
 
   private:
-    api::vulkan::SceneData m_scene_data;
     api::vulkan::Device m_device;
     api::vulkan::Queue m_queue;
     api::vulkan::Swapchain m_swapchain;

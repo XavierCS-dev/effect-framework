@@ -1,3 +1,5 @@
-/build
-/.cache
-/shaders/*.spv
+/effect_engine/build
+/effect_renderer/build
+/effect_engine/.cache
+/effect_renderer/.cache
+/effect_renderer/shaders/*.spv

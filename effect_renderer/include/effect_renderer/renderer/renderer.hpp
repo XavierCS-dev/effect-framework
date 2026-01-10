@@ -1,6 +1,8 @@
 #ifndef EFFECT_RENDERER_RENDERER_HPP
 #define EFFECT_RENDERER_RENDERER_HPP
 
+#include "effect_renderer/renderer/graphics_handles.hpp"
+#include "effect_renderer/scene_data/scene_data.hpp"
 #include <effect_renderer/common.hpp>
 #include <effect_renderer/primitives/camera.hpp>
 #include <effect_renderer/primitives/model_data.hpp>
@@ -16,27 +18,15 @@ class RendererBuilder;
 
 class Renderer {
   public:
-    void begin_frame(uint64_t frame_index);
-    void draw(std::span<RenderNode> nodes);
+    void begin_frame(uint64_t frame_index, SceneData& scene_data);
+    void draw(std::span<RenderNode> nodes, SceneData& scene_data);
     // TODO: Make frame dependent:
-    RenderNode load_node(RenderInstanceBlockID instance_block, MeshID mesh);
-    TextureID load_texture(const CombinedImage& image, SamplerID sampler);
-    SamplerID load_sampler(const CombinedSampler& sampler);
-    MaterialID load_material(const CombinedMaterial& material);
-    MeshID load_mesh(const CombinedMesh& mesh);
-    RenderInstanceBlockID load_instances(std::span<RenderInstanceData> data,
-                                         MeshID mesh);
-    void update_camera(const Camera& camera);
-    void update_instances(RenderInstanceBlockID block_id,
-                          std::span<RenderInstanceData> data);
 
-    void remove_texture(TextureID id);
-    void remove_instance_block(RenderInstanceBlockID id);
-    void remove_mesh(MeshID id);
-    void remove_material(MaterialID id);
-    void remove_sampler(SamplerID id);
-
-    void regenerate_draws(std::span<RenderNode> nodes);
+    void regenerate_draws(std::span<RenderNode> nodes, SceneData& scene_data);
+    GraphicsHandles& temporary_handles();
+    SceneData allocate_scene_data(uint32_t target_width,
+                                  uint32_t target_height);
+    void destroy_scene_data(SceneData data);
 
     void idle();
 

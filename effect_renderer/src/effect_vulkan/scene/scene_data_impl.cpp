@@ -454,5 +454,8 @@ void effect::renderer::SceneData::remove_instance_block(
     m_impl->remove_instance_block(id);
 }
 
+effect::renderer::SceneData::SceneData(
+    std::unique_ptr<renderer::SceneData::Impl> impl)
+    : m_impl{std::move(impl)} {}
 effect::renderer::SceneData::SceneData(renderer::SceneData&&) = default;
 effect::renderer::SceneData::~SceneData() = default;

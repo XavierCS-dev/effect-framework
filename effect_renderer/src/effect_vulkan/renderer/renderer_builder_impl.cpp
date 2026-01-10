@@ -1,6 +1,7 @@
 #include "effect_renderer/common.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_renderer/renderer/instance.hpp"
+#include "effect_renderer/scene_data/scene_data.hpp"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/descriptors/descriptor_pool_builder.h"
 #include "effect_vulkan/descriptors/descriptor_set_builder.h"
@@ -48,11 +49,6 @@ effect::renderer::Renderer::Impl effect::renderer::RendererBuilder::Impl::build(
         frames.emplace_back(FrameBuilder{}.build(device, queue));
     }
 
-    auto scene_data = SceneDataBuilder{}
-                          .set_target_extent(window_dimensions)
-                          .set_target_format(vk::Format::eR8G8B8A8Srgb)
-                          .build(device);
-
     auto depth_image =
         DepthImageBuilder{}.set_extent(window_dimensions).build(device);
 
@@ -68,20 +64,13 @@ effect::renderer::Renderer::Impl effect::renderer::RendererBuilder::Impl::build(
             .setBinding(0)
             .setDescriptorCount(1)
             .setDescriptorType(vk::DescriptorType::eInputAttachment)
-            .setStageFlags(vk::ShaderStageFlagBits::eFragment)
-            .setImmutableSamplers(scene_data.target_image().sampler());
+            .setStageFlags(vk::ShaderStageFlagBits::eFragment);
     auto post_process_layout_info =
         vk::DescriptorSetLayoutCreateInfo{}.setBindings(post_process_bindings);
     auto post_process_set = DescriptorSetBuilder{}
                                 .set_layout_info(post_process_layout_info)
                                 .build(device);
     post_process_pool.allocate_descriptor_set(device, post_process_set);
-
-    post_process_pool.write_image_descriptor_set(
-        device, post_process_set, vk::ImageLayout::eRenderingLocalRead,
-        vk::DescriptorType::eInputAttachment,
-        scene_data.target_image().image_view(),
-        scene_data.target_image().sampler());
 
     auto post_process_pipeline =
         GraphicsPipelineBuilder{}
@@ -113,26 +102,7 @@ effect::renderer::Renderer::Impl effect::renderer::RendererBuilder::Impl::build(
     uniform_data.projection_matrix = projection_matrix;
     uniform_data.view_matrix = view_matrix;
 
-    for (auto& frame : scene_data.frame_data()) {
-        scene_data.update_uniforms(device, queue, data_writer, uniform_data, 0);
-
-        auto uniform_desc_info = vk::DescriptorBufferInfo{}
-                                     .setBuffer(frame.uniform_data.buffer())
-                                     .setOffset(0)
-                                     .setRange(vk::WholeSize);
-        auto uniform_desc_write =
-            vk::WriteDescriptorSet{}
-                .setPBufferInfo(&uniform_desc_info)
-                .setDstArrayElement(0)
-                .setDstBinding(0)
-                .setDescriptorCount(1)
-                .setDescriptorType(vk::DescriptorType::eUniformBuffer)
-                .setDstSet(frame.descriptor_set.set);
-        device.device().updateDescriptorSets(uniform_desc_write, {});
-    }
-
-    return {std::move(scene_data),
-            std::move(device),
+    return {std::move(device),
             std::move(queue),
             std::move(swapchain),
             std::move(depth_image),
