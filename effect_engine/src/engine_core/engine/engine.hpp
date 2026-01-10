@@ -1,0 +1,31 @@
+#ifndef EFFECT_ENGINE_ENGINE_HPP
+#define EFFECT_ENGINE_ENGINE_HPP
+
+#include "SDL3/SDL_video.h"
+#include "effect_engine/primitives/extent.h"
+#include "effect_renderer/renderer/renderer.hpp"
+#include "effect_renderer/scene_data/scene_data.hpp"
+#include <expected>
+
+namespace effect::engine {
+class Engine {
+  public:
+    Engine(renderer::Renderer renderer, SDL_Window* window,
+           EfeExtent2D desired_extent)
+        : m_renderer(std::move(renderer)), m_window(window),
+          m_desired_extent{desired_extent} {}
+
+    void init();
+    std::expected<int, std::string> run();
+
+  private:
+    effect::renderer::Renderer m_renderer;
+    SDL_Window* m_window;
+    EfeExtent2D m_desired_extent;
+    std::optional<effect::renderer::SceneData> m_scene_data{};
+    bool m_initialised{false};
+    uint64_t m_frame{0};
+};
+} // namespace effect::engine
+
+#endif

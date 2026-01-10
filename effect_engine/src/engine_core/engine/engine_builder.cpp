@@ -1,0 +1,38 @@
+#include "SDL3/SDL_init.h"
+#include "SDL3/SDL_video.h"
+#include "SDL3/SDL_vulkan.h"
+#include "effect_renderer/common.hpp"
+#include "effect_renderer/renderer/instance_builder.hpp"
+#include "effect_renderer/renderer/renderer_builder.hpp"
+#include "engine_core/engine/engine.hpp"
+#include "engine_core/engine/engine_builder.hpp"
+#include "vulkan/vulkan.hpp"
+#include <vulkan/vulkan_core.h>
+
+using namespace effect::engine;
+
+Engine EngineBuilder::build() {
+    auto instance = effect::renderer::InstanceBuilder{}
+                        .set_app_name(app_name)
+#ifndef NDEBUG
+                        .set_debug_enable(true)
+#else
+                        .set_debug_enable(false)
+#endif
+                        .build();
+
+    SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
+    auto* window = SDL_CreateWindow(app_name.c_str(), desired_extent.width,
+                                    desired_extent.height, SDL_WINDOW_VULKAN);
+    vk::SurfaceKHR surface;
+    SDL_Vulkan_CreateSurface(window, instance.instance(), nullptr,
+                             reinterpret_cast<VkSurfaceKHR*>(&surface));
+    auto renderer = renderer::RendererBuilder{}
+                        .set_present_mode(renderer::PresentMode::eVsync)
+                        .set_surface(surface)
+                        .set_window_width(desired_extent.width)
+                        .set_window_height(desired_extent.height)
+                        .build(std::move(instance));
+
+    return {std::move(renderer), window, desired_extent};
+}
