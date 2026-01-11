@@ -1,7 +1,6 @@
 #ifndef EFFECT_RENDERER_RENDERER_HPP
 #define EFFECT_RENDERER_RENDERER_HPP
 
-#include "effect_renderer/renderer/graphics_handles.hpp"
 #include "effect_renderer/scene_data/scene_data.hpp"
 #include <effect_renderer/common.hpp>
 #include <effect_renderer/primitives/camera.hpp>
@@ -10,20 +9,50 @@
 #include <effect_renderer/primitives/render_node.hpp>
 #include <effect_renderer/renderer/instance.hpp>
 #include <effect_renderer/util/util_macros.hpp>
+#include <effect_vulkan/image/depth_image.h>
+#include <effect_vulkan/swapchain/swapchain.h>
 #include <span>
+
+namespace effect::api::vulkan {
+
+struct FrameIndices {
+    uint64_t frame_index;
+    uint64_t flight_index;
+};
+} // namespace effect::api::vulkan
 
 namespace effect::renderer {
 
-class RendererBuilder;
-
 class Renderer {
   public:
+    GETTER_REF_MUT(device)
+    GETTER_REF_MUT(queue)
+    GETTER_REF_MUT(data_writer)
+
+    Renderer(api::vulkan::Device device, api::vulkan::Queue queue,
+             api::vulkan::Swapchain swapchain,
+             api::vulkan::DepthImage depth_image,
+             std::vector<api::vulkan::Frame> frames,
+             api::vulkan::Pipeline post_process_pipeline,
+             api::vulkan::DescriptorPool post_process_pool,
+             api::vulkan::DescriptorSet post_process_set,
+             api::vulkan::DataWriter data_writer, Instance instance)
+        : m_device{std::move(device)}, m_queue{std::move(queue)},
+          m_swapchain{std::move(swapchain)},
+          m_depth_image{std::move(depth_image)}, m_frames{std::move(frames)},
+          m_post_process_pipeline{std::move(post_process_pipeline)},
+          m_post_process_pool{std::move(post_process_pool)},
+          m_post_process_set{post_process_set},
+          m_data_writer{std::move(data_writer)},
+          m_instance{std::move(instance)} {}
+
+    GETTER_REF_MUT(instance)
+    GETTER_EMBEDDED(swapchain, surface)
+
     void begin_frame(uint64_t frame_index, SceneData& scene_data);
     void draw(std::span<RenderNode> nodes, SceneData& scene_data);
-    // TODO: Make frame dependent:
 
     void regenerate_draws(std::span<RenderNode> nodes, SceneData& scene_data);
-    GraphicsHandles& temporary_handles();
     SceneData allocate_scene_data(uint32_t target_width,
                                   uint32_t target_height);
     void destroy_scene_data(SceneData data);
@@ -33,20 +62,22 @@ class Renderer {
     void resize(uint32_t width, uint32_t height);
 
     [[nodiscard]]
-    std::pair<Instance, vk::SurfaceKHR> destroy();
-
-    Renderer(Renderer&&);
-    Renderer(const Renderer&) = delete;
-    Renderer& operator=(Renderer&&) = delete;
-    Renderer& operator=(const Renderer&) = delete;
-    ~Renderer();
+    std::pair<renderer::Instance, vk::SurfaceKHR> destroy();
 
   private:
-    class Impl;
-    Renderer(std::unique_ptr<Renderer::Impl> impl);
-    friend RendererBuilder;
-    std::unique_ptr<Impl> m_impl;
+    api::vulkan::Device m_device;
+    api::vulkan::Queue m_queue;
+    api::vulkan::Swapchain m_swapchain;
+    api::vulkan::DepthImage m_depth_image;
+    std::vector<api::vulkan::Frame> m_frames;
+    api::vulkan::Pipeline m_post_process_pipeline;
+    api::vulkan::DescriptorPool m_post_process_pool;
+    api::vulkan::DescriptorSet m_post_process_set;
+    api::vulkan::DataWriter m_data_writer;
+    Instance m_instance;
+    api::vulkan::FrameIndices m_frame_indices{};
 };
+
 } // namespace effect::renderer
 
 #endif

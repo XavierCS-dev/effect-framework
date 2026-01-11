@@ -2,6 +2,7 @@
 #include "SDL3/SDL_init.h"
 #include "SDL3/SDL_vulkan.h"
 #include "engine_core/engine/engine.hpp"
+#include "engine_util/model_loader.hpp"
 #include <expected>
 
 using namespace effect::engine;
@@ -9,6 +10,9 @@ using namespace effect::engine;
 void Engine::init() {
     m_scene_data.emplace(m_renderer.allocate_scene_data(
         m_desired_extent.width, m_desired_extent.height));
+    // temporary model to test inputs.
+    m_render_nodes.push_back(
+        load_model(m_renderer, *m_scene_data, "./cube.glb", 0));
     m_initialised = true;
 }
 
@@ -40,8 +44,8 @@ std::expected<int, std::string> Engine::run() {
                 break;
             }
         }
-        m_renderer.regenerate_draws({}, scene_data);
-        m_renderer.draw({}, scene_data);
+        m_renderer.regenerate_draws(m_render_nodes, scene_data);
+        m_renderer.draw(m_render_nodes, scene_data);
         ++frame;
     }
     m_renderer.idle();

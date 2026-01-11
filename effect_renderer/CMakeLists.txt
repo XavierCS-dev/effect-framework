@@ -21,8 +21,7 @@ add_subdirectory("deps/fastgltf-${FASTGLTF_VER}" SYSTEM)
 add_subdirectory("deps/stb")
 add_subdirectory("deps/include")
 
-set(PRIVATE_LIBS vk-bootstrap VmaLib)
-set(PUBLIC_LIBS DearImGUI glm Vulkan::Vulkan fastgltf stb)
+set(PUBLIC_LIBS DearImGUI glm Vulkan::Vulkan fastgltf stb vk-bootstrap VmaLib)
 
 if(DEFINED ENV{EFFECT_DEBUG_MODE})
   set(CMAKE_BUILD_TYPE Debug)
@@ -46,9 +45,9 @@ add_library(EffectRendererLib STATIC ${SRC_LIB})
 set_target_properties(EffectRendererLib PROPERTIES CXX_STANDARD 26)
 set_target_properties(EffectRendererLib PROPERTIES EXPORT_COMPILE_COMMANDS ON)
 
-target_include_directories(EffectRendererLib PRIVATE src)
+target_include_directories(EffectRendererLib PUBLIC src)
 target_include_directories(EffectRendererLib PUBLIC include)
-target_link_libraries(EffectRendererLib PRIVATE ${PRIVATE_LIBS} PUBLIC ${PUBLIC_LIBS})
+target_link_libraries(EffectRendererLib PRIVATE PUBLIC ${PUBLIC_LIBS})
 
 
 set_source_files_properties(

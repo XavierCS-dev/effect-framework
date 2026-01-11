@@ -1,13 +1,11 @@
 #include "effect_renderer/debug/logger.hpp"
 #include "effect_renderer/renderer/instance.hpp"
-#include "effect_vulkan/instance/instance_builder_impl.h"
-#include "effect_vulkan/instance/instance_impl.h"
 #include <effect_renderer/renderer/instance_builder.hpp>
 #include <memory>
 
 using namespace effect::renderer;
 
-Instance::Impl InstanceBuilder::Impl::build() {
+Instance InstanceBuilder::build() {
     auto instance_builder = vkb::InstanceBuilder{}
                                 .set_app_name(app_name.c_str())
                                 .request_validation_layers(debug_enable)
@@ -26,16 +24,5 @@ Instance::Impl InstanceBuilder::Impl::build() {
                         std::source_location::current(), true);
     }
     auto vkb_instance = vkb_instance_res.value();
-    return Instance::Impl{vkb_instance.instance, vkb_instance};
+    return Instance{vkb_instance.instance, vkb_instance};
 }
-
-Instance InstanceBuilder::build() {
-    m_impl = std::make_unique<InstanceBuilder::Impl>(InstanceBuilder::Impl{});
-    m_impl->set_app_name(app_name);
-    m_impl->set_debug_enable(debug_enable);
-    return Instance{std::make_unique<Instance::Impl>(m_impl->build())};
-}
-
-InstanceBuilder::InstanceBuilder() = default;
-InstanceBuilder::InstanceBuilder(InstanceBuilder&&) = default;
-InstanceBuilder::~InstanceBuilder() = default;

@@ -13,8 +13,7 @@
 
 using namespace effect::api::vulkan;
 
-effect::renderer::SceneData::Impl
-SceneDataBuilder::build(const Device& device) {
+effect::renderer::SceneData SceneDataBuilder::build(const Device& device) {
 
     auto vertex_buffer = BufferBuilder<renderer::Vertex>{}
                              .set_initial_size(1)
@@ -53,7 +52,7 @@ SceneDataBuilder::build(const Device& device) {
     auto descriptor_set_builder =
         DescriptorSetBuilder{}.set_layout_info(layout_info);
 
-    std::vector<effect::renderer::SceneData::Impl::FrameData> frame_data{};
+    std::vector<effect::renderer::SceneData::FrameData> frame_data{};
     for (uint32_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
         frame_data.emplace_back(instance_buffer_builder.build_unmanaged(device),
                                 uniform_buffer_builder.build_unmanaged(device),

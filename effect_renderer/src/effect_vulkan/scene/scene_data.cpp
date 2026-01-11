@@ -12,7 +12,6 @@
 #include "effect_vulkan/rendering/material.h"
 #include "effect_vulkan/rendering/mesh.h"
 #include "effect_vulkan/rendering/render_instance.h"
-#include "effect_vulkan/scene/scene_data_impl.h"
 #include "effect_vulkan/texture/sampler.h"
 #include "effect_vulkan/transfer/data_writer.h"
 #include "vulkan/vulkan.hpp"
@@ -21,56 +20,7 @@
 
 using namespace effect::api::vulkan;
 
-effect::renderer::MeshID effect::renderer::SceneData::Impl::insert_mesh(
-    const Device& device, const Queue& queue, DataWriter& data_writer,
-    const renderer::ModelMesh& model_mesh) {
-    auto vertices = std::vector<renderer::Vertex>{};
-    auto indices = std::vector<uint32_t>{};
-    for (auto& primitive : model_mesh.primitives) {
-        indices.append_range(primitive.indices);
-        for (auto& vertex : primitive.vertices) {
-            vertices.emplace_back(vertex.position, vertex.uv);
-        }
-    }
-    auto vertex_block = data_writer.write_data<renderer::Vertex>(
-        device, queue, vertices, m_vertex_buffer.unmanaged(),
-        m_vertex_buffer.allocator());
-    auto index_block = data_writer.write_data<uint32_t>(
-        device, queue, indices, m_index_buffer.unmanaged(),
-        m_index_buffer.allocator());
-    auto mesh = Mesh{};
-    mesh.vertex_memory_info = vertex_block;
-    mesh.index_memory_info = index_block;
-    mesh.vertex_offset = mesh.vertex_memory_info.element_offset;
-    mesh.vertex_count = vertices.size();
-    auto vertex_offset = mesh.vertex_memory_info.element_offset;
-    auto index_offset = mesh.index_memory_info.element_offset;
-    for (auto& primitive : model_mesh.primitives) {
-        auto surface = MeshSurface{};
-        if (!primitive.material_id) {
-            effect::log_err("TODO: create a default material",
-                            std::source_location::current(), true);
-        }
-        if (!m_materials.contains(*primitive.material_id)) {
-            effect::log_err(
-                std::format("Invalid material ID provided! Idx: {} Gen: {}",
-                            primitive.material_id->index,
-                            primitive.material_id->generation),
-                std::source_location::current(), true);
-        }
-        surface.material = *primitive.material_id;
-        surface.vertex_offset = vertex_offset;
-        surface.index_offset = index_offset;
-        surface.index_count = primitive.indices.size();
-        mesh.surfaces.push_back(surface);
-        vertex_offset += primitive.vertices.size();
-        index_offset += primitive.indices.size();
-    }
-
-    return m_meshes.insert(mesh);
-}
-
-effect::renderer::MeshID effect::renderer::SceneData::Impl::insert_mesh(
+effect::renderer::MeshID effect::renderer::SceneData::insert_mesh(
     const Device& device, const Queue& queue, DataWriter& data_writer,
     const renderer::CombinedMesh& model_mesh) {
     auto vertices = std::vector<renderer::Vertex>{};
@@ -115,50 +65,39 @@ effect::renderer::MeshID effect::renderer::SceneData::Impl::insert_mesh(
     return m_meshes.insert(mesh);
 }
 
-effect::renderer::MaterialID effect::renderer::SceneData::Impl::insert_material(
-    const effect::renderer::ModelMaterial& model_material) {
-    if (!model_material.texture_id) {
-        effect::log_err(std::format("Missing texture id for material {}",
-                                    model_material.name),
-                        std::source_location::current(), true);
-    }
-    if (!model_material.sampler_id) {
-        effect::log_err(std::format("Missing sampler id for material {}",
-                                    model_material.name),
-                        std::source_location::current(), true);
-    }
-    if (!m_textures.contains_sampler(*model_material.sampler_id)) {
+effect::renderer::MaterialID effect::renderer::SceneData::insert_material(
+    const effect::renderer::CombinedMaterial& model_material) {
+    if (!m_textures.contains_sampler(model_material.sampler)) {
         effect::log_err(
             std::format("Invalid sampler id for material {}, Gen: {} Index: {}",
-                        model_material.name,
-                        model_material.sampler_id->generation,
-                        model_material.sampler_id->index),
+                        model_material.name, model_material.sampler.generation,
+                        model_material.sampler.index),
             std::source_location::current(), true);
     }
-    if (!m_textures.contains_texture(*model_material.sampler_id)) {
+    if (!m_textures.contains_texture(model_material.texture)) {
         effect::log_err(
             std::format("Invalid texture id for material {}, Gen: {} Index: {}",
-                        model_material.name,
-                        model_material.texture_id->generation,
-                        model_material.texture_id->index),
+                        model_material.name, model_material.texture.generation,
+                        model_material.texture.index),
             std::source_location::current(), true);
     }
 
     Material material{};
-    material.sampler = *model_material.sampler_id;
-    material.texture = *model_material.texture_id;
+    material.sampler = model_material.sampler;
+    material.texture = model_material.texture;
     return m_materials.insert(material);
 }
 
-effect::renderer::TextureID effect::renderer::SceneData::Impl::insert_texture(
+effect::renderer::TextureID effect::renderer::SceneData::insert_texture(
     const Device& device, const Queue& queue, DataWriter& writer,
-    const renderer::ModelImage& image, renderer::SamplerID sampler) {
+    const renderer::CombinedImage& image, renderer::SamplerID sampler) {
     return m_textures.create_texture(device, queue, writer, image.data,
                                      sampler);
 }
 
-effect::renderer::SamplerID effect::renderer::SceneData::Impl::insert_sampler(
-    const Device& device, renderer::ModelSampler sampler) {
+effect::renderer::SamplerID
+effect::renderer::SceneData::insert_sampler(const Device& device,
+                                            renderer::CombinedSampler sampler) {
     auto sampler_info = SamplerInfo{};
     switch (sampler.min_filter) {
     case effect::renderer::ModelFilter::eLinear:
@@ -196,7 +135,7 @@ effect::renderer::SamplerID effect::renderer::SceneData::Impl::insert_sampler(
 }
 
 effect::renderer::RenderInstanceBlockID
-effect::renderer::SceneData::Impl::insert_instances(
+effect::renderer::SceneData::insert_instances(
     const Device& device, const Queue& queue, DataWriter& writer,
     std::span<renderer::RenderInstanceData> instance_data,
     renderer::MeshID mesh, uint32_t current_frame) {
@@ -237,10 +176,10 @@ effect::renderer::SceneData::Impl::insert_instances(
     return m_instances.insert(instance_block);
 }
 
-void effect::renderer::SceneData::Impl::flush_transfers(const Device& device,
-                                                        const Queue& queue,
-                                                        DataWriter& data_writer,
-                                                        uint64_t frame_index) {
+void effect::renderer::SceneData::flush_transfers(const Device& device,
+                                                  const Queue& queue,
+                                                  DataWriter& data_writer,
+                                                  uint64_t frame_index) {
     static_assert(FRAMES_IN_FLIGHT == 2,
                   "Transfer flushing made with only 2 FIF in mind, to make it "
                   "easier to track with done staging buffer memory ranges");
@@ -266,8 +205,8 @@ void effect::renderer::SceneData::Impl::flush_transfers(const Device& device,
     frame.transfers.clear();
 }
 
-void effect::renderer::SceneData::Impl::m_schedule_transfers(
-    Transfer transfer, uint64_t current_frame) {
+void effect::renderer::SceneData::m_schedule_transfers(Transfer transfer,
+                                                       uint64_t current_frame) {
     for (uint32_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
         if (i == current_frame) {
             continue;
@@ -277,7 +216,7 @@ void effect::renderer::SceneData::Impl::m_schedule_transfers(
     }
 }
 
-void effect::renderer::SceneData::Impl::update_instances(
+void effect::renderer::SceneData::update_instances(
     const Device& device, const Queue& queue, DataWriter& data_writer,
     renderer::RenderInstanceBlockID id,
     std::span<renderer::RenderInstanceData> data, uint64_t current_frame) {
@@ -317,7 +256,7 @@ void effect::renderer::SceneData::Impl::update_instances(
     m_schedule_transfers(transfer, current_frame);
 }
 
-void effect::renderer::SceneData::Impl::update_uniforms(
+void effect::renderer::SceneData::update_uniforms(
     const Device& device, const Queue& queue, DataWriter& data_writer,
     const renderer::UniformData& data, uint64_t current_frame) {
     auto& frame = m_frame_data[current_frame];
@@ -339,123 +278,28 @@ void effect::renderer::SceneData::Impl::update_uniforms(
     m_schedule_transfers(transfer, current_frame);
 }
 
-void effect::renderer::SceneData::Impl::remove_mesh(
-    effect::renderer::MeshID id) {
+void effect::renderer::SceneData::remove_mesh(effect::renderer::MeshID id) {
     auto mesh = m_meshes.pop(id).value();
     m_vertex_buffer.allocator().free_range(mesh.vertex_memory_info);
     m_index_buffer.allocator().free_range(mesh.index_memory_info);
 }
 
-void effect::renderer::SceneData::Impl::remove_material(
+void effect::renderer::SceneData::remove_material(
     effect::renderer::MaterialID id) {
     m_materials.pop(id);
 }
 
-void effect::renderer::SceneData::Impl::remove_sampler(
-    const Device& device, renderer::SamplerID sampler) {
+void effect::renderer::SceneData::remove_sampler(const Device& device,
+                                                 renderer::SamplerID sampler) {
     m_textures.remove_sampler(device, sampler);
 }
-void effect::renderer::SceneData::Impl::remove_texture(
-    const Device& device, renderer::TextureID texture) {
+void effect::renderer::SceneData::remove_texture(const Device& device,
+                                                 renderer::TextureID texture) {
     m_textures.remove_texture(device, texture);
 }
 
-void effect::renderer::SceneData::Impl::remove_instance_block(
+void effect::renderer::SceneData::remove_instance_block(
     effect::renderer::RenderInstanceBlockID id) {
     auto block = m_instances.pop(id).value();
     m_instance_buffer_allocator.free_range(block.memory_info);
 }
-
-void effect::renderer::SceneData::flush_transfers(
-    renderer::GraphicsHandles& handles, uint64_t frame) {
-    m_impl->flush_transfers(handles.device, handles.queue, handles.writer,
-                            frame);
-}
-
-effect::renderer::MeshID
-effect::renderer::SceneData::insert_mesh(renderer::GraphicsHandles& handles,
-                                         const renderer::CombinedMesh& mesh) {
-    return m_impl->insert_mesh(handles.device, handles.queue, handles.writer,
-                               mesh);
-}
-
-effect::renderer::MaterialID effect::renderer::SceneData::insert_material(
-    const renderer::CombinedMaterial& material) {
-    return m_impl->insert_material(
-        effect::renderer::ModelMaterial{.name = material.name,
-                                        .texture_id = material.texture,
-                                        .sampler_id = material.sampler,
-                                        .metallic = material.metallic,
-                                        .roughness = material.roughness});
-}
-
-effect::renderer::TextureID effect::renderer::SceneData::insert_texture(
-    renderer::GraphicsHandles& handles, const renderer::CombinedImage& image,
-    renderer::SamplerID sampler) {
-    return m_impl->insert_texture(
-        handles.device, handles.queue, handles.writer,
-        ModelImage{.name = image.name, .data = image.data}, sampler);
-}
-
-effect::renderer::SamplerID
-effect::renderer::SceneData::insert_sampler(renderer::GraphicsHandles& handles,
-                                            renderer::CombinedSampler sampler) {
-    return m_impl->insert_sampler(
-        handles.device, ModelSampler{.name = "",
-                                     .mag_filter = sampler.mag_filter,
-                                     .min_filter = sampler.min_filter});
-}
-
-effect::renderer::RenderInstanceBlockID
-effect::renderer::SceneData::insert_instances(
-    renderer::GraphicsHandles& handles,
-    std::span<renderer::RenderInstanceData> instances, renderer::MeshID mesh,
-    uint64_t current_frame) {
-    return m_impl->insert_instances(handles.device, handles.queue,
-                                    handles.writer, instances, mesh,
-                                    current_frame);
-}
-
-void effect::renderer::SceneData::update_instances(
-    renderer::GraphicsHandles& handles, renderer::RenderInstanceBlockID id,
-    std::span<renderer::RenderInstanceData> data, uint64_t current_frame) {
-    m_impl->update_instances(handles.device, handles.queue, handles.writer, id,
-                             data, current_frame);
-}
-
-void effect::renderer::SceneData::update_uniforms(
-    renderer::GraphicsHandles& handles, const renderer::UniformData& data,
-    uint64_t frame) {
-    m_impl->update_uniforms(handles.device, handles.queue, handles.writer, data,
-                            frame);
-}
-
-void effect::renderer::SceneData::remove_mesh(renderer::MeshID mesh) {
-    m_impl->remove_mesh(mesh);
-}
-
-void effect::renderer::SceneData::remove_material(
-    renderer::MaterialID material) {
-    m_impl->remove_material(material);
-}
-
-void effect::renderer::SceneData::remove_sampler(GraphicsHandles& handles,
-                                                 renderer::SamplerID sampler) {
-    m_impl->remove_sampler(handles.device, sampler);
-}
-
-void effect::renderer::SceneData::remove_texture(GraphicsHandles& handles,
-                                                 renderer::TextureID texture) {
-    m_impl->remove_texture(handles.device, texture);
-}
-
-void effect::renderer::SceneData::remove_instance_block(
-    renderer::RenderInstanceBlockID id) {
-    m_impl->remove_instance_block(id);
-}
-
-effect::renderer::SceneData::SceneData(
-    std::unique_ptr<renderer::SceneData::Impl> impl)
-    : m_impl{std::move(impl)} {}
-effect::renderer::SceneData::SceneData(renderer::SceneData&&) = default;
-effect::renderer::SceneData::~SceneData() = default;

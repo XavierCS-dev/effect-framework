@@ -3,6 +3,7 @@
 
 #include "SDL3/SDL_video.h"
 #include "effect_engine/primitives/extent.h"
+#include "effect_renderer/primitives/render_node.hpp"
 #include "effect_renderer/renderer/renderer.hpp"
 #include "effect_renderer/scene_data/scene_data.hpp"
 #include <expected>
@@ -23,6 +24,7 @@ class Engine {
     SDL_Window* m_window;
     EfeExtent2D m_desired_extent;
     std::optional<effect::renderer::SceneData> m_scene_data{};
+    std::vector<renderer::RenderNode> m_render_nodes{};
     bool m_initialised{false};
     uint64_t m_frame{0};
 };

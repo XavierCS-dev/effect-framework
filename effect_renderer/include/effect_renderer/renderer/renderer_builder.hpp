@@ -11,7 +11,7 @@ namespace effect::renderer {
 
 class RendererBuilder {
   public:
-    RendererBuilder();
+    RendererBuilder() {};
     SETTER(vk::SurfaceKHR, surface, surface)
     SETTER(PresentMode, present_mode, present_mode)
     SETTER(uint32_t, window_width, window_width)
@@ -24,16 +24,6 @@ class RendererBuilder {
     PresentMode present_mode{};
 
     Renderer build(Instance&& instance);
-
-    RendererBuilder& operator=(const RendererBuilder&) = delete;
-    RendererBuilder& operator=(RendererBuilder&&);
-    RendererBuilder(const RendererBuilder&) = delete;
-    RendererBuilder(RendererBuilder&&);
-    ~RendererBuilder();
-
-  private:
-    class Impl;
-    std::unique_ptr<Impl> m_impl;
 };
 
 } // namespace effect::renderer

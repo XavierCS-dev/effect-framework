@@ -20,11 +20,12 @@
 #include <filesystem>
 #include <format>
 #include <optional>
+#include <print>
 #include <string_view>
 #include <variant>
 #include <vector>
 
-namespace effect::renderer {
+namespace effect::engine {
 
 // The optionals will potentially damage performance..may be able to calculate
 // these, eg create a default material or texture where missing, calculate
@@ -34,12 +35,12 @@ class GLTFAssetLoader {
     GLTFAssetLoader() = delete;
     GLTFAssetLoader(std::filesystem::path path) { m_load_data(path); }
 
-    std::vector<ModelSampler> samplers{};
-    std::vector<ModelImage> images{};
-    std::vector<ModelTexture> textures{};
-    std::vector<ModelMaterial> materials{};
-    std::vector<ModelMesh> meshes{};
-    std::vector<ModelNode> nodes{};
+    std::vector<renderer::ModelSampler> samplers{};
+    std::vector<renderer::ModelImage> images{};
+    std::vector<renderer::ModelTexture> textures{};
+    std::vector<renderer::ModelMaterial> materials{};
+    std::vector<renderer::ModelMesh> meshes{};
+    std::vector<renderer::ModelNode> nodes{};
 
     void destroy();
 
@@ -58,20 +59,20 @@ class GLTFAssetLoader {
     void m_load_nodes(fastgltf::Expected<fastgltf::Asset>& asset);
 };
 
-inline ModelFilter fastgltf_to_effect(fastgltf::Filter filter) {
+inline renderer::ModelFilter fastgltf_to_effect(fastgltf::Filter filter) {
     switch (filter) {
     case fastgltf::Filter::Linear:
-        return ModelFilter::eLinear;
+        return renderer::ModelFilter::eLinear;
     case fastgltf::Filter::Nearest:
-        return ModelFilter::eNearest;
+        return renderer::ModelFilter::eNearest;
     case fastgltf::Filter::NearestMipMapNearest:
-        return ModelFilter::eNearestMipMapNearest;
+        return renderer::ModelFilter::eNearestMipMapNearest;
     case fastgltf::Filter::NearestMipMapLinear:
-        return ModelFilter::eNearestMipMapLinear;
+        return renderer::ModelFilter::eNearestMipMapLinear;
     case fastgltf::Filter::LinearMipMapNearest:
-        return ModelFilter::eLinearMipMapNearest;
+        return renderer::ModelFilter::eLinearMipMapNearest;
     case fastgltf::Filter::LinearMipMapLinear:
-        return ModelFilter::eLinearMipMapLinear;
+        return renderer::ModelFilter::eLinearMipMapLinear;
     }
     effect::log_err("Invalid filter received", std::source_location::current(),
                     true);
@@ -87,7 +88,7 @@ inline void GLTFAssetLoader::destroy() {
 inline void
 GLTFAssetLoader::m_load_samplers(fastgltf::Expected<fastgltf::Asset>& asset) {
     for (auto& asset_sampler : asset->samplers) {
-        auto sampler = ModelSampler{};
+        auto sampler = renderer::ModelSampler{};
         sampler.name = asset_sampler.name;
         sampler.min_filter = fastgltf_to_effect(
             asset_sampler.minFilter.value_or(fastgltf::Filter::Nearest));
@@ -101,7 +102,7 @@ inline void
 GLTFAssetLoader::m_load_images(fastgltf::Expected<fastgltf::Asset>& asset,
                                std::string_view asset_path) {
     for (auto& asset_image : asset->images) {
-        auto image = ModelImage{};
+        auto image = renderer::ModelImage{};
         image.name = asset_image.name;
         image.data.channel_byte_size = 1;
         std::visit(
@@ -182,7 +183,7 @@ GLTFAssetLoader::m_load_images(fastgltf::Expected<fastgltf::Asset>& asset,
 inline void
 GLTFAssetLoader::m_load_textures(fastgltf::Expected<fastgltf::Asset>& asset) {
     for (auto& asset_texture : asset->textures) {
-        auto texture = ModelTexture{};
+        auto texture = renderer::ModelTexture{};
         texture.name = asset_texture.name;
         texture.image_index = asset_texture.imageIndex;
         texture.sampler_index = asset_texture.samplerIndex;
@@ -193,7 +194,7 @@ GLTFAssetLoader::m_load_textures(fastgltf::Expected<fastgltf::Asset>& asset) {
 inline void
 GLTFAssetLoader::m_load_materials(fastgltf::Expected<fastgltf::Asset>& asset) {
     for (auto& asset_material : asset->materials) {
-        auto material = ModelMaterial{};
+        auto material = renderer::ModelMaterial{};
         material.name = asset_material.name;
         material.metallic = asset_material.pbrData.metallicFactor;
         material.roughness = asset_material.pbrData.roughnessFactor;
@@ -211,11 +212,11 @@ inline void
 GLTFAssetLoader::m_load_meshes(fastgltf::Expected<fastgltf::Asset>& asset,
                                std::string_view asset_path) {
     for (auto& asset_mesh : asset->meshes) {
-        auto mesh = ModelMesh{};
+        auto mesh = renderer::ModelMesh{};
         mesh.name = asset_mesh.name;
         mesh.primitives.reserve(asset_mesh.primitives.size());
         for (auto& asset_primitive : asset_mesh.primitives) {
-            auto primitive = ModelPrimitive{};
+            auto primitive = renderer::ModelPrimitive{};
             primitive.material_index = asset_primitive.materialIndex;
             if (asset_primitive.indicesAccessor.has_value()) {
                 auto& accessor =
@@ -233,7 +234,7 @@ GLTFAssetLoader::m_load_meshes(fastgltf::Expected<fastgltf::Asset>& asset,
             auto& position_accessor =
                 asset->accessors[find_position->accessorIndex];
             primitive.vertices =
-                std::vector(position_accessor.count, ModelVertex{});
+                std::vector(position_accessor.count, renderer::ModelVertex{});
             if (!position_accessor.bufferViewIndex.has_value()) {
                 effect::log_err(
                     std::format("Couldn't find vertices for {}, for {}",
@@ -294,7 +295,7 @@ inline void
 GLTFAssetLoader::m_load_nodes(fastgltf::Expected<fastgltf::Asset>& asset) {
     // TODO: only deals with mesh type nodes currently!
     for (auto& asset_node : asset->nodes) {
-        auto node = ModelNode{};
+        auto node = renderer::ModelNode{};
         node.mesh_index = asset_node.meshIndex;
         std::visit(
             fastgltf::visitor{
@@ -338,9 +339,13 @@ inline void GLTFAssetLoader::m_load_data(std::filesystem::path asset_path) {
                                  fastgltf::Options::LoadExternalBuffers |
                                      fastgltf::Options::LoadExternalImages);
     if (asset.error() != fastgltf::Error::None) {
-        effect::log_err(
-            std::format("Failed to load gltf as asset {}", asset_path.string()),
-            std::source_location::current(), true);
+        if (asset.error() == fastgltf::Error::InvalidPath) {
+            std::println("Here");
+        }
+        effect::log_err(std::format("Failed to load gltf as asset {}: {}",
+                                    asset_path.string(),
+                                    static_cast<uint32_t>(asset.error())),
+                        std::source_location::current(), true);
     }
 
     m_load_samplers(asset);
@@ -351,6 +356,6 @@ inline void GLTFAssetLoader::m_load_data(std::filesystem::path asset_path) {
     m_load_nodes(asset);
 }
 
-} // namespace effect::renderer
+} // namespace effect::engine
 
 #endif

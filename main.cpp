@@ -11,7 +11,7 @@ using namespace effect::engine;
 int main(void) {
     Engine engine = EngineBuilder{}
                         .set_app_name("Memes")
-                        .set_desired_extent({1920, 1090})
+                        .set_desired_extent({1920, 1080})
                         .build();
     engine.init();
     auto run = engine.run();
