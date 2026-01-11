@@ -1,10 +1,10 @@
 #include "effect_renderer/debug/logger.hpp"
 #include "engine_core/engine/engine.hpp"
 #include "stb_image.h"
-#include <effect_renderer/gltf/gltf_loader.hpp>
 #include <effect_renderer/renderer/instance_builder.hpp>
 #include <effect_renderer/renderer/renderer_builder.hpp>
 #include <engine_core/engine/engine_builder.hpp>
+#include <engine_util/gltf/gltf_loader.hpp>
 
 using namespace effect::engine;
 
