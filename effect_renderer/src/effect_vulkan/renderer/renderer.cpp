@@ -1,6 +1,7 @@
 #include "effect_renderer/renderer/instance.hpp"
 #include "effect_renderer/scene_data/scene_data.hpp"
 #include "effect_vulkan/constants.h"
+#include "effect_vulkan/device/device.h"
 #include "effect_vulkan/rendering/render_context.h"
 #include "effect_vulkan/scene/scene_data_builder.h"
 #include "effect_vulkan/scene/scene_renderer.h"
@@ -8,6 +9,7 @@
 #include "glm/ext/matrix_clip_space.hpp"
 #include <effect_renderer/renderer/renderer.hpp>
 #include <optional>
+#include <print>
 #include <utility>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>

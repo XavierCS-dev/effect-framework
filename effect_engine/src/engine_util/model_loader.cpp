@@ -42,11 +42,11 @@ effect::engine::load_model(renderer::Renderer& renderer,
             renderer::CombinedSampler{.mag_filter = model_sampler.mag_filter,
                                       .min_filter = model_sampler.min_filter});
         auto& model_image = loader.images[model_texture.image_index.value()];
+        auto combined_image = renderer::CombinedImage{.name = model_image.name,
+                                                      .data = model_image.data};
         auto texture_id = scene_data.insert_texture(
             renderer.device(), renderer.queue(), renderer.data_writer(),
-            renderer::CombinedImage{.name = model_image.name,
-                                    .data = model_image.data},
-            sampler_id);
+            combined_image, sampler_id);
         combined_material.sampler = sampler_id;
         combined_material.texture = texture_id;
         auto material_id = scene_data.insert_material(combined_material);
@@ -63,5 +63,7 @@ effect::engine::load_model(renderer::Renderer& renderer,
         model_instance_data, mesh_id, current_frame);
     render_node.instance_block = instance_id;
     render_node.mesh = mesh_id;
+    // TODO: This becomes problematic when transfers are no longer instant
+    loader.destroy();
     return render_node;
 }

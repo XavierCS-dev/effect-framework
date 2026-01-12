@@ -39,6 +39,8 @@ class TexturePool {
     TexturePool(TexturePool&& other)
         : m_descriptor_pool{std::move(other.m_descriptor_pool)},
           m_descriptor_set(std::move(other.m_descriptor_set)),
+          m_samplers{std::move(other.m_samplers)},
+          m_textures{std::move(other.m_textures)},
           m_texture_limit{other.m_texture_limit},
           m_sampler_limit{other.m_sampler_limit} {}
     TexturePool& operator=(TexturePool&&) = delete;

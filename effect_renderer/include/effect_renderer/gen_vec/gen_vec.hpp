@@ -1,21 +1,16 @@
 #ifndef EFFECT_RENDERER_GEN_VEC_HPP
 #define EFFECT_RENDERER_GEN_VEC_HPP
 
+#include <algorithm>
 #include <cstdint>
 #include <functional>
 #include <optional>
+#include <print>
 #include <utility>
 #include <vector>
 namespace effect::renderer {
 
 template <typename T> struct GenEntry {
-    GenEntry() = default;
-    GenEntry(T&& value, uint32_t gen)
-        : entry{std::forward<T>(value)}, generation{gen} {}
-
-    template <typename... Args>
-    GenEntry(Args&&... args, uint32_t gen)
-        : entry{std::forward<Args>(args)...}, generation{gen} {}
     T entry;
     uint32_t generation;
 };
@@ -27,6 +22,15 @@ struct GenIndex {
 
 template <typename T> class GenVec {
   public:
+    GenVec() {}
+
+    GenVec(GenVec&& other)
+        : m_entries{std::move(other.m_entries)},
+          m_free_indices{std::move(other.m_free_indices)} {}
+    GenVec(const GenVec& other) = delete;
+    GenVec& operator=(GenVec&&) = delete;
+    GenVec& operator=(const GenVec&) = delete;
+    ~GenVec() = default;
     [[nodiscard]]
     GenIndex insert(T value);
     template <typename... Args>

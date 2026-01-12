@@ -128,15 +128,15 @@ class SceneData {
     api::vulkan::DrawImage m_target_image;
     api::vulkan::Pipeline m_pipeline;
     api::vulkan::TexturePool m_textures;
-    renderer::GenVec<api::vulkan::Material> m_materials;
-    renderer::GenVec<api::vulkan::Mesh> m_meshes;
-    renderer::GenVec<api::vulkan::RenderInstanceBlock> m_instances;
     api::vulkan::BufferAllocator<renderer::RenderInstanceData>
         m_instance_buffer_allocator{};
     api::vulkan::BufferAllocator<renderer::UniformData>
         m_uniform_buffer_allocator{};
     api::vulkan::ManagedBuffer<uint8_t> m_frame_staging_buffer;
     std::vector<FrameData> m_frame_data;
+    renderer::GenVec<api::vulkan::Material> m_materials;
+    renderer::GenVec<api::vulkan::Mesh> m_meshes;
+    renderer::GenVec<api::vulkan::RenderInstanceBlock> m_instances;
 };
 
 } // namespace effect::renderer
