@@ -1,6 +1,7 @@
 #include "SDL3/SDL_events.h"
 #include "SDL3/SDL_init.h"
 #include "SDL3/SDL_keycode.h"
+#include "SDL3/SDL_scancode.h"
 #include "SDL3/SDL_timer.h"
 #include "SDL3/SDL_vulkan.h"
 #include "effect_engine/input/camera_maths.h"
@@ -48,10 +49,10 @@ void Engine::init() {
     m_camera_controller = CameraController{};
     m_camera_controller.update_move(FlyCamera3D::move);
 
-    m_input_registry.bindings.cam_forward_bind = SDLK_W;
-    m_input_registry.bindings.cam_backward_bind = SDLK_S;
-    m_input_registry.bindings.cam_right_bind = SDLK_D;
-    m_input_registry.bindings.cam_left_bind = SDLK_A;
+    m_input_registry.bindings.cam_forward_bind = SDL_SCANCODE_W;
+    m_input_registry.bindings.cam_backward_bind = SDL_SCANCODE_S;
+    m_input_registry.bindings.cam_right_bind = SDL_SCANCODE_D;
+    m_input_registry.bindings.cam_left_bind = SDL_SCANCODE_A;
 
     // temporary model to test inputs.
     m_render_nodes.push_back(
@@ -115,6 +116,7 @@ std::expected<int, std::string> Engine::run() {
             }
             m_input_registry.process_event(event);
         }
+        m_input_registry.process_keyboard_state();
         m_camera_controller.move(m_input_registry, m_camera, delta_time);
         data.view_matrix = m_camera.view;
         scene_data.update_uniforms(m_renderer.device(), m_renderer.queue(),

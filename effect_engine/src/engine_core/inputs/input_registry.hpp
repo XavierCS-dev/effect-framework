@@ -3,15 +3,16 @@
 
 #include "SDL3/SDL_events.h"
 #include "SDL3/SDL_keycode.h"
+#include "SDL3/SDL_scancode.h"
 #include <array>
 #include <effect_renderer/util/util_macros.hpp>
 namespace effect::engine {
 
 struct Bindings {
-    SDL_Keycode cam_forward_bind;
-    SDL_Keycode cam_backward_bind;
-    SDL_Keycode cam_right_bind;
-    SDL_Keycode cam_left_bind;
+    SDL_Scancode cam_forward_bind;
+    SDL_Scancode cam_backward_bind;
+    SDL_Scancode cam_right_bind;
+    SDL_Scancode cam_left_bind;
 };
 
 enum class Action : uint32_t {
@@ -36,6 +37,8 @@ class InputRegistry {
     void process_event(const SDL_Event& event);
 
     void refresh();
+
+    void process_keyboard_state();
 
     Bindings bindings;
 
