@@ -1,4 +1,5 @@
 #include "SDL3/SDL_init.h"
+#include "SDL3/SDL_mouse.h"
 #include "SDL3/SDL_video.h"
 #include "SDL3/SDL_vulkan.h"
 #include "effect_renderer/common.hpp"
@@ -24,11 +25,14 @@ Engine EngineBuilder::build() {
     SDL_Init(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
     auto* window = SDL_CreateWindow(app_name.c_str(), desired_extent.width,
                                     desired_extent.height, SDL_WINDOW_VULKAN);
+    SDL_SetWindowMouseGrab(window, true);
+    SDL_SetWindowRelativeMouseMode(window, true);
+    SDL_ShowCursor();
     vk::SurfaceKHR surface;
     SDL_Vulkan_CreateSurface(window, instance.instance(), nullptr,
                              reinterpret_cast<VkSurfaceKHR*>(&surface));
     auto renderer = renderer::RendererBuilder{}
-                        .set_present_mode(renderer::PresentMode::eVsync)
+                        .set_present_mode(renderer::PresentMode::eUnlocked)
                         .set_surface(surface)
                         .set_window_width(desired_extent.width)
                         .set_window_height(desired_extent.height)

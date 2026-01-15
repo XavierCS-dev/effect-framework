@@ -53,7 +53,7 @@ void BufferAllocator<T>::realloc_no_copy(const Device& device,
                                          uint64_t elements) {
     auto buffer_type = buffer.m_buffer_type;
     auto new_buffer = BufferBuilder<T>{}
-                          .set_initial_size(elements * sizeof(T))
+                          .set_initial_size(elements)
                           .set_buffer_type(buffer_type)
                           .build_unmanaged(device);
     buffer.destroy(device);
@@ -68,7 +68,7 @@ void BufferAllocator<T>::realloc(const Device& device, const Queue& queue,
            "Shrinking buffers must be done via defragmentation");
     auto new_buffer = BufferBuilder<T>{}
                           .set_buffer_type(buffer.m_buffer_type)
-                          .set_initial_size(elements * sizeof(T))
+                          .set_initial_size(elements)
                           .build_unmanaged(device);
     queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
         auto buffer_copy =

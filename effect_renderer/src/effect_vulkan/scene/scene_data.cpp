@@ -16,6 +16,7 @@
 #include "effect_vulkan/transfer/data_writer.h"
 #include "vulkan/vulkan.hpp"
 #include <format>
+#include <print>
 #include <vector>
 
 using namespace effect::api::vulkan;

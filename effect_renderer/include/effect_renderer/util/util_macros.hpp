@@ -10,6 +10,13 @@
         return self;                                                           \
     }
 
+#define SETTER_EMBEDDED(type, member, long_name, short_name)                   \
+    template <typename Self>                                                   \
+    Self&& set_##long_name(this Self&& self, type short_name) {                \
+        self.m_##member.long_name = short_name;                                \
+        return self;                                                           \
+    }
+
 #define SETTER_PRIVATE(type, long_name, short_name)                            \
     template <typename Self>                                                   \
     Self&& set_##long_name(this Self&& self, type short_name) {                \

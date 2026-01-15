@@ -6,6 +6,8 @@
 #include "effect_renderer/primitives/render_node.hpp"
 #include "effect_renderer/renderer/renderer.hpp"
 #include "effect_renderer/scene_data/scene_data.hpp"
+#include "engine_core/camera/camera.hpp"
+#include "engine_core/inputs/input_registry.hpp"
 #include <expected>
 
 namespace effect::engine {
@@ -23,6 +25,9 @@ class Engine {
     effect::renderer::Renderer m_renderer;
     SDL_Window* m_window;
     EfeExtent2D m_desired_extent;
+    Camera m_camera;
+    CameraController m_camera_controller;
+    InputRegistry m_input_registry;
     std::optional<effect::renderer::SceneData> m_scene_data{};
     std::vector<renderer::RenderNode> m_render_nodes{};
     bool m_initialised{false};
