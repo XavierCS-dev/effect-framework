@@ -31,8 +31,8 @@ void Engine::init() {
         m_desired_extent.width, m_desired_extent.height));
 
     m_camera = Camera{};
-    m_camera.base_speed = 0.05;
-    m_camera.look_speed = 0.02;
+    m_camera.base_speed = 30.0;
+    m_camera.look_speed = 40.0;
     m_camera.eye = glm::vec3{0.0, 0.0, 10.0};
     m_camera.forward = glm::vec3{0.0, 0.0, 1.0};
     m_camera.up = glm::vec3{0.0, 1.0, 0.0};
@@ -88,15 +88,17 @@ std::expected<int, std::string> Engine::run() {
     renderer::UniformData data{m_camera.projection, m_camera.view, glm::mat4{},
                                glm::mat4{}};
     uint64_t frame{0};
-    auto previous_time = SDL_GetTicks();
-    auto current_time = SDL_GetTicks();
-    auto delta_time = SDL_GetTicks() - previous_time;
+    auto previous_time = SDL_GetTicksNS();
+    auto current_time = SDL_GetTicksNS();
+    double delta_time =
+        static_cast<double>((SDL_GetTicksNS() - previous_time)) / 1000000000;
     while (running) {
         m_renderer.begin_frame(frame, scene_data);
         m_input_registry.refresh();
         SDL_Event event;
-        current_time = SDL_GetTicks();
-        delta_time = current_time - previous_time;
+        current_time = SDL_GetTicksNS();
+        delta_time =
+            static_cast<double>(current_time - previous_time) / 1000000000;
         previous_time = current_time;
         while (SDL_PollEvent(&event)) {
             switch (event.type) {

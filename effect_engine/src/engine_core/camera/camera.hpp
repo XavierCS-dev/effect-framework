@@ -22,18 +22,18 @@ struct Camera {
 
 struct FlyCamera3D {
     static void move(const InputRegistry& inputs, Camera& camera,
-                     uint64_t time_delta);
+                     double time_delta);
 };
 
 // Switch to C style function pointers
 class CameraController {
   public:
     // use if inputs.camera_forward....etc or something?
-    void move(const InputRegistry& inputs, Camera& camera, uint64_t time_delta);
-    void update_move(void (*func)(const InputRegistry&, Camera&, uint64_t));
+    void move(const InputRegistry& inputs, Camera& camera, double time_delta);
+    void update_move(void (*func)(const InputRegistry&, Camera&, double));
 
   private:
-    void (*m_move)(const InputRegistry&, Camera&, uint64_t) = FlyCamera3D::move;
+    void (*m_move)(const InputRegistry&, Camera&, double) = FlyCamera3D::move;
 };
 
 class FPSCamera3D {};

@@ -9,12 +9,12 @@
 using namespace effect::engine;
 
 void CameraController::move(const InputRegistry& inputs, Camera& camera,
-                            uint64_t time_delta) {
+                            double time_delta) {
     m_move(inputs, camera, time_delta);
 }
 
 void FlyCamera3D::move(const InputRegistry& inputs, Camera& camera,
-                       uint64_t time_delta) {
+                       double time_delta) {
     camera.yaw -= inputs.mouse_state().xrel * camera.look_speed * time_delta;
     camera.pitch -= inputs.mouse_state().yrel * camera.look_speed * time_delta;
     if (camera.pitch >= 89.0) {
@@ -30,24 +30,26 @@ void FlyCamera3D::move(const InputRegistry& inputs, Camera& camera,
     camera.forward = glm::normalize(camera.forward);
 
     if (inputs.check_action(Action::eCameraForward)) {
-        camera.eye += camera.base_speed * camera.forward;
+        camera.eye +=
+            camera.base_speed * static_cast<float>(time_delta) * camera.forward;
     }
     if (inputs.check_action(Action::eCameraBackward)) {
-        camera.eye -= camera.base_speed * camera.forward;
+        camera.eye -=
+            camera.base_speed * static_cast<float>(time_delta) * camera.forward;
     }
     if (inputs.check_action(Action::eCameraRight)) {
         camera.eye -= glm::normalize(glm::cross(camera.forward, camera.up)) *
-                      camera.base_speed;
+                      static_cast<float>(time_delta) * camera.base_speed;
     }
     if (inputs.check_action(Action::eCameraLeft)) {
         camera.eye += glm::normalize(glm::cross(camera.forward, camera.up)) *
-                      camera.base_speed;
+                      static_cast<float>(time_delta) * camera.base_speed;
     }
     camera.view =
         glm::lookAtLH(camera.eye, camera.eye + camera.forward, camera.up);
 }
 
 void CameraController::update_move(void (*func)(const InputRegistry&, Camera&,
-                                                uint64_t)) {
+                                                double)) {
     m_move = func;
 }
