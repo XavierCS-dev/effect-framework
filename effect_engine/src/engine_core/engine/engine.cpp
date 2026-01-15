@@ -32,7 +32,7 @@ void Engine::init() {
 
     m_camera = Camera{};
     m_camera.base_speed = 30.0;
-    m_camera.look_speed = 40.0;
+    m_camera.look_speed = 0.05;
     m_camera.eye = glm::vec3{0.0, 0.0, 10.0};
     m_camera.forward = glm::vec3{0.0, 0.0, 1.0};
     m_camera.up = glm::vec3{0.0, 1.0, 0.0};

@@ -15,8 +15,8 @@ void CameraController::move(const InputRegistry& inputs, Camera& camera,
 
 void FlyCamera3D::move(const InputRegistry& inputs, Camera& camera,
                        double time_delta) {
-    camera.yaw -= inputs.mouse_state().xrel * camera.look_speed * time_delta;
-    camera.pitch -= inputs.mouse_state().yrel * camera.look_speed * time_delta;
+    camera.yaw -= inputs.mouse_state().xrel * camera.look_speed;
+    camera.pitch -= inputs.mouse_state().yrel * camera.look_speed;
     if (camera.pitch >= 89.0) {
         camera.pitch = 89.0;
     } else if (camera.pitch <= -89.0) {

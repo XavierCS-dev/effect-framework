@@ -8,6 +8,7 @@
 #include "engine_core/engine/engine.hpp"
 #include "engine_core/engine/engine_builder.hpp"
 #include "vulkan/vulkan.hpp"
+#include <SDL3/SDL_hints.h>
 #include <vulkan/vulkan_core.h>
 
 using namespace effect::engine;
