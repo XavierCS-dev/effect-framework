@@ -47,7 +47,7 @@ void Engine::init() {
     m_camera.pitch = 0.0;
 
     m_camera_controller = CameraController{};
-    m_camera_controller.update_move(FlyCamera3D::move);
+    m_camera_controller.update_move(FPSCamera3D::move);
 
     m_input_registry.bindings.cam_forward_bind = SDL_SCANCODE_W;
     m_input_registry.bindings.cam_backward_bind = SDL_SCANCODE_S;

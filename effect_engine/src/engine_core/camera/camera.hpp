@@ -36,7 +36,11 @@ class CameraController {
     void (*m_move)(const InputRegistry&, Camera&, double) = FlyCamera3D::move;
 };
 
-class FPSCamera3D {};
+class FPSCamera3D {
+  public:
+    static void move(const InputRegistry& inputs, Camera& camera,
+                     double time_delta);
+};
 
 } // namespace effect::engine
 

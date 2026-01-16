@@ -59,6 +59,8 @@ class Renderer {
 
     void idle();
 
+    // Waits until the device is idle then resizes. It is critical that this
+    // resize does not occur between passes
     void resize(SceneData& scene_data, uint32_t width, uint32_t height);
 
     [[nodiscard]]
