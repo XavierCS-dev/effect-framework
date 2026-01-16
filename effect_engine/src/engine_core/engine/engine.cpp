@@ -80,6 +80,8 @@ std::expected<int, std::string> Engine::run() {
     if (!m_initialised) {
         return std::unexpected<std::string>("Engine was not initialised!");
     }
+    // TODO: Temporary for FPS camera testing
+    m_camera.eye = glm::vec3{0.0, 202.0, 10.0};
 
     auto running = true;
 

@@ -30,6 +30,9 @@ struct MouseState {
 
 class InputRegistry {
   public:
+    InputRegistry(const bool* keyboard_state)
+        : m_keyboard_state{keyboard_state} {}
+
     GETTER(mouse_state)
 
     bool check_action(Action action) const;
@@ -43,8 +46,9 @@ class InputRegistry {
     Bindings bindings;
 
   public:
-    std::array<bool, static_cast<uint32_t>(Action::COUNT)> m_actions;
-    MouseState m_mouse_state;
+    const bool* m_keyboard_state{nullptr};
+    std::array<bool, static_cast<uint32_t>(Action::COUNT)> m_actions{};
+    MouseState m_mouse_state{};
 };
 } // namespace effect::engine
 

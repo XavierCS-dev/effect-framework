@@ -1,4 +1,5 @@
 #include "SDL3/SDL_init.h"
+#include "SDL3/SDL_keyboard.h"
 #include "SDL3/SDL_mouse.h"
 #include "SDL3/SDL_video.h"
 #include "SDL3/SDL_vulkan.h"
@@ -7,6 +8,7 @@
 #include "effect_renderer/renderer/renderer_builder.hpp"
 #include "engine_core/engine/engine.hpp"
 #include "engine_core/engine/engine_builder.hpp"
+#include "engine_core/inputs/input_registry.hpp"
 #include "vulkan/vulkan.hpp"
 #include <SDL3/SDL_hints.h>
 #include <vulkan/vulkan_core.h>
@@ -33,11 +35,13 @@ Engine EngineBuilder::build() {
     SDL_Vulkan_CreateSurface(window, instance.instance(), nullptr,
                              reinterpret_cast<VkSurfaceKHR*>(&surface));
     auto renderer = renderer::RendererBuilder{}
-                        .set_present_mode(renderer::PresentMode::eUnlocked)
+                        .set_present_mode(renderer::PresentMode::eVsync)
                         .set_surface(surface)
                         .set_window_width(desired_extent.width)
                         .set_window_height(desired_extent.height)
                         .build(std::move(instance));
 
-    return {std::move(renderer), window, desired_extent};
+    auto input_registry = InputRegistry{SDL_GetKeyboardState(nullptr)};
+
+    return {std::move(renderer), window, desired_extent, input_registry};
 }

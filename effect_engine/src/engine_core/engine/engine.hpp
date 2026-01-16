@@ -14,9 +14,9 @@ namespace effect::engine {
 class Engine {
   public:
     Engine(renderer::Renderer renderer, SDL_Window* window,
-           EfeExtent2D desired_extent)
+           EfeExtent2D desired_extent, InputRegistry registry)
         : m_renderer(std::move(renderer)), m_window(window),
-          m_desired_extent{desired_extent} {}
+          m_desired_extent{desired_extent}, m_input_registry{registry} {}
 
     void init();
     std::expected<int, std::string> run();
@@ -25,9 +25,9 @@ class Engine {
     effect::renderer::Renderer m_renderer;
     SDL_Window* m_window;
     EfeExtent2D m_desired_extent;
+    InputRegistry m_input_registry;
     Camera m_camera;
     CameraController m_camera_controller;
-    InputRegistry m_input_registry;
     std::optional<effect::renderer::SceneData> m_scene_data{};
     std::vector<renderer::RenderNode> m_render_nodes{};
     bool m_initialised{false};
