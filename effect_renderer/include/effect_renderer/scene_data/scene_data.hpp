@@ -9,6 +9,7 @@
 #include "effect_renderer/util/util_macros.hpp"
 #include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
+#include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/draw_image.h"
 #include "effect_vulkan/pipeline/pipeline.h"
 #include "effect_vulkan/rendering/material.h"
@@ -105,6 +106,9 @@ class SceneData {
     void remove_texture(const api::vulkan::Device& device,
                         renderer::TextureID texture);
     void remove_instance_block(renderer::RenderInstanceBlockID id);
+
+    void resize_target_image(const api::vulkan::Device& device, uint32_t width,
+                             uint32_t height);
 
     void destroy(const api::vulkan::Device& device) {
         m_vertex_buffer.destroy(device);

@@ -113,7 +113,7 @@ std::expected<int, std::string> Engine::run() {
                 SDL_GetWindowSizeInPixels(m_window, &width, &height);
                 m_desired_extent.width = width;
                 m_desired_extent.height = height;
-                m_renderer.resize(width, height);
+                m_renderer.resize(*m_scene_data, width, height);
                 break;
             default:
                 break;

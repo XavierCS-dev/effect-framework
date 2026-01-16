@@ -304,3 +304,8 @@ void effect::renderer::SceneData::remove_instance_block(
     auto block = m_instances.pop(id).value();
     m_instance_buffer_allocator.free_range(block.memory_info);
 }
+
+void effect::renderer::SceneData::resize_target_image(
+    const api::vulkan::Device& device, uint32_t width, uint32_t height) {
+    m_target_image.resize(device, width, height);
+}

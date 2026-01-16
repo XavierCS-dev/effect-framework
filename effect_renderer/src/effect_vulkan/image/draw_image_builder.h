@@ -3,6 +3,7 @@
 #include "effect_renderer/util/util_macros.hpp"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/draw_image.h"
+#include "effect_vulkan/image/image.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -19,6 +20,9 @@ class DrawImageBuilder {
     vk::Filter filtering{};
 
     DrawImage build(const Device& device);
+
+    static Image get_image_only(const Device& device, uint32_t width,
+                                uint32_t height);
 };
 
 } // namespace effect::api::vulkan

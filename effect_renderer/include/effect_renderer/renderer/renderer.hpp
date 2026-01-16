@@ -59,7 +59,7 @@ class Renderer {
 
     void idle();
 
-    void resize(uint32_t width, uint32_t height);
+    void resize(SceneData& scene_data, uint32_t width, uint32_t height);
 
     [[nodiscard]]
     std::pair<renderer::Instance, vk::SurfaceKHR> destroy();

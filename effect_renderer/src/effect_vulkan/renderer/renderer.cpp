@@ -20,8 +20,17 @@ using namespace effect::renderer;
 
 void Renderer::idle() { m_device.device().waitIdle(); }
 
-void Renderer::resize(uint32_t width, uint32_t height) {
+void Renderer::resize(SceneData& scene_data, uint32_t width, uint32_t height) {
+    m_device.device().waitIdle();
+
     m_swapchain.resize_swapchain(m_device, vk::Extent2D{width, height});
+    scene_data.resize_target_image(m_device, width, height);
+    m_post_process_pool.write_image_descriptor_set(
+        m_device, m_post_process_set, vk::ImageLayout::eRenderingLocalRead,
+        vk::DescriptorType::eInputAttachment,
+        scene_data.target_image().image_view(),
+        scene_data.target_image().sampler());
+    m_depth_image.resize(m_device, width, height);
 }
 
 std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {

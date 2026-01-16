@@ -4,6 +4,7 @@
 #include "effect_renderer/util/util_macros.hpp"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/depth_image.h"
+#include "effect_vulkan/image/image.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
@@ -15,6 +16,9 @@ class DepthImageBuilder {
 
     vk::Extent2D extent{};
     DepthImage build(const Device& device);
+
+    static Image get_image_only(const Device& device, uint32_t width,
+                                uint32_t height);
 
   private:
 };

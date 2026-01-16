@@ -29,6 +29,8 @@ class DepthImage {
     DepthImage& operator=(DepthImage&&) = delete;
     ~DepthImage() = default;
 
+    void resize(const Device& device, uint32_t width, uint32_t height);
+
     void destroy(const Device& device);
 
   private:

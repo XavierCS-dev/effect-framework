@@ -6,17 +6,21 @@
 
 using namespace effect::api::vulkan;
 
+Image DepthImageBuilder::get_image_only(const Device& device, uint32_t width,
+                                        uint32_t height) {
+    return ImageBuilder{}
+        .set_aspect_mask(vk::ImageAspectFlagBits::eDepth)
+        .set_format(vk::Format::eD32Sfloat)
+        .set_memory_usage(VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE)
+        .set_usages(vk::ImageUsageFlagBits::eDepthStencilAttachment |
+                    vk::ImageUsageFlagBits::eSampled)
+        .set_extent({width, height, 1})
+        .build(device);
+}
+
 DepthImage DepthImageBuilder::build(const Device& device) {
 
-    auto image =
-        ImageBuilder{}
-            .set_aspect_mask(vk::ImageAspectFlagBits::eDepth)
-            .set_format(vk::Format::eD32Sfloat)
-            .set_memory_usage(VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE)
-            .set_usages(vk::ImageUsageFlagBits::eDepthStencilAttachment |
-                        vk::ImageUsageFlagBits::eSampled)
-            .set_extent({extent.width, extent.height, 1})
-            .build(device);
+    auto image = get_image_only(device, extent.width, extent.height);
 
     auto sampler_info =
         vk::SamplerCreateInfo{}

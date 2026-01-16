@@ -5,6 +5,7 @@
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/image.h"
 #include "vk_mem_alloc.h"
+#include <utility>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
@@ -28,12 +29,18 @@ class DrawImage {
     DrawImage(DrawImage&& other) noexcept
         : m_image{std::move(other.m_image)},
           m_sampler{std::exchange(other.m_sampler, nullptr)} {}
-    DrawImage& operator=(DrawImage&&) = delete;
     ~DrawImage() = default;
+
+    void resize(const Device& device, uint32_t width, uint32_t height);
 
     void destroy(const Device& device);
 
   private:
+    DrawImage& operator=(DrawImage&& other) {
+        std::swap(m_image, other.m_image);
+        std::swap(m_sampler, other.m_sampler);
+        return *this;
+    }
     Image m_image;
     vk::Sampler m_sampler{};
 };

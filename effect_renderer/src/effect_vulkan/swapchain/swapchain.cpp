@@ -82,7 +82,6 @@ void Swapchain::recreate_swapchain(const Device& device) {
     // note: minimising needs to be handled by whoever owns the window and event
     // loop
     auto vk_device = device.device();
-    vk_device.waitIdle();
     for (auto view : m_image_views) {
         vk_device.destroyImageView(view);
     }
