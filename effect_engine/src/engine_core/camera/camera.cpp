@@ -1,4 +1,3 @@
-#include "SDL3/SDL_events.h"
 #include "engine_core/camera/camera.hpp"
 #include "engine_core/inputs/input_registry.hpp"
 #include "glm/ext/matrix_transform.hpp"
@@ -6,7 +5,6 @@
 #include "glm/geometric.hpp"
 #include "glm/trigonometric.hpp"
 #include <cmath>
-#include <limits>
 
 using namespace effect::engine;
 
