@@ -1,7 +1,7 @@
 #ifndef EFFECT_RENDERER_SCENE_DATA_HPP
 #define EFFECT_RENDERER_SCENE_DATA_HPP
 
-#include "effect_renderer/common.hpp"
+#include "effect_renderer/common.h"
 #include "effect_renderer/primitives/model_data.hpp"
 #include "effect_renderer/primitives/render_instance_data.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
@@ -67,30 +67,29 @@ class SceneData {
                          const api::vulkan::Queue& queue,
                          api::vulkan::DataWriter& data_writer, uint64_t frame);
 
-    renderer::MeshID insert_mesh(const api::vulkan::Device& device,
-                                 const api::vulkan::Queue& queue,
-                                 api::vulkan::DataWriter& data_writer,
-                                 const renderer::CombinedMesh& model_mesh);
-    renderer::MaterialID
-    insert_material(const renderer::CombinedMaterial& material);
-    renderer::TextureID insert_texture(const api::vulkan::Device& device,
-                                       const api::vulkan::Queue& queue,
-                                       api::vulkan::DataWriter& data_writer,
-                                       const renderer::CombinedImage& image,
-                                       renderer::SamplerID sampler);
-    renderer::SamplerID insert_sampler(const api::vulkan::Device& device,
-                                       renderer::CombinedSampler sampler);
-    renderer::RenderInstanceBlockID
+    EfeMeshID insert_mesh(const api::vulkan::Device& device,
+                          const api::vulkan::Queue& queue,
+                          api::vulkan::DataWriter& data_writer,
+                          const renderer::CombinedMesh& model_mesh);
+    EfeMaterialID insert_material(const renderer::CombinedMaterial& material);
+    EfeTextureID insert_texture(const api::vulkan::Device& device,
+                                const api::vulkan::Queue& queue,
+                                api::vulkan::DataWriter& data_writer,
+                                const renderer::CombinedImage& image,
+                                EfeSamplerID sampler);
+    EfeSamplerID insert_sampler(const api::vulkan::Device& device,
+                                renderer::CombinedSampler sampler);
+    EfeRenderInstanceBlockID
     insert_instances(const api::vulkan::Device& device,
                      const api::vulkan::Queue& queue,
                      api::vulkan::DataWriter& data_writer,
                      std::span<renderer::RenderInstanceData> instances,
-                     renderer::MeshID mesh, uint32_t current_frame);
+                     EfeMeshID mesh, uint32_t current_frame);
 
     void update_instances(const api::vulkan::Device& device,
                           const api::vulkan::Queue& queue,
                           api::vulkan::DataWriter& data_writer,
-                          renderer::RenderInstanceBlockID id,
+                          EfeRenderInstanceBlockID id,
                           std::span<renderer::RenderInstanceData> data,
                           uint64_t current_frame);
 
@@ -99,13 +98,13 @@ class SceneData {
                          api::vulkan::DataWriter& data_writer,
                          const renderer::UniformData& data, uint64_t frame);
 
-    void remove_mesh(renderer::MeshID id);
-    void remove_material(renderer::MaterialID material);
+    void remove_mesh(EfeMeshID id);
+    void remove_material(EfeMaterialID material);
     void remove_sampler(const api::vulkan::Device& device,
-                        renderer::SamplerID sampler);
+                        EfeSamplerID sampler);
     void remove_texture(const api::vulkan::Device& device,
-                        renderer::TextureID texture);
-    void remove_instance_block(renderer::RenderInstanceBlockID id);
+                        EfeTextureID texture);
+    void remove_instance_block(EfeRenderInstanceBlockID id);
 
     void resize_target_image(const api::vulkan::Device& device, uint32_t width,
                              uint32_t height);

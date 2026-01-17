@@ -1,7 +1,7 @@
 #ifndef EFFECT_VULKAN_TEXTURE_BUILDER_H
 #define EFFECT_VULKAN_TEXTURE_BUILDER_H
 
-#include "effect_renderer/common.hpp"
+#include "effect_renderer/common.h"
 #include "effect_renderer/util/util_macros.hpp"
 #include "effect_vulkan/texture/texture.h"
 #include <vulkan/vulkan.hpp>
@@ -14,11 +14,11 @@ class TextureBuilder {
   public:
     SETTER(vk::Extent2D, extent, extent)
     SETTER(vk::Format, format, format)
-    SETTER(renderer::SamplerID, sampler, sampler)
+    SETTER(EfeSamplerID, sampler, sampler)
 
     vk::Extent2D extent{};
     vk::Format format{};
-    renderer::SamplerID sampler{};
+    EfeSamplerID sampler{};
 
     Texture build(const Device& device);
 

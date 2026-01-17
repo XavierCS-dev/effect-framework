@@ -1,27 +1,25 @@
-#include "effect_renderer/common.hpp"
+#include "effect_renderer/common.h"
 #include "effect_renderer/primitives/model_data.hpp"
 #include "effect_renderer/primitives/render_instance_data.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_renderer/primitives/vertex.hpp"
-#include "effect_renderer/renderer/graphics_handles.hpp"
 #include "effect_renderer/scene_data/scene_data.hpp"
 #include "effect_vulkan/buffers/buffer_allocator.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/queue/queue.h"
-#include "effect_vulkan/renderer/graphics_handles_impl.h"
 #include "effect_vulkan/rendering/material.h"
 #include "effect_vulkan/rendering/mesh.h"
 #include "effect_vulkan/rendering/render_instance.h"
 #include "effect_vulkan/texture/sampler.h"
 #include "effect_vulkan/transfer/data_writer.h"
 #include "vulkan/vulkan.hpp"
+#include <effect_renderer/gen_vec/gen_vec.hpp>
 #include <format>
-#include <print>
 #include <vector>
 
 using namespace effect::api::vulkan;
 
-effect::renderer::MeshID effect::renderer::SceneData::insert_mesh(
+EfeMeshID effect::renderer::SceneData::insert_mesh(
     const Device& device, const Queue& queue, DataWriter& data_writer,
     const renderer::CombinedMesh& model_mesh) {
     auto vertices = std::vector<renderer::Vertex>{};
@@ -66,7 +64,7 @@ effect::renderer::MeshID effect::renderer::SceneData::insert_mesh(
     return m_meshes.insert(mesh);
 }
 
-effect::renderer::MaterialID effect::renderer::SceneData::insert_material(
+EfeMaterialID effect::renderer::SceneData::insert_material(
     const effect::renderer::CombinedMaterial& model_material) {
     if (!m_textures.contains_sampler(model_material.sampler)) {
         effect::log_err(
@@ -89,14 +87,14 @@ effect::renderer::MaterialID effect::renderer::SceneData::insert_material(
     return m_materials.insert(material);
 }
 
-effect::renderer::TextureID effect::renderer::SceneData::insert_texture(
+EfeTextureID effect::renderer::SceneData::insert_texture(
     const Device& device, const Queue& queue, DataWriter& writer,
-    const renderer::CombinedImage& image, renderer::SamplerID sampler) {
+    const renderer::CombinedImage& image, EfeSamplerID sampler) {
     return m_textures.create_texture(device, queue, writer, image.data,
                                      sampler);
 }
 
-effect::renderer::SamplerID
+EfeSamplerID
 effect::renderer::SceneData::insert_sampler(const Device& device,
                                             renderer::CombinedSampler sampler) {
     auto sampler_info = SamplerInfo{};
@@ -135,11 +133,10 @@ effect::renderer::SceneData::insert_sampler(const Device& device,
     return m_textures.create_sampler(device, sampler_info);
 }
 
-effect::renderer::RenderInstanceBlockID
-effect::renderer::SceneData::insert_instances(
+EfeRenderInstanceBlockID effect::renderer::SceneData::insert_instances(
     const Device& device, const Queue& queue, DataWriter& writer,
-    std::span<renderer::RenderInstanceData> instance_data,
-    renderer::MeshID mesh, uint32_t current_frame) {
+    std::span<renderer::RenderInstanceData> instance_data, EfeMeshID mesh,
+    uint32_t current_frame) {
     if (!m_meshes.contains(mesh)) {
         effect::log_err(std::format("Invalid mesh: Gen: {}, idx: {}",
                                     mesh.generation, mesh.index),
@@ -219,8 +216,8 @@ void effect::renderer::SceneData::m_schedule_transfers(Transfer transfer,
 
 void effect::renderer::SceneData::update_instances(
     const Device& device, const Queue& queue, DataWriter& data_writer,
-    renderer::RenderInstanceBlockID id,
-    std::span<renderer::RenderInstanceData> data, uint64_t current_frame) {
+    EfeRenderInstanceBlockID id, std::span<renderer::RenderInstanceData> data,
+    uint64_t current_frame) {
     // Rewrite all of this
     auto render_instance_block_res = m_instances.get(id);
     if (!render_instance_block_res) {
@@ -279,28 +276,27 @@ void effect::renderer::SceneData::update_uniforms(
     m_schedule_transfers(transfer, current_frame);
 }
 
-void effect::renderer::SceneData::remove_mesh(effect::renderer::MeshID id) {
+void effect::renderer::SceneData::remove_mesh(EfeMeshID id) {
     auto mesh = m_meshes.pop(id).value();
     m_vertex_buffer.allocator().free_range(mesh.vertex_memory_info);
     m_index_buffer.allocator().free_range(mesh.index_memory_info);
 }
 
-void effect::renderer::SceneData::remove_material(
-    effect::renderer::MaterialID id) {
+void effect::renderer::SceneData::remove_material(EfeMaterialID id) {
     m_materials.pop(id);
 }
 
 void effect::renderer::SceneData::remove_sampler(const Device& device,
-                                                 renderer::SamplerID sampler) {
+                                                 EfeSamplerID sampler) {
     m_textures.remove_sampler(device, sampler);
 }
 void effect::renderer::SceneData::remove_texture(const Device& device,
-                                                 renderer::TextureID texture) {
+                                                 EfeTextureID texture) {
     m_textures.remove_texture(device, texture);
 }
 
 void effect::renderer::SceneData::remove_instance_block(
-    effect::renderer::RenderInstanceBlockID id) {
+    EfeRenderInstanceBlockID id) {
     auto block = m_instances.pop(id).value();
     m_instance_buffer_allocator.free_range(block.memory_info);
 }

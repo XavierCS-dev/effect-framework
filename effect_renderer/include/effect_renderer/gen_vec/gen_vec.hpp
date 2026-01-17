@@ -1,11 +1,11 @@
 #ifndef EFFECT_RENDERER_GEN_VEC_HPP
 #define EFFECT_RENDERER_GEN_VEC_HPP
 
+#include "effect_renderer/common.h"
 #include <algorithm>
 #include <cstdint>
 #include <functional>
 #include <optional>
-#include <print>
 #include <utility>
 #include <vector>
 namespace effect::renderer {
@@ -18,6 +18,14 @@ template <typename T> struct GenEntry {
 struct GenIndex {
     size_t index;
     uint32_t generation;
+    GenIndex();
+    GenIndex(size_t index, uint32_t generation)
+        : index{index}, generation{generation} {}
+    GenIndex(const EfeGenIndex& other)
+        : index{other.index}, generation{other.generation} {}
+    operator EfeGenIndex() const {
+        return EfeGenIndex{.index = index, .generation = generation};
+    }
 };
 
 template <typename T> class GenVec {

@@ -1,7 +1,7 @@
 #ifndef EFFECT_VULKAN_TEXTURE_POOL_H
 #define EFFECT_VULKAN_TEXTURE_POOL_H
 
-#include "effect_renderer/common.hpp"
+#include "effect_renderer/common.h"
 #include "effect_renderer/gen_vec/gen_vec.hpp"
 #include "effect_renderer/image/image_data.hpp"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
@@ -13,9 +13,7 @@
 #include <cstdint>
 #include <effect_renderer/image/image_data.hpp>
 #include <effect_renderer/util/util_macros.hpp>
-#include <unordered_map>
 #include <utility>
-#include <vector>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -47,20 +45,20 @@ class TexturePool {
     ~TexturePool() = default;
 
     [[nodiscard]]
-    renderer::TextureID create_texture(const Device& device, const Queue& queue,
-                                       DataWriter& writer,
-                                       const renderer::ImageData& img_data,
-                                       renderer::SamplerID sampler_id);
+    EfeTextureID create_texture(const Device& device, const Queue& queue,
+                                DataWriter& writer,
+                                const renderer::ImageData& img_data,
+                                EfeSamplerID sampler_id);
 
     [[nodiscard]]
-    renderer::SamplerID create_sampler(const Device& device,
-                                       const SamplerInfo& sampler_info);
+    EfeSamplerID create_sampler(const Device& device,
+                                const SamplerInfo& sampler_info);
 
-    void remove_texture(const Device& device, renderer::TextureID texture);
-    void remove_sampler(const Device& device, renderer::SamplerID sampler);
+    void remove_texture(const Device& device, EfeTextureID texture);
+    void remove_sampler(const Device& device, EfeSamplerID sampler);
 
-    bool contains_sampler(renderer::SamplerID id);
-    bool contains_texture(renderer::TextureID id);
+    bool contains_sampler(EfeSamplerID id);
+    bool contains_texture(EfeTextureID id);
 
     void destroy(const Device& device);
 

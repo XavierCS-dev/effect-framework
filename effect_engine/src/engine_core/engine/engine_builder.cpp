@@ -3,7 +3,7 @@
 #include "SDL3/SDL_mouse.h"
 #include "SDL3/SDL_video.h"
 #include "SDL3/SDL_vulkan.h"
-#include "effect_renderer/common.hpp"
+#include "effect_renderer/common.h"
 #include "effect_renderer/renderer/instance_builder.hpp"
 #include "effect_renderer/renderer/renderer_builder.hpp"
 #include "engine_core/engine/engine.hpp"
@@ -35,7 +35,7 @@ Engine EngineBuilder::build() {
     SDL_Vulkan_CreateSurface(window, instance.instance(), nullptr,
                              reinterpret_cast<VkSurfaceKHR*>(&surface));
     auto renderer = renderer::RendererBuilder{}
-                        .set_present_mode(renderer::PresentMode::eVsync)
+                        .set_present_mode(EFE_PRESENT_MODE_VSYNC)
                         .set_surface(surface)
                         .set_window_width(desired_extent.width)
                         .set_window_height(desired_extent.height)

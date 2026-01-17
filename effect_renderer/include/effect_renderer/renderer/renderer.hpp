@@ -2,7 +2,7 @@
 #define EFFECT_RENDERER_RENDERER_HPP
 
 #include "effect_renderer/scene_data/scene_data.hpp"
-#include <effect_renderer/common.hpp>
+#include <effect_renderer/common.h>
 #include <effect_renderer/primitives/camera.hpp>
 #include <effect_renderer/primitives/model_data.hpp>
 #include <effect_renderer/primitives/render_instance_data.hpp>

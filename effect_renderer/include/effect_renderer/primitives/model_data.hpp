@@ -5,7 +5,7 @@
 #include "glm/ext/matrix_transform.hpp"
 #include "glm/ext/vector_float2.hpp"
 #include "glm/ext/vector_float3.hpp"
-#include <effect_renderer/common.hpp>
+#include <effect_renderer/common.h>
 #include <effect_renderer/gen_vec/gen_vec.hpp>
 #include <effect_renderer/image/image_data.hpp>
 #include <effect_renderer/primitives/vertex.hpp>
@@ -45,8 +45,8 @@ struct ModelTexture {
 struct ModelMaterial {
     std::string name;
     std::optional<uint32_t> texture_index{};
-    std::optional<TextureID> texture_id{};
-    std::optional<SamplerID> sampler_id{};
+    std::optional<EfeTextureID> texture_id{};
+    std::optional<EfeSamplerID> sampler_id{};
     float metallic{};
     float roughness{};
 };
@@ -61,7 +61,7 @@ struct ModelPrimitive {
     std::vector<ModelVertex> vertices{};
     std::vector<uint32_t> indices{};
     std::optional<size_t> material_index{};
-    std::optional<MaterialID> material_id{};
+    std::optional<EfeMaterialID> material_id{};
 };
 
 struct ModelMesh {
@@ -72,7 +72,7 @@ struct ModelMesh {
 struct ModelNode {
     glm::mat4 transform{glm::identity<glm::mat4>()};
     std::optional<size_t> mesh_index{};
-    std::optional<MeshID> mesh_id{};
+    std::optional<EfeMeshID> mesh_id{};
 };
 
 struct ModelInstance {
@@ -91,8 +91,8 @@ struct CombinedSampler {
 
 struct CombinedMaterial {
     std::string name;
-    SamplerID sampler;
-    TextureID texture;
+    EfeSamplerID sampler;
+    EfeTextureID texture;
     float metallic;
     float roughness;
 };
@@ -100,7 +100,7 @@ struct CombinedMaterial {
 struct CombinedPrimitive {
     std::vector<Vertex> vertices{};
     std::vector<Index> indices{};
-    MaterialID material{};
+    EfeMaterialID material{};
 };
 
 struct CombinedMesh {

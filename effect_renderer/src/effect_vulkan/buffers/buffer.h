@@ -9,7 +9,7 @@
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
 #include <cstdint>
-#include <effect_renderer/common.hpp>
+#include <effect_renderer/common.h>
 #include <utility>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>

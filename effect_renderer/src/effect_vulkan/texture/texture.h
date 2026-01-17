@@ -2,13 +2,13 @@
 #define EFFECT_VULKAN_TEXTURE_H
 
 #include "effect_vulkan/image/image.h"
-#include <effect_renderer/common.hpp>
+#include <effect_renderer/common.h>
 namespace effect::api::vulkan {
 
 // This class likely won't be around for long
 
 struct Texture {
-    renderer::SamplerID sampler;
+    EfeSamplerID sampler;
     Image image;
 };
 

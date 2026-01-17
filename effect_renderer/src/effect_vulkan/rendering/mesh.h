@@ -1,7 +1,7 @@
 #ifndef EFFECT_VULKAN_MESH_H
 #define EFFECT_VULKAN_MESH_H
 
-#include "effect_renderer/common.hpp"
+#include "effect_renderer/common.h"
 #include "effect_vulkan/buffers/buffer_allocator.h"
 #include <cstdint>
 #include <vector>
@@ -12,7 +12,7 @@ struct MeshSurface {
     uint32_t index_offset;
     uint32_t index_count;
     uint32_t vertex_offset;
-    renderer::MaterialID material;
+    EfeMaterialID material;
 };
 
 // Actual vertex and index buffer is per scene

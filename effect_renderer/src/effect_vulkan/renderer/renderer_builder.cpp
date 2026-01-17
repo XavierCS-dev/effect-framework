@@ -1,7 +1,5 @@
-#include "effect_renderer/common.hpp"
-#include "effect_renderer/primitives/uniform_data.hpp"
+#include "effect_renderer/common.h"
 #include "effect_renderer/renderer/instance.hpp"
-#include "effect_renderer/scene_data/scene_data.hpp"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/descriptors/descriptor_pool_builder.h"
 #include "effect_vulkan/descriptors/descriptor_set_builder.h"
@@ -11,16 +9,10 @@
 #include "effect_vulkan/image/depth_image_builder.h"
 #include "effect_vulkan/pipeline/graphics_pipeline_builder.h"
 #include "effect_vulkan/queue/queue_builder.h"
-#include "effect_vulkan/scene/scene_data_builder.h"
 #include "effect_vulkan/swapchain/swapchain_builder.h"
 #include "effect_vulkan/transfer/data_writer_builder.h"
-#include "glm/ext/matrix_clip_space.hpp"
-#include "glm/ext/matrix_float4x4.hpp"
-#include "glm/ext/matrix_transform.hpp"
-#include "glm/trigonometric.hpp"
 #include <effect_renderer/renderer/renderer.hpp>
 #include <effect_renderer/renderer/renderer_builder.hpp>
-#include <memory>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -33,10 +25,10 @@ effect::renderer::Renderer effect::renderer::RendererBuilder::build(
     auto window_dimensions = vk::Extent2D{window_width, window_height};
     vk::PresentModeKHR vk_present_mode;
     switch (present_mode) {
-    case effect::renderer::PresentMode::eUnlocked:
+    case EFE_PRESENT_MODE_UNLOCKED:
         vk_present_mode = vk::PresentModeKHR::eMailbox;
         break;
-    case effect::renderer::PresentMode::eVsync:
+    case EFE_PRESENT_MODE_VSYNC:
         vk_present_mode = vk::PresentModeKHR::eFifo;
         break;
     default:
