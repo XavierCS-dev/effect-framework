@@ -1,5 +1,7 @@
 #include "effect_renderer/debug/logger.hpp"
 #include "engine_core/engine/engine.hpp"
+#include "engine_core/engine/engine_runner.hpp"
+#include "engine_core/engine/engine_runner_builder.hpp"
 #include "stb_image.h"
 #include <effect_renderer/renderer/instance_builder.hpp>
 #include <effect_renderer/renderer/renderer_builder.hpp>
@@ -9,12 +11,11 @@
 using namespace effect::engine;
 
 int main(void) {
-    Engine engine = EngineBuilder{}
-                        .set_app_name("Memes")
-                        .set_desired_extent({1920, 1080})
-                        .build();
-    engine.init();
-    auto run = engine.run();
+
+    auto engine_runner = EngineRunnerBuilder{}.build();
+
+    engine_runner.init();
+    auto run = engine_runner.run();
     if (!run) {
         effect::log_err(run.error(), std::source_location::current(), true);
     }

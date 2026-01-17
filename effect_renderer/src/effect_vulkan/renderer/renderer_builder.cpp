@@ -23,6 +23,10 @@ effect::renderer::Renderer effect::renderer::RendererBuilder::build(
     effect::renderer::Instance&& instance) {
     static_assert(FRAMES_IN_FLIGHT > 0);
     auto window_dimensions = vk::Extent2D{window_width, window_height};
+
+    auto device =
+        DeviceBuilder{}.set_surface(surface).build(instance.vkb_instance());
+
     vk::PresentModeKHR vk_present_mode;
     switch (present_mode) {
     case EFE_PRESENT_MODE_UNLOCKED:
@@ -34,9 +38,6 @@ effect::renderer::Renderer effect::renderer::RendererBuilder::build(
     default:
         vk_present_mode = vk::PresentModeKHR::eFifo;
     }
-
-    auto device =
-        DeviceBuilder{}.set_surface(surface).build(instance.vkb_instance());
 
     auto queue = QueueBuilder{}.build(device);
 

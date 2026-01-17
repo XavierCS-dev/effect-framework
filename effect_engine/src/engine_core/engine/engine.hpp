@@ -9,19 +9,18 @@
 #include "engine_core/camera/camera.hpp"
 #include "engine_core/inputs/input_registry.hpp"
 #include <expected>
+#include <memory>
 
 namespace effect::engine {
-class Engine {
-  public:
+
+struct Engine {
     Engine(renderer::Renderer renderer, SDL_Window* window,
            EfeExtent2D desired_extent, InputRegistry registry)
         : m_renderer(std::move(renderer)), m_window(window),
           m_desired_extent{desired_extent}, m_input_registry{registry} {}
 
     void init();
-    std::expected<int, std::string> run();
-
-  private:
+    void set_camera_speed(float speed);
     effect::renderer::Renderer m_renderer;
     SDL_Window* m_window;
     EfeExtent2D m_desired_extent;
