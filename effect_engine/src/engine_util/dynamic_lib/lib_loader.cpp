@@ -10,6 +10,7 @@
 #include <windows.h>
 
 std::expected<EfeGameAPI, std::string> load_lib(std::filesystem::path path) {
+    path.replace_extension(".dll");
     void* handle{LoadLibraryA(path.c_str())};
     if (!handle) {
         return std::unexpected{GetLastError()};
@@ -34,6 +35,7 @@ void unload_lib(EfeGameAPI& game_api) { FreeLibrary(game_api.handle); }
 #include <dlfcn.h>
 
 std::expected<EfeGameAPI, std::string> load_lib(std::filesystem::path path) {
+    path.replace_extension(".so");
     void* handle{dlopen(path.c_str(), RTLD_LAZY)};
     if (!handle) {
         return std::unexpected{dlerror()};

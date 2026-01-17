@@ -15,7 +15,7 @@ using namespace effect::engine;
 void EngineRunner::init() {
     m_engine_handle.engine.init();
     m_engine_api.set_camera_speed = EfeSetCameraSpeed;
-    m_game_api = load_game_lib("./libgame.so");
+    m_game_api = load_game_lib("./libgame");
     m_game_api.init_game(&m_engine_handle, &m_engine_api);
 }
 
