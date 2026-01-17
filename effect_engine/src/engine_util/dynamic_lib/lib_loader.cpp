@@ -6,9 +6,29 @@
 #include <print>
 
 #ifdef WIN32
+#include <libloaderapi.h>
 #include <windows.h>
 
-EfeGameAPI load_lib(std::filesystem::path path) {}
+std::expected<EfeGameAPI, std::string> load_lib(std::filesystem::path path) {
+    void* handle{LoadLibraryA(path.c_str())};
+    if (!handle) {
+        return std::unexpected{GetLastError()};
+    }
+    GetLastError();
+
+    void* object{GetProcAddress(handle, "init_game")};
+    if (!object) {
+        return std::unexpected(GetLastError());
+    }
+
+    auto game_api = EfeGameAPI{};
+    game_api.handle = handle;
+    game_api.init_game =
+        reinterpret_cast<void (*)(EfeEngineHandle*, EfeEngineAPI*)>(object);
+    return game_api;
+}
+
+void unload_lib(EfeGameAPI& game_api) { FreeLibrary(game_api.handle); }
 
 #else
 #include <dlfcn.h>

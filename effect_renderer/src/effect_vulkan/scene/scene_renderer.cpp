@@ -9,7 +9,7 @@ using namespace effect::api::vulkan;
 
 void SceneRenderer::begin() {
 
-    auto clear_value = vk::ClearValue{}.setColor({0.0f, 0.5, 0.5, 1.0});
+    auto clear_value = vk::ClearValue{}.setColor({0.51f, 0.78, 1.0, 1.0});
     auto depth_clear = vk::ClearValue{}.setDepthStencil(
         vk::ClearDepthStencilValue{}.setDepth(0.0));
     auto rendering_attachment_info =
