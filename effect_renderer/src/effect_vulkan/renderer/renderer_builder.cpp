@@ -1,4 +1,5 @@
 #include "effect_renderer/common.h"
+#include "effect_renderer/debug/logger.hpp"
 #include "effect_renderer/renderer/instance.hpp"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/descriptors/descriptor_pool_builder.h"
@@ -13,11 +14,45 @@
 #include "effect_vulkan/transfer/data_writer_builder.h"
 #include <effect_renderer/renderer/renderer.hpp>
 #include <effect_renderer/renderer/renderer_builder.hpp>
+#include <format>
+#include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
 using namespace effect::api::vulkan;
+
+vk::PresentModeKHR get_present_mode(const Device& device,
+                                    vk::SurfaceKHR surface,
+                                    EfePresentMode present_mode) {
+    auto available_present_modes =
+        device.physical_device().getSurfacePresentModesKHR(surface);
+    switch (present_mode) {
+    case EFE_PRESENT_MODE_UNLOCKED:
+        for (auto& mode : available_present_modes) {
+            if (mode == vk::PresentModeKHR::eMailbox) {
+                return vk::PresentModeKHR::eMailbox;
+            }
+        }
+        effect::log_err("Mailbox present mode not available, using FIFO",
+                        std::source_location::current(), false);
+        return vk::PresentModeKHR::eFifo;
+    case EFE_PRESENT_MODE_VSYNC:
+        for (auto& mode : available_present_modes) {
+            if (mode == vk::PresentModeKHR::eFifoLatestReady) {
+                return vk::PresentModeKHR::eFifoLatestReady;
+            }
+        }
+        return vk::PresentModeKHR::eFifo;
+    default:
+        effect::log_err(std::format("Invalid present mode: {}",
+                                    static_cast<uint32_t>(present_mode)),
+                        std::source_location::current(), true);
+    }
+
+    // Dead code but compiler is upset without it..sometimes
+    return vk::PresentModeKHR::eFifo;
+}
 
 effect::renderer::Renderer effect::renderer::RendererBuilder::build(
     effect::renderer::Instance&& instance) {
@@ -27,17 +62,8 @@ effect::renderer::Renderer effect::renderer::RendererBuilder::build(
     auto device =
         DeviceBuilder{}.set_surface(surface).build(instance.vkb_instance());
 
-    vk::PresentModeKHR vk_present_mode;
-    switch (present_mode) {
-    case EFE_PRESENT_MODE_UNLOCKED:
-        vk_present_mode = vk::PresentModeKHR::eMailbox;
-        break;
-    case EFE_PRESENT_MODE_VSYNC:
-        vk_present_mode = vk::PresentModeKHR::eFifo;
-        break;
-    default:
-        vk_present_mode = vk::PresentModeKHR::eFifo;
-    }
+    vk::PresentModeKHR vk_present_mode =
+        get_present_mode(device, surface, present_mode);
 
     auto queue = QueueBuilder{}.build(device);
 

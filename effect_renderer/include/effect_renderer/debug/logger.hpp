@@ -11,8 +11,9 @@ void log_err(std::string message, std::source_location source_info, bool fatal);
 
 inline void log_err(std::string message, std::source_location source_info,
                     bool fatal) {
-    std::println(std::clog, "[Effect Renderer ERROR] in {} on line {}: {}",
-                 source_info.file_name(), source_info.line(), message);
+    std::println(std::clog, "[Effect Renderer {}] in {} on line {}: {}",
+                 fatal ? "ERROR" : "WARNING", source_info.file_name(),
+                 source_info.line(), message);
     if (fatal) {
         std::abort();
     }
