@@ -3,60 +3,87 @@
 #include <engine_util/dynamic_lib/lib_loader.hpp>
 #include <expected>
 #include <filesystem>
-#include <print>
+#include <optional>
 
 #ifdef WIN32
+#include <format>
 #include <libloaderapi.h>
 #include <windows.h>
 
-std::expected<EfeGameAPI, std::string> load_lib(std::filesystem::path path) {
+void* open_lib(std::filesystem::path path) {
     path.replace_extension(".dll");
-    void* handle{LoadLibraryA(path.c_str())};
-    if (!handle) {
-        return std::unexpected{GetLastError()};
-    }
-    GetLastError();
-
-    void* object{GetProcAddress(handle, "init_game")};
-    if (!object) {
-        return std::unexpected(GetLastError());
-    }
-
-    auto game_api = EfeGameAPI{};
-    game_api.handle = handle;
-    game_api.init_game =
-        reinterpret_cast<void (*)(EfeEngineHandle*, EfeEngineAPI*)>(object);
-    return game_api;
+    return LoadLibraryA(path.c_str());
 }
 
-void unload_lib(EfeGameAPI& game_api) { FreeLibrary(game_api.handle); }
+void unload_lib(void* handle) { FreeLibrary(handle); }
+
+GameFuncPtr get_func(void* handle, const char* function_name) {
+    return reinterpret_cast<GameFuncPtr>(GetProcAddress(handle, function_name));
+}
+
+std::optional<std::string> get_lib_error() {
+    if (auto error = GetLastError()) {
+        return std::format("{}", error);
+    } else {
+        return std::nullopt;
+    }
+}
 
 #else
 #include <dlfcn.h>
+void* open_lib(std::filesystem::path path) {
+    path.replace_extension(".so");
+    return dlopen(path.c_str(), RTLD_LAZY);
+}
+
+void unload_lib(void* handle) { dlclose(handle); }
+
+GameFuncPtr get_func(void* handle, const char* function_name) {
+    return reinterpret_cast<GameFuncPtr>(dlsym(handle, function_name));
+}
+
+std::optional<std::string> get_lib_error() {
+    if (auto error = dlerror()) {
+        return error;
+    } else {
+        return std::nullopt;
+    }
+}
+
+#endif
 
 std::expected<EfeGameAPI, std::string> load_lib(std::filesystem::path path) {
-    path.replace_extension(".so");
-    void* handle{dlopen(path.c_str(), RTLD_LAZY)};
-    if (!handle) {
-        return std::unexpected{dlerror()};
-    }
-    dlerror();
-
-    void* object{dlsym(handle, "init_game")};
-    if (!object) {
-        return std::unexpected(dlerror());
-    }
-
     auto game_api = EfeGameAPI{};
-    game_api.handle = handle;
-    game_api.init_game =
-        reinterpret_cast<void (*)(EfeEngineHandle*, EfeEngineAPI*)>(object);
+    game_api.handle = open_lib(path);
+    if (auto error = get_lib_error()) {
+        return std::unexpected{error.value()};
+    }
+
+    game_api.init_game = get_func(game_api.handle, "init_game");
+    if (auto error = get_lib_error()) {
+        unload_lib(game_api.handle);
+        game_api.handle = nullptr;
+        return std::unexpected(error.value());
+    }
+
+    game_api.run_game = get_func(game_api.handle, "run_game");
+    if (auto error = get_lib_error()) {
+        unload_lib(game_api.handle);
+        game_api.handle = nullptr;
+        return std::unexpected(error.value());
+    }
+
+    game_api.cleanup_game = get_func(game_api.handle, "cleanup_game");
+    if (auto error = get_lib_error()) {
+        unload_lib(game_api.handle);
+        game_api.handle = nullptr;
+        return std::unexpected(error.value());
+    }
+
     return game_api;
 }
 
-void unload_lib(EfeGameAPI& game_api) { dlclose(game_api.handle); }
-
-#endif
+void unload_lib(EfeGameAPI& game_api) { unload_lib(game_api.handle); }
 
 using namespace effect::engine;
 

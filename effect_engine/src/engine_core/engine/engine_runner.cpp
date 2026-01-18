@@ -67,6 +67,8 @@ std::expected<int, std::string> EngineRunner::run() {
         engine.m_input_registry.process_keyboard_state();
         engine.m_camera_controller.move(engine.m_input_registry,
                                         engine.m_camera, delta_time);
+        m_game_api.run_game(&m_engine_handle, &m_engine_api);
+
         data.view_matrix = engine.m_camera.view;
         scene_data.update_uniforms(engine.m_renderer.device(),
                                    engine.m_renderer.queue(),
@@ -77,7 +79,7 @@ std::expected<int, std::string> EngineRunner::run() {
         ++frame;
     }
     engine.m_renderer.idle();
-    // TODO: Call game cleanup
+    m_game_api.cleanup_game(&m_engine_handle, &m_engine_api);
     unload_game_lib(m_game_api);
     engine.m_renderer.destroy_scene_data(std::move(scene_data));
     auto [ninstance, nsurface] = engine.m_renderer.destroy();
