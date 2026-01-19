@@ -1,4 +1,7 @@
+#include "SDL3/SDL_events.h"
 #include "SDL3/SDL_init.h"
+#include "SDL3/SDL_keycode.h"
+#include "SDL3/SDL_mouse.h"
 #include "SDL3/SDL_timer.h"
 #include "SDL3/SDL_vulkan.h"
 #include "effect_engine/engine/engine_handle.h"
@@ -38,6 +41,7 @@ std::expected<int, std::string> EngineRunner::run() {
     auto current_time = SDL_GetTicksNS();
     double delta_time =
         static_cast<double>((SDL_GetTicksNS() - previous_time)) / 1000000000;
+    bool show_cursor = false;
     while (running) {
         engine.m_renderer.begin_frame(frame, scene_data);
         engine.m_input_registry.refresh();
@@ -59,14 +63,31 @@ std::expected<int, std::string> EngineRunner::run() {
                 engine.m_desired_extent.height = height;
                 engine.m_renderer.resize(scene_data, width, height);
                 break;
+            case SDL_EVENT_KEY_DOWN:
+                if (event.key.key == SDLK_TAB) {
+                    show_cursor = !show_cursor;
+                }
             default:
                 break;
             }
             engine.m_input_registry.process_event(event);
+            if (engine.m_debug_ui) {
+                engine.m_debug_ui->process_event(&event);
+            }
         }
-        engine.m_input_registry.process_keyboard_state();
-        engine.m_camera_controller.move(engine.m_input_registry,
-                                        engine.m_camera, delta_time);
+        if (engine.m_debug_ui) {
+            engine.m_debug_ui->begin_render_frame();
+            engine.m_renderer.set_debug_ui(*engine.m_debug_ui);
+        }
+        if (show_cursor) {
+            SDL_SetWindowRelativeMouseMode(engine.m_window, false);
+            SDL_ShowCursor();
+        } else {
+            SDL_SetWindowRelativeMouseMode(engine.m_window, true);
+            engine.m_input_registry.process_keyboard_state();
+            engine.m_camera_controller.move(engine.m_input_registry,
+                                            engine.m_camera, delta_time);
+        }
         m_game_api.run_game(&m_engine_handle, &m_engine_api);
 
         data.view_matrix = engine.m_camera.view;
@@ -82,6 +103,9 @@ std::expected<int, std::string> EngineRunner::run() {
     m_game_api.cleanup_game(&m_engine_handle, &m_engine_api);
     unload_game_lib(m_game_api);
     engine.m_renderer.destroy_scene_data(std::move(scene_data));
+    if (engine.m_debug_ui) {
+        engine.m_renderer.destroy_debug_ui(*engine.m_debug_ui);
+    }
     auto [ninstance, nsurface] = engine.m_renderer.destroy();
     SDL_Vulkan_DestroySurface(ninstance.instance(), nsurface, nullptr);
     ninstance.destroy();

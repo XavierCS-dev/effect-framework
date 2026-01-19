@@ -10,6 +10,7 @@ EngineRunner EngineRunnerBuilder::build() {
 
     return EfeEngineHandle{EngineBuilder{}
                                .set_app_name("Effect Engine")
+                               .set_enable_debug_ui(true)
                                .set_desired_extent({1920, 1080})
                                .build()};
 }

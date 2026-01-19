@@ -26,6 +26,8 @@ consteval vk::ImageSubresourceRange default_image_range() {
         .setLayerCount(1);
 }
 
+// Ever expanding arguments symptom of lack of control. A rendergraph is sorely
+// needed
 void insert_image_barrier(
     vk::CommandBuffer cmd, BarrierType type, vk::Image image,
     vk::ImageSubresourceRange subresource_range = default_image_range(),

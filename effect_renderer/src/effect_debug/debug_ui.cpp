@@ -18,14 +18,14 @@ void DebugUI::begin_render_frame() {
     ImGui::ShowDemoWindow();
 }
 
-void DebugUI::render(vk::CommandBuffer cmd) {
+void DebugUI::render(vk::CommandBuffer cmd) const {
     ImGui::Render();
     ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), cmd);
 }
 
 void DebugUI::destroy(const api::vulkan::Device& device) {
-    device.device().destroyDescriptorPool(m_descriptor_pool);
     ImGui_ImplVulkan_Shutdown();
     ImGui_ImplSDL3_Shutdown();
     ImGui::DestroyContext();
+    device.device().destroyDescriptorPool(m_descriptor_pool);
 }

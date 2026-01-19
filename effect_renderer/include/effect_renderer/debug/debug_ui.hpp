@@ -2,9 +2,7 @@
 #define EFFECT_RENDERER_DEBUG_UI_HPP
 
 #include "effect_vulkan/device/device.h"
-#include "imgui.h"
 #include "imgui_impl_sdl3.h"
-#include "imgui_impl_vulkan.h"
 #include "vulkan/vulkan.hpp"
 
 namespace effect::renderer {
@@ -16,7 +14,7 @@ class DebugUI {
     void process_event(const SDL_Event* event);
     void begin_render_frame();
 
-    void render(vk::CommandBuffer cmd);
+    void render(vk::CommandBuffer cmd) const;
 
     void destroy(const api::vulkan::Device& device);
 

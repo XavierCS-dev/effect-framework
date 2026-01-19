@@ -4,6 +4,7 @@
 #include "SDL3/SDL_video.h"
 #include "SDL3/SDL_vulkan.h"
 #include "effect_renderer/common.h"
+#include "effect_renderer/debug/debug_ui.hpp"
 #include "effect_renderer/renderer/instance_builder.hpp"
 #include "effect_renderer/renderer/renderer_builder.hpp"
 #include "engine_core/engine/engine.hpp"
@@ -11,6 +12,7 @@
 #include "engine_core/inputs/input_registry.hpp"
 #include "vulkan/vulkan.hpp"
 #include <SDL3/SDL_hints.h>
+#include <optional>
 #include <vulkan/vulkan_core.h>
 
 using namespace effect::engine;
@@ -43,5 +45,11 @@ Engine EngineBuilder::build() {
 
     auto input_registry = InputRegistry{SDL_GetKeyboardState(nullptr)};
 
-    return {std::move(renderer), window, desired_extent, input_registry};
+    std::optional<renderer::DebugUI> debug_ui{};
+    if (enable_debug_ui) {
+        debug_ui = renderer.create_debug_ui(window);
+    }
+
+    return {std::move(renderer), window, desired_extent, input_registry,
+            debug_ui};
 }

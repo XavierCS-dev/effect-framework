@@ -12,6 +12,7 @@
 #include <effect_renderer/util/util_macros.hpp>
 #include <effect_vulkan/image/depth_image.h>
 #include <effect_vulkan/swapchain/swapchain.h>
+#include <functional>
 #include <span>
 
 namespace effect::api::vulkan {
@@ -61,6 +62,8 @@ class Renderer {
     DebugUI create_debug_ui(SDL_Window* window);
     void destroy_debug_ui(DebugUI ui);
 
+    void set_debug_ui(const DebugUI& ui);
+
     void idle();
 
     // Waits until the device is idle then resizes. It is critical that this
@@ -82,6 +85,7 @@ class Renderer {
     api::vulkan::DataWriter m_data_writer;
     Instance m_instance;
     api::vulkan::FrameIndices m_frame_indices{};
+    std::optional<const std::reference_wrapper<const DebugUI>> m_debug_ui{};
 };
 
 } // namespace effect::renderer

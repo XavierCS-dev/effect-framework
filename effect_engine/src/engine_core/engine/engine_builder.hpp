@@ -10,11 +10,13 @@ class EngineBuilder {
   public:
     SETTER(std::string, app_name, name)
     SETTER(EfeExtent2D, desired_extent, extent)
+    SETTER(bool, enable_debug_ui, enable)
 
     Engine build();
 
     std::string app_name;
     EfeExtent2D desired_extent{1280, 720};
+    bool enable_debug_ui{};
 };
 } // namespace effect::engine
 

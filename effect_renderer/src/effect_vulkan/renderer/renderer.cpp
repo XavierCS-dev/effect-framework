@@ -166,6 +166,12 @@ void Renderer::draw(std::span<RenderNode> render_nodes, SceneData& scene_data) {
     cmd.setScissor(0, vk::Rect2D{vk::Offset2D{0, 0}, m_swapchain.extent()});
 
     cmd.draw(3, 1, 0, 0);
+
+    if (m_debug_ui) {
+        auto& ui = m_debug_ui.value().get();
+        ui.render(cmd);
+    }
+
     cmd.endRendering();
 
     api::vulkan::insert_image_barrier(
@@ -207,13 +213,17 @@ void Renderer::destroy_scene_data(SceneData data) { data.destroy(m_device); }
 
 DebugUI Renderer::create_debug_ui(SDL_Window* window) {
     return DebugUIBuilder{}
+        .set_physical_device(m_device.physical_device())
         .set_device(m_device.device())
         .set_instance(m_instance.instance())
         .set_queue(m_queue.queue())
         .set_queue_family(m_queue.queue_family())
-        .set_swapchain_image_format(m_swapchain.format())
+        .set_target_format(m_swapchain.format())
+        .set_depth_format(m_depth_image.format())
         .set_window(window)
         .build();
 }
 
 void Renderer::destroy_debug_ui(DebugUI ui) { ui.destroy(m_device); }
+
+void Renderer::set_debug_ui(const DebugUI& ui) { m_debug_ui.emplace(ui); }

@@ -8,20 +8,22 @@ namespace effect::renderer {
 class DebugUIBuilder {
   public:
     SETTER(vk::Instance, instance, instance)
-    SETTER(vk::PhysicalDevice, device, device)
+    SETTER(vk::PhysicalDevice, physical_device, physical_device)
     SETTER(vk::Device, device, device)
     SETTER(uint32_t, queue_family, family)
     SETTER(vk::Queue, queue, queue)
-    SETTER(vk::Format, swapchain_image_format, format)
     SETTER(SDL_Window*, window, window)
+    SETTER(vk::Format, target_format, format)
+    SETTER(vk::Format, depth_format, format)
 
     vk::Instance instance;
     vk::PhysicalDevice physical_device;
     vk::Device device;
     uint32_t queue_family;
     vk::Queue queue;
-    vk::Format swapchain_image_format;
     SDL_Window* window;
+    vk::Format target_format;
+    vk::Format depth_format;
 
     DebugUI build();
 
