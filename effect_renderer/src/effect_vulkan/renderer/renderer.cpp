@@ -1,3 +1,4 @@
+#include "effect_debug/debug_ui_builder.h"
 #include "effect_renderer/renderer/instance.hpp"
 #include "effect_renderer/scene_data/scene_data.hpp"
 #include "effect_vulkan/constants.h"
@@ -7,6 +8,7 @@
 #include "effect_vulkan/scene/scene_renderer.h"
 #include "effect_vulkan/synchronisation/barriers.h"
 #include "glm/ext/matrix_clip_space.hpp"
+#include <effect_debug/debug_ui_builder.h>
 #include <effect_renderer/renderer/renderer.hpp>
 #include <optional>
 #include <print>
@@ -202,3 +204,16 @@ SceneData Renderer::allocate_scene_data(uint32_t target_width,
 }
 
 void Renderer::destroy_scene_data(SceneData data) { data.destroy(m_device); }
+
+DebugUI Renderer::create_debug_ui(SDL_Window* window) {
+    return DebugUIBuilder{}
+        .set_device(m_device.device())
+        .set_instance(m_instance.instance())
+        .set_queue(m_queue.queue())
+        .set_queue_family(m_queue.queue_family())
+        .set_swapchain_image_format(m_swapchain.format())
+        .set_window(window)
+        .build();
+}
+
+void Renderer::destroy_debug_ui(DebugUI ui) { ui.destroy(m_device); }

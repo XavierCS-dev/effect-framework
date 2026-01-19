@@ -3,6 +3,7 @@
 
 #include "effect_renderer/scene_data/scene_data.hpp"
 #include <effect_renderer/common.h>
+#include <effect_renderer/debug/debug_ui.hpp>
 #include <effect_renderer/primitives/camera.hpp>
 #include <effect_renderer/primitives/model_data.hpp>
 #include <effect_renderer/primitives/render_instance_data.hpp>
@@ -56,6 +57,9 @@ class Renderer {
     SceneData allocate_scene_data(uint32_t target_width,
                                   uint32_t target_height);
     void destroy_scene_data(SceneData data);
+
+    DebugUI create_debug_ui(SDL_Window* window);
+    void destroy_debug_ui(DebugUI ui);
 
     void idle();
 
