@@ -16,15 +16,11 @@ using namespace effect::api::vulkan;
 
 void TexturePool::destroy(const Device& device) {
     for (auto* sampler : m_samplers.valid()) {
-        if (sampler) {
-            device.device().destroySampler(sampler->entry);
-        }
+        device.device().destroySampler(sampler->entry);
     }
     m_samplers.clear();
     for (auto* texture : m_textures.valid()) {
-        if (texture) {
-            texture->entry.image.destroy(device);
-        }
+        texture->entry.image.destroy(device);
     }
     m_textures.clear();
     m_descriptor_pool.destroy(device);
