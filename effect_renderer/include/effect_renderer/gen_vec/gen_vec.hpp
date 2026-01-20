@@ -16,10 +16,10 @@ template <typename T> struct GenEntry {
 };
 
 struct GenIndex {
-    size_t index;
+    uint32_t index;
     uint32_t generation;
     GenIndex();
-    GenIndex(size_t index, uint32_t generation)
+    GenIndex(uint32_t index, uint32_t generation)
         : index{index}, generation{generation} {}
     GenIndex(const EfeGenIndex& other)
         : index{other.index}, generation{other.generation} {}
@@ -41,38 +41,21 @@ template <typename T> class GenVec {
     ~GenVec() = default;
     [[nodiscard]]
     GenIndex insert(T value);
-    template <typename... Args>
-    [[nodiscard]]
-    GenIndex emplace(Args&&... args);
+    void reserve(uint32_t count);
     [[nodiscard]] std::optional<std::reference_wrapper<T>> get(GenIndex index);
     std::optional<T> pop(GenIndex index);
-    std::vector<std::optional<GenEntry<T>>> reset();
-    std::vector<std::optional<GenEntry<T>>> clear();
+    std::vector<GenEntry<T>*> valid();
+    void clear();
     bool contains(GenIndex index) const;
 
   private:
-    std::vector<std::optional<GenEntry<T>>> m_entries{};
+    std::vector<GenEntry<T>> m_entries{};
     std::vector<GenIndex> m_free_indices{};
 };
 
-template <typename T>
-std::vector<std::optional<GenEntry<T>>> GenVec<T>::reset() {
-    auto old_vec = std::move(m_entries);
-    m_entries = std::vector<std::optional<GenEntry<T>>>{};
+template <typename T> void GenVec<T>::clear() {
+    m_entries.clear();
     m_free_indices.clear();
-    return old_vec;
-}
-
-template <typename T>
-std::vector<std::optional<GenEntry<T>>> GenVec<T>::clear() {
-    auto old_vec = std::move(m_entries);
-    for (auto i = 0; i < m_entries.size(); ++i) {
-        if (m_entries[i]) {
-            m_free_indices.push_back(GenIndex{i, m_entries[i]->generation});
-        }
-    }
-    m_entries = std::vector<std::optional<GenEntry<T>>>{};
-    return old_vec;
 }
 
 template <typename T>
@@ -80,10 +63,9 @@ std::optional<std::reference_wrapper<T>> GenVec<T>::get(GenIndex index) {
     if (index.index >= m_entries.size()) {
         return std::nullopt;
     }
-    if (auto& entry = m_entries[index.index]) {
-        if (entry->generation == index.generation) {
-            return entry->entry;
-        }
+    auto& entry = m_entries[index.index];
+    if (entry.generation == index.generation) {
+        return entry.entry;
     }
     return std::nullopt;
 }
@@ -93,26 +75,24 @@ template <typename T> GenIndex GenVec<T>::insert(T value) {
         // Certain IDs are naturally going to be reused more than others
         // 32 bits should be enough where stale IDs don't become an issue
         auto index = m_free_indices.back();
-        index.generation += 1;
         m_free_indices.pop_back();
-        m_entries[index.index].emplace(std::move(value), index.generation);
+        GenEntry<T> temp{std::move(value), index.generation};
+        std::swap(m_entries[index.index], temp);
         return index;
     }
-    m_entries.emplace_back(std::in_place, std::move(value), 0);
-    return {m_entries.size() - 1, 0};
+    m_entries.emplace_back(std::move(value), 0);
+    return {static_cast<uint32_t>(m_entries.size() - 1), 0};
 }
 
 template <typename T> std::optional<T> GenVec<T>::pop(GenIndex index) {
     if (index.index >= m_entries.size()) {
         return std::nullopt;
     }
-    if (auto& entry = m_entries[index.index]) {
-        if (entry->generation == index.generation) {
-            m_free_indices.push_back(index);
-            auto value = std::optional(std::move(entry->entry));
-            m_entries[index.index] = std::nullopt;
-            return value;
-        }
+    auto& entry = m_entries[index.index];
+    if (entry.generation == index.generation) {
+        m_free_indices.push_back(index);
+        ++entry.generation;
+        return std::optional(std::move(entry.entry));
     }
     return std::nullopt;
 }
@@ -121,12 +101,32 @@ template <typename T> bool GenVec<T>::contains(GenIndex index) const {
     if (index.index > m_entries.size()) {
         return false;
     }
-    if (auto& entry = m_entries[index.index]) {
-        if (entry->generation == index.generation) {
-            return true;
-        }
+    auto& entry = m_entries[index.index];
+    if (entry.generation == index.generation) {
+        return true;
     }
     return false;
+}
+
+template <typename T> void GenVec<T>::reserve(uint32_t count) {
+    m_entries.reserve(count);
+}
+
+template <typename T> std::vector<GenEntry<T>*> GenVec<T>::valid() {
+    std::vector<GenEntry<T>*> valid_entries{};
+    for (uint32_t i = 0; i < m_entries.size(); ++i) {
+        bool valid = true;
+        for (auto& free_index : m_free_indices) {
+            if (i == free_index.index) {
+                valid = false;
+                break;
+            }
+        }
+        if (valid) {
+            valid_entries.push_back(&m_entries[i]);
+        }
+    }
+    return valid_entries;
 }
 
 } // namespace effect::renderer

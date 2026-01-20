@@ -8,7 +8,7 @@
 extern "C" {
 #endif
 typedef struct EfeGenIndex {
-    size_t index;
+    uint32_t index;
     uint32_t generation;
 } EfeGenIndex;
 
