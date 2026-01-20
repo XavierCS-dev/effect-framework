@@ -42,6 +42,7 @@ std::expected<int, std::string> EngineRunner::run() {
     double delta_time =
         static_cast<double>((SDL_GetTicksNS() - previous_time)) / 1000000000;
     bool show_cursor = false;
+    double accumulated_time = 0.0;
     while (running) {
         engine.m_renderer.begin_frame(frame, scene_data);
         engine.m_input_registry.refresh();
@@ -49,6 +50,7 @@ std::expected<int, std::string> EngineRunner::run() {
         current_time = SDL_GetTicksNS();
         delta_time =
             static_cast<double>(current_time - previous_time) / 1000000000;
+        accumulated_time += delta_time;
         previous_time = current_time;
         while (SDL_PollEvent(&event)) {
             switch (event.type) {
@@ -76,7 +78,26 @@ std::expected<int, std::string> EngineRunner::run() {
             }
         }
         if (engine.m_debug_ui) {
-            engine.m_debug_ui->begin_render_frame();
+            m_debug_info.node_count = engine.m_render_nodes.size();
+            m_debug_info.world_position = engine.m_camera.eye;
+            if (accumulated_time > 1.0) {
+                m_debug_info.fps = 1.0 / delta_time;
+                accumulated_time = 0.0;
+            }
+            // TODO: Add all instances together from all nodes
+            m_debug_info.instance_count = 0;
+            for (auto& node : engine.m_render_nodes) {
+                auto block = *scene_data.instances().get(node.instance_block);
+                m_debug_info.instance_count += block.get().count;
+            }
+            m_debug_info.instance_count =
+                engine.m_scene_data.value()
+                    .instances()
+                    .get(engine.m_render_nodes[0].instance_block)
+                    .value()
+                    .get()
+                    .count;
+            engine.m_debug_ui->begin_render_frame(m_debug_info);
             engine.m_renderer.set_debug_ui(*engine.m_debug_ui);
         }
         if (show_cursor) {

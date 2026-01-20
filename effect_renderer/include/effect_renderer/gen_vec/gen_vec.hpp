@@ -102,24 +102,6 @@ template <typename T> GenIndex GenVec<T>::insert(T value) {
     return {m_entries.size() - 1, 0};
 }
 
-/*
-template <typename T>
-template <typename... Args>
-GenIndex GenVec<T>::emplace(Args&&... args) {
-    if (m_free_indices.size() > 0) {
-        auto index = m_free_indices.back();
-        index.generation += 1;
-        m_free_indices.pop_back();
-        m_entries[index.index].emplace(
-            std::in_place, std::forward<Args>(args)..., index.generation);
-        return index;
-    }
-    auto index = m_entries.size();
-    m_entries.emplace_back(std::in_place, std::forward<Args>(args)..., 0);
-    return {index, 0};
-}
-*/
-
 template <typename T> std::optional<T> GenVec<T>::pop(GenIndex index) {
     if (index.index >= m_entries.size()) {
         return std::nullopt;

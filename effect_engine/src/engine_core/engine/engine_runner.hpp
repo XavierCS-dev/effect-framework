@@ -2,6 +2,7 @@
 #define EFFECT_ENGINE_ENGINE_RUNNER_HPP
 
 #include "effect_engine/engine/engine_handle.h"
+#include "effect_renderer/debug/debug_ui.hpp"
 #include "engine_core/engine/engine_handler.hpp"
 #include <effect_engine/game/game_api.h>
 #include <expected>
@@ -20,6 +21,7 @@ class EngineRunner {
     EfeEngineHandle m_engine_handle;
     EfeEngineAPI m_engine_api{};
     EfeGameAPI m_game_api{};
+    renderer::DebugInfo m_debug_info{};
 };
 
 } // namespace effect::engine
