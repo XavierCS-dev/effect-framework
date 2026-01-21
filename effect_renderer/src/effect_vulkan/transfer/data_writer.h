@@ -11,6 +11,7 @@
 #include <cassert>
 #include <effect_renderer/debug/logger.hpp>
 #include <effect_renderer/image/image_data.hpp>
+#include <print>
 #include <span>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
@@ -90,8 +91,7 @@ MemoryBlock DataWriter::write_data(const Device& device, const Queue& queue,
                                    const std::span<T> data,
                                    UnmanagedBuffer<T>& dst,
                                    BufferAllocator<T>& dst_allocator) {
-    auto block =
-        dst_allocator.allocate_elements(device, queue, dst, data.size());
+    auto block = dst_allocator.allocate_block(device, queue, dst, data.size());
     return write_data<T>(device, queue, data, dst, dst_allocator, block);
 }
 
@@ -141,7 +141,7 @@ MemoryBlock DataWriter::write_bytes(const Device& device, const Queue& queue,
     }
 #endif
     auto dst_block =
-        dst_allocator.allocate_elements(device, queue, dst, data.size_bytes());
+        dst_allocator.allocate_block(device, queue, dst, data.size_bytes());
 
     vmaCopyMemoryToAllocation(device.allocator(), data.data(), dst.m_allocation,
                               dst_block.element_offset, data.size_bytes());
