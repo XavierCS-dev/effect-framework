@@ -46,6 +46,7 @@ template <typename T> class UnmanagedBuffer {
           m_alive{std::exchange(other.m_alive, false)} {}
     ~UnmanagedBuffer() = default;
 
+    size_t allocation_size();
     vk::DeviceAddress address(const Device& device) const;
     void destroy(const Device& device);
 
@@ -79,6 +80,7 @@ template <typename T> class ManagedBuffer {
     GETTER_EMBEDDED(buffer, buffer)
     GETTER_EMBEDDED(buffer, host_visible)
     GETTER_EMBEDDED(buffer, alive)
+    GETTER_EMBEDDED(buffer, allocation_size)
 
     ManagedBuffer(UnmanagedBuffer<T> buffer, BufferAllocator<T> allocator)
         : m_buffer(std::move(buffer)), m_allocator{std::move(allocator)} {}
@@ -110,6 +112,10 @@ vk::DeviceAddress UnmanagedBuffer<T>::address(const Device& device) const {
     auto buffer_address_info =
         vk::BufferDeviceAddressInfo{}.setBuffer(m_buffer);
     return device.device().getBufferAddress(&buffer_address_info);
+}
+
+template <typename T> size_t UnmanagedBuffer<T>::allocation_size() {
+    return m_allocation_info.size;
 }
 
 } // namespace effect::api::vulkan

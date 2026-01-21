@@ -16,9 +16,12 @@ void DebugUI::begin_render_frame(DebugInfo& info) {
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
     ImGui::Text("FPS %d\nPosition x: %f, y: %f, z: %f\nNode Count %d\nInstance "
-                "count %d",
+                "count %d\nEnd of Instance Buffer (bytes) %ld\nEnd of Instance "
+                "Buffer (Elements) %ld\nInstance Buffer allocation size %ld",
                 info.fps, info.world_position.x, info.world_position.y,
-                info.world_position.z, info.node_count, info.instance_count);
+                info.world_position.z, info.node_count, info.instance_count,
+                info.instance_buffer_bytes, info.instance_buffer_end,
+                info.instance_buffer_size);
 }
 
 void DebugUI::render(vk::CommandBuffer cmd) const {

@@ -305,3 +305,7 @@ void effect::renderer::SceneData::resize_target_image(
     const api::vulkan::Device& device, uint32_t width, uint32_t height) {
     m_target_image.resize(device, width, height);
 }
+
+uint64_t effect::renderer::SceneData::instance_buffer_size(uint64_t frame) {
+    return m_frame_data[frame].instance_buffer.allocation_size();
+}

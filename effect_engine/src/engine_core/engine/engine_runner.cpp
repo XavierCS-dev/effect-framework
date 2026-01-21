@@ -6,6 +6,7 @@
 #include "SDL3/SDL_vulkan.h"
 #include "effect_engine/engine/engine_handle.h"
 #include "effect_engine/game/game_api.h"
+#include "effect_vulkan/constants.h"
 #include "engine_core/engine/engine_handler.hpp"
 #include "engine_core/engine/engine_runner.hpp"
 #include "engine_util/dynamic_lib/lib_loader.hpp"
@@ -84,19 +85,17 @@ std::expected<int, std::string> EngineRunner::run() {
                 m_debug_info.fps = 1.0 / delta_time;
                 accumulated_time = 0.0;
             }
-            // TODO: Add all instances together from all nodes
             m_debug_info.instance_count = 0;
             for (auto& node : engine.m_render_nodes) {
                 auto block = *scene_data.instances().get(node.instance_block);
                 m_debug_info.instance_count += block.get().count;
             }
-            m_debug_info.instance_count =
-                engine.m_scene_data.value()
-                    .instances()
-                    .get(engine.m_render_nodes[0].instance_block)
-                    .value()
-                    .get()
-                    .count;
+            m_debug_info.instance_buffer_bytes =
+                scene_data.instance_buffer_allocator().end_bytes();
+            m_debug_info.instance_buffer_end =
+                scene_data.instance_buffer_allocator().end();
+            m_debug_info.instance_buffer_size = scene_data.instance_buffer_size(
+                frame % api::vulkan::FRAMES_IN_FLIGHT);
             engine.m_debug_ui->begin_render_frame(m_debug_info);
             engine.m_renderer.set_debug_ui(*engine.m_debug_ui);
         }

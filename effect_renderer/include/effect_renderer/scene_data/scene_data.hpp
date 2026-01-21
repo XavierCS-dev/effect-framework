@@ -31,6 +31,7 @@ class SceneData {
     GETTER_REF_MUT(materials)
     GETTER_REF_MUT(meshes)
     GETTER_REF_MUT(instances)
+    GETTER_REF(instance_buffer_allocator)
     GETTER_REF_MUT(frame_data)
 
     struct Transfer {
@@ -108,6 +109,8 @@ class SceneData {
 
     void resize_target_image(const api::vulkan::Device& device, uint32_t width,
                              uint32_t height);
+
+    uint64_t instance_buffer_size(uint64_t frame);
 
     void destroy(const api::vulkan::Device& device) {
         m_vertex_buffer.destroy(device);

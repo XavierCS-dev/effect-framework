@@ -6,6 +6,7 @@
 #include "effect_vulkan/buffers/buffer_builder.h"
 #include "effect_vulkan/device/device.h"
 #include <cstdint>
+#include <print>
 #include <vector>
 
 namespace effect::api::vulkan {
@@ -17,6 +18,7 @@ struct MemoryBlock {
 template <typename T> class BufferAllocator {
   public:
     GETTER(end);
+    GETTER(end_bytes)
     void realloc_no_copy(const Device& device, UnmanagedBuffer<T>& buffer,
                          uint64_t elements);
     void realloc(const Device& device, const Queue& queue,
@@ -105,7 +107,7 @@ MemoryBlock BufferAllocator<T>::allocate_elements(const Device& device,
         }
     }
     if (suitable_found) {
-        if (smallest_suitable_size <= elements) {
+        if (smallest_suitable_size == elements) {
             auto smallest_suitable = m_free_blocks[smallest_suitable_idx];
             m_free_blocks.erase(m_free_blocks.begin() + smallest_suitable_idx);
             return smallest_suitable;
@@ -129,7 +131,8 @@ MemoryBlock BufferAllocator<T>::allocate_elements(const Device& device,
         if ((buffer.m_allocation_info.size / sizeof(T)) <
             (m_end + memory_block.element_count)) {
             uint64_t regular_increase = m_end + (m_end / 2);
-            uint64_t minimum_increase = m_end + memory_block.element_count;
+            uint64_t minimum_increase =
+                memory_block.element_offset + memory_block.element_count;
             uint64_t elements_needed = minimum_increase > regular_increase
                                            ? minimum_increase
                                            : regular_increase;
@@ -259,8 +262,12 @@ BufferAllocator<T>::grow_block(const Device& device, const Queue& queue,
             }
         }
     }
+    // Fix for Off by 1 leak
+    if (current_block_end == m_end) {
+        m_end = block.element_offset;
+        m_end_bytes = m_end * sizeof(T);
+    }
     new_block = allocate_elements(device, queue, buffer, elements_required);
-
     auto buffer_copy = vk::BufferCopy2{}
                            .setSrcOffset(block.element_offset * sizeof(T))
                            .setDstOffset(new_block.element_offset * sizeof(T))

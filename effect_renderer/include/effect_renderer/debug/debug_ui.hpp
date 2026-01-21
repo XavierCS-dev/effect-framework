@@ -5,7 +5,6 @@
 #include "glm/ext/vector_float3.hpp"
 #include "imgui_impl_sdl3.h"
 #include "vulkan/vulkan.hpp"
-#include <string_view>
 
 namespace effect::renderer {
 
@@ -14,6 +13,9 @@ struct DebugInfo {
     glm::vec3 world_position{};
     uint32_t node_count{};
     uint32_t instance_count{};
+    uint64_t instance_buffer_bytes{};
+    uint64_t instance_buffer_end{};
+    uint64_t instance_buffer_size{};
 };
 
 class DebugUI {
