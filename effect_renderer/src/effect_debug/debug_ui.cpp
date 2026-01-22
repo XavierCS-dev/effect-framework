@@ -7,8 +7,8 @@
 
 using namespace effect::renderer;
 
-void DebugUI::process_event(const SDL_Event* event) {
-    ImGui_ImplSDL3_ProcessEvent(event);
+void DebugUI::process_event(const SDL_Event& event) {
+    ImGui_ImplSDL3_ProcessEvent(&event);
 }
 
 void DebugUI::begin_render_frame(DebugInfo& info) {

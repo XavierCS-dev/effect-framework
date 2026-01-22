@@ -22,7 +22,7 @@ class DebugUI {
   public:
     DebugUI(vk::DescriptorPool pool) : m_descriptor_pool{pool} {}
 
-    void process_event(const SDL_Event* event);
+    void process_event(const SDL_Event& event);
     void begin_render_frame(DebugInfo& debug_info);
 
     void render(vk::CommandBuffer cmd) const;

@@ -21,7 +21,6 @@ class EngineRunner {
     EfeEngineHandle m_engine_handle;
     EfeEngineAPI m_engine_api{};
     EfeGameAPI m_game_api{};
-    renderer::DebugInfo m_debug_info{};
 };
 
 } // namespace effect::engine

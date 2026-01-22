@@ -43,6 +43,11 @@ void Engine::init() {
     m_camera.yaw = -90.0;
     m_camera.pitch = 0.0;
 
+    m_uniform_data = {m_camera.projection, m_camera.view, glm::mat4{},
+                      glm::mat4{}};
+    // TODO: temporary
+    m_camera.eye = glm::vec3{0.0, 202.0, 10.0};
+
     m_camera_controller = CameraController{};
     m_camera_controller.update_move(FPSCamera3D::move);
 
@@ -73,4 +78,97 @@ void Engine::init() {
     m_initialised = true;
 }
 
+void Engine::begin_frame(uint64_t frame_number) {
+    m_renderer.begin_frame(frame_number, *m_scene_data);
+    m_input_registry.refresh();
+}
+
 void Engine::set_camera_speed(float speed) { m_camera.base_speed = speed; }
+
+void Engine::resize(uint32_t width, uint32_t height) {
+    m_desired_extent.width = width;
+    m_desired_extent.height = height;
+    m_renderer.resize(*m_scene_data, width, height);
+}
+
+void Engine::process_event(const SDL_Event& event) {
+    switch (event.type) {
+    case SDL_EVENT_QUIT:
+        m_running = false;
+        break;
+    case SDL_EVENT_WINDOW_RESIZED:
+        int width;
+        int height;
+        SDL_GetWindowSizeInPixels(m_window, &width, &height);
+        resize(width, height);
+        break;
+    case SDL_EVENT_KEY_DOWN:
+        if (event.key.key == SDLK_TAB) {
+            toggle_menu_mode();
+        }
+        break;
+    }
+    m_input_registry.process_event(event);
+    if (m_debug_ui) {
+        m_debug_ui->process_event(event);
+    }
+}
+
+void Engine::toggle_menu_mode() { m_menu_mode = !m_menu_mode; }
+
+void Engine::process_inputs(uint64_t frame_number, double delta_time) {
+    auto accumulated_time = 0.0;
+    if (m_debug_ui) {
+        m_debug_info.node_count = m_render_nodes.size();
+        m_debug_info.world_position = m_camera.eye;
+        if (accumulated_time > 1.0) {
+            m_debug_info.fps = 1.0 / delta_time;
+            accumulated_time = 0.0;
+        }
+        m_debug_info.instance_count = 0;
+        for (auto& node : m_render_nodes) {
+            auto block = m_scene_data->instances().get(node.instance_block);
+            m_debug_info.instance_count += block->get().count;
+        }
+        m_debug_info.instance_buffer_bytes =
+            m_scene_data->instance_buffer_allocator().end_bytes();
+        m_debug_info.instance_buffer_end =
+            m_scene_data->instance_buffer_allocator().end();
+        m_debug_info.instance_buffer_size = m_scene_data->instance_buffer_size(
+            frame_number % api::vulkan::FRAMES_IN_FLIGHT);
+        m_debug_ui->begin_render_frame(m_debug_info);
+        m_renderer.set_debug_ui(*m_debug_ui);
+    }
+    if (m_menu_mode) {
+        SDL_SetWindowRelativeMouseMode(m_window, false);
+        SDL_ShowCursor();
+    } else {
+        SDL_SetWindowRelativeMouseMode(m_window, true);
+        m_input_registry.process_keyboard_state();
+        m_camera_controller.move(m_input_registry, m_camera, delta_time);
+    }
+    m_uniform_data.view_matrix = m_camera.view;
+    m_scene_data->update_uniforms(m_renderer.device(), m_renderer.queue(),
+                                  m_renderer.data_writer(), m_uniform_data,
+                                  frame_number % api::vulkan::FRAMES_IN_FLIGHT);
+}
+
+void Engine::update() {
+    m_renderer.regenerate_draws(m_render_nodes, *m_scene_data);
+}
+
+void Engine::draw() { m_renderer.draw(m_render_nodes, *m_scene_data); }
+
+void Engine::idle() { m_renderer.idle(); };
+
+void Engine::destroy() {
+    m_renderer.destroy_scene_data(std::move(*m_scene_data));
+    if (m_debug_ui) {
+        m_renderer.destroy_debug_ui(*m_debug_ui);
+    }
+    auto [ninstance, nsurface] = m_renderer.destroy();
+    SDL_Vulkan_DestroySurface(ninstance.instance(), nsurface, nullptr);
+    ninstance.destroy();
+    SDL_DestroyWindow(m_window);
+    SDL_Quit();
+}
