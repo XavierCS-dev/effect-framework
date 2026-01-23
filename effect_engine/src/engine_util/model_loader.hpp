@@ -7,9 +7,7 @@
 #include <filesystem>
 namespace effect::engine {
 renderer::RenderNode load_model(renderer::Renderer& renderer,
-                                renderer::SceneData& scene_data,
-                                std::filesystem::path path,
-                                uint64_t current_frame);
+                                std::filesystem::path path);
 }
 
 #endif

@@ -10,8 +10,10 @@
 #include "effect_vulkan/image/depth_image_builder.h"
 #include "effect_vulkan/pipeline/graphics_pipeline_builder.h"
 #include "effect_vulkan/queue/queue_builder.h"
+#include "effect_vulkan/scene/scene_data_builder.h"
 #include "effect_vulkan/swapchain/swapchain_builder.h"
 #include "effect_vulkan/transfer/data_writer_builder.h"
+#include "glm/ext/matrix_clip_space.hpp"
 #include <effect_renderer/renderer/renderer.hpp>
 #include <effect_renderer/renderer/renderer_builder.hpp>
 #include <format>
@@ -119,6 +121,30 @@ effect::renderer::Renderer effect::renderer::RendererBuilder::build(
 
     auto data_writer = DataWriterBuilder{}.build(device);
 
+    auto scene_data = api::vulkan::SceneDataBuilder{}
+                          .set_target_format(vk::Format::eR8G8B8A8Srgb)
+                          .set_target_extent({window_dimensions.width,
+                                              window_dimensions.height})
+                          .build(device);
+    post_process_pool.write_image_descriptor_set(
+        device, post_process_set, vk::ImageLayout::eRenderingLocalRead,
+        vk::DescriptorType::eInputAttachment,
+        scene_data.target_image().image_view(),
+        scene_data.target_image().sampler());
+    auto projection_matrix = glm::perspective(
+        glm::radians(60.0f),
+        static_cast<float>(window_dimensions.width) / window_dimensions.height,
+        10000.0f, 0.1f);
+
+    glm::mat4 view_matrix =
+        glm::lookAtLH(glm::vec3{0.0f, 0.0f, -10.0f},
+                      glm::vec3{0.0f, 0.0f, 1.0f}, glm::vec3{0.0f, 1.0f, 0.0f});
+
+    auto uniform_data = effect::renderer::UniformData{};
+    uniform_data.projection_matrix = projection_matrix;
+    uniform_data.view_matrix = view_matrix;
+    scene_data.update_uniforms(device, queue, data_writer, uniform_data, 0);
+
     return {std::move(device),
             std::move(queue),
             std::move(swapchain),
@@ -128,5 +154,6 @@ effect::renderer::Renderer effect::renderer::RendererBuilder::build(
             std::move(post_process_pool),
             post_process_set,
             std::move(data_writer),
-            std::move(instance)};
+            std::move(instance),
+            std::move(scene_data)};
 }

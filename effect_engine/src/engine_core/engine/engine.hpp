@@ -2,14 +2,11 @@
 #define EFFECT_ENGINE_ENGINE_HPP
 
 #include "SDL3/SDL_video.h"
-#include "effect_engine/engine/engine_handle.h"
-#include "effect_engine/game/game_api.h"
 #include "effect_engine/primitives/extent.h"
 #include "effect_renderer/debug/debug_ui.hpp"
 #include "effect_renderer/primitives/render_node.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_renderer/renderer/renderer.hpp"
-#include "effect_renderer/scene_data/scene_data.hpp"
 #include "effect_renderer/util/util_macros.hpp"
 #include "engine_core/camera/camera.hpp"
 #include "engine_core/inputs/input_registry.hpp"
@@ -33,7 +30,7 @@ class Engine {
     void resize(uint32_t width, uint32_t height);
     // For both debug ui andn input registry.
     void process_event(const SDL_Event& event);
-    void process_inputs(uint64_t frame_number, double delta_time);
+    void process_inputs(double delta_time);
     // draw regeneration and ECS
     void update();
     // self explanatory
@@ -55,7 +52,6 @@ class Engine {
     std::optional<renderer::DebugUI> m_debug_ui;
     Camera m_camera;
     CameraController m_camera_controller;
-    std::optional<effect::renderer::SceneData> m_scene_data{};
     std::vector<renderer::RenderNode> m_render_nodes{};
     bool m_initialised{false};
     bool m_menu_mode{false};

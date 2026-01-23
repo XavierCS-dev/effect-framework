@@ -1,6 +1,7 @@
 #ifndef EFFECT_RENDERER_RENDERER_HPP
 #define EFFECT_RENDERER_RENDERER_HPP
 
+#include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_renderer/scene_data/scene_data.hpp"
 #include <effect_renderer/common.h>
 #include <effect_renderer/debug/debug_ui.hpp>
@@ -27,10 +28,6 @@ namespace effect::renderer {
 
 class Renderer {
   public:
-    GETTER_REF_MUT(device)
-    GETTER_REF_MUT(queue)
-    GETTER_REF_MUT(data_writer)
-
     Renderer(api::vulkan::Device device, api::vulkan::Queue queue,
              api::vulkan::Swapchain swapchain,
              api::vulkan::DepthImage depth_image,
@@ -38,7 +35,8 @@ class Renderer {
              api::vulkan::Pipeline post_process_pipeline,
              api::vulkan::DescriptorPool post_process_pool,
              api::vulkan::DescriptorSet post_process_set,
-             api::vulkan::DataWriter data_writer, Instance instance)
+             api::vulkan::DataWriter data_writer, Instance instance,
+             renderer::SceneData scene_data)
         : m_device{std::move(device)}, m_queue{std::move(queue)},
           m_swapchain{std::move(swapchain)},
           m_depth_image{std::move(depth_image)}, m_frames{std::move(frames)},
@@ -46,29 +44,41 @@ class Renderer {
           m_post_process_pool{std::move(post_process_pool)},
           m_post_process_set{post_process_set},
           m_data_writer{std::move(data_writer)},
-          m_instance{std::move(instance)} {}
+          m_instance{std::move(instance)}, m_scene_data(std::move(scene_data)) {
+    }
 
     GETTER_REF_MUT(instance)
     GETTER_EMBEDDED(swapchain, surface)
 
-    void begin_frame(uint64_t frame_index, SceneData& scene_data);
-    void draw(std::span<RenderNode> nodes, SceneData& scene_data);
+    void begin_frame(uint64_t frame_index);
+    void draw(std::span<RenderNode> nodes);
 
-    void regenerate_draws(std::span<RenderNode> nodes, SceneData& scene_data);
-    SceneData allocate_scene_data(uint32_t target_width,
-                                  uint32_t target_height);
-    void destroy_scene_data(SceneData data);
+    void regenerate_draws(std::span<RenderNode> nodes);
+    void
+    update_instances(EfeRenderInstanceBlockID block_id,
+                     std::span<renderer::RenderInstanceData> instance_data);
+
+    void update_uniforms(const renderer::UniformData& uniform_data);
+    EfeSamplerID insert_sampler(const renderer::CombinedSampler& sampler);
+    EfeTextureID insert_texture(const renderer::CombinedImage& image,
+                                EfeSamplerID sampler);
+    EfeMaterialID insert_material(const renderer::CombinedMaterial& material);
+    EfeMeshID insert_mesh(const renderer::CombinedMesh& mesh);
+    EfeRenderInstanceBlockID
+    insert_intances(std::span<renderer::RenderInstanceData> instance_data,
+                    EfeMeshID mesh);
 
     DebugUI create_debug_ui(SDL_Window* window);
     void destroy_debug_ui(DebugUI ui);
-
     void set_debug_ui(const DebugUI& ui);
+    void export_buffer_data(std::span<renderer::RenderNode> render_nodes,
+                            DebugInfo& debug_info);
 
     void idle();
 
     // Waits until the device is idle then resizes. It is critical that this
     // resize does not occur between passes
-    void resize(SceneData& scene_data, uint32_t width, uint32_t height);
+    void resize(uint32_t width, uint32_t height);
 
     [[nodiscard]]
     std::pair<renderer::Instance, vk::SurfaceKHR> destroy();
@@ -84,6 +94,7 @@ class Renderer {
     api::vulkan::DescriptorSet m_post_process_set;
     api::vulkan::DataWriter m_data_writer;
     Instance m_instance;
+    renderer::SceneData m_scene_data;
     api::vulkan::FrameIndices m_frame_indices{};
     std::optional<const std::reference_wrapper<const DebugUI>> m_debug_ui{};
 };

@@ -1,8 +1,6 @@
 #include "effect_renderer/primitives/model_data.hpp"
-#include "effect_renderer/primitives/render_instance_data.hpp"
 #include "effect_renderer/primitives/render_node.hpp"
 #include "effect_renderer/renderer/renderer.hpp"
-#include "effect_renderer/scene_data/scene_data.hpp"
 #include "engine_util/gltf/gltf_loader.hpp"
 #include <engine_util/model_loader.hpp>
 
@@ -10,8 +8,7 @@ using namespace effect::engine;
 
 effect::renderer::RenderNode
 effect::engine::load_model(renderer::Renderer& renderer,
-                           renderer::SceneData& scene_data,
-                           std::filesystem::path path, uint64_t current_frame) {
+                           std::filesystem::path path) {
     // Only good for loading models with one node
     auto loader = GLTFAssetLoader{path};
     auto render_node = renderer::RenderNode{};
@@ -37,30 +34,23 @@ effect::engine::load_model(renderer::Renderer& renderer,
             loader.textures[model_material.texture_index.value()];
         auto& model_sampler =
             loader.samplers[model_texture.sampler_index.value()];
-        auto sampler_id = scene_data.insert_sampler(
-            renderer.device(),
+        auto sampler_id = renderer.insert_sampler(
             renderer::CombinedSampler{.mag_filter = model_sampler.mag_filter,
                                       .min_filter = model_sampler.min_filter});
         auto& model_image = loader.images[model_texture.image_index.value()];
         auto combined_image = renderer::CombinedImage{.name = model_image.name,
                                                       .data = model_image.data};
-        auto texture_id = scene_data.insert_texture(
-            renderer.device(), renderer.queue(), renderer.data_writer(),
-            combined_image, sampler_id);
+        auto texture_id = renderer.insert_texture(combined_image, sampler_id);
         combined_material.sampler = sampler_id;
         combined_material.texture = texture_id;
-        auto material_id = scene_data.insert_material(combined_material);
+        auto material_id = renderer.insert_material(combined_material);
         combined_primitive.material = material_id;
         combined_mesh.primitives.push_back(combined_primitive);
     }
-    auto mesh_id =
-        scene_data.insert_mesh(renderer.device(), renderer.queue(),
-                               renderer.data_writer(), combined_mesh);
+    auto mesh_id = renderer.insert_mesh(combined_mesh);
     std::vector<renderer::RenderInstanceData> model_instance_data = {
         {model_node.transform}};
-    auto instance_id = scene_data.insert_instances(
-        renderer.device(), renderer.queue(), renderer.data_writer(),
-        model_instance_data, mesh_id, current_frame);
+    auto instance_id = renderer.insert_intances(model_instance_data, mesh_id);
     render_node.instance_block = instance_id;
     render_node.mesh = mesh_id;
     // TODO: This becomes problematic when transfers are no longer instant

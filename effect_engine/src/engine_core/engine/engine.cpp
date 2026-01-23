@@ -2,16 +2,12 @@
 #include "SDL3/SDL_init.h"
 #include "SDL3/SDL_keycode.h"
 #include "SDL3/SDL_scancode.h"
-#include "SDL3/SDL_timer.h"
 #include "SDL3/SDL_vulkan.h"
-#include "effect_engine/input/camera_maths.h"
-#include "effect_renderer/primitives/camera.hpp"
 #include "effect_renderer/primitives/render_instance_data.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_vulkan/constants.h"
 #include "engine_core/camera/camera.hpp"
 #include "engine_core/engine/engine.hpp"
-#include "engine_core/engine/engine_handler.hpp"
 #include "engine_util/model_loader.hpp"
 #include "glm/detail/qualifier.hpp"
 #include "glm/ext/matrix_clip_space.hpp"
@@ -19,14 +15,10 @@
 #include "glm/ext/matrix_transform.hpp"
 #include "glm/ext/vector_float3.hpp"
 #include <SDL3/SDL_keycode.h>
-#include <expected>
 
 using namespace effect::engine;
 
 void Engine::init() {
-    m_scene_data.emplace(m_renderer.allocate_scene_data(
-        m_desired_extent.width, m_desired_extent.height));
-
     m_camera = Camera{};
     m_camera.base_speed = 30.0;
     m_camera.look_speed = 0.05;
@@ -57,8 +49,8 @@ void Engine::init() {
     m_input_registry.bindings.cam_left_bind = SDL_SCANCODE_A;
 
     // temporary model to test inputs.
-    m_render_nodes.push_back(
-        load_model(m_renderer, *m_scene_data, "./cube.glb", 0));
+    // TODO, load model should only take a renderer
+    m_render_nodes.push_back(load_model(m_renderer, "./cube.glb"));
     std::vector<renderer::RenderInstanceData> instance_dat;
 
     for (auto i = 0; i < 200; i += 2) {
@@ -71,15 +63,12 @@ void Engine::init() {
             }
         }
     }
-    auto& scene_data = *m_scene_data;
-    scene_data.update_instances(
-        m_renderer.device(), m_renderer.queue(), m_renderer.data_writer(),
-        m_render_nodes[0].instance_block, instance_dat, 0);
+    m_renderer.update_instances(m_render_nodes[0].instance_block, instance_dat);
     m_initialised = true;
 }
 
 void Engine::begin_frame(uint64_t frame_number) {
-    m_renderer.begin_frame(frame_number, *m_scene_data);
+    m_renderer.begin_frame(frame_number);
     m_input_registry.refresh();
 }
 
@@ -88,7 +77,7 @@ void Engine::set_camera_speed(float speed) { m_camera.base_speed = speed; }
 void Engine::resize(uint32_t width, uint32_t height) {
     m_desired_extent.width = width;
     m_desired_extent.height = height;
-    m_renderer.resize(*m_scene_data, width, height);
+    m_renderer.resize(width, height);
 }
 
 void Engine::process_event(const SDL_Event& event) {
@@ -116,7 +105,7 @@ void Engine::process_event(const SDL_Event& event) {
 
 void Engine::toggle_menu_mode() { m_menu_mode = !m_menu_mode; }
 
-void Engine::process_inputs(uint64_t frame_number, double delta_time) {
+void Engine::process_inputs(double delta_time) {
     auto accumulated_time = 0.0;
     if (m_debug_ui) {
         m_debug_info.node_count = m_render_nodes.size();
@@ -126,16 +115,7 @@ void Engine::process_inputs(uint64_t frame_number, double delta_time) {
             accumulated_time = 0.0;
         }
         m_debug_info.instance_count = 0;
-        for (auto& node : m_render_nodes) {
-            auto block = m_scene_data->instances().get(node.instance_block);
-            m_debug_info.instance_count += block->get().count;
-        }
-        m_debug_info.instance_buffer_bytes =
-            m_scene_data->instance_buffer_allocator().end_bytes();
-        m_debug_info.instance_buffer_end =
-            m_scene_data->instance_buffer_allocator().end();
-        m_debug_info.instance_buffer_size = m_scene_data->instance_buffer_size(
-            frame_number % api::vulkan::FRAMES_IN_FLIGHT);
+        m_renderer.export_buffer_data(m_render_nodes, m_debug_info);
         m_debug_ui->begin_render_frame(m_debug_info);
         m_renderer.set_debug_ui(*m_debug_ui);
     }
@@ -148,21 +128,16 @@ void Engine::process_inputs(uint64_t frame_number, double delta_time) {
         m_camera_controller.move(m_input_registry, m_camera, delta_time);
     }
     m_uniform_data.view_matrix = m_camera.view;
-    m_scene_data->update_uniforms(m_renderer.device(), m_renderer.queue(),
-                                  m_renderer.data_writer(), m_uniform_data,
-                                  frame_number % api::vulkan::FRAMES_IN_FLIGHT);
+    m_renderer.update_uniforms(m_uniform_data);
 }
 
-void Engine::update() {
-    m_renderer.regenerate_draws(m_render_nodes, *m_scene_data);
-}
+void Engine::update() { m_renderer.regenerate_draws(m_render_nodes); }
 
-void Engine::draw() { m_renderer.draw(m_render_nodes, *m_scene_data); }
+void Engine::draw() { m_renderer.draw(m_render_nodes); }
 
 void Engine::idle() { m_renderer.idle(); };
 
 void Engine::destroy() {
-    m_renderer.destroy_scene_data(std::move(*m_scene_data));
     if (m_debug_ui) {
         m_renderer.destroy_debug_ui(*m_debug_ui);
     }

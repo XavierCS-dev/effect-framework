@@ -1,4 +1,7 @@
 #include "effect_debug/debug_ui_builder.h"
+#include "effect_renderer/debug/debug_ui.hpp"
+#include "effect_renderer/primitives/render_node.hpp"
+#include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_renderer/renderer/instance.hpp"
 #include "effect_renderer/scene_data/scene_data.hpp"
 #include "effect_vulkan/constants.h"
@@ -22,20 +25,21 @@ using namespace effect::renderer;
 
 void Renderer::idle() { m_device.device().waitIdle(); }
 
-void Renderer::resize(SceneData& scene_data, uint32_t width, uint32_t height) {
+void Renderer::resize(uint32_t width, uint32_t height) {
     m_device.device().waitIdle();
 
     m_swapchain.resize_swapchain(m_device, vk::Extent2D{width, height});
-    scene_data.resize_target_image(m_device, width, height);
+    m_scene_data.resize_target_image(m_device, width, height);
     m_post_process_pool.write_image_descriptor_set(
         m_device, m_post_process_set, vk::ImageLayout::eRenderingLocalRead,
         vk::DescriptorType::eInputAttachment,
-        scene_data.target_image().image_view(),
-        scene_data.target_image().sampler());
+        m_scene_data.target_image().image_view(),
+        m_scene_data.target_image().sampler());
     m_depth_image.resize(m_device, width, height);
 }
 
 std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
+    m_scene_data.destroy(m_device);
     m_queue.destroy(m_device);
     m_depth_image.destroy(m_device);
     m_data_writer.destroy(m_device);
@@ -51,43 +55,42 @@ std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
     return {std::move(m_instance), surface};
 }
 
-void Renderer::begin_frame(uint64_t frame_index, SceneData& scene_data) {
+void Renderer::begin_frame(uint64_t frame_index) {
     m_frame_indices = {.frame_index = frame_index,
                        .flight_index =
                            frame_index % api::vulkan::FRAMES_IN_FLIGHT};
     auto& current_frame = m_frames.at(m_frame_indices.flight_index);
     current_frame.wait_and_reset(m_device);
-    scene_data.flush_transfers(m_device, m_queue, m_data_writer,
-                               m_frame_indices.flight_index);
+    m_scene_data.flush_transfers(m_device, m_queue, m_data_writer,
+                                 m_frame_indices.flight_index);
 }
 
-void Renderer::regenerate_draws(std::span<RenderNode> nodes,
-                                SceneData& scene_data) {
+void Renderer::regenerate_draws(std::span<RenderNode> nodes) {
     for (auto& node : nodes) {
         node.draws.clear();
 #ifndef NDEBUG
-        assert(scene_data.meshes().contains(node.mesh));
-        assert(scene_data.instances().contains(node.instance_block));
-        auto& mesh_data = scene_data.meshes().get(node.mesh).value().get();
+        assert(m_scene_data.meshes().contains(node.mesh));
+        assert(m_scene_data.instances().contains(node.instance_block));
+        auto& mesh_data = m_scene_data.meshes().get(node.mesh).value().get();
         auto& render_instance =
-            scene_data.instances().get(node.instance_block).value().get();
+            m_scene_data.instances().get(node.instance_block).value().get();
 #else
-        auto& mesh_data = (*scene_data.meshes().get(node.mesh)).get();
+        auto& mesh_data = (m_scene_data.meshes().get(node.mesh)).get();
         auto& render_instance =
-            (*scene_data.instances().get(node.instance_block)).get();
+            (m_scene_data.instances().get(node.instance_block)).get();
 #endif
         for (auto& surface : mesh_data.surfaces) {
 #ifndef NDEBUG
-            assert(scene_data.materials().contains(surface.material));
+            assert(m_scene_data.materials().contains(surface.material));
             auto& material =
-                scene_data.materials().get(surface.material).value().get();
+                m_scene_data.materials().get(surface.material).value().get();
 #else
             auto& material =
-                (*scene_data.materials().get(surface.material)).get();
+                (m_scene_data.materials().get(surface.material)).get();
 #endif
 #ifndef NDEBUG
-            assert(scene_data.textures().contains_texture(material.texture));
-            assert(scene_data.textures().contains_sampler(material.sampler));
+            assert(m_scene_data.textures().contains_texture(material.texture));
+            assert(m_scene_data.textures().contains_sampler(material.sampler));
 #endif
             node.draws.emplace_back(
                 surface.index_count, render_instance.count,
@@ -100,7 +103,7 @@ void Renderer::regenerate_draws(std::span<RenderNode> nodes,
     }
 }
 
-void Renderer::draw(std::span<RenderNode> render_nodes, SceneData& scene_data) {
+void Renderer::draw(std::span<RenderNode> render_nodes) {
     auto frame_num = m_frame_indices.flight_index;
     auto& current_frame = m_frames.at(frame_num);
     m_swapchain.next_image(m_device, current_frame, frame_num);
@@ -110,8 +113,8 @@ void Renderer::draw(std::span<RenderNode> render_nodes, SceneData& scene_data) {
     cmd.begin(begin_info);
     api::vulkan::insert_image_barrier(
         cmd, api::vulkan::BarrierType::eDrawImageUndefinedToDraw,
-        scene_data.target_image().image(),
-        scene_data.target_image().subresource_range());
+        m_scene_data.target_image().image(),
+        m_scene_data.target_image().subresource_range());
     api::vulkan::insert_image_barrier(
         cmd, api::vulkan::BarrierType::eDepthImageUndefinedToDraw,
         m_depth_image.image(), m_depth_image.subresource_range());
@@ -119,7 +122,7 @@ void Renderer::draw(std::span<RenderNode> render_nodes, SceneData& scene_data) {
         cmd, api::vulkan::BarrierType::eSwapchainUndefinedToDraw,
         current_frame.swapchain_image);
     auto render_ctx = api::vulkan::RenderContext::from_scene(
-        m_device, scene_data, scene_data.target_image().extent(),
+        m_device, m_scene_data, m_scene_data.target_image().extent(),
         m_depth_image.image_view(), frame_num);
 
     auto scene_renderer = api::vulkan::SceneRenderer{render_ctx, cmd};
@@ -131,8 +134,8 @@ void Renderer::draw(std::span<RenderNode> render_nodes, SceneData& scene_data) {
 
     api::vulkan::insert_image_barrier(
         cmd, api::vulkan::BarrierType::eDrawImageDrawToLocalRead,
-        scene_data.target_image().image(),
-        scene_data.target_image().subresource_range(),
+        m_scene_data.target_image().image(),
+        m_scene_data.target_image().subresource_range(),
         vk::DependencyFlagBits::eByRegion);
 
     // ====================================================================
@@ -182,35 +185,6 @@ void Renderer::draw(std::span<RenderNode> render_nodes, SceneData& scene_data) {
     m_swapchain.present(m_queue, m_device);
 }
 
-SceneData Renderer::allocate_scene_data(uint32_t target_width,
-                                        uint32_t target_height) {
-    auto scene_data = api::vulkan::SceneDataBuilder{}
-                          .set_target_format(vk::Format::eR8G8B8A8Srgb)
-                          .set_target_extent({target_width, target_height})
-                          .build(m_device);
-    m_post_process_pool.write_image_descriptor_set(
-        m_device, m_post_process_set, vk::ImageLayout::eRenderingLocalRead,
-        vk::DescriptorType::eInputAttachment,
-        scene_data.target_image().image_view(),
-        scene_data.target_image().sampler());
-    auto projection_matrix = glm::perspective(
-        glm::radians(60.0f), static_cast<float>(target_width) / target_height,
-        10000.0f, 0.1f);
-
-    glm::mat4 view_matrix =
-        glm::lookAtLH(glm::vec3{0.0f, 0.0f, -10.0f},
-                      glm::vec3{0.0f, 0.0f, 1.0f}, glm::vec3{0.0f, 1.0f, 0.0f});
-
-    auto uniform_data = effect::renderer::UniformData{};
-    uniform_data.projection_matrix = projection_matrix;
-    uniform_data.view_matrix = view_matrix;
-    scene_data.update_uniforms(m_device, m_queue, m_data_writer, uniform_data,
-                               m_frame_indices.flight_index);
-    return scene_data;
-}
-
-void Renderer::destroy_scene_data(SceneData data) { data.destroy(m_device); }
-
 DebugUI Renderer::create_debug_ui(SDL_Window* window) {
     return DebugUIBuilder{}
         .set_physical_device(m_device.physical_device())
@@ -227,3 +201,57 @@ DebugUI Renderer::create_debug_ui(SDL_Window* window) {
 void Renderer::destroy_debug_ui(DebugUI ui) { ui.destroy(m_device); }
 
 void Renderer::set_debug_ui(const DebugUI& ui) { m_debug_ui.emplace(ui); }
+
+void Renderer::update_instances(
+    EfeRenderInstanceBlockID block_id,
+    std::span<renderer::RenderInstanceData> instance_data) {
+    m_scene_data.update_instances(m_device, m_queue, m_data_writer, block_id,
+                                  instance_data, m_frame_indices.flight_index);
+}
+
+void Renderer::update_uniforms(const renderer::UniformData& uniform_data) {
+    m_scene_data.update_uniforms(m_device, m_queue, m_data_writer, uniform_data,
+                                 m_frame_indices.flight_index);
+}
+
+EfeSamplerID
+Renderer::insert_sampler(const renderer::CombinedSampler& sampler) {
+    return m_scene_data.insert_sampler(m_device, sampler);
+}
+
+EfeTextureID Renderer::insert_texture(const renderer::CombinedImage& image,
+                                      EfeSamplerID sampler) {
+    return m_scene_data.insert_texture(m_device, m_queue, m_data_writer, image,
+                                       sampler);
+}
+
+EfeMaterialID
+Renderer::insert_material(const renderer::CombinedMaterial& material) {
+    return m_scene_data.insert_material(material);
+}
+
+EfeMeshID Renderer::insert_mesh(const renderer::CombinedMesh& mesh) {
+    return m_scene_data.insert_mesh(m_device, m_queue, m_data_writer, mesh);
+}
+
+EfeRenderInstanceBlockID
+Renderer::insert_intances(std::span<renderer::RenderInstanceData> instance_data,
+                          EfeMeshID mesh) {
+    return m_scene_data.insert_instances(m_device, m_queue, m_data_writer,
+                                         instance_data, mesh,
+                                         m_frame_indices.flight_index);
+}
+
+void Renderer::export_buffer_data(std::span<RenderNode> render_nodes,
+                                  DebugInfo& debug_info) {
+    for (auto& node : render_nodes) {
+        auto block = m_scene_data.instances().get(node.instance_block);
+        debug_info.instance_count += block->get().count;
+    }
+    debug_info.instance_buffer_bytes =
+        m_scene_data.instance_buffer_allocator().end_bytes();
+    debug_info.instance_buffer_end =
+        m_scene_data.instance_buffer_allocator().end();
+    debug_info.instance_buffer_size =
+        m_scene_data.instance_buffer_size(m_frame_indices.flight_index);
+}
