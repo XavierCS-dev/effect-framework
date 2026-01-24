@@ -6,7 +6,7 @@ set(C_STANDARD 23)
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3")
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -O1")
-
+include(FetchContent)
 
 if(DEFINED ENV{EFFECT_DEBUG_MODE})
   set(CMAKE_BUILD_TYPE Debug)
@@ -21,7 +21,7 @@ endif()
 
 add_subdirectory("effect_engine")
 
-set(LIBS SDL3::SDL3 EffectEngineLib EffectRendererLib)
+set(LIBS SDL3::SDL3 EffectEngineLib EffectRendererLib EffectCommon)
 
 file(GLOB SRC CONFIGURE_DEPENDS main.cpp)
 

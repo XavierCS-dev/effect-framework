@@ -5,14 +5,16 @@ set(C_STANDARD 23)
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3")
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -O1")
-
+include(FetchContent)
 add_compile_definitions(GLM_FORCE_LEFT_HANDED GLM_FORCE_DEPTH_ZERO_TO_ONE)
 
 add_subdirectory("deps/SDL")
 add_subdirectory("../effect_renderer" "${CMAKE_BINARY_DIR}/effect_renderer")
+FetchContent_Declare(EffectCommon SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../effect_common")
+FetchContent_MakeAvailable(EffectCommon)
 
 
-set(LIBS SDL3::SDL3 EffectRendererLib)
+set(LIBS SDL3::SDL3 EffectCommon EffectRendererLib)
 
 if(DEFINED ENV{EFFECT_DEBUG_MODE})
   set(CMAKE_BUILD_TYPE Debug)

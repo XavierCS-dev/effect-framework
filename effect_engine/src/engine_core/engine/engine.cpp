@@ -49,7 +49,6 @@ void Engine::init() {
     m_input_registry.bindings.cam_left_bind = SDL_SCANCODE_A;
 
     // temporary model to test inputs.
-    // TODO, load model should only take a renderer
     m_render_nodes.push_back(load_model(m_renderer, "./cube.glb"));
     std::vector<renderer::RenderInstanceData> instance_dat;
 
