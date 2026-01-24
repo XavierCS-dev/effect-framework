@@ -56,6 +56,7 @@ class Engine {
     bool m_initialised{false};
     bool m_menu_mode{false};
     bool m_running{true};
+    double m_accumulated_time{0.0};
     renderer::UniformData m_uniform_data{};
     renderer::DebugInfo m_debug_info{};
 };

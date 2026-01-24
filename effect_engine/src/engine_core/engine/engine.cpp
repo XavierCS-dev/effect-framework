@@ -105,13 +105,13 @@ void Engine::process_event(const SDL_Event& event) {
 void Engine::toggle_menu_mode() { m_menu_mode = !m_menu_mode; }
 
 void Engine::process_inputs(double delta_time) {
-    auto accumulated_time = 0.0;
     if (m_debug_ui) {
+        m_accumulated_time += delta_time;
         m_debug_info.node_count = m_render_nodes.size();
         m_debug_info.world_position = m_camera.eye;
-        if (accumulated_time > 1.0) {
+        if (m_accumulated_time > 0.5) {
             m_debug_info.fps = 1.0 / delta_time;
-            accumulated_time = 0.0;
+            m_accumulated_time = 0.0;
         }
         m_debug_info.instance_count = 0;
         m_renderer.export_buffer_data(m_render_nodes, m_debug_info);
