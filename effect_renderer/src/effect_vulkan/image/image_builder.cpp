@@ -10,7 +10,7 @@ Image ImageBuilder::build(const Device& device) {
             .setImageType(vk::ImageType::e2D)
             .setFormat(format)
             .setExtent(extent)
-            .setMipLevels(1)
+            .setMipLevels(mip_levels)
             .setArrayLayers(1)
             .setSamples(vk::SampleCountFlagBits::e1)
             .setTiling(vk::ImageTiling::eOptimal)
@@ -42,7 +42,7 @@ Image ImageBuilder::build(const Device& device) {
                                  .setBaseArrayLayer(0)
                                  .setBaseMipLevel(0)
                                  .setLayerCount(1)
-                                 .setLevelCount(1);
+                                 .setLevelCount(mip_levels);
     auto image_view_info = vk::ImageViewCreateInfo{}
                                .setViewType(vk::ImageViewType::e2D)
                                .setImage(image)

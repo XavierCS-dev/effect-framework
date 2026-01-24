@@ -3,6 +3,7 @@
 #include "effect_vulkan/device/device_builder.h"
 #include "effect_vulkan/util/util.h"
 #include "vk_mem_alloc.h"
+#include "vulkan/vulkan.hpp"
 #include <effect_common/debug/logger.hpp>
 #include <source_location>
 #include <vulkan/vulkan_core.h>
@@ -10,6 +11,22 @@
 #include <vulkan/vulkan_structs.hpp>
 
 using namespace effect::api::vulkan;
+
+bool check_blit_support(vk::PhysicalDevice physical_device) {
+    // TODO: create fallback options in the future
+    auto properties =
+        physical_device.getFormatProperties(vk::Format::eR8G8B8A8Srgb);
+    bool blit_src = (properties.optimalTilingFeatures &
+                     vk::FormatFeatureFlagBits::eBlitSrc) ==
+                    vk::FormatFeatureFlagBits::eBlitSrc;
+    bool blit_dst = (properties.optimalTilingFeatures &
+                     vk::FormatFeatureFlagBits::eBlitDst) ==
+                    vk::FormatFeatureFlagBits::eBlitDst;
+    if (!(blit_src && blit_dst)) {
+        return false;
+    }
+    return true;
+}
 
 Device DeviceBuilder::build(const vkb::Instance& instance) {
     vkb::PhysicalDeviceSelector selector{instance};
@@ -70,6 +87,11 @@ Device DeviceBuilder::build(const vkb::Instance& instance) {
     api::vulkan::check_result(static_cast<vk::Result>(vmaCreateAllocator(
                                   &allocator_info, &allocator)),
                               std::source_location::current(), true);
+    if (!check_blit_support(physical_device.physical_device)) {
+        effect::log_err("Device doesn't support sRGB image blits needed for "
+                        "runtime mipmapping",
+                        std::source_location::current(), true);
+    }
 
     return Device{device.device, physical_device.physical_device, device,
                   allocator};

@@ -79,18 +79,18 @@ EfeTextureID TexturePool::create_texture(const Device& device,
         effect::log_err("Only 4 channel 1 byte textures are supported!",
                         std::source_location::current(), true);
     }
+
     auto texture =
         TextureBuilder{}
             .set_extent(vk::Extent2D{static_cast<uint32_t>(img_data.width),
                                      static_cast<uint32_t>(img_data.height)})
             .set_format(vk::Format::eR8G8B8A8Srgb)
             .set_sampler(sampler_id)
-            .build(device);
+            .set_image_data(&img_data)
+            .build(device, queue, writer);
 
     auto id = m_textures.insert(std::move(texture));
     auto& texture_ref = m_textures.get(id).value().get();
-    writer.write_image_packed(device, texture_ref, img_data, queue,
-                              vk::ImageLayout::eShaderReadOnlyOptimal);
 
     auto tex_img_info =
         vk::DescriptorImageInfo{}

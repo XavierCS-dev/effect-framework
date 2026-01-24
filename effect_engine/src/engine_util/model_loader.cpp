@@ -38,6 +38,8 @@ effect::engine::load_model(renderer::Renderer& renderer,
             renderer::CombinedSampler{.mag_filter = model_sampler.mag_filter,
                                       .min_filter = model_sampler.min_filter});
         auto& model_image = loader.images[model_texture.image_index.value()];
+        // WARNING: This should not happen always, on for now
+        model_image.data.requires_mip_levels = true;
         auto combined_image = renderer::CombinedImage{.name = model_image.name,
                                                       .data = model_image.data};
         auto texture_id = renderer.insert_texture(combined_image, sampler_id);

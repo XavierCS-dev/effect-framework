@@ -5,6 +5,7 @@
 #include "effect_vulkan/buffers/buffer_allocator.h"
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/device/device.h"
+#include "effect_vulkan/image/image.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/texture/texture.h"
 #include "vulkan/vulkan.hpp"
@@ -16,6 +17,23 @@
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 namespace effect::api::vulkan {
+
+struct ImageWriteInfo {
+    vk::ImageLayout src_layout;
+    vk::ImageLayout dst_layout;
+    uint32_t target_level;
+};
+
+struct ImageBlitInfo {
+    vk::ImageLayout src_layout;
+    vk::ImageLayout dst_old_layout;
+    vk::ImageLayout dst_new_layout;
+    uint32_t src_level;
+    uint32_t dst_level;
+    vk::Filter filter;
+    vk::Offset3D src_offset;
+    vk::Offset3D dst_offset;
+};
 
 class DataWriter {
   public:
@@ -45,9 +63,11 @@ class DataWriter {
     void write_unchecked(const Device& device, const Queue& queue,
                          const std::span<T> data, UnmanagedBuffer<T>& dst,
                          uint64_t offset);
-    void write_image_packed(const Device& device, Texture& texture,
+    void write_image_packed(const Device& device, const Image& image,
                             const renderer::ImageData& data, const Queue& queue,
-                            vk::ImageLayout dst_layout);
+                            ImageWriteInfo write_info);
+    void blit_image(const Device& device, const Queue& queue, const Image& src,
+                    const Image& dst, ImageBlitInfo blit_info);
     template <typename T, typename U>
     void copy_buffers(const Device& device, const Queue& queue,
                       const UnmanagedBuffer<T>& src, UnmanagedBuffer<U>& dst,

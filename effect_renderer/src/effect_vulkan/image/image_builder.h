@@ -18,10 +18,12 @@ class ImageBuilder {
     SETTER(vk::ImageUsageFlags, usages, usages)
     SETTER(vk::Format, format, format)
     SETTER(vk::Extent3D, extent, extent)
+    SETTER(uint32_t, mip_levels, levels)
 
     Image build(const Device& device);
 
     VmaMemoryUsage memory_usage{};
+    uint32_t mip_levels{1};
     vk::ImageAspectFlagBits aspect_mask{};
     vk::ImageUsageFlags usages{};
     vk::Format format{};
