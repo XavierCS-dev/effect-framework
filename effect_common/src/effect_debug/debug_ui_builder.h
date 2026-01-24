@@ -1,5 +1,5 @@
-#ifndef EFFECT_RENDERER_DEBUG_UI_BUILDER_HPP
-#define EFFECT_RENDERER_DEBUG_UI_BUILDER_HPP
+#ifndef EFFECT_COMMON_DEBUG_UI_BUILDER_HPP
+#define EFFECT_COMMON_DEBUG_UI_BUILDER_HPP
 
 #include "effect_common/debug/debug_ui.hpp"
 #include "effect_common/util/util_macros.hpp"

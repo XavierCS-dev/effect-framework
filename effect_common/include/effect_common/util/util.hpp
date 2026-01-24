@@ -1,5 +1,5 @@
-#ifndef EFFECT_EFFECT_UTIL_HPP
-#define EFFECT_EFFECT_UTIL_HPP
+#ifndef EFFECT_COMMON_UTIL_HPP
+#define EFFECT_COMMON_UTIL_HPP
 
 #include <effect_common/debug/logger.hpp>
 #include <filesystem>

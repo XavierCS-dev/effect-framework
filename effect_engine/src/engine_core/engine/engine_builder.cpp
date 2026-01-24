@@ -12,12 +12,17 @@
 #include "engine_core/inputs/input_registry.hpp"
 #include "vulkan/vulkan.hpp"
 #include <SDL3/SDL_hints.h>
+#include <cassert>
+#include <effect_common/debug/debug.hpp>
 #include <optional>
 #include <vulkan/vulkan_core.h>
 
 using namespace effect::engine;
 
 Engine EngineBuilder::build() {
+    effect::verify(desired_extent.width > 0 && desired_extent.height > 0,
+                   std::source_location::current(),
+                   "Desireed with and height must be greater than 0!");
     auto instance = effect::renderer::InstanceBuilder{}
                         .set_app_name(app_name)
 #ifndef NDEBUG

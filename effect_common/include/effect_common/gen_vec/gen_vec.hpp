@@ -1,5 +1,5 @@
-#ifndef EFFECT_RENDERER_GEN_VEC_HPP
-#define EFFECT_RENDERER_GEN_VEC_HPP
+#ifndef EFFECT_COMMON_GEN_VEC_HPP
+#define EFFECT_COMMON_GEN_VEC_HPP
 
 #include "effect_renderer/common.h"
 #include <algorithm>

@@ -1,15 +1,16 @@
-#ifndef EFFECT_RENDERER_LOGGER_HPP
-#define EFFECT_RENDERER_LOGGER_HPP
+#ifndef EFFECT_COMMON_LOGGER_HPP
+#define EFFECT_COMMON_LOGGER_HPP
 
 #include <iostream>
 #include <print>
 #include <source_location>
-#include <string>
+#include <string_view>
 namespace effect {
 
-void log_err(std::string message, std::source_location source_info, bool fatal);
+void log_err(std::string_view message, std::source_location source_info,
+             bool fatal);
 
-inline void log_err(std::string message, std::source_location source_info,
+inline void log_err(std::string_view message, std::source_location source_info,
                     bool fatal) {
     std::println(std::clog, "[Effect Engine {}] in {} on line {}: {}",
                  fatal ? "ERROR" : "WARNING", source_info.file_name(),

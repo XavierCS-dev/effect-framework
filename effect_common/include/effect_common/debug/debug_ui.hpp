@@ -1,5 +1,5 @@
-#ifndef EFFECT_RENDERER_DEBUG_UI_HPP
-#define EFFECT_RENDERER_DEBUG_UI_HPP
+#ifndef EFFECT_COMMON_DEBUG_UI_HPP
+#define EFFECT_COMMON_DEBUG_UI_HPP
 
 #include "glm/ext/vector_float3.hpp"
 #include "imgui_impl_sdl3.h"
