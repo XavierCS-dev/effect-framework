@@ -7,7 +7,6 @@
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
 #include <cmath>
-#include <print>
 
 using namespace effect::api::vulkan;
 
@@ -20,7 +19,8 @@ Texture TextureBuilder::build(const Device& device, const Queue& queue,
                         std::source_location::current(), true);
     }
     auto required_mip_levels =
-        std::floor(std::log2(std::max(image_data->width, image_data->height)));
+        std::floor(std::log2(std::max(image_data->width, image_data->height))) +
+        1;
     auto standard_usages = vk::ImageUsageFlagBits::eTransferDst |
                            vk::ImageUsageFlagBits ::eSampled;
     auto image_usage =
@@ -40,7 +40,6 @@ Texture TextureBuilder::build(const Device& device, const Queue& queue,
             .build(device);
 
     if (image_data->requires_mip_levels) {
-        std::println("Required_mip_levels: {}", required_mip_levels);
         auto write_info =
             ImageWriteInfo{.src_layout = vk::ImageLayout::eUndefined,
                            .dst_layout = vk::ImageLayout::eTransferSrcOptimal,
