@@ -5,8 +5,8 @@
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/device/device.h"
 #include <cstddef>
-#include <effect_renderer/debug/logger.hpp>
-#include <effect_renderer/util/util_macros.hpp>
+#include <effect_common/debug/logger.hpp>
+#include <effect_common/util/util_macros.hpp>
 #include <source_location>
 #include <vulkan/vk_enum_string_helper.h>
 #include <vulkan/vulkan.hpp>

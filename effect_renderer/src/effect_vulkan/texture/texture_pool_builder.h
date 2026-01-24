@@ -1,7 +1,7 @@
 #ifndef EFFECT_VULKAN_TEXTURE_POOL_BUILDER_H
 #define EFFECT_VULKAN_TEXTURE_POOL_BUILDER_H
 
-#include "effect_renderer/util/util_macros.hpp"
+#include "effect_common/util/util_macros.hpp"
 #include "effect_vulkan/texture/texture_pool.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>

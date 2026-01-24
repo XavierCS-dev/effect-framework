@@ -1,9 +1,8 @@
 #ifndef EFFECT_RENDERER_INSTANCE_BUILDER_HPP
 #define EFFECT_RENDERER_INSTANCE_BUILDER_HPP
 
+#include "effect_common/util/util_macros.hpp"
 #include "effect_renderer/renderer/instance.hpp"
-#include "effect_renderer/util/util_macros.hpp"
-#include <memory>
 #include <string>
 namespace effect::renderer {
 

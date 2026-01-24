@@ -1,4 +1,4 @@
-#include "effect_renderer/debug/logger.hpp"
+#include "effect_common/debug/logger.hpp"
 #include "engine_core/engine/engine.hpp"
 #include "engine_core/engine/engine_runner.hpp"
 #include "engine_core/engine/engine_runner_builder.hpp"

@@ -1,5 +1,5 @@
+#include "effect_common/debug/logger.hpp"
 #include "effect_renderer/common.h"
-#include "effect_renderer/debug/logger.hpp"
 #include "effect_renderer/renderer/instance.hpp"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/descriptors/descriptor_pool_builder.h"

@@ -1,7 +1,7 @@
 #ifndef EFFECT_VULKAN_DEVICE_H
 #define EFFECT_VULKAN_DEVICE_H
 
-#include "effect_renderer/util/util_macros.hpp"
+#include "effect_common/util/util_macros.hpp"
 #include "vma.h"
 #include <VkBootstrap.h>
 #include <utility>

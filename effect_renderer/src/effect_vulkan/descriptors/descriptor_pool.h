@@ -3,8 +3,7 @@
 
 #include "effect_vulkan/descriptors/descriptor_set.h"
 #include "effect_vulkan/device/device.h"
-#include <effect_renderer/util/util_macros.hpp>
-#include <unordered_map>
+#include <effect_common/util/util_macros.hpp>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>

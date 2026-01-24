@@ -1,5 +1,5 @@
 #include "VkBootstrap.h"
-#include "effect_renderer/debug/logger.hpp"
+#include "effect_common/debug/logger.hpp"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/swapchain/swapchain_builder.h"

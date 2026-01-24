@@ -3,8 +3,8 @@
 
 #include "effect_vulkan/device/device.h"
 #include "vk_mem_alloc.h"
-#include <effect_renderer/debug/logger.hpp>
-#include <effect_renderer/util/util_macros.hpp>
+#include <effect_common/debug/logger.hpp>
+#include <effect_common/util/util_macros.hpp>
 #include <utility>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_structs.hpp>

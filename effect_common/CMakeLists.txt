@@ -43,7 +43,7 @@ set_target_properties(EffectCommon PROPERTIES EXPORT_COMPILE_COMMANDS ON)
 
 target_include_directories(EffectCommon PUBLIC src)
 target_include_directories(EffectCommon PUBLIC include)
-target_link_libraries(EffectCommon PUBLIC ${PUBLIC_LIBS})
+target_link_libraries(EffectCommon PUBLIC ${PUBLIC_LIBS} PRIVATE Vulkan::Vulkan)
 
 
 if (DEFINED ENV{EFFECT_DEBUG_MODE})

@@ -1,8 +1,8 @@
 #ifndef EFFECT_VULKAN_TEXTURE_POOL_H
 #define EFFECT_VULKAN_TEXTURE_POOL_H
 
+#include "effect_common/gen_vec/gen_vec.hpp"
 #include "effect_renderer/common.h"
-#include "effect_renderer/gen_vec/gen_vec.hpp"
 #include "effect_renderer/image/image_data.hpp"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/descriptors/descriptor_set.h"
@@ -11,8 +11,8 @@
 #include "effect_vulkan/texture/texture.h"
 #include "effect_vulkan/transfer/data_writer.h"
 #include <cstdint>
+#include <effect_common/util/util_macros.hpp>
 #include <effect_renderer/image/image_data.hpp>
-#include <effect_renderer/util/util_macros.hpp>
 #include <utility>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>

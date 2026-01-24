@@ -13,7 +13,7 @@
 #include "effect_vulkan/texture/sampler.h"
 #include "effect_vulkan/transfer/data_writer.h"
 #include "vulkan/vulkan.hpp"
-#include <effect_renderer/gen_vec/gen_vec.hpp>
+#include <effect_common/gen_vec/gen_vec.hpp>
 #include <format>
 #include <vector>
 

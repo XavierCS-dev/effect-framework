@@ -1,12 +1,13 @@
 #ifndef EFFECT_RENDERER_DEBUG_UI_HPP
 #define EFFECT_RENDERER_DEBUG_UI_HPP
 
-#include "effect_vulkan/device/device.h"
 #include "glm/ext/vector_float3.hpp"
 #include "imgui_impl_sdl3.h"
 #include "vulkan/vulkan.hpp"
 
 namespace effect::renderer {
+
+class Renderer;
 
 struct DebugInfo {
     uint32_t fps{};
@@ -27,9 +28,10 @@ class DebugUI {
 
     void render(vk::CommandBuffer cmd) const;
 
-    void destroy(const api::vulkan::Device& device);
+    void destroy();
 
   private:
+    friend Renderer;
     vk::DescriptorPool m_descriptor_pool;
 };
 

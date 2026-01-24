@@ -1,5 +1,5 @@
+#include "effect_common/debug/debug_ui.hpp"
 #include "effect_debug/debug_ui_builder.h"
-#include "effect_renderer/debug/debug_ui.hpp"
 #include "effect_renderer/primitives/render_node.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_renderer/renderer/instance.hpp"
@@ -7,14 +7,12 @@
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/rendering/render_context.h"
-#include "effect_vulkan/scene/scene_data_builder.h"
 #include "effect_vulkan/scene/scene_renderer.h"
 #include "effect_vulkan/synchronisation/barriers.h"
-#include "glm/ext/matrix_clip_space.hpp"
+#include "imgui_impl_vulkan.h"
 #include <effect_debug/debug_ui_builder.h>
 #include <effect_renderer/renderer/renderer.hpp>
 #include <optional>
-#include <print>
 #include <utility>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
@@ -198,7 +196,10 @@ DebugUI Renderer::create_debug_ui(SDL_Window* window) {
         .build();
 }
 
-void Renderer::destroy_debug_ui(DebugUI ui) { ui.destroy(m_device); }
+void Renderer::destroy_debug_ui(DebugUI ui) {
+    ui.destroy();
+    m_device.device().destroyDescriptorPool(ui.m_descriptor_pool);
+}
 
 void Renderer::set_debug_ui(const DebugUI& ui) { m_debug_ui.emplace(ui); }
 

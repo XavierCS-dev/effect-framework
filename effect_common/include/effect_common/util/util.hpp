@@ -1,7 +1,7 @@
 #ifndef EFFECT_EFFECT_UTIL_HPP
 #define EFFECT_EFFECT_UTIL_HPP
 
-#include <effect_renderer/debug/logger.hpp>
+#include <effect_common/debug/logger.hpp>
 #include <filesystem>
 #include <fstream>
 #include <string>

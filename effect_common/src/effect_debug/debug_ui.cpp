@@ -1,9 +1,8 @@
-#include "effect_vulkan/device/device.h"
 #include "imgui.h"
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_vulkan.h"
 #include "vulkan/vulkan.hpp"
-#include <effect_renderer/debug/debug_ui.hpp>
+#include <effect_common/debug/debug_ui.hpp>
 
 using namespace effect::renderer;
 
@@ -29,9 +28,8 @@ void DebugUI::render(vk::CommandBuffer cmd) const {
     ImGui_ImplVulkan_RenderDrawData(ImGui::GetDrawData(), cmd);
 }
 
-void DebugUI::destroy(const api::vulkan::Device& device) {
+void DebugUI::destroy() {
     ImGui_ImplVulkan_Shutdown();
     ImGui_ImplSDL3_Shutdown();
     ImGui::DestroyContext();
-    device.device().destroyDescriptorPool(m_descriptor_pool);
 }

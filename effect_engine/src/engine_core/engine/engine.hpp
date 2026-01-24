@@ -2,12 +2,12 @@
 #define EFFECT_ENGINE_ENGINE_HPP
 
 #include "SDL3/SDL_video.h"
+#include "effect_common/debug/debug_ui.hpp"
+#include "effect_common/util/util_macros.hpp"
 #include "effect_engine/primitives/extent.h"
-#include "effect_renderer/debug/debug_ui.hpp"
 #include "effect_renderer/primitives/render_node.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_renderer/renderer/renderer.hpp"
-#include "effect_renderer/util/util_macros.hpp"
 #include "engine_core/camera/camera.hpp"
 #include "engine_core/inputs/input_registry.hpp"
 

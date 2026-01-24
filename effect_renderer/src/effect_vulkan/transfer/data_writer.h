@@ -9,9 +9,8 @@
 #include "effect_vulkan/texture/texture.h"
 #include "vulkan/vulkan.hpp"
 #include <cassert>
-#include <effect_renderer/debug/logger.hpp>
+#include <effect_common/debug/logger.hpp>
 #include <effect_renderer/image/image_data.hpp>
-#include <print>
 #include <span>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>

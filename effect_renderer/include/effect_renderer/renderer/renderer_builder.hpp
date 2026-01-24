@@ -1,9 +1,9 @@
 #ifndef EFFECT_RENDERER_RENDERER_BUILDER_HPP
 #define EFFECT_RENDERER_RENDERER_BUILDER_HPP
 
+#include "effect_common/util/util_macros.hpp"
 #include "effect_renderer/common.h"
 #include "effect_renderer/renderer/renderer.hpp"
-#include "effect_renderer/util/util_macros.hpp"
 #include "vulkan/vulkan.hpp"
 
 namespace effect::renderer {

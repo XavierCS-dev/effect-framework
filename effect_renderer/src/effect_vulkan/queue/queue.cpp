@@ -1,4 +1,4 @@
-#include "effect_renderer/debug/logger.hpp"
+#include "effect_common/debug/logger.hpp"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/util/util.h"
 #include <functional>

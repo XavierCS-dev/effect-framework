@@ -1,8 +1,6 @@
-#include "effect_renderer/debug/logger.hpp"
-#include "effect_vulkan/common.h"
+#include "effect_common/debug/logger.hpp"
 #include "effect_vulkan/util/util.h"
 #include <source_location>
-#include <span>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_to_string.hpp>

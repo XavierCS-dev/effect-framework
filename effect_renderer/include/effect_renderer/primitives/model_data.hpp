@@ -5,8 +5,8 @@
 #include "glm/ext/matrix_transform.hpp"
 #include "glm/ext/vector_float2.hpp"
 #include "glm/ext/vector_float3.hpp"
+#include <effect_common/gen_vec/gen_vec.hpp>
 #include <effect_renderer/common.h>
-#include <effect_renderer/gen_vec/gen_vec.hpp>
 #include <effect_renderer/image/image_data.hpp>
 #include <effect_renderer/primitives/vertex.hpp>
 #include <fastgltf/types.hpp>

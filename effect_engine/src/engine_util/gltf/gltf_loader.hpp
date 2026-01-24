@@ -11,7 +11,7 @@
 #include "glm/gtc/quaternion.hpp"
 #include "stb_image.h"
 #include <cstdlib>
-#include <effect_renderer/debug/logger.hpp>
+#include <effect_common/debug/logger.hpp>
 #include <effect_renderer/image/image_data.hpp>
 #include <effect_renderer/primitives/model_data.hpp>
 #include <fastgltf/glm_element_traits.hpp>

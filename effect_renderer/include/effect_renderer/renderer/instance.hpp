@@ -1,11 +1,8 @@
 #ifndef EFFECT_RENDERER_INSTANCE_HPP
 #define EFFECT_RENDERER_INSTANCE_HPP
 
-#include "effect_renderer/util/util_macros.hpp"
+#include "effect_common/util/util_macros.hpp"
 #include <VkBootstrap.h>
-#include <effect_renderer/renderer/instance.hpp>
-#include <effect_renderer/util/util_macros.hpp>
-#include <memory>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>

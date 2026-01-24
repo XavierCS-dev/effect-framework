@@ -1,7 +1,7 @@
 #ifndef EFFECT_VULKAN_IMAGE_BUILDER_H
 #define EFFECT_VULKAN_IMAGE_BUILDER_H
 
-#include "effect_renderer/util/util_macros.hpp"
+#include "effect_common/util/util_macros.hpp"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/image.h"
 #include "vk_mem_alloc.h"

@@ -1,4 +1,4 @@
-#include "effect_renderer/debug/debug_ui.hpp"
+#include "effect_common/debug/debug_ui.hpp"
 #include "imgui.h"
 #include "imgui_impl_sdl3.h"
 #include "imgui_impl_vulkan.h"

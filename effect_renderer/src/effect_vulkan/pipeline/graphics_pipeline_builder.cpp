@@ -3,7 +3,7 @@
 #include "effect_vulkan/pipeline/push_constants.h"
 #include "effect_vulkan/util/util.h"
 #include <cstdlib>
-#include <effect_renderer/util/util.hpp>
+#include <effect_common/util/util.hpp>
 #include <source_location>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>

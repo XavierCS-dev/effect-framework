@@ -2,7 +2,6 @@
 #define EFFECT_ENGINE_ENGINE_RUNNER_HPP
 
 #include "effect_engine/engine/engine_handle.h"
-#include "effect_renderer/debug/debug_ui.hpp"
 #include "engine_core/engine/engine_handler.hpp"
 #include <effect_engine/game/game_api.h>
 #include <expected>

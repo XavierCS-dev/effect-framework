@@ -1,4 +1,4 @@
-#include "effect_renderer/debug/logger.hpp"
+#include "effect_common/debug/logger.hpp"
 #include "effect_vulkan/image/image.h"
 
 using namespace effect::api::vulkan;

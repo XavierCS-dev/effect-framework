@@ -2,10 +2,9 @@
 #define EFFECT_ENGINE_INPUT_REGISTRY_H
 
 #include "SDL3/SDL_events.h"
-#include "SDL3/SDL_keycode.h"
 #include "SDL3/SDL_scancode.h"
 #include <array>
-#include <effect_renderer/util/util_macros.hpp>
+#include <effect_common/util/util_macros.hpp>
 namespace effect::engine {
 
 struct Bindings {

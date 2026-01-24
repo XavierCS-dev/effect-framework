@@ -1,12 +1,11 @@
 #ifndef EFFECT_RENDERER_SCENE_DATA_HPP
 #define EFFECT_RENDERER_SCENE_DATA_HPP
 
+#include "effect_common/util/util_macros.hpp"
 #include "effect_renderer/common.h"
 #include "effect_renderer/primitives/model_data.hpp"
 #include "effect_renderer/primitives/render_instance_data.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
-#include "effect_renderer/renderer/graphics_handles.hpp"
-#include "effect_renderer/util/util_macros.hpp"
 #include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/device/device.h"
@@ -17,7 +16,6 @@
 #include "effect_vulkan/texture/texture_pool.h"
 #include <cstdint>
 #include <effect_vulkan/rendering/render_instance.h>
-#include <memory>
 #include <vulkan/vulkan.hpp>
 
 namespace effect::renderer {

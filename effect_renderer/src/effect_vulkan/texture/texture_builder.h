@@ -1,8 +1,8 @@
 #ifndef EFFECT_VULKAN_TEXTURE_BUILDER_H
 #define EFFECT_VULKAN_TEXTURE_BUILDER_H
 
+#include "effect_common/util/util_macros.hpp"
 #include "effect_renderer/common.h"
-#include "effect_renderer/util/util_macros.hpp"
 #include "effect_vulkan/texture/texture.h"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>

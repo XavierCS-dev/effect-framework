@@ -1,8 +1,8 @@
 #ifndef EFFECT_ENGINE_ENGINE_BUILDER_HPP
 #define EFFECT_ENGINE_ENGINE_BUILDER_HPP
 
+#include "effect_common/util/util_macros.hpp"
 #include "effect_engine/primitives/extent.h"
-#include "effect_renderer/util/util_macros.hpp"
 #include "engine_core/engine/engine.hpp"
 #include <string>
 namespace effect::engine {

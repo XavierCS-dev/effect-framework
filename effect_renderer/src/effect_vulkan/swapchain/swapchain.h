@@ -1,7 +1,7 @@
 #ifndef EFFECT_VULKAN_SWAPCHAIN_H
 #define EFFECT_VULKAN_SWAPCHAIN_H
 
-#include "effect_renderer/util/util_macros.hpp"
+#include "effect_common/util/util_macros.hpp"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/frame/frame.h"

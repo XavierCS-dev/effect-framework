@@ -1,7 +1,6 @@
-#include "effect_renderer/debug/logger.hpp"
+#include "effect_common/debug/logger.hpp"
 #include "effect_renderer/renderer/instance.hpp"
 #include <effect_renderer/renderer/instance_builder.hpp>
-#include <memory>
 
 using namespace effect::renderer;
 

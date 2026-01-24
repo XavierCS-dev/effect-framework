@@ -3,14 +3,14 @@
 
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_renderer/scene_data/scene_data.hpp"
+#include <effect_common/debug/debug_ui.hpp>
+#include <effect_common/util/util_macros.hpp>
 #include <effect_renderer/common.h>
-#include <effect_renderer/debug/debug_ui.hpp>
 #include <effect_renderer/primitives/camera.hpp>
 #include <effect_renderer/primitives/model_data.hpp>
 #include <effect_renderer/primitives/render_instance_data.hpp>
 #include <effect_renderer/primitives/render_node.hpp>
 #include <effect_renderer/renderer/instance.hpp>
-#include <effect_renderer/util/util_macros.hpp>
 #include <effect_vulkan/image/depth_image.h>
 #include <effect_vulkan/swapchain/swapchain.h>
 #include <functional>
