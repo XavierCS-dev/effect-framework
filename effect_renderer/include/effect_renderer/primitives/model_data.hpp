@@ -28,6 +28,7 @@ struct ModelSampler {
     std::string name;
     ModelFilter mag_filter{};
     ModelFilter min_filter{};
+    ModelFilter mip_filter{};
     // Sampler wrap is ignored
 };
 
@@ -87,6 +88,7 @@ struct CombinedImage {
 struct CombinedSampler {
     ModelFilter mag_filter;
     ModelFilter min_filter;
+    ModelFilter mip_filter;
 };
 
 struct CombinedMaterial {

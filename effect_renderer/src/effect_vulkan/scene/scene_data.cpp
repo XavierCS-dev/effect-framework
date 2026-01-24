@@ -12,6 +12,7 @@
 #include "effect_vulkan/rendering/render_instance.h"
 #include "effect_vulkan/texture/sampler.h"
 #include "effect_vulkan/transfer/data_writer.h"
+#include "effect_vulkan/util/util.h"
 #include "vulkan/vulkan.hpp"
 #include <effect_common/gen_vec/gen_vec.hpp>
 #include <format>
@@ -98,38 +99,9 @@ EfeSamplerID
 effect::renderer::SceneData::insert_sampler(const Device& device,
                                             renderer::CombinedSampler sampler) {
     auto sampler_info = SamplerInfo{};
-    switch (sampler.min_filter) {
-    case effect::renderer::ModelFilter::eLinear:
-        sampler_info.min_filter = vk::Filter::eLinear;
-        break;
-    case effect::renderer::ModelFilter::eNearestMipMapNearest:
-    case effect::renderer::ModelFilter::eNearestMipMapLinear:
-    case effect::renderer::ModelFilter::eLinearMipMapNearest:
-    case effect::renderer::ModelFilter::eLinearMipMapLinear:
-    case effect::renderer::ModelFilter::eNearest:
-        sampler_info.min_filter = vk::Filter::eNearest;
-        break;
-    default:
-        effect::log_err(std::format("Unsupport min sampler type: {}",
-                                    static_cast<uint32_t>(sampler.min_filter)),
-                        std::source_location::current(), true);
-    }
-    switch (sampler.mag_filter) {
-    case effect::renderer::ModelFilter::eLinear:
-        sampler_info.mag_filter = vk::Filter::eLinear;
-        break;
-    case effect::renderer::ModelFilter::eNearestMipMapNearest:
-    case effect::renderer::ModelFilter::eNearestMipMapLinear:
-    case effect::renderer::ModelFilter::eLinearMipMapNearest:
-    case effect::renderer::ModelFilter::eLinearMipMapLinear:
-    case effect::renderer::ModelFilter::eNearest:
-        sampler_info.mag_filter = vk::Filter::eNearest;
-        break;
-    default:
-        effect::log_err(std::format("Unsupport mag sampler type: {}",
-                                    static_cast<uint32_t>(sampler.mag_filter)),
-                        std::source_location::current(), true);
-    }
+    sampler_info.min_filter = get_filter(sampler.min_filter);
+    sampler_info.mag_filter = get_filter(sampler.mag_filter);
+    sampler_info.mip_filter = get_sampler_filter(sampler.mip_filter);
     return m_textures.create_sampler(device, sampler_info);
 }
 

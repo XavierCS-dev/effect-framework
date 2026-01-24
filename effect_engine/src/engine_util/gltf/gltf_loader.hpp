@@ -66,6 +66,7 @@ inline renderer::ModelFilter fastgltf_to_effect(fastgltf::Filter filter) {
     case fastgltf::Filter::Nearest:
         return renderer::ModelFilter::eNearest;
     case fastgltf::Filter::NearestMipMapNearest:
+        std::println("HERE Nearest!");
         return renderer::ModelFilter::eNearestMipMapNearest;
     case fastgltf::Filter::NearestMipMapLinear:
         return renderer::ModelFilter::eNearestMipMapLinear;
@@ -79,6 +80,24 @@ inline renderer::ModelFilter fastgltf_to_effect(fastgltf::Filter filter) {
     std::abort();
 }
 
+inline renderer::ModelFilter get_mip_filter(renderer::ModelFilter filter) {
+    switch (filter) {
+    case effect::renderer::ModelFilter::eLinearMipMapLinear:
+        return renderer::ModelFilter::eLinear;
+    case effect::renderer::ModelFilter::eNearestMipMapLinear:
+        return renderer::ModelFilter::eLinear;
+    case effect::renderer::ModelFilter::eLinearMipMapNearest:
+        return renderer::ModelFilter::eNearest;
+    case effect::renderer::ModelFilter::eNearestMipMapNearest:
+        return renderer::ModelFilter::eNearest;
+    case effect::renderer::ModelFilter::eNearest:
+        return renderer::ModelFilter::eLinear;
+    case effect::renderer::ModelFilter::eLinear:
+        return renderer::ModelFilter::eLinear;
+    }
+    return renderer::ModelFilter::eLinear;
+}
+
 inline void GLTFAssetLoader::destroy() {
     for (auto& image : images) {
         stbi_image_free(image.data.data);
@@ -90,10 +109,13 @@ GLTFAssetLoader::m_load_samplers(fastgltf::Expected<fastgltf::Asset>& asset) {
     for (auto& asset_sampler : asset->samplers) {
         auto sampler = renderer::ModelSampler{};
         sampler.name = asset_sampler.name;
+        std::println("Finding min");
         sampler.min_filter = fastgltf_to_effect(
             asset_sampler.minFilter.value_or(fastgltf::Filter::Nearest));
+        std::println("Finding mag");
         sampler.mag_filter = fastgltf_to_effect(
             asset_sampler.magFilter.value_or(fastgltf::Filter::Nearest));
+        sampler.mip_filter = get_mip_filter(sampler.min_filter);
         samplers.push_back(sampler);
     }
 }

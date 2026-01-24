@@ -36,7 +36,8 @@ effect::engine::load_model(renderer::Renderer& renderer,
             loader.samplers[model_texture.sampler_index.value()];
         auto sampler_id = renderer.insert_sampler(
             renderer::CombinedSampler{.mag_filter = model_sampler.mag_filter,
-                                      .min_filter = model_sampler.min_filter});
+                                      .min_filter = model_sampler.min_filter,
+                                      .mip_filter = model_sampler.mip_filter});
         auto& model_image = loader.images[model_texture.image_index.value()];
         // WARNING: This should not happen always, on for now
         model_image.data.requires_mip_levels = true;

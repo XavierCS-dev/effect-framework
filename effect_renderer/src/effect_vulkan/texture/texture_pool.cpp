@@ -33,17 +33,17 @@ EfeSamplerID TexturePool::create_sampler(const Device& device,
         vk::SamplerCreateInfo{}
             .setMagFilter(info.mag_filter)
             .setMinFilter(info.min_filter)
-            .setMipmapMode(vk::SamplerMipmapMode::eNearest)
+            .setMipmapMode(info.mip_filter)
             .setAddressModeU(vk::SamplerAddressMode::eClampToEdge)
             .setAddressModeV(vk::SamplerAddressMode::eClampToEdge)
             .setAddressModeW(vk::SamplerAddressMode::eClampToEdge)
             .setMipLodBias(0)
-            .setAnisotropyEnable(false) // enable if gpu supports
-            .setMaxAnisotropy(1.0)      // max level up to 16
+            .setAnisotropyEnable(true) // enable if gpu supports
+            .setMaxAnisotropy(16)      // max level up to 16
             .setCompareEnable(false)
             .setCompareOp(vk::CompareOp::eNever)
             .setMinLod(0)
-            .setMaxLod(0)
+            .setMaxLod(4)
             .setBorderColor(vk::BorderColor::eFloatOpaqueBlack)
             .setUnnormalizedCoordinates(false);
     auto sampler = device.device().createSampler(sampler_info);
