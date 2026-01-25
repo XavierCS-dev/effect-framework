@@ -73,9 +73,9 @@ void Renderer::regenerate_draws(std::span<RenderNode> nodes) {
         auto& render_instance =
             m_scene_data.instances().get(node.instance_block).value().get();
 #else
-        auto& mesh_data = (m_scene_data.meshes().get(node.mesh)).get();
+        auto& mesh_data = (*(m_scene_data.meshes().get(node.mesh))).get();
         auto& render_instance =
-            (m_scene_data.instances().get(node.instance_block)).get();
+            (*(m_scene_data.instances().get(node.instance_block))).get();
 #endif
         for (auto& surface : mesh_data.surfaces) {
 #ifndef NDEBUG
@@ -84,7 +84,7 @@ void Renderer::regenerate_draws(std::span<RenderNode> nodes) {
                 m_scene_data.materials().get(surface.material).value().get();
 #else
             auto& material =
-                (m_scene_data.materials().get(surface.material)).get();
+                (*(m_scene_data.materials().get(surface.material))).get();
 #endif
 #ifndef NDEBUG
             assert(m_scene_data.textures().contains_texture(material.texture));

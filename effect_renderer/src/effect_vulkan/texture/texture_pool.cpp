@@ -43,7 +43,7 @@ EfeSamplerID TexturePool::create_sampler(const Device& device,
             .setCompareEnable(false)
             .setCompareOp(vk::CompareOp::eNever)
             .setMinLod(0)
-            .setMaxLod(4)
+            .setMaxLod(vk::LodClampNone)
             .setBorderColor(vk::BorderColor::eFloatOpaqueBlack)
             .setUnnormalizedCoordinates(false);
     auto sampler = device.device().createSampler(sampler_info);
