@@ -4,6 +4,7 @@
 #include "effect_vulkan/texture/texture_builder.h"
 #include "effect_vulkan/texture/texture_pool.h"
 #include "effect_vulkan/transfer/data_writer.h"
+#include <algorithm>
 #include <format>
 #include <print>
 #include <utility>
@@ -39,7 +40,9 @@ EfeSamplerID TexturePool::create_sampler(const Device& device,
             .setAddressModeW(vk::SamplerAddressMode::eClampToEdge)
             .setMipLodBias(0)
             .setAnisotropyEnable(true) // enable if gpu supports
-            .setMaxAnisotropy(16)      // max level up to 16
+            .setMaxAnisotropy(std::min(
+                16.0f, device.properties()
+                           .max_sampler_anisotropy)) // max level up to 16
             .setCompareEnable(false)
             .setCompareOp(vk::CompareOp::eNever)
             .setMinLod(0)

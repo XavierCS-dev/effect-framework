@@ -5,6 +5,7 @@
 #include "vk_mem_alloc.h"
 #include "vulkan/vulkan.hpp"
 #include <effect_common/debug/logger.hpp>
+#include <print>
 #include <source_location>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
@@ -93,6 +94,10 @@ Device DeviceBuilder::build(const vkb::Instance& instance) {
                         std::source_location::current(), true);
     }
 
+    DeviceProperties properties{};
+    properties.max_sampler_anisotropy =
+        device.physical_device.properties.limits.maxSamplerAnisotropy;
+
     return Device{device.device, physical_device.physical_device, device,
-                  allocator};
+                  allocator, properties};
 }
