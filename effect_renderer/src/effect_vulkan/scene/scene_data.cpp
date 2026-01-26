@@ -40,10 +40,10 @@ EfeMeshID effect::renderer::SceneData::insert_mesh(
     auto mesh = Mesh{};
     mesh.vertex_memory_info = vertex_block;
     mesh.index_memory_info = index_block;
-    mesh.vertex_offset = mesh.vertex_memory_info.element_offset;
+    mesh.vertex_offset = mesh.vertex_memory_info.offset;
     mesh.vertex_count = vertices.size();
-    auto vertex_offset = mesh.vertex_memory_info.element_offset;
-    auto index_offset = mesh.index_memory_info.element_offset;
+    auto vertex_offset = mesh.vertex_memory_info.offset;
+    auto index_offset = mesh.index_memory_info.offset;
     for (auto& primitive : model_mesh.primitives) {
         auto surface = MeshSurface{};
         if (!m_materials.contains(primitive.material)) {
@@ -122,8 +122,8 @@ EfeRenderInstanceBlockID effect::renderer::SceneData::insert_instances(
                           m_instance_buffer_allocator);
     instance_block.mesh = mesh;
     instance_block.count = instance_data.size();
-    instance_block.first_instance = instance_block.memory_info.element_offset;
-    auto instance_data_byte_offset = instance_block.memory_info.element_offset *
+    instance_block.first_instance = instance_block.memory_info.offset;
+    auto instance_data_byte_offset = instance_block.memory_info.offset *
                                      sizeof(renderer::RenderInstanceData);
     // Copy to staging buffer as well so the staging buffer is a source of
     // copies to the other buffers
@@ -131,7 +131,7 @@ EfeRenderInstanceBlockID effect::renderer::SceneData::insert_instances(
     auto staging_block = writer.write_bytes<renderer::RenderInstanceData>(
         device, queue, instance_data, m_frame_staging_buffer.unmanaged(),
         m_frame_staging_buffer.allocator());
-    auto staging_buffer_byte_offset = staging_block.element_offset;
+    auto staging_buffer_byte_offset = staging_block.offset;
     auto copy_region = vk::BufferCopy2{}
                            .setSrcOffset(staging_buffer_byte_offset)
                            .setDstOffset(instance_data_byte_offset)
@@ -159,17 +159,17 @@ void effect::renderer::SceneData::flush_transfers(const Device& device,
         // Should be identical so already returned when instances updated or
         // inserted
         if (transfer.instance_transfer) {
-            data_writer.copy_buffers(
+            data_writer.copy_unmanaged_buffers(
                 device, queue, m_frame_staging_buffer.unmanaged(),
-                frame.instance_buffer, m_instance_buffer_allocator,
-                transfer.copy_region, transfer.block_byte_size);
+                frame.instance_buffer, transfer.copy_region,
+                transfer.block_byte_size);
         } else {
-            data_writer.copy_buffers(
+            data_writer.copy_unmanaged_buffers(
                 device, queue, m_frame_staging_buffer.unmanaged(),
-                frame.uniform_data, m_uniform_buffer_allocator,
-                transfer.copy_region, transfer.block_byte_size);
+                frame.uniform_data, transfer.copy_region,
+                transfer.block_byte_size);
         }
-        m_frame_staging_buffer.allocator().free_range(
+        m_frame_staging_buffer.allocator().free_block(
             {transfer.copy_region.srcOffset, transfer.copy_region.size});
     }
     frame.transfers.clear();
@@ -210,17 +210,17 @@ void effect::renderer::SceneData::update_instances(
         device, queue, data, frame.instance_buffer, m_instance_buffer_allocator,
         render_instance_block.memory_info);
     render_instance_block.first_instance =
-        render_instance_block.memory_info.element_offset;
+        render_instance_block.memory_info.offset;
     auto staging_block = data_writer.write_bytes(
         device, queue, data, m_frame_staging_buffer.unmanaged(),
         m_frame_staging_buffer.allocator());
-    buffer_copy.setSrcOffset(staging_block.element_offset)
-        .setDstOffset(render_instance_block.memory_info.element_offset *
+    buffer_copy.setSrcOffset(staging_block.offset)
+        .setDstOffset(render_instance_block.memory_info.offset *
                       sizeof(renderer::RenderInstanceData))
         .setSize(data.size_bytes());
     auto transfer = Transfer{};
     transfer.copy_region = buffer_copy;
-    transfer.block_byte_size = render_instance_block.memory_info.element_count *
+    transfer.block_byte_size = render_instance_block.memory_info.length *
                                sizeof(renderer::RenderInstanceData);
     transfer.instance_transfer = true;
     m_schedule_transfers(transfer, current_frame);
@@ -239,7 +239,7 @@ void effect::renderer::SceneData::update_uniforms(
         m_frame_staging_buffer.allocator());
     auto copy_region = vk::BufferCopy2{}
                            .setSize(sizeof(renderer::UniformData))
-                           .setSrcOffset(staging_block.element_offset)
+                           .setSrcOffset(staging_block.offset)
                            .setDstOffset(0);
     auto transfer = Transfer{};
     transfer.block_byte_size = sizeof(renderer::UniformData);
@@ -250,8 +250,8 @@ void effect::renderer::SceneData::update_uniforms(
 
 void effect::renderer::SceneData::remove_mesh(EfeMeshID id) {
     auto mesh = m_meshes.pop(id).value();
-    m_vertex_buffer.allocator().free_range(mesh.vertex_memory_info);
-    m_index_buffer.allocator().free_range(mesh.index_memory_info);
+    m_vertex_buffer.allocator().free_block(mesh.vertex_memory_info);
+    m_index_buffer.allocator().free_block(mesh.index_memory_info);
 }
 
 void effect::renderer::SceneData::remove_material(EfeMaterialID id) {
@@ -270,7 +270,7 @@ void effect::renderer::SceneData::remove_texture(const Device& device,
 void effect::renderer::SceneData::remove_instance_block(
     EfeRenderInstanceBlockID id) {
     auto block = m_instances.pop(id).value();
-    m_instance_buffer_allocator.free_range(block.memory_info);
+    m_instance_buffer_allocator.free_block(block.memory_info);
 }
 
 void effect::renderer::SceneData::resize_target_image(

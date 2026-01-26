@@ -7,6 +7,7 @@
 #include "effect_renderer/primitives/render_instance_data.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_vulkan/buffers/buffer.h"
+#include "effect_vulkan/buffers/buffer_allocator.h"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/draw_image.h"
@@ -49,16 +50,21 @@ class SceneData {
         std::vector<Transfer> transfers{};
     };
 
-    SceneData(api::vulkan::ManagedBuffer<renderer::Vertex> vertex_buffer,
-              api::vulkan::ManagedBuffer<uint32_t> index_buffer,
-              api::vulkan::DrawImage target_image,
-              api::vulkan::Pipeline pipeline, api::vulkan::TexturePool textures,
-              api::vulkan::ManagedBuffer<uint8_t> frame_staging_buffer,
-              std::vector<FrameData> frame_data)
+    SceneData(
+        api::vulkan::ManagedBuffer<renderer::Vertex> vertex_buffer,
+        api::vulkan::ManagedBuffer<uint32_t> index_buffer,
+        api::vulkan::DrawImage target_image, api::vulkan::Pipeline pipeline,
+        api::vulkan::TexturePool textures,
+        api::vulkan::BufferAllocator<RenderInstanceData> instance_allocator,
+        api::vulkan::BufferAllocator<UniformData> uniform_allocator,
+        api::vulkan::ManagedBuffer<uint8_t> frame_staging_buffer,
+        std::vector<FrameData> frame_data)
         : m_vertex_buffer{std::move(vertex_buffer)},
           m_index_buffer{std::move(index_buffer)},
           m_target_image{std::move(target_image)},
           m_pipeline{std::move(pipeline)}, m_textures{std::move(textures)},
+          m_instance_buffer_allocator{std::move(instance_allocator)},
+          m_uniform_buffer_allocator{std::move(uniform_allocator)},
           m_frame_staging_buffer{std::move(frame_staging_buffer)},
           m_frame_data{std::move(frame_data)} {}
 
@@ -133,9 +139,9 @@ class SceneData {
     api::vulkan::Pipeline m_pipeline;
     api::vulkan::TexturePool m_textures;
     api::vulkan::BufferAllocator<renderer::RenderInstanceData>
-        m_instance_buffer_allocator{};
+        m_instance_buffer_allocator;
     api::vulkan::BufferAllocator<renderer::UniformData>
-        m_uniform_buffer_allocator{};
+        m_uniform_buffer_allocator;
     api::vulkan::ManagedBuffer<uint8_t> m_frame_staging_buffer;
     std::vector<FrameData> m_frame_data;
     renderer::GenVec<api::vulkan::Material> m_materials;

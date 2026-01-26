@@ -69,10 +69,10 @@ class DataWriter {
     void blit_image(const Device& device, const Queue& queue, const Image& src,
                     const Image& dst, ImageBlitInfo blit_info);
     template <typename T, typename U>
-    void copy_buffers(const Device& device, const Queue& queue,
-                      const UnmanagedBuffer<T>& src, UnmanagedBuffer<U>& dst,
-                      BufferAllocator<U>& dst_allocator, vk::BufferCopy2 region,
-                      size_t block_size);
+    void copy_unmanaged_buffers(const Device& device, const Queue& queue,
+                                const UnmanagedBuffer<T>& src,
+                                UnmanagedBuffer<U>& dst, vk::BufferCopy2 region,
+                                size_t block_size);
 
     void destroy(const Device& device);
 
@@ -93,9 +93,9 @@ MemoryBlock
 DataWriter::write_data(const Device& device, const Queue& queue,
                        const std::span<T> data, UnmanagedBuffer<T>& dst,
                        BufferAllocator<T>& dst_allocator, MemoryBlock block) {
-    if (block.element_count < data.size()) {
-        block =
-            dst_allocator.grow_block(device, queue, dst, block, data.size());
+    if (block.length < data.size()) {
+        block = dst_allocator.grow_block(device, queue, dst, block,
+                                         data.size() - block.length);
     }
     if (dst.host_visible()) {
         m_write_block_direct(device, data, dst, block);
@@ -120,8 +120,7 @@ void DataWriter::m_write_block_direct(const Device& device,
                                       UnmanagedBuffer<T>& dst,
                                       MemoryBlock block) {
     vmaCopyMemoryToAllocation(device.allocator(), data.data(), dst.m_allocation,
-                              block.element_offset * sizeof(T),
-                              data.size_bytes());
+                              block.offset * sizeof(T), data.size_bytes());
 }
 
 template <typename T>
@@ -130,8 +129,9 @@ void DataWriter::m_write_block(const Device& device, const Queue& queue,
                                MemoryBlock block) {
     if (m_staging_buffer.unmanaged().m_allocation_info.size <
         data.size_bytes()) {
-        m_staging_buffer.allocator().realloc_no_copy(
-            device, m_staging_buffer.unmanaged(), data.size_bytes());
+        m_staging_buffer.allocator().grow_allocation(
+            device, queue, m_staging_buffer.unmanaged(),
+            data.size_bytes() - m_staging_buffer.allocator().capacity());
     }
 
     vmaCopyMemoryToAllocation(device.allocator(), data.data(),
@@ -140,7 +140,7 @@ void DataWriter::m_write_block(const Device& device, const Queue& queue,
     queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
         auto copy_region = vk::BufferCopy{}
                                .setSrcOffset(0)
-                               .setDstOffset(block.element_offset * sizeof(T))
+                               .setDstOffset(block.offset * sizeof(T))
                                .setSize(data.size_bytes());
         cmd.copyBuffer(m_staging_buffer.unmanaged().m_buffer, dst.buffer(),
                        copy_region);
@@ -163,19 +163,37 @@ MemoryBlock DataWriter::write_bytes(const Device& device, const Queue& queue,
         dst_allocator.allocate_block(device, queue, dst, data.size_bytes());
 
     vmaCopyMemoryToAllocation(device.allocator(), data.data(), dst.m_allocation,
-                              dst_block.element_offset, data.size_bytes());
+                              dst_block.offset, data.size_bytes());
     return dst_block;
 }
 
 template <typename T, typename U>
-void DataWriter::copy_buffers(const Device& device, const Queue& queue,
-                              const UnmanagedBuffer<T>& src,
-                              UnmanagedBuffer<U>& dst,
-                              BufferAllocator<U>& dst_allocator,
-                              vk::BufferCopy2 region, size_t block_size_bytes) {
+void DataWriter::copy_unmanaged_buffers(
+    const Device& device, const Queue& queue, const UnmanagedBuffer<T>& src,
+    UnmanagedBuffer<U>& dst, vk::BufferCopy2 region, size_t block_size_bytes) {
     auto size_needed = region.dstOffset + block_size_bytes;
     if (dst.m_allocation_info.size < size_needed) {
-        dst_allocator.realloc(device, queue, dst, size_needed / sizeof(U));
+        auto to_alloc = std::max(
+            (dst.m_allocation_info.size + dst.m_allocation_info.size / 2) /
+                sizeof(U),
+            size_needed / sizeof(U));
+        auto new_buffer = BufferBuilder<U>{}
+                              .set_buffer_type(dst.m_buffer_type)
+                              .set_initial_size(to_alloc)
+                              .build_unmanaged(device);
+        queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
+            auto buffer_copy =
+                vk::BufferCopy2{}.setSrcOffset(0).setDstOffset(0).setSize(
+                    dst.m_allocation_info.size);
+            auto copy_info = vk::CopyBufferInfo2{}
+                                 .setSrcBuffer(dst.m_buffer)
+                                 .setDstBuffer(new_buffer.m_buffer)
+                                 .setRegions(buffer_copy);
+            cmd.copyBuffer2(copy_info);
+        });
+
+        dst.destroy(device);
+        dst = std::move(new_buffer);
     }
     auto copy_buffer_info = vk::CopyBufferInfo2{}
                                 .setRegions(region)
@@ -196,8 +214,9 @@ void DataWriter::write_unchecked(const Device& device, const Queue& queue,
     } else {
         if (m_staging_buffer.unmanaged().m_allocation_info.size <
             data.size_bytes()) {
-            m_staging_buffer.allocator().realloc(
-                device, queue, m_staging_buffer.unmanaged(), data.size_bytes());
+            m_staging_buffer.allocator().grow_allocation(
+                device, queue, m_staging_buffer.unmanaged(),
+                data.size_bytes() - m_staging_buffer.allocator().capacity());
         }
         vmaCopyMemoryToAllocation(device.allocator(), data.data(),
                                   m_staging_buffer.unmanaged().m_allocation, 0,

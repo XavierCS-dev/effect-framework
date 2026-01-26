@@ -1,5 +1,6 @@
 #include "effect_renderer/primitives/render_instance_data.hpp"
 #include "effect_renderer/primitives/vertex.hpp"
+#include "effect_vulkan/buffers/buffer_allocator.h"
 #include "effect_vulkan/buffers/buffer_builder.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/descriptors/descriptor_pool_builder.h"
@@ -9,6 +10,7 @@
 #include "effect_vulkan/scene/scene_data_builder.h"
 #include "effect_vulkan/texture/texture_pool_builder.h"
 #include <effect_renderer/primitives/uniform_data.hpp>
+#include <utility>
 #include <vulkan/vulkan_enums.hpp>
 
 using namespace effect::api::vulkan;
@@ -32,9 +34,15 @@ effect::renderer::SceneData SceneDataBuilder::build(const Device& device) {
                                        .set_initial_size(1)
                                        .set_buffer_type(BufferType::eGeneral);
 
+    auto instance_buffer_allocator =
+        BufferAllocator<renderer::RenderInstanceData>{1};
+
     auto uniform_buffer_builder = BufferBuilder<renderer::UniformData>{}
                                       .set_initial_size(1)
                                       .set_buffer_type(BufferType::eUniform);
+
+    auto uniform_buffer_allocator = BufferAllocator<renderer::UniformData>{1};
+
     auto descriptor_pool_builder =
         DescriptorPoolBuilder{}
             .add_pool_size(
@@ -105,8 +113,13 @@ effect::renderer::SceneData SceneDataBuilder::build(const Device& device) {
         device.device().updateDescriptorSets(uniform_desc_write, {});
     }
 
-    return {std::move(vertex_buffer), std::move(index_buffer),
-            std::move(target_image),  std::move(pipeline),
-            std::move(texture_pool),  std::move(staging_buffer),
+    return {std::move(vertex_buffer),
+            std::move(index_buffer),
+            std::move(target_image),
+            std::move(pipeline),
+            std::move(texture_pool),
+            std::move(instance_buffer_allocator),
+            std::move(uniform_buffer_allocator),
+            std::move(staging_buffer),
             std::move(frame_data)};
 }

@@ -73,6 +73,7 @@ class Renderer {
     void set_debug_ui(const DebugUI& ui);
     void export_buffer_data(std::span<renderer::RenderNode> render_nodes,
                             DebugInfo& debug_info);
+    void remove_instances(EfeRenderInstanceBlockID id);
 
     void idle();
 

@@ -31,7 +31,7 @@ template <typename T> class BufferBuilder {
 
 template <typename T>
 ManagedBuffer<T> BufferBuilder<T>::build_managed(const Device& device) {
-    return {build_unmanaged(device), BufferAllocator<T>{}};
+    return {build_unmanaged(device), BufferAllocator<T>{initial_size}};
 }
 
 template <typename T>

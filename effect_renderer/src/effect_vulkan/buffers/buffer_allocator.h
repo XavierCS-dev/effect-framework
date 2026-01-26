@@ -5,31 +5,34 @@
 #include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/buffers/buffer_builder.h"
 #include "effect_vulkan/device/device.h"
+#include <algorithm>
 #include <cstdint>
+#include <print>
+#include <source_location>
+#include <utility>
 #include <vector>
 
 namespace effect::api::vulkan {
 struct MemoryBlock {
-    uint64_t element_offset;
-    uint64_t element_count;
+    uint64_t offset;
+    uint64_t length;
 };
 
 template <typename T> class BufferAllocator {
   public:
-    GETTER(end);
-    GETTER(end_bytes)
-    void realloc_no_copy(const Device& device, UnmanagedBuffer<T>& buffer,
-                         uint64_t elements);
-    void realloc(const Device& device, const Queue& queue,
-                 UnmanagedBuffer<T>& buffer, uint64_t elements);
+    GETTER(capacity)
+    BufferAllocator(uint64_t initial_capacity) : m_capacity{initial_capacity} {}
+
+    void grow_allocation(const Device& device, const Queue& queue,
+                         UnmanagedBuffer<T>& buffer, uint64_t amt);
     [[nodiscard]]
     MemoryBlock allocate_block(const Device& device, const Queue& queue,
-                               UnmanagedBuffer<T>& buffer, uint64_t elements);
+                               UnmanagedBuffer<T>& buffer, uint64_t length);
     [[nodiscard]]
     MemoryBlock grow_block(const Device& device, const Queue& queue,
                            UnmanagedBuffer<T>& buffer, MemoryBlock block,
-                           uint64_t elements_required);
-    void free_range(MemoryBlock range);
+                           uint64_t amt);
+    void free_block(MemoryBlock block);
 
     // Prevent careless copies
     BufferAllocator& operator=(const BufferAllocator&) = delete;
@@ -37,46 +40,31 @@ template <typename T> class BufferAllocator {
     BufferAllocator(BufferAllocator&&) = default;
     BufferAllocator& operator=(BufferAllocator&&) = default;
     ~BufferAllocator() = default;
-    BufferAllocator() = default;
 
   private:
-    [[nodiscard]]
-    std::optional<MemoryBlock> m_get_free_block(UnmanagedBuffer<T>& buffer,
-                                                uint64_t elements_required);
-    [[nodiscard]]
-    MemoryBlock m_allocate_elements(const Device& device, const Queue& queue,
-                                    UnmanagedBuffer<T>& buffer,
-                                    uint64_t elements);
-
-    // The first byte beyond the end of the last valid block of data
-    uint64_t m_end_bytes{};
-    // The first element beyond the end of the last valid block written
-    uint64_t m_end{};
+    void check_double_free(MemoryBlock left, MemoryBlock right);
+    uint64_t m_capacity{};
     std::vector<MemoryBlock> m_free_blocks{};
 };
 
 template <typename T>
-void BufferAllocator<T>::realloc_no_copy(const Device& device,
-                                         UnmanagedBuffer<T>& buffer,
-                                         uint64_t elements) {
-    auto buffer_type = buffer.m_buffer_type;
-    auto new_buffer = BufferBuilder<T>{}
-                          .set_initial_size(elements)
-                          .set_buffer_type(buffer_type)
-                          .build_unmanaged(device);
-    buffer.destroy(device);
-    buffer = std::move(new_buffer);
+void BufferAllocator<T>::check_double_free(MemoryBlock left,
+                                           MemoryBlock right) {
+    auto left_end = left.offset + left.length;
+    auto right_end = right.offset + right.length;
+    assert((left.offset >= right_end || right.offset >= left_end) &&
+           "Double free detected!");
 }
 
 template <typename T>
-void BufferAllocator<T>::realloc(const Device& device, const Queue& queue,
-                                 UnmanagedBuffer<T>& buffer,
-                                 uint64_t elements) {
-    assert(elements * sizeof(T) > buffer.m_allocation_info.size &&
-           "Shrinking buffers must be done via defragmentation");
+void BufferAllocator<T>::grow_allocation(const Device& device,
+                                         const Queue& queue,
+                                         UnmanagedBuffer<T>& buffer,
+                                         uint64_t amt) {
+    auto to_alloc = std::max(m_capacity + amt, m_capacity + (m_capacity / 2));
     auto new_buffer = BufferBuilder<T>{}
                           .set_buffer_type(buffer.m_buffer_type)
-                          .set_initial_size(elements)
+                          .set_initial_size(to_alloc)
                           .build_unmanaged(device);
     queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
         auto buffer_copy =
@@ -88,241 +76,137 @@ void BufferAllocator<T>::realloc(const Device& device, const Queue& queue,
                              .setRegions(buffer_copy);
         cmd.copyBuffer2(copy_info);
     });
-
+    auto old_capacity = m_capacity;
     buffer.destroy(device);
     buffer = std::move(new_buffer);
-};
-
-// Insert a free range into the free list and merge any free ranges
-// Costly in term of performance, but reduces fragmentation, users should avoid
-// abusing alloc and free
-template <typename T> void BufferAllocator<T>::free_range(MemoryBlock range) {
-    auto range_end = range.element_offset + range.element_count;
-    auto range_start = range.element_offset;
-    // Unsigned ints so > 0 check not needed.
-    assert(range_end <= m_end && "Free memory range is invalid!");
-    auto merged = false;
-    for (auto& free_block : m_free_blocks) {
-        auto free_block_end =
-            free_block.element_offset + free_block.element_count;
-        assert(!((range_start < free_block_end) &&
-                 range_start >= free_block.element_offset) &&
-               "Overlapping free buffer range detected");
-        assert(!((range_end < free_block_end) &&
-                 range_end >= free_block.element_offset) &&
-               "Overlapping free buffer range detected");
-        assert(!((range_start <= free_block.element_offset) &&
-                 (range_end >= free_block_end)) &&
-               "Overlapping free buffer range detected!");
-        if (range.element_offset == free_block_end) {
-            free_block.element_count += range.element_count;
-            merged = true;
-        } else if (range_end == free_block.element_offset) {
-            free_block.element_offset -= range.element_count;
-            merged = true;
-        }
+    m_capacity = buffer.m_allocation_info.size / sizeof(T);
+    auto extra_block = MemoryBlock{.offset = old_capacity + amt,
+                                   .length = m_capacity - (old_capacity + amt)};
+    if (extra_block.length > 0) {
+        free_block(extra_block);
     }
-
-    // Sort to make it easier to perform merges, performance penalty
-    if (!merged) {
-        auto iter_pos =
-            std::upper_bound(m_free_blocks.begin(), m_free_blocks.end(),
-                             range_end, [&](auto end, const MemoryBlock& iter) {
-                                 return end < iter.element_offset;
-                             });
-        m_free_blocks.insert(iter_pos, range);
-    }
-
-    // All inserts will be merged earlier if possible, therefore 3-way merges
-    // won't occur, so only one loop required.
-    auto new_free_blocks = std::vector<MemoryBlock>{};
-    for (uint64_t i = 0; i + 1 < m_free_blocks.size(); ++i) {
-        auto& current_block = m_free_blocks[i];
-        auto& next_block = m_free_blocks[i + 1];
-        auto current_end =
-            current_block.element_offset + current_block.element_count;
-        if (current_end == next_block.element_offset) {
-            current_block.element_count += next_block.element_count;
-            next_block.element_count = 0;
-        }
-    }
-
-    for (auto& free_block : m_free_blocks) {
-        if (free_block.element_count > 0) {
-            new_free_blocks.push_back(free_block);
-        }
-    }
-
-    m_free_blocks = std::move(new_free_blocks);
-
-    // Only need to check the last block, because any other blocks near
-    // the end would have been merged into the last block.
-    // Due ordering, it is also guarantee to be the closest to end.
-    // This might change in the future so using a loop
-    while (!m_free_blocks.empty()) {
-        auto last_block = m_free_blocks[m_free_blocks.size() - 1];
-        auto last_end = last_block.element_offset + last_block.element_count;
-        // If it is less than end, it means there is memory ahead using the
-        // space.
-        assert(!(last_end > m_end) && "Buffer Last free block end is beyond "
-                                      "logical end, something has gone wrong");
-        if (last_end == m_end) {
-            m_end = last_block.element_offset;
-            m_free_blocks.pop_back();
-        } else {
-            break;
-        }
-    }
-}
-
-template <typename T>
-MemoryBlock BufferAllocator<T>::grow_block(const Device& device,
-                                           const Queue& queue,
-                                           UnmanagedBuffer<T>& buffer,
-                                           MemoryBlock current_block,
-                                           uint64_t elements_required) {
-    if (elements_required <= current_block.element_count) {
-        return current_block;
-    }
-    MemoryBlock new_block{};
-
-    uint64_t current_block_end =
-        current_block.element_offset + current_block.element_count;
-    uint64_t required_end = current_block.element_offset + elements_required;
-
-    // If the block is the last block in buffer, and the buffers allocation size
-    // allows the block to expand to a sufficient size, copies can be avoided!
-    if (current_block_end == m_end) {
-        if ((current_block.element_offset + elements_required) * sizeof(T) <=
-            buffer.m_allocation_info.size) {
-            new_block.element_offset = current_block.element_offset;
-            new_block.element_count = elements_required;
-            m_end = new_block.element_offset + new_block.element_count;
-            m_end_bytes = m_end * sizeof(T);
-            return new_block;
-        }
-    } else {
-        // Similar attempt to grow in place but for non end blocks
-        for (uint32_t i = 0; i < m_free_blocks.size(); ++i) {
-            auto& adjacent = m_free_blocks[i];
-            if (adjacent.element_offset == current_block_end) {
-                uint64_t adjacent_end =
-                    adjacent.element_offset + adjacent.element_count;
-                if (required_end == adjacent_end) {
-                    new_block.element_offset = current_block.element_offset;
-                    new_block.element_count = elements_required;
-                    m_free_blocks.erase(m_free_blocks.begin() + i);
-                    return new_block;
-                } else if (required_end < adjacent_end) {
-                    m_free_blocks[i].element_offset = required_end;
-                    new_block.element_offset = current_block.element_offset;
-                    new_block.element_count = elements_required;
-                    return new_block;
-                }
-            }
-        }
-    }
-
-    auto free_block = m_get_free_block(buffer, elements_required);
-    if (!free_block) {
-        if (current_block_end == m_end) {
-            auto necessary_elements =
-                elements_required - current_block.element_count;
-            [[maybe_unused]]
-            auto temp_block =
-                m_allocate_elements(device, queue, buffer, necessary_elements);
-            new_block.element_offset = current_block.element_offset;
-            new_block.element_count = elements_required;
-            return new_block; // no copy necessary here since it was in place!
-        } else {
-            new_block =
-                m_allocate_elements(device, queue, buffer, elements_required);
-        }
-    } else {
-        new_block = *free_block;
-    }
-
-    new_block = allocate_block(device, queue, buffer, elements_required);
-    if (current_block.element_count != new_block.element_offset) {
-        queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
-            auto buffer_copy =
-                vk::BufferCopy2{}
-                    .setSrcOffset(current_block.element_offset * sizeof(T))
-                    .setDstOffset(new_block.element_offset * sizeof(T))
-                    .setSize(current_block.element_count * sizeof(T));
-            auto copy_info = vk::CopyBufferInfo2{}
-                                 .setSrcBuffer(buffer.m_buffer)
-                                 .setDstBuffer(buffer.m_buffer)
-                                 .setRegions(buffer_copy);
-            cmd.copyBuffer2(copy_info);
-        });
-    }
-    return new_block;
 }
 
 template <typename T>
 MemoryBlock BufferAllocator<T>::allocate_block(const Device& device,
                                                const Queue& queue,
                                                UnmanagedBuffer<T>& buffer,
-                                               uint64_t elements_required) {
-    auto free_block = m_get_free_block(buffer, elements_required);
-    if (free_block) {
-        return *free_block;
-    } else {
-        return m_allocate_elements(device, queue, buffer, elements_required);
-    }
-}
-
-template <typename T>
-std::optional<MemoryBlock>
-BufferAllocator<T>::m_get_free_block(UnmanagedBuffer<T>& buffer,
-                                     uint64_t elements_required) {
-    MemoryBlock new_block{};
-    for (uint32_t i = 0; i < m_free_blocks.size(); ++i) {
+                                               uint64_t length) {
+    auto new_block = MemoryBlock{};
+    for (size_t i = 0; i < m_free_blocks.size(); ++i) {
         auto& free_block = m_free_blocks[i];
-        if (free_block.element_count == elements_required) {
-            new_block.element_offset = free_block.element_offset;
-            new_block.element_count = elements_required;
+        if (free_block.length == length) {
+            new_block = free_block;
             m_free_blocks.erase(m_free_blocks.begin() + i);
             return new_block;
-        } else if (free_block.element_count > elements_required) {
-            // Take back to front to reduce fragmentation from useless small
-            // free blocks (they merge with larger blocks more easily)
-            free_block.element_count =
-                free_block.element_count - elements_required;
-            new_block.element_offset =
-                free_block.element_offset + free_block.element_count;
-            new_block.element_count = elements_required;
+        } else if (free_block.length > length) {
+            new_block.offset = free_block.offset;
+            new_block.length = length;
+            free_block.length -= length;
+            free_block.offset += length;
             return new_block;
         }
     }
-    if (m_end_bytes + (elements_required * sizeof(T)) <=
-        buffer.m_allocation_info.size) {
-        new_block.element_offset = m_end;
-        new_block.element_count = elements_required;
-        m_end = new_block.element_offset + elements_required;
-        m_end_bytes = m_end * sizeof(T);
-        return new_block;
-    }
-    return std::nullopt;
+    auto old_cap = m_capacity;
+    grow_allocation(device, queue, buffer, length);
+    new_block.offset = old_cap;
+    new_block.length = length;
+    return new_block;
 }
+
+template <typename T> void BufferAllocator<T>::free_block(MemoryBlock block) {
+    for (auto& free_block : m_free_blocks) {
+        check_double_free(free_block, block);
+    }
+    bool inserted = false;
+    auto block_end = block.offset + block.length;
+    for (size_t i = 0; i < m_free_blocks.size(); ++i) {
+        auto& current_block = m_free_blocks[i];
+        auto current_block_end = current_block.offset + current_block.length;
+        if (block_end == current_block.offset) {
+            current_block.offset = block.offset;
+            current_block.length += block.length;
+            inserted = true;
+            break;
+        } else if (block.offset == current_block_end) {
+            current_block.length += block.length;
+            inserted = true;
+            break;
+        }
+    }
+    if (!inserted) {
+        for (size_t i = 0; i < m_free_blocks.size(); ++i) {
+            auto& current_block = m_free_blocks[i];
+            if (current_block.offset > block_end) {
+                m_free_blocks.insert(m_free_blocks.begin() + i, block);
+                inserted = true;
+                break;
+            }
+        }
+    }
+    if (!inserted) {
+        m_free_blocks.push_back(block);
+    }
+
+    std::vector<MemoryBlock> new_free_blocks{};
+    new_free_blocks.reserve(m_free_blocks.size());
+    for (auto& free_block : m_free_blocks) {
+        if (new_free_blocks.empty()) {
+            new_free_blocks.push_back(free_block);
+            continue;
+        }
+        auto& prev_block = new_free_blocks.back();
+        auto prev_end = prev_block.offset + prev_block.length;
+        if (prev_end == free_block.offset) {
+            prev_block.length += free_block.length;
+        } else {
+            new_free_blocks.push_back(free_block);
+        }
+    }
+    m_free_blocks = std::move(new_free_blocks);
+}
+
 template <typename T>
-MemoryBlock BufferAllocator<T>::m_allocate_elements(
-    const Device& device, const Queue& queue, UnmanagedBuffer<T>& buffer,
-    uint64_t elements_required) {
+MemoryBlock BufferAllocator<T>::grow_block(const Device& device,
+                                           const Queue& queue,
+                                           UnmanagedBuffer<T>& buffer,
+                                           MemoryBlock block, uint64_t amt) {
+    for (auto& free_block : m_free_blocks) {
+        check_double_free(block, free_block);
+    }
     MemoryBlock new_block{};
-    uint64_t minimum_required = m_end + elements_required;
-    uint32_t allocation_size_elements =
-        buffer.m_allocation_info.size / sizeof(T);
-    uint64_t normal_growth =
-        (allocation_size_elements + (allocation_size_elements / 2));
-    realloc(device, queue, buffer,
-            normal_growth > minimum_required ? normal_growth
-                                             : minimum_required);
-    new_block.element_offset = m_end;
-    new_block.element_count = elements_required;
-    m_end += elements_required;
-    m_end_bytes = m_end * sizeof(T);
+    auto block_end = block.offset + block.length;
+    for (size_t i = 0; i < m_free_blocks.size(); ++i) {
+        auto& free_block = m_free_blocks[i];
+        if (block_end == free_block.offset) {
+            if (free_block.length == amt) {
+                m_free_blocks.erase(m_free_blocks.begin() + i);
+                new_block.offset = block.offset;
+                new_block.length = block.length + amt;
+                return new_block;
+            } else if (free_block.length > amt) {
+                free_block.length -= amt;
+                free_block.offset += amt;
+                new_block.offset = block.offset;
+                new_block.length = block.length + amt;
+                return new_block;
+            }
+        }
+    }
+    // Unable to grow in place, revert to allocate block.
+    new_block = allocate_block(device, queue, buffer, block.length + amt);
+    queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
+        auto buffer_copy = vk::BufferCopy2{}
+                               .setSrcOffset(block.offset * sizeof(T))
+                               .setDstOffset(new_block.offset * sizeof(T))
+                               .setSize(block.length * sizeof(T));
+        auto copy_info = vk::CopyBufferInfo2{}
+                             .setSrcBuffer(buffer.m_buffer)
+                             .setDstBuffer(buffer.m_buffer)
+                             .setRegions(buffer_copy);
+        cmd.copyBuffer2(copy_info);
+    });
+    free_block(block);
     return new_block;
 }
 

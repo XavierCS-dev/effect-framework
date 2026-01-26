@@ -51,7 +51,7 @@ void DataWriter::write_image_packed(const Device& device, const Image& image,
 
         auto buffer_copy =
             vk::BufferImageCopy{} // element is bytes, so fine
-                .setBufferOffset(dst_block.element_offset)
+                .setBufferOffset(dst_block.offset)
                 .setImageSubresource(
                     vk::ImageSubresourceLayers{}
                         .setAspectMask(image_range.aspectMask)

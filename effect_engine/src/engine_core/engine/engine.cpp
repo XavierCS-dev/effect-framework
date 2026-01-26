@@ -3,6 +3,7 @@
 #include "SDL3/SDL_keycode.h"
 #include "SDL3/SDL_scancode.h"
 #include "SDL3/SDL_vulkan.h"
+#include "effect_renderer/common.h"
 #include "effect_renderer/primitives/render_instance_data.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_vulkan/constants.h"
@@ -15,6 +16,8 @@
 #include "glm/ext/matrix_transform.hpp"
 #include "glm/ext/vector_float3.hpp"
 #include <SDL3/SDL_keycode.h>
+#include <print>
+#include <vector>
 
 using namespace effect::engine;
 
@@ -130,7 +133,33 @@ void Engine::process_inputs(double delta_time) {
     m_renderer.update_uniforms(m_uniform_data);
 }
 
-void Engine::update() { m_renderer.regenerate_draws(m_render_nodes); }
+void Engine::update() {
+    /* auto instance_data = renderer::RenderInstanceData{
+        .transformation = glm::identity<glm::mat4>()};
+    std::array<renderer::RenderInstanceData, 1> data = {instance_data};
+    std::array<renderer::RenderInstanceData, 2> new_data = {instance_data,
+                                                            instance_data};
+    static std::vector<EfeRenderInstanceBlockID> ids{};
+    static bool not_cycled = true;
+    if (ids.size() > 1000 && not_cycled) {
+        std::println("Greater than 1000");
+        for (auto id : ids) {
+            m_renderer.update_instances(id, new_data);
+        }
+        not_cycled = false;
+    }
+    if (ids.size() > 2000) {
+        std::println("Greater than 2000");
+        for (auto id : ids) {
+            m_renderer.remove_instances(id);
+        }
+        not_cycled = true;
+        ids.clear();
+    }
+
+    ids.push_back(m_renderer.insert_intances(data, {0, 0})); */
+    m_renderer.regenerate_draws(m_render_nodes);
+}
 
 void Engine::draw() { m_renderer.draw(m_render_nodes); }
 

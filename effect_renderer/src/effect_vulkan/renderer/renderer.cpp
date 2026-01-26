@@ -13,6 +13,7 @@
 #include <effect_debug/debug_ui_builder.h>
 #include <effect_renderer/renderer/renderer.hpp>
 #include <optional>
+#include <print>
 #include <utility>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
@@ -249,10 +250,15 @@ void Renderer::export_buffer_data(std::span<RenderNode> render_nodes,
         auto block = m_scene_data.instances().get(node.instance_block);
         debug_info.instance_count += block->get().count;
     }
+    // TODO: Need to create a function for bytes
     debug_info.instance_buffer_bytes =
-        m_scene_data.instance_buffer_allocator().end_bytes();
+        m_scene_data.instance_buffer_allocator().capacity();
     debug_info.instance_buffer_end =
-        m_scene_data.instance_buffer_allocator().end();
+        m_scene_data.instance_buffer_allocator().capacity();
     debug_info.instance_buffer_size =
         m_scene_data.instance_buffer_size(m_frame_indices.flight_index);
+}
+
+void Renderer::remove_instances(EfeRenderInstanceBlockID id) {
+    m_scene_data.remove_instance_block(id);
 }
