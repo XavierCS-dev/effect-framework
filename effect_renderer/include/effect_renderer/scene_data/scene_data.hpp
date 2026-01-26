@@ -32,11 +32,11 @@ class SceneData {
     GETTER_REF_MUT(instances)
     GETTER_REF(instance_buffer_allocator)
     GETTER_REF_MUT(frame_data)
+    GETTER_REF_MUT(frame_staging_buffer)
 
     struct Transfer {
         vk::BufferCopy2 copy_region;
         size_t block_byte_size;
-        bool instance_transfer;
     };
 
     struct FrameData {

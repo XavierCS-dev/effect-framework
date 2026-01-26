@@ -140,7 +140,6 @@ EfeRenderInstanceBlockID effect::renderer::SceneData::insert_instances(
     Transfer transfer{};
     transfer.copy_region = copy_region;
     transfer.block_byte_size = instance_data.size_bytes();
-    transfer.instance_transfer = true;
     m_schedule_transfers(transfer, current_frame);
 
     return m_instances.insert(instance_block);
@@ -158,17 +157,10 @@ void effect::renderer::SceneData::flush_transfers(const Device& device,
     for (auto& transfer : frame.transfers) {
         // Should be identical so already returned when instances updated or
         // inserted
-        if (transfer.instance_transfer) {
-            data_writer.copy_unmanaged_buffers(
-                device, queue, m_frame_staging_buffer.unmanaged(),
-                frame.instance_buffer, transfer.copy_region,
-                transfer.block_byte_size);
-        } else {
-            data_writer.copy_unmanaged_buffers(
-                device, queue, m_frame_staging_buffer.unmanaged(),
-                frame.uniform_data, transfer.copy_region,
-                transfer.block_byte_size);
-        }
+        data_writer.copy_unmanaged_buffers(
+            device, queue, m_frame_staging_buffer.unmanaged(),
+            frame.instance_buffer, transfer.copy_region,
+            transfer.block_byte_size);
         m_frame_staging_buffer.allocator().free_block(
             {transfer.copy_region.srcOffset, transfer.copy_region.size});
     }
@@ -222,7 +214,6 @@ void effect::renderer::SceneData::update_instances(
     transfer.copy_region = buffer_copy;
     transfer.block_byte_size = render_instance_block.memory_info.length *
                                sizeof(renderer::RenderInstanceData);
-    transfer.instance_transfer = true;
     m_schedule_transfers(transfer, current_frame);
 }
 
@@ -233,19 +224,6 @@ void effect::renderer::SceneData::update_uniforms(
     std::array<renderer::UniformData, 1> uniform_data = {data};
     data_writer.write_unchecked<renderer::UniformData>(
         device, queue, uniform_data, frame.uniform_data, 0);
-
-    auto staging_block = data_writer.write_bytes<renderer::UniformData>(
-        device, queue, uniform_data, m_frame_staging_buffer.unmanaged(),
-        m_frame_staging_buffer.allocator());
-    auto copy_region = vk::BufferCopy2{}
-                           .setSize(sizeof(renderer::UniformData))
-                           .setSrcOffset(staging_block.offset)
-                           .setDstOffset(0);
-    auto transfer = Transfer{};
-    transfer.block_byte_size = sizeof(renderer::UniformData);
-    transfer.copy_region = copy_region;
-    transfer.instance_transfer = false;
-    m_schedule_transfers(transfer, current_frame);
 }
 
 void effect::renderer::SceneData::remove_mesh(EfeMeshID id) {

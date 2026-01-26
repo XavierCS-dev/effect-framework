@@ -17,6 +17,7 @@ struct DebugInfo {
     uint64_t instance_buffer_bytes{};
     uint64_t instance_buffer_end{};
     uint64_t instance_buffer_size{};
+    uint64_t staging_buffer_size{};
 };
 
 class DebugUI {
