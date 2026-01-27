@@ -12,6 +12,7 @@ typedef struct EfeGenIndex {
     uint32_t generation;
 } EfeGenIndex;
 
+typedef EfeGenIndex EfeBufferID;
 typedef EfeGenIndex EfeTextureID;
 typedef EfeGenIndex EfeMaterialID;
 typedef EfeGenIndex EfePipelineID;

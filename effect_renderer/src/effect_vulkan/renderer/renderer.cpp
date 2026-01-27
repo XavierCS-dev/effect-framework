@@ -60,8 +60,6 @@ void Renderer::begin_frame(uint64_t frame_index) {
                            frame_index % api::vulkan::FRAMES_IN_FLIGHT};
     auto& current_frame = m_frames.at(m_frame_indices.flight_index);
     current_frame.wait_and_reset(m_device);
-    m_scene_data.flush_transfers(m_device, m_queue, m_data_writer,
-                                 m_frame_indices.flight_index);
 }
 
 void Renderer::regenerate_draws(std::span<RenderNode> nodes) {

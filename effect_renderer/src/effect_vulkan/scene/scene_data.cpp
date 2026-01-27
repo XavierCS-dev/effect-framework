@@ -123,59 +123,7 @@ EfeRenderInstanceBlockID effect::renderer::SceneData::insert_instances(
     instance_block.mesh = mesh;
     instance_block.count = instance_data.size();
     instance_block.first_instance = instance_block.memory_info.offset;
-    auto instance_data_byte_offset = instance_block.memory_info.offset *
-                                     sizeof(renderer::RenderInstanceData);
-    // Copy to staging buffer as well so the staging buffer is a source of
-    // copies to the other buffers
-    // TODO: Check correctness of write bytes and what it returns
-    auto staging_block = writer.write_bytes<renderer::RenderInstanceData>(
-        device, queue, instance_data, m_frame_staging_buffer.unmanaged(),
-        m_frame_staging_buffer.allocator());
-    auto staging_buffer_byte_offset = staging_block.offset;
-    auto copy_region = vk::BufferCopy2{}
-                           .setSrcOffset(staging_buffer_byte_offset)
-                           .setDstOffset(instance_data_byte_offset)
-                           .setSize(instance_data.size_bytes());
-
-    Transfer transfer{};
-    transfer.copy_region = copy_region;
-    transfer.block_byte_size = instance_data.size_bytes();
-    m_schedule_transfers(transfer, current_frame);
-
     return m_instances.insert(instance_block);
-}
-
-void effect::renderer::SceneData::flush_transfers(const Device& device,
-                                                  const Queue& queue,
-                                                  DataWriter& data_writer,
-                                                  uint64_t frame_index) {
-    static_assert(FRAMES_IN_FLIGHT == 2,
-                  "Transfer flushing made with only 2 FIF in mind, to make it "
-                  "easier to track with done staging buffer memory ranges");
-    auto& frame = m_frame_data[frame_index];
-
-    for (auto& transfer : frame.transfers) {
-        // Should be identical so already returned when instances updated or
-        // inserted
-        data_writer.copy_unmanaged_buffers(
-            device, queue, m_frame_staging_buffer.unmanaged(),
-            frame.instance_buffer, transfer.copy_region,
-            transfer.block_byte_size);
-        m_frame_staging_buffer.allocator().free_block(
-            {transfer.copy_region.srcOffset, transfer.copy_region.size});
-    }
-    frame.transfers.clear();
-}
-
-void effect::renderer::SceneData::m_schedule_transfers(Transfer transfer,
-                                                       uint64_t current_frame) {
-    for (uint32_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
-        if (i == current_frame) {
-            continue;
-        }
-        auto& frame = m_frame_data[i];
-        frame.transfers.push_back(transfer);
-    }
 }
 
 void effect::renderer::SceneData::update_instances(
@@ -197,24 +145,11 @@ void effect::renderer::SceneData::update_instances(
     // are too large. May actually be time to implement the buffer free ranges
     // now....
     render_instance_block.count = data.size();
-    vk::BufferCopy2 buffer_copy{};
     render_instance_block.memory_info = data_writer.write_data(
         device, queue, data, frame.instance_buffer, m_instance_buffer_allocator,
         render_instance_block.memory_info);
     render_instance_block.first_instance =
         render_instance_block.memory_info.offset;
-    auto staging_block = data_writer.write_bytes(
-        device, queue, data, m_frame_staging_buffer.unmanaged(),
-        m_frame_staging_buffer.allocator());
-    buffer_copy.setSrcOffset(staging_block.offset)
-        .setDstOffset(render_instance_block.memory_info.offset *
-                      sizeof(renderer::RenderInstanceData))
-        .setSize(data.size_bytes());
-    auto transfer = Transfer{};
-    transfer.copy_region = buffer_copy;
-    transfer.block_byte_size = render_instance_block.memory_info.length *
-                               sizeof(renderer::RenderInstanceData);
-    m_schedule_transfers(transfer, current_frame);
 }
 
 void effect::renderer::SceneData::update_uniforms(

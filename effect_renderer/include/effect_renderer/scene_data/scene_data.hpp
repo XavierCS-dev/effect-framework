@@ -34,11 +34,6 @@ class SceneData {
     GETTER_REF_MUT(frame_data)
     GETTER_REF_MUT(frame_staging_buffer)
 
-    struct Transfer {
-        vk::BufferCopy2 copy_region;
-        size_t block_byte_size;
-    };
-
     struct FrameData {
         api::vulkan::UnmanagedBuffer<renderer::RenderInstanceData>
             instance_buffer;
@@ -47,7 +42,6 @@ class SceneData {
         // The uniform buffer shouldn't grow in size, therefore no realloc and
         // descriptor set doesn't need to be updated
         api::vulkan::DescriptorSet descriptor_set;
-        std::vector<Transfer> transfers{};
     };
 
     SceneData(
@@ -67,10 +61,6 @@ class SceneData {
           m_uniform_buffer_allocator{std::move(uniform_allocator)},
           m_frame_staging_buffer{std::move(frame_staging_buffer)},
           m_frame_data{std::move(frame_data)} {}
-
-    void flush_transfers(const api::vulkan::Device& device,
-                         const api::vulkan::Queue& queue,
-                         api::vulkan::DataWriter& data_writer, uint64_t frame);
 
     EfeMeshID insert_mesh(const api::vulkan::Device& device,
                           const api::vulkan::Queue& queue,
@@ -132,7 +122,6 @@ class SceneData {
     }
 
   private:
-    void m_schedule_transfers(Transfer transfer, uint64_t current_frame);
     api::vulkan::ManagedBuffer<renderer::Vertex> m_vertex_buffer;
     api::vulkan::ManagedBuffer<uint32_t> m_index_buffer;
     api::vulkan::DrawImage m_target_image;

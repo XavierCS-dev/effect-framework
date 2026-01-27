@@ -50,6 +50,7 @@ class Engine {
     EfeExtent2D m_desired_extent;
     InputRegistry m_input_registry;
     std::optional<renderer::DebugUI> m_debug_ui;
+    std::vector<renderer::RenderInstanceData> m_instance_data{};
     Camera m_camera;
     CameraController m_camera_controller;
     std::vector<renderer::RenderNode> m_render_nodes{};

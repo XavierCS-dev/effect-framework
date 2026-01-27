@@ -16,6 +16,7 @@
 #include "glm/ext/matrix_transform.hpp"
 #include "glm/ext/vector_float3.hpp"
 #include <SDL3/SDL_keycode.h>
+#include <cstdlib>
 #include <print>
 #include <vector>
 
@@ -41,7 +42,7 @@ void Engine::init() {
     m_uniform_data = {m_camera.projection, m_camera.view, glm::mat4{},
                       glm::mat4{}};
     // TODO: temporary
-    m_camera.eye = glm::vec3{0.0, 202.0, 10.0};
+    m_camera.eye = glm::vec3{0.0, 4.0, 10.0};
 
     m_camera_controller = CameraController{};
     m_camera_controller.update_move(FPSCamera3D::move);
@@ -53,19 +54,19 @@ void Engine::init() {
 
     // temporary model to test inputs.
     m_render_nodes.push_back(load_model(m_renderer, "./cube.glb"));
-    std::vector<renderer::RenderInstanceData> instance_dat;
+    std::vector<renderer::RenderInstanceData> instance_data;
 
     for (auto i = 0; i < 200; i += 2) {
         for (auto j = 0; j < 200; j += 2) {
-            for (auto k = 0; k < 200; k += 2) {
-                renderer::RenderInstanceData data{};
-                data.transformation =
-                    glm::translate(glm::identity<glm::mat4>(), {i, j, k});
-                instance_dat.push_back(data);
-            }
+            renderer::RenderInstanceData data{};
+            data.transformation =
+                glm::translate(glm::identity<glm::mat4>(), {i, 1.0, j});
+            instance_data.push_back(data);
         }
     }
-    m_renderer.update_instances(m_render_nodes[0].instance_block, instance_dat);
+    m_instance_data = std::move(instance_data);
+    m_renderer.update_instances(m_render_nodes[0].instance_block,
+                                m_instance_data);
     m_initialised = true;
 }
 
@@ -134,30 +135,12 @@ void Engine::process_inputs(double delta_time) {
 }
 
 void Engine::update() {
-    auto instance_data = renderer::RenderInstanceData{
-        .transformation = glm::identity<glm::mat4>()};
-    std::array<renderer::RenderInstanceData, 1> data = {instance_data};
-    std::array<renderer::RenderInstanceData, 2> new_data = {instance_data,
-                                                            instance_data};
-    static std::vector<EfeRenderInstanceBlockID> ids{};
-    static bool not_cycled = true;
-    if (ids.size() > 1000 && not_cycled) {
-        std::println("Greater than 1000");
-        for (auto id : ids) {
-            m_renderer.update_instances(id, new_data);
-        }
-        not_cycled = false;
-    }
-    if (ids.size() > 2000) {
-        std::println("Greater than 2000");
-        for (auto id : ids) {
-            m_renderer.remove_instances(id);
-        }
-        not_cycled = true;
-        ids.clear();
+    // This is catestrophic in any normal circumstance but right now we pretend
+    // this instance data is a parameter
+    for (auto& node : m_render_nodes) {
+        m_renderer.update_instances(node.instance_block, m_instance_data);
     }
 
-    ids.push_back(m_renderer.insert_intances(data, {0, 0}));
     m_renderer.regenerate_draws(m_render_nodes);
 }
 
