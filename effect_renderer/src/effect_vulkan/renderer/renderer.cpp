@@ -250,10 +250,7 @@ void Renderer::export_buffer_data(std::span<RenderNode> render_nodes,
         auto block = m_scene_data.instances().get(node.instance_block);
         debug_info.instance_count += block->get().count;
     }
-    // TODO: Need to create a function for bytes
-    debug_info.instance_buffer_bytes =
-        m_scene_data.instance_buffer_allocator().capacity();
-    debug_info.instance_buffer_end =
+    debug_info.instance_buffer_capacity =
         m_scene_data.instance_buffer_allocator().capacity();
     debug_info.instance_buffer_size =
         m_scene_data.instance_buffer_size(m_frame_indices.flight_index);

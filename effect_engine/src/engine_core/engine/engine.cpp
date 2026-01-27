@@ -134,7 +134,7 @@ void Engine::process_inputs(double delta_time) {
 }
 
 void Engine::update() {
-    /* auto instance_data = renderer::RenderInstanceData{
+    auto instance_data = renderer::RenderInstanceData{
         .transformation = glm::identity<glm::mat4>()};
     std::array<renderer::RenderInstanceData, 1> data = {instance_data};
     std::array<renderer::RenderInstanceData, 2> new_data = {instance_data,
@@ -157,7 +157,7 @@ void Engine::update() {
         ids.clear();
     }
 
-    ids.push_back(m_renderer.insert_intances(data, {0, 0})); */
+    ids.push_back(m_renderer.insert_intances(data, {0, 0}));
     m_renderer.regenerate_draws(m_render_nodes);
 }
 

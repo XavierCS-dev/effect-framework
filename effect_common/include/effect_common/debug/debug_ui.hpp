@@ -14,8 +14,7 @@ struct DebugInfo {
     glm::vec3 world_position{};
     uint32_t node_count{};
     uint32_t instance_count{};
-    uint64_t instance_buffer_bytes{};
-    uint64_t instance_buffer_end{};
+    uint64_t instance_buffer_capacity{};
     uint64_t instance_buffer_size{};
     uint64_t staging_buffer_size{};
 };

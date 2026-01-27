@@ -34,6 +34,8 @@ template <typename T> class BufferAllocator {
                            uint64_t amt);
     void free_block(MemoryBlock block);
 
+    uint64_t capacity_bytes() const;
+
     // Prevent careless copies
     BufferAllocator& operator=(const BufferAllocator&) = delete;
     BufferAllocator(const BufferAllocator&) = delete;
@@ -208,6 +210,10 @@ MemoryBlock BufferAllocator<T>::grow_block(const Device& device,
     });
     free_block(block);
     return new_block;
+}
+
+template <typename T> uint64_t BufferAllocator<T>::capacity_bytes() const {
+    return m_capacity * sizeof(T);
 }
 
 } // namespace effect::api::vulkan
