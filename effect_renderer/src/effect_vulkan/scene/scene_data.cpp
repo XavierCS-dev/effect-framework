@@ -116,13 +116,14 @@ EfeRenderInstanceBlockID effect::renderer::SceneData::insert_instances(
     }
 
     auto& instance_buffer = m_frame_data[current_frame].instance_buffer;
+    auto& instance_offset = m_frame_data[current_frame].instance_offset;
     auto instance_block = RenderInstanceBlock{};
-    instance_block.memory_info =
-        writer.write_data(device, queue, instance_data, instance_buffer,
-                          m_instance_buffer_allocator);
+    writer.write_unmanaged(device, queue, instance_data, instance_buffer,
+                           instance_offset);
     instance_block.mesh = mesh;
     instance_block.count = instance_data.size();
-    instance_block.first_instance = instance_block.memory_info.offset;
+    instance_block.first_instance = instance_offset;
+    instance_offset += instance_data.size();
     return m_instances.insert(instance_block);
 }
 
@@ -141,15 +142,12 @@ void effect::renderer::SceneData::update_instances(
     }
     auto& render_instance_block = render_instance_block_res.value().get();
     auto& frame = m_frame_data[current_frame];
-    // This is the part where instance blocks have to be moved around if they
-    // are too large. May actually be time to implement the buffer free ranges
-    // now....
+    auto& instance_offset = frame.instance_offset;
+    data_writer.write_unmanaged(device, queue, data, frame.instance_buffer,
+                                instance_offset);
+    render_instance_block.first_instance = instance_offset;
     render_instance_block.count = data.size();
-    render_instance_block.memory_info = data_writer.write_data(
-        device, queue, data, frame.instance_buffer, m_instance_buffer_allocator,
-        render_instance_block.memory_info);
-    render_instance_block.first_instance =
-        render_instance_block.memory_info.offset;
+    instance_offset += data.size();
 }
 
 void effect::renderer::SceneData::update_uniforms(
@@ -182,8 +180,7 @@ void effect::renderer::SceneData::remove_texture(const Device& device,
 
 void effect::renderer::SceneData::remove_instance_block(
     EfeRenderInstanceBlockID id) {
-    auto block = m_instances.pop(id).value();
-    m_instance_buffer_allocator.free_block(block.memory_info);
+    auto _ = m_instances.pop(id).value();
 }
 
 void effect::renderer::SceneData::resize_target_image(
@@ -193,4 +190,8 @@ void effect::renderer::SceneData::resize_target_image(
 
 uint64_t effect::renderer::SceneData::instance_buffer_size(uint64_t frame) {
     return m_frame_data[frame].instance_buffer.allocation_size();
+}
+
+void effect::renderer::SceneData::reset_instance_offset(uint64_t frame) {
+    m_frame_data[frame].instance_offset = 0;
 }

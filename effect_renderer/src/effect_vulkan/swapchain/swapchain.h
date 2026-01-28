@@ -45,6 +45,7 @@ class Swapchain {
     GETTER(surface)
     GETTER(extent)
     GETTER(format)
+    GETTER(swapchain)
 
     Swapchain(vk::SwapchainKHR swapchain, vk::Format format,
               vk::SurfaceFormatKHR surface_format, vk::SurfaceKHR surface,

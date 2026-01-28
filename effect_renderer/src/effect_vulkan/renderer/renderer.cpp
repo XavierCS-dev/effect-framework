@@ -10,12 +10,14 @@
 #include "effect_vulkan/scene/scene_renderer.h"
 #include "effect_vulkan/synchronisation/barriers.h"
 #include "imgui_impl_vulkan.h"
+#include <cstdint>
 #include <effect_debug/debug_ui_builder.h>
 #include <effect_renderer/renderer/renderer.hpp>
 #include <optional>
 #include <print>
 #include <utility>
 #include <vulkan/vulkan.hpp>
+#include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -35,6 +37,8 @@ void Renderer::resize(uint32_t width, uint32_t height) {
         m_scene_data.target_image().image_view(),
         m_scene_data.target_image().sampler());
     m_depth_image.resize(m_device, width, height);
+    // TODO: Is this needed?
+    begin_frame(m_frame_indices.frame_index);
 }
 
 std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
@@ -59,6 +63,7 @@ void Renderer::begin_frame(uint64_t frame_index) {
                        .flight_index =
                            frame_index % api::vulkan::FRAMES_IN_FLIGHT};
     auto& current_frame = m_frames.at(m_frame_indices.flight_index);
+    m_scene_data.reset_instance_offset(m_frame_indices.flight_index);
     current_frame.wait_and_reset(m_device);
 }
 
@@ -248,8 +253,6 @@ void Renderer::export_buffer_data(std::span<RenderNode> render_nodes,
         auto block = m_scene_data.instances().get(node.instance_block);
         debug_info.instance_count += block->get().count;
     }
-    debug_info.instance_buffer_capacity =
-        m_scene_data.instance_buffer_allocator().capacity();
     debug_info.instance_buffer_size =
         m_scene_data.instance_buffer_size(m_frame_indices.flight_index);
     debug_info.staging_buffer_size =

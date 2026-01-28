@@ -27,6 +27,7 @@ std::expected<int, std::string> EngineRunner::run() {
     uint64_t frame{0};
     auto previous_time = SDL_GetTicksNS();
     auto current_time = SDL_GetTicksNS();
+    [[maybe_unused]]
     double delta_time =
         static_cast<double>((SDL_GetTicksNS() - previous_time)) / 1000000000;
     while (engine.running()) {

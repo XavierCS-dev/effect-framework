@@ -53,7 +53,14 @@ void Engine::init() {
     m_input_registry.bindings.cam_left_bind = SDL_SCANCODE_A;
 
     // temporary model to test inputs.
+    // Maybe when loading models properly, don't instantly create data in scene
+    // data
     m_render_nodes.push_back(load_model(m_renderer, "./cube.glb"));
+    // Temporary while loading the model the current way. This is to reset the
+    // instance buffer offset to keep the sizes between the buffers the same so
+    // it is easily readable in the debug ui
+    m_renderer.begin_frame(0);
+
     std::vector<renderer::RenderInstanceData> instance_data;
 
     for (auto i = 0; i < 200; i += 2) {
@@ -67,12 +74,14 @@ void Engine::init() {
     m_instance_data = std::move(instance_data);
     m_renderer.update_instances(m_render_nodes[0].instance_block,
                                 m_instance_data);
+
     m_initialised = true;
 }
 
 void Engine::begin_frame(uint64_t frame_number) {
     m_renderer.begin_frame(frame_number);
     m_input_registry.refresh();
+    m_visible_nodes.clear();
 }
 
 void Engine::set_camera_speed(float speed) { m_camera.base_speed = speed; }
@@ -139,12 +148,13 @@ void Engine::update() {
     // this instance data is a parameter
     for (auto& node : m_render_nodes) {
         m_renderer.update_instances(node.instance_block, m_instance_data);
+        m_visible_nodes.push_back(node);
     }
 
-    m_renderer.regenerate_draws(m_render_nodes);
+    m_renderer.regenerate_draws(m_visible_nodes);
 }
 
-void Engine::draw() { m_renderer.draw(m_render_nodes); }
+void Engine::draw() { m_renderer.draw(m_visible_nodes); }
 
 void Engine::idle() { m_renderer.idle(); };
 

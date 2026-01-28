@@ -3,6 +3,7 @@
 
 #include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/buffers/buffer_allocator.h"
+#include "effect_vulkan/buffers/buffer_builder.h"
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/image.h"
@@ -40,18 +41,21 @@ class DataWriter {
     template <typename T>
     DataWriter(ManagedBuffer<T> staging_buffer)
         : m_staging_buffer{std::move(staging_buffer)} {}
+    /// Write data to a buffer, to a location which is decided by its allocator
     template <typename T>
     [[nodiscard]]
     MemoryBlock write_data(const Device& device, const Queue& queue,
                            const std::span<T> data, UnmanagedBuffer<T>& dst,
                            BufferAllocator<T>& dst_allocator,
                            MemoryBlock block);
+    /// Write data to a buffer, to a location which is decided by its allocator
     template <typename T>
     [[nodiscard]]
     MemoryBlock write_data(const Device& device, const Queue& queue,
                            const std::span<T> data, UnmanagedBuffer<T>& dst,
                            BufferAllocator<T>& dst_allocator);
 
+    /// Write data to a staging buffer
     template <typename T>
     [[nodiscard]]
     MemoryBlock write_bytes(const Device& device, const Queue& queue,
@@ -59,20 +63,28 @@ class DataWriter {
                             UnmanagedBuffer<uint8_t>& dst,
                             BufferAllocator<uint8_t>& dst_allocator);
 
+    /// Write data to a buffer with no checks, not even on size.
     template <typename T>
     void write_unchecked(const Device& device, const Queue& queue,
                          const std::span<T> data, UnmanagedBuffer<T>& dst,
-                         uint64_t offset);
+                         uint64_t element_offset);
     void write_image_packed(const Device& device, const Image& image,
                             const renderer::ImageData& data, const Queue& queue,
                             ImageWriteInfo write_info);
     void blit_image(const Device& device, const Queue& queue, const Image& src,
                     const Image& dst, ImageBlitInfo blit_info);
+    /// Copy between two unmanaged buffers based on a given region
     template <typename T, typename U>
     void copy_unmanaged_buffers(const Device& device, const Queue& queue,
                                 const UnmanagedBuffer<T>& src,
                                 UnmanagedBuffer<U>& dst, vk::BufferCopy2 region,
                                 size_t block_size);
+    /// Write to an unmanaged buffer at a given offset. The buffer will be grown
+    /// as necessary
+    template <typename T>
+    void write_unmanaged(const Device& device, const Queue& queue,
+                         std::span<T> data, UnmanagedBuffer<T>& dst,
+                         uint64_t element_offset);
 
     void destroy(const Device& device);
 
@@ -210,7 +222,8 @@ void DataWriter::write_unchecked(const Device& device, const Queue& queue,
                                  UnmanagedBuffer<T>& dst, uint64_t offset) {
     if (dst.host_visible()) {
         vmaCopyMemoryToAllocation(device.allocator(), data.data(),
-                                  dst.m_allocation, offset, data.size_bytes());
+                                  dst.m_allocation, offset * sizeof(T),
+                                  data.size_bytes());
     } else {
         if (m_staging_buffer.unmanaged().m_allocation_info.size <
             data.size_bytes()) {
@@ -228,6 +241,32 @@ void DataWriter::write_unchecked(const Device& device, const Queue& queue,
             cmd.copyBuffer(m_staging_buffer.buffer(), dst.buffer(),
                            copy_region);
         });
+    }
+}
+
+template <typename T>
+void DataWriter::write_unmanaged(const Device& device, const Queue& queue,
+                                 const std::span<T> data,
+                                 UnmanagedBuffer<T>& dst, uint64_t offset) {
+    auto size_needed = data.size_bytes() + (offset * sizeof(T));
+    if (dst.m_allocation_info.size < size_needed) {
+        auto new_buffer = BufferBuilder<T>{}
+                              .set_buffer_type(dst.m_buffer_type)
+                              .set_initial_size(data.size() + offset)
+                              .build_unmanaged(device);
+        queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
+            auto region =
+                vk::BufferCopy2{}.setSrcOffset(0).setDstOffset(0).setSize(
+                    dst.m_allocation_info.size);
+            auto copy = vk::CopyBufferInfo2{}
+                            .setSrcBuffer(dst.buffer())
+                            .setDstBuffer(new_buffer.buffer())
+                            .setRegions(region);
+            cmd.copyBuffer2(copy);
+        });
+        dst.destroy(device);
+        dst = std::move(new_buffer);
+        write_unchecked(device, queue, data, dst, offset);
     }
 }
 

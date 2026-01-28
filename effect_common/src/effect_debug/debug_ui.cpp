@@ -15,13 +15,11 @@ void DebugUI::begin_render_frame(DebugInfo& info) {
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
     ImGui::Text("FPS %d\nPosition x: %f, y: %f, z: %f\nNode Count %d\nInstance "
-                "count %d\nInstance Buffer Capacity %ld\n"
-                "Instance Buffer allocation size "
+                "count %d\n Instance Buffer allocation size "
                 "%ld\nStaging Buffer size: %ld",
                 info.fps, info.world_position.x, info.world_position.y,
                 info.world_position.z, info.node_count, info.instance_count,
-                info.instance_buffer_capacity, info.instance_buffer_size,
-                info.staging_buffer_size);
+                info.instance_buffer_size, info.staging_buffer_size);
 }
 
 void DebugUI::render(vk::CommandBuffer cmd) const {

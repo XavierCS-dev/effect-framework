@@ -30,7 +30,6 @@ class SceneData {
     GETTER_REF_MUT(materials)
     GETTER_REF_MUT(meshes)
     GETTER_REF_MUT(instances)
-    GETTER_REF(instance_buffer_allocator)
     GETTER_REF_MUT(frame_data)
     GETTER_REF_MUT(frame_staging_buffer)
 
@@ -42,22 +41,20 @@ class SceneData {
         // The uniform buffer shouldn't grow in size, therefore no realloc and
         // descriptor set doesn't need to be updated
         api::vulkan::DescriptorSet descriptor_set;
+        uint64_t instance_offset;
     };
 
-    SceneData(
-        api::vulkan::ManagedBuffer<renderer::Vertex> vertex_buffer,
-        api::vulkan::ManagedBuffer<uint32_t> index_buffer,
-        api::vulkan::DrawImage target_image, api::vulkan::Pipeline pipeline,
-        api::vulkan::TexturePool textures,
-        api::vulkan::BufferAllocator<RenderInstanceData> instance_allocator,
-        api::vulkan::BufferAllocator<UniformData> uniform_allocator,
-        api::vulkan::ManagedBuffer<uint8_t> frame_staging_buffer,
-        std::vector<FrameData> frame_data)
+    SceneData(api::vulkan::ManagedBuffer<renderer::Vertex> vertex_buffer,
+              api::vulkan::ManagedBuffer<uint32_t> index_buffer,
+              api::vulkan::DrawImage target_image,
+              api::vulkan::Pipeline pipeline, api::vulkan::TexturePool textures,
+              api::vulkan::BufferAllocator<UniformData> uniform_allocator,
+              api::vulkan::ManagedBuffer<uint8_t> frame_staging_buffer,
+              std::vector<FrameData> frame_data)
         : m_vertex_buffer{std::move(vertex_buffer)},
           m_index_buffer{std::move(index_buffer)},
           m_target_image{std::move(target_image)},
           m_pipeline{std::move(pipeline)}, m_textures{std::move(textures)},
-          m_instance_buffer_allocator{std::move(instance_allocator)},
           m_uniform_buffer_allocator{std::move(uniform_allocator)},
           m_frame_staging_buffer{std::move(frame_staging_buffer)},
           m_frame_data{std::move(frame_data)} {}
@@ -106,6 +103,8 @@ class SceneData {
 
     uint64_t instance_buffer_size(uint64_t frame);
 
+    void reset_instance_offset(uint64_t frame);
+
     void destroy(const api::vulkan::Device& device) {
         m_vertex_buffer.destroy(device);
         m_index_buffer.destroy(device);
@@ -127,8 +126,6 @@ class SceneData {
     api::vulkan::DrawImage m_target_image;
     api::vulkan::Pipeline m_pipeline;
     api::vulkan::TexturePool m_textures;
-    api::vulkan::BufferAllocator<renderer::RenderInstanceData>
-        m_instance_buffer_allocator;
     api::vulkan::BufferAllocator<renderer::UniformData>
         m_uniform_buffer_allocator;
     api::vulkan::ManagedBuffer<uint8_t> m_frame_staging_buffer;

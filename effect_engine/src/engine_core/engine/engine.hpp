@@ -54,6 +54,7 @@ class Engine {
     Camera m_camera;
     CameraController m_camera_controller;
     std::vector<renderer::RenderNode> m_render_nodes{};
+    std::vector<renderer::RenderNode> m_visible_nodes{};
     bool m_initialised{false};
     bool m_menu_mode{false};
     bool m_running{true};

@@ -77,7 +77,6 @@ void Swapchain::present(const Queue& queue, const Device& device) {
 }
 
 void Swapchain::recreate_swapchain(const Device& device) {
-    // will handle resizing later
     // does not account for the format changing...
     // note: minimising needs to be handled by whoever owns the window and event
     // loop
