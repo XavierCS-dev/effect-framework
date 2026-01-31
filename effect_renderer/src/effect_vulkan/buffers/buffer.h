@@ -19,6 +19,7 @@ namespace effect::api::vulkan {
 
 class DataWriter;
 template <typename T> class BufferAllocator;
+class TransferQueue;
 
 template <typename T> class UnmanagedBuffer {
   public:
@@ -65,6 +66,7 @@ template <typename T> class UnmanagedBuffer {
     }
     friend DataWriter;
     friend BufferAllocator<T>;
+    friend TransferQueue;
     vk::Buffer m_buffer{};
     VmaAllocation m_allocation{};
     VmaAllocationInfo m_allocation_info{};
