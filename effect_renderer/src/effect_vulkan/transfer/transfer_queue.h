@@ -16,6 +16,7 @@
 #include <functional>
 #include <mutex>
 #include <queue>
+#include <stop_token>
 #include <thread>
 #include <utility>
 #include <vulkan/vulkan.hpp>
@@ -58,7 +59,7 @@ class TransferQueue {
           m_free_cmds{std::move(cmd_buffers)},
           m_transfer_frames{std::move(transfer_frames)},
           m_timeline_semaphore{timeline_semaphore} {
-        m_worker = std::thread(&TransferQueue::m_run_worker, this);
+        m_worker = std::jthread(&TransferQueue::m_run_worker, this);
     }
 
     /// Offset is element offset
@@ -93,7 +94,7 @@ class TransferQueue {
 
   private:
     void m_schedule_job(Job job);
-    void m_run_worker();
+    void m_run_worker(std::stop_token stop_token);
     vk::CommandBuffer m_get_cmd(const Device& device);
     uint64_t m_next_target() { return ++m_semaphore_target; }
 
@@ -111,8 +112,7 @@ class TransferQueue {
     std::deque<Job> m_jobs{};
     std::condition_variable m_cv{};
     std::mutex m_mutex{};
-    std::thread m_worker{};
-    bool m_worker_running{true};
+    std::jthread m_worker{};
     uint64_t m_flight_index;
 };
 
