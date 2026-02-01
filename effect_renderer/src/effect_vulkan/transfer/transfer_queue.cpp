@@ -1,5 +1,6 @@
 #include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/buffers/buffer_builder.h"
+#include "effect_vulkan/common.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/transfer/transfer_queue.h"
 #include "effect_vulkan/util/util.h"
@@ -46,15 +47,7 @@ void TransferQueue::m_run_worker() {
     }
 }
 
-template <typename T, typename U>
-void TransferQueue::copy_buffers(const Device& device, UnmanagedBuffer<T>& src,
-                                 UnmanagedBuffer<U>& dst,
-                                 uint64_t src_offset_bytes,
-                                 uint64_t dst_offset_bytes,
-                                 uint64_t size_bytes) {
-    auto semaphore_target = m_semaphore_target;
-    auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
-        vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
+vk::CommandBuffer TransferQueue::m_get_cmd(const Device& device) {
     vk::CommandBuffer cmd;
     if (!m_free_cmds.empty()) {
         cmd = m_free_cmds.back();
@@ -72,6 +65,20 @@ void TransferQueue::copy_buffers(const Device& device, UnmanagedBuffer<T>& src,
         cmd = m_free_cmds.back();
         m_free_cmds.pop_back();
     }
+    m_used_cmds.push_back(cmd);
+    return cmd;
+}
+
+template <typename T, typename U>
+void TransferQueue::copy_buffers(const Device& device, UnmanagedBuffer<T>& src,
+                                 UnmanagedBuffer<U>& dst,
+                                 uint64_t src_offset_bytes,
+                                 uint64_t dst_offset_bytes,
+                                 uint64_t size_bytes) {
+    auto semaphore_target = m_semaphore_target;
+    auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
+        vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
+    vk::CommandBuffer cmd = m_get_cmd(device);
     cmd.begin(begin_info);
     auto region = vk::BufferCopy2{}
                       .setSrcOffset(src_offset_bytes)
@@ -102,7 +109,6 @@ void TransferQueue::copy_buffers(const Device& device, UnmanagedBuffer<T>& src,
                            .setWaitSemaphoreInfos(semaphore_wait_info)
                            .setSignalSemaphoreInfos(semaphore_signal_info);
     m_queue.submit2(submit_info);
-    m_used_cmds.push_back(cmd);
     // next target doesn't need to be called here as it was already called above
     // in setting the signal semaphore value
 }
@@ -124,11 +130,13 @@ UnmanagedBuffer<T> TransferQueue::resize_buffer(const Device& device,
         {[&, old_buf = std::move(buffer)]() { old_buf.destroy(device); },
          m_semaphore_target});
     m_next_target();
+    return new_buffer;
 }
 
 template <typename T>
-void TransferQueue::transfer(const Device& device, std::span<T> data,
-                             UnmanagedBuffer<T>& dst, uint64_t dst_offset) {
+void TransferQueue::transfer_copy_less(const Device& device, std::span<T> data,
+                                       UnmanagedBuffer<T>& dst,
+                                       uint64_t dst_offset) {
     auto wait = m_semaphore_target;
     if (dst.host_visible()) {
         auto job = [&]() {
@@ -145,9 +153,8 @@ void TransferQueue::transfer(const Device& device, std::span<T> data,
         auto& buffer_offset = frame.offset_bytes;
         if (staging_buffer.m_allocation_info.size <
             data.size_bytes() + buffer_offset) {
-            resize_buffer(device, staging_buffer,
-                          staging_buffer.m_allocation_info.size +
-                              buffer_offset);
+            staging_buffer = resize_buffer(device, staging_buffer,
+                                           buffer_offset + data.size_bytes());
         }
         auto job = [&]() {
             vmaCopyMemoryToAllocation(device.allocator(), data.data(),
@@ -162,5 +169,66 @@ void TransferQueue::transfer(const Device& device, std::span<T> data,
         copy_buffers(device, staging_buffer, dst, buffer_offset,
                      dst_offset * sizeof(T), data.size_bytes());
         buffer_offset += data.size_bytes();
+        buffer_offset = 256u * (((buffer_offset) + 255u) / 256u);
     }
 }
+
+template <typename T>
+void TransferQueue::transfer(const Device& device, std::span<T> data,
+                             UnmanagedBuffer<T>& dst, uint64_t dst_offset) {
+
+    if (dst.host_visible()) {
+        vmaCopyMemoryToAllocation(device.allocator(), data.data(),
+                                  dst.m_allocation, dst_offset,
+                                  data.size_bytes());
+    } else {
+        auto& frame = m_transfer_frames[m_flight_index];
+        auto instant_staging_size_needed =
+            data.size_bytes() + frame.instant_offset;
+        if (frame.instant_buffer.m_allocation_info.size <
+            instant_staging_size_needed) {
+            auto new_staging_buffer =
+                BufferBuilder<uint8_t>{}
+                    .set_buffer_type(BufferType::eStaging)
+                    .set_initial_size(instant_staging_size_needed +
+                                      (instant_staging_size_needed / 2))
+                    .build_unmanaged(device);
+            auto cmd = m_get_cmd(device);
+            auto buffer_copy =
+                vk::BufferCopy2{}.setSrcOffset(0).setDstOffset(0).setSize(
+                    frame.instant_buffer.allocation_size());
+            auto copy_buffer = vk::CopyBufferInfo2{}
+                                   .setSrcBuffer(frame.instant_buffer.m_buffer)
+                                   .setDstBuffer(new_staging_buffer.buffer())
+                                   .setRegions(buffer_copy);
+            auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
+                vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
+            cmd.begin(begin_info);
+            cmd.copyBuffer2(copy_buffer);
+            cmd.end();
+            auto cmd_submit_info =
+                vk::CommandBufferSubmitInfo{}.setCommandBuffer(cmd);
+            auto submit_info =
+                vk::SubmitInfo2{}.setCommandBufferInfos(cmd_submit_info);
+            m_queue.submit2(submit_info, frame.instant_fence);
+            check_result(device.device().waitForFences(frame.instant_fence,
+                                                       true, UINT64_MAX),
+                         std::source_location::current(), true);
+            device.device().resetFences(frame.instant_fence);
+            frame.instant_buffer.destroy(device);
+            frame.instant_buffer = std::move(new_staging_buffer);
+        }
+
+        vmaCopyMemoryToAllocation(device.allocator(), data.data(),
+                                  frame.instant_buffer.m_allocation,
+                                  frame.instant_offset, data.size_bytes());
+        copy_buffers(device, frame.instant_buffer, dst, frame.instant_offset,
+                     dst_offset, data.size_bytes());
+        frame.instant_offset += data.size_bytes();
+        frame.instant_offset = 256u * (((frame.instant_offset) + 255u) / 256u);
+    }
+}
+
+// Transfer Image
+// Begin Frame
+// Destroy

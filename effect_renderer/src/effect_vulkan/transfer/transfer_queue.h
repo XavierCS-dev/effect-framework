@@ -29,10 +29,17 @@ struct Job {
 // information the transfer system needs
 
 struct TransferFrame {
-    TransferFrame(UnmanagedBuffer<uint8_t> staging_buffer)
-        : staging_buffer{std::move(staging_buffer)} {}
+    TransferFrame(UnmanagedBuffer<uint8_t> staging_buffer,
+                  UnmanagedBuffer<uint8_t> instant_buffer,
+                  vk::Fence instant_fence)
+        : staging_buffer{std::move(staging_buffer)},
+          instant_buffer{std::move(instant_buffer)},
+          instant_fence{std::move(instant_fence)} {}
     UnmanagedBuffer<uint8_t> staging_buffer;
     uint64_t offset_bytes{0};
+    UnmanagedBuffer<uint8_t> instant_buffer;
+    vk::Fence instant_fence;
+    uint64_t instant_offset{0};
 };
 class Image;
 
@@ -56,6 +63,12 @@ class TransferQueue {
     template <typename T>
     void transfer(const Device& device, std::span<T> data,
                   UnmanagedBuffer<T>& dst, uint64_t dst_offset);
+    /// Fast transfer path for Datra that is per FiF, must NOT be used for
+    /// images, vertex buffers, etc
+    template <typename T>
+    void transfer_copy_less(const Device& device, std::span<T> data,
+                            UnmanagedBuffer<T>& dst, uint64_t dst_offset);
+
     void transfer_image(std::span<uint8_t> data, Image dst);
 
     /// Offset is element offset
@@ -70,12 +83,14 @@ class TransferQueue {
                                      uint64_t length);
 
     /// Reset transfer frame buffer offset and set flight index
+    /// reset instance staging buffer offset too
     void begin_frame(uint64_t flight_index);
     void destroy(const Device& device);
 
   private:
     void m_schedule_job(Job job);
     void m_run_worker();
+    vk::CommandBuffer m_get_cmd(const Device& device);
     uint64_t m_next_target() { return ++m_semaphore_target; }
 
     vk::Device m_device;
