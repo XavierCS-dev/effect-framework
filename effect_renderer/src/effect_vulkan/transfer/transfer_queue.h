@@ -5,6 +5,7 @@
 #include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/device/device.h"
+#include "effect_vulkan/image/image.h"
 #include "vulkan/vulkan.hpp"
 #include <array>
 #include <condition_variable>
@@ -41,7 +42,6 @@ struct TransferFrame {
     vk::Fence instant_fence;
     uint64_t instant_offset{0};
 };
-class Image;
 
 class TransferQueue {
   public:
@@ -69,7 +69,9 @@ class TransferQueue {
     void transfer_copy_less(const Device& device, std::span<T> data,
                             UnmanagedBuffer<T>& dst, uint64_t dst_offset);
 
-    void transfer_image(std::span<uint8_t> data, Image dst);
+    void transfer_image(const Device& device, std::span<uint8_t> data,
+                        Image& dst, vk::ImageLayout src_layout,
+                        vk::ImageLayout dst_layout);
 
     /// Offset is element offset
     template <typename T, typename U>
