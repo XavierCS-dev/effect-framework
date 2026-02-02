@@ -35,15 +35,21 @@ struct Job {
 struct TransferFrame {
     TransferFrame(UnmanagedBuffer<uint8_t> staging_buffer,
                   UnmanagedBuffer<uint8_t> instant_buffer,
-                  vk::Fence instant_fence)
+                  vk::Fence instant_fence, vk::CommandPool cmd_pool,
+                  std::vector<vk::CommandBuffer> cmds)
         : staging_buffer{std::move(staging_buffer)},
           instant_buffer{std::move(instant_buffer)},
-          instant_fence{std::move(instant_fence)} {}
+          instant_fence{std::move(instant_fence)}, cmd_pool{cmd_pool},
+          free_cmds{std::move(cmds)} {}
     UnmanagedBuffer<uint8_t> staging_buffer;
     uint64_t offset_bytes{0};
     UnmanagedBuffer<uint8_t> instant_buffer;
     vk::Fence instant_fence;
     uint64_t instant_offset{0};
+    vk::CommandPool cmd_pool;
+    // CMD vectors to be used from the main thread only!!!
+    std::vector<vk::CommandBuffer> free_cmds{};
+    std::vector<vk::CommandBuffer> used_cmds{};
 };
 
 class TransferQueue {
@@ -51,12 +57,10 @@ class TransferQueue {
     GETTER(timeline_semaphore)
     GETTER(semaphore_target)
 
-    TransferQueue(vk::Device device, vk::Queue queue, vk::CommandPool cmd_pool,
-                  std::vector<vk::CommandBuffer> cmd_buffers,
+    TransferQueue(vk::Device device, vk::Queue queue,
                   std::array<TransferFrame, FRAMES_IN_FLIGHT> transfer_frames,
                   vk::Semaphore timeline_semaphore)
-        : m_device{device}, m_queue{queue}, m_cmd_pool{cmd_pool},
-          m_free_cmds{std::move(cmd_buffers)},
+        : m_device{device}, m_queue{queue},
           m_transfer_frames{std::move(transfer_frames)},
           m_timeline_semaphore{timeline_semaphore} {
         m_worker = std::jthread(&TransferQueue::m_run_worker, this);
@@ -97,13 +101,8 @@ class TransferQueue {
     void m_run_worker(std::stop_token stop_token);
     vk::CommandBuffer m_get_cmd(const Device& device);
     uint64_t m_next_target() { return ++m_semaphore_target; }
-
     vk::Device m_device;
     vk::Queue m_queue;
-    vk::CommandPool m_cmd_pool;
-    // CMD vectors to be used from the main thread only!!!
-    std::vector<vk::CommandBuffer> m_free_cmds{};
-    std::vector<vk::CommandBuffer> m_used_cmds{};
     // Instead have transfer frames with each staging buffer also having a
     // pointer
     std::array<TransferFrame, FRAMES_IN_FLIGHT> m_transfer_frames;
@@ -321,21 +320,22 @@ inline void TransferQueue::m_run_worker(std::stop_token stop_token) {
 }
 
 inline vk::CommandBuffer TransferQueue::m_get_cmd(const Device& device) {
+    auto& frame = m_transfer_frames[m_flight_index];
     vk::CommandBuffer cmd;
-    if (!m_free_cmds.empty()) {
-        cmd = m_free_cmds.back();
-        m_free_cmds.pop_back();
+    if (!frame.free_cmds.empty()) {
+        cmd = frame.free_cmds.back();
+        frame.free_cmds.pop_back();
     } else {
         auto alloc_info = vk::CommandBufferAllocateInfo{}
-                              .setCommandPool(m_cmd_pool)
+                              .setCommandPool(frame.cmd_pool)
                               .setLevel(vk::CommandBufferLevel::ePrimary)
                               .setCommandBufferCount(5);
-        m_free_cmds.append_range(
+        frame.free_cmds.append_range(
             device.device().allocateCommandBuffers(alloc_info));
-        cmd = m_free_cmds.back();
-        m_free_cmds.pop_back();
+        cmd = frame.free_cmds.back();
+        frame.free_cmds.pop_back();
     }
-    m_used_cmds.push_back(cmd);
+    frame.used_cmds.push_back(cmd);
     return cmd;
 }
 
@@ -415,20 +415,20 @@ inline void TransferQueue::transfer_image(const Device& device,
 inline void TransferQueue::begin_frame(uint64_t flight_index) {
     m_flight_index = flight_index;
     auto& frame = m_transfer_frames[m_flight_index];
-    // Renderer FiF being waited on guarantee these buffers are safe to reuse
+    // Renderer FiF being waited on guarantee these are safe to reuse
     frame.instant_offset = 0;
     frame.offset_bytes = 0;
-    // TODO: Need to reset command buffers! Maybe they need to be per FiF
+    m_device.resetCommandPool(frame.cmd_pool);
 }
 
 inline void TransferQueue::destroy(const Device& device) {
     m_worker.request_stop();
     m_cv.notify_all();
-    m_device.destroyCommandPool(m_cmd_pool);
     for (auto& frame : m_transfer_frames) {
         frame.instant_buffer.destroy(device);
         frame.staging_buffer.destroy(device);
         device.device().destroyFence(frame.instant_fence);
+        device.device().destroyCommandPool(frame.cmd_pool);
     }
     device.device().destroySemaphore(m_timeline_semaphore);
 }
