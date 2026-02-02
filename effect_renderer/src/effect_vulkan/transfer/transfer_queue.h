@@ -101,6 +101,7 @@ class TransferQueue {
     void m_run_worker(std::stop_token stop_token);
     vk::CommandBuffer m_get_cmd(const Device& device);
     uint64_t m_next_target() { return ++m_semaphore_target; }
+    void m_resize_instant_buffer(const Device& device, uint64_t data_bytes);
     vk::Device m_device;
     vk::Queue m_queue;
     // Instead have transfer frames with each staging buffer also having a
@@ -235,42 +236,7 @@ void TransferQueue::transfer(const Device& device, std::span<T> data,
         auto& frame = m_transfer_frames[m_flight_index];
         auto instant_staging_size_needed =
             data.size_bytes() + frame.instant_offset;
-        if (frame.instant_buffer.m_allocation_info.size <
-            instant_staging_size_needed) {
-            auto new_staging_buffer =
-                BufferBuilder<uint8_t>{}
-                    .set_buffer_type(BufferType::eStaging)
-                    .set_initial_size(instant_staging_size_needed +
-                                      (instant_staging_size_needed / 2))
-                    .build_unmanaged(device);
-            auto cmd = m_get_cmd(device);
-            auto buffer_copy =
-                vk::BufferCopy2{}.setSrcOffset(0).setDstOffset(0).setSize(
-                    frame.instant_buffer.allocation_size());
-            auto copy_buffer = vk::CopyBufferInfo2{}
-                                   .setSrcBuffer(frame.instant_buffer.m_buffer)
-                                   .setDstBuffer(new_staging_buffer.buffer())
-                                   .setRegions(buffer_copy);
-            auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
-                vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
-            // Unavoidable blocking submit, as instant buffers needs to grow
-            // now.
-            cmd.begin(begin_info);
-            cmd.copyBuffer2(copy_buffer);
-            cmd.end();
-            auto cmd_submit_info =
-                vk::CommandBufferSubmitInfo{}.setCommandBuffer(cmd);
-            auto submit_info =
-                vk::SubmitInfo2{}.setCommandBufferInfos(cmd_submit_info);
-            m_queue.submit2(submit_info, frame.instant_fence);
-            check_result(device.device().waitForFences(frame.instant_fence,
-                                                       true, UINT64_MAX),
-                         std::source_location::current(), true);
-            device.device().resetFences(frame.instant_fence);
-            frame.instant_buffer.destroy(device);
-            frame.instant_buffer = std::move(new_staging_buffer);
-        }
-
+        m_resize_instant_buffer(device, instant_staging_size_needed);
         vmaCopyMemoryToAllocation(device.allocator(), data.data(),
                                   frame.instant_buffer.m_allocation,
                                   frame.instant_offset, data.size_bytes());
@@ -344,6 +310,8 @@ inline void TransferQueue::transfer_image(const Device& device,
                                           vk::ImageLayout src_layout,
                                           vk::ImageLayout dst_layout) {
     auto& frame = m_transfer_frames[m_flight_index];
+    auto instant_staging_size_needed = data.size_bytes() + frame.instant_offset;
+    m_resize_instant_buffer(device, instant_staging_size_needed);
     vmaCopyMemoryToAllocation(device.allocator(), data.data(),
                               frame.instant_buffer.m_allocation,
                               frame.instant_offset, data.size_bytes());
@@ -431,6 +399,44 @@ inline void TransferQueue::destroy(const Device& device) {
         device.device().destroyCommandPool(frame.cmd_pool);
     }
     device.device().destroySemaphore(m_timeline_semaphore);
+}
+
+inline void TransferQueue::m_resize_instant_buffer(const Device& device,
+                                                   uint64_t size_needed) {
+    auto& frame = m_transfer_frames[m_flight_index];
+    if (frame.instant_buffer.m_allocation_info.size < size_needed) {
+        auto new_staging_buffer =
+            BufferBuilder<uint8_t>{}
+                .set_buffer_type(BufferType::eStaging)
+                .set_initial_size(size_needed + (size_needed / 2))
+                .build_unmanaged(device);
+        auto cmd = m_get_cmd(device);
+        auto buffer_copy =
+            vk::BufferCopy2{}.setSrcOffset(0).setDstOffset(0).setSize(
+                frame.instant_buffer.allocation_size());
+        auto copy_buffer = vk::CopyBufferInfo2{}
+                               .setSrcBuffer(frame.instant_buffer.m_buffer)
+                               .setDstBuffer(new_staging_buffer.buffer())
+                               .setRegions(buffer_copy);
+        auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
+            vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
+        // Unavoidable blocking submit, as instant buffers needs to grow
+        // now.
+        cmd.begin(begin_info);
+        cmd.copyBuffer2(copy_buffer);
+        cmd.end();
+        auto cmd_submit_info =
+            vk::CommandBufferSubmitInfo{}.setCommandBuffer(cmd);
+        auto submit_info =
+            vk::SubmitInfo2{}.setCommandBufferInfos(cmd_submit_info);
+        m_queue.submit2(submit_info, frame.instant_fence);
+        check_result(device.device().waitForFences(frame.instant_fence, true,
+                                                   UINT64_MAX),
+                     std::source_location::current(), true);
+        device.device().resetFences(frame.instant_fence);
+        frame.instant_buffer.destroy(device);
+        frame.instant_buffer = std::move(new_staging_buffer);
+    }
 }
 
 } // namespace effect::api::vulkan
