@@ -58,7 +58,7 @@ class TransferQueue {
     GETTER(semaphore_target)
 
     TransferQueue(vk::Device device, vk::Queue queue,
-                  std::array<TransferFrame, FRAMES_IN_FLIGHT> transfer_frames,
+                  std::vector<TransferFrame> transfer_frames,
                   vk::Semaphore timeline_semaphore)
         : m_device{device}, m_queue{queue},
           m_transfer_frames{std::move(transfer_frames)},
@@ -106,7 +106,7 @@ class TransferQueue {
     vk::Queue m_queue;
     // Instead have transfer frames with each staging buffer also having a
     // pointer
-    std::array<TransferFrame, FRAMES_IN_FLIGHT> m_transfer_frames;
+    std::vector<TransferFrame> m_transfer_frames;
     vk::Semaphore m_timeline_semaphore;
     uint64_t m_semaphore_target;
     std::deque<Job> m_jobs{};

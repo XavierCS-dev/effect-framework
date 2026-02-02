@@ -1,59 +1,53 @@
-/* #include "VkBootstrap.h"
-#include "effect/debug/logger.h"
+#include "effect_vulkan/buffers/buffer_builder.h"
 #include "effect_vulkan/common.h"
+#include "effect_vulkan/constants.h"
+#include "effect_vulkan/device/device.h"
+#include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/transfer/transfer_queue.h"
 #include "effect_vulkan/transfer/transfer_queue_builder.h"
-#include "effect_vulkan/util/util.h"
 #include "vulkan/vulkan.hpp"
-#include <cstdint>
-#include <stdexcept>
-#include <vulkan/vulkan_core.h>
+#include <utility>
+#include <vector>
 
 using namespace effect::api::vulkan;
 
-TransferQueue TransferQueueBuilder::build(const Device& device) {
-    if (!queue_family && queue != nullptr) {
-        effect::log_err("Queue family must be set if queue provided",
-                        std::source_location::current(), true);
-    }
-    auto timeline_info = vk::SemaphoreTypeCreateInfo{}
-                             .setSemaphoreType(vk::SemaphoreType::eTimeline)
-                             .setInitialValue(0);
-    auto semaphore_info = vk::SemaphoreCreateInfo{}.setPNext(&timeline_info);
+TransferQueue TransferQueueBuilder::build(const Device& device,
+                                          const Queue& queue) {
+    auto semapore_type_info =
+        vk::SemaphoreTypeCreateInfo{}
+            .setSemaphoreType(vk::SemaphoreType::eTimeline)
+            .setInitialValue(0);
+    auto semaphore_info =
+        vk::SemaphoreCreateInfo{}.setPNext(&semapore_type_info);
 
-    auto command_pool_info =
-        vk::CommandPoolCreateInfo{}.setQueueFamilyIndex(*queue_family);
+    auto semaphore = device.device().createSemaphore(semaphore_info);
 
-    vk::Semaphore semaphore;
-    vk::CommandPool command_pool;
-    vk::CommandBuffer command_buffer;
-    try {
-        semaphore = device.device().createSemaphore(semaphore_info);
-        command_pool = device.device().createCommandPool(command_pool_info);
-    } catch (std::runtime_error& e) {
-        effect::log_err(e.what(), std::source_location::current(), true);
-    }
+    auto fence_info =
+        vk::FenceCreateInfo{}.setFlags(vk::FenceCreateFlagBits::eSignaled);
+    auto pool_info =
+        vk::CommandPoolCreateInfo{}.setQueueFamilyIndex(queue.queue_family());
+    // the pool to alloc from is set in the loop
+    auto cmd_info = vk::CommandBufferAllocateInfo{}
+                        .setLevel(vk::CommandBufferLevel::ePrimary)
+                        .setCommandBufferCount(10);
 
-    auto command_buffer_info = vk::CommandBufferAllocateInfo{}
-                                   .setCommandBufferCount(1)
-                                   .setCommandPool(command_pool)
-                                   .setLevel(vk::CommandBufferLevel::ePrimary);
-    try {
-        auto command_buffers =
-            device.device().allocateCommandBuffers(command_buffer_info);
-        if (!command_buffers.empty()) {
-            command_buffer = command_buffers[0];
-        } else {
-            throw std::runtime_error("Failed to allocate command buffers");
-        }
-    } catch (std::runtime_error& e) {
-        effect::log_err(e.what(), std::source_location::current(), true);
+    auto buffer_builder = BufferBuilder<uint8_t>{}
+                              .set_initial_size(10000000) // About 10MB
+                              .set_buffer_type(BufferType::eStaging);
+
+    std::vector<TransferFrame> transfer_frames{};
+    for (uint32_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
+        auto staging_buffer = buffer_builder.build_unmanaged(device);
+        auto instant_buffer = buffer_builder.build_unmanaged(device);
+        auto instant_fence = device.device().createFence(fence_info);
+        auto cmd_pool = device.device().createCommandPool(pool_info);
+        auto cmds = device.device().allocateCommandBuffers(cmd_info);
+        cmd_info.setCommandPool(cmd_pool);
+        transfer_frames.emplace_back(std::move(staging_buffer),
+                                     std::move(instant_buffer), instant_fence,
+                                     cmd_pool, std::move(cmds));
     }
 
-    return {queue,
-            queue_family ? *queue_family : 0,
-            queue_family ? true : false,
-            semaphore,
-            command_pool,
-            command_buffer};
-} */
+    return {device.device(), queue.queue(), std::move(transfer_frames),
+            semaphore};
+}
