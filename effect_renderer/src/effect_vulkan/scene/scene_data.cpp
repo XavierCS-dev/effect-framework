@@ -12,10 +12,12 @@
 #include "effect_vulkan/rendering/render_instance.h"
 #include "effect_vulkan/texture/sampler.h"
 #include "effect_vulkan/transfer/data_writer.h"
+#include "effect_vulkan/transfer/transfer_queue.h"
 #include "effect_vulkan/util/util.h"
 #include "vulkan/vulkan.hpp"
 #include <effect_common/gen_vec/gen_vec.hpp>
 #include <format>
+#include <print>
 #include <vector>
 
 using namespace effect::api::vulkan;
@@ -151,12 +153,13 @@ void effect::renderer::SceneData::update_instances(
 }
 
 void effect::renderer::SceneData::update_uniforms(
-    const Device& device, const Queue& queue, DataWriter& data_writer,
-    const renderer::UniformData& data, uint64_t current_frame) {
+    const Device& device, TransferQueue* queue,
+    [[maybe_unused]] DataWriter& data_writer, const renderer::UniformData& data,
+    uint64_t current_frame) {
     auto& frame = m_frame_data[current_frame];
-    std::array<renderer::UniformData, 1> uniform_data = {data};
-    data_writer.write_unchecked<renderer::UniformData>(
-        device, queue, uniform_data, frame.uniform_data, 0);
+    frame.uniform_array[0] = data;
+    queue->transfer_copy_less<renderer::UniformData>(
+        device, frame.uniform_array, frame.uniform_data, 0);
 }
 
 void effect::renderer::SceneData::remove_mesh(EfeMeshID id) {

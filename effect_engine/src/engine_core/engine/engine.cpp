@@ -18,6 +18,7 @@
 #include <SDL3/SDL_keycode.h>
 #include <cstdlib>
 #include <print>
+#include <unistd.h>
 #include <vector>
 
 using namespace effect::engine;
@@ -144,8 +145,8 @@ void Engine::process_inputs(double delta_time) {
 }
 
 void Engine::update() {
-    // This is catestrophic in any normal circumstance but right now we pretend
-    // this instance data is a parameter
+    // This is catestrophic in any normal circumstance but right now we
+    // pretend this instance data is a parameter
     for (auto& node : m_render_nodes) {
         m_renderer.update_instances(node.instance_block, m_instance_data);
         m_visible_nodes.push_back(node);

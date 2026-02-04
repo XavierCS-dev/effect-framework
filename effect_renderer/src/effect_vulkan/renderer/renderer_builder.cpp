@@ -13,11 +13,16 @@
 #include "effect_vulkan/scene/scene_data_builder.h"
 #include "effect_vulkan/swapchain/swapchain_builder.h"
 #include "effect_vulkan/transfer/data_writer_builder.h"
+#include "effect_vulkan/transfer/transfer_queue.h"
+#include "effect_vulkan/transfer/transfer_queue_builder.h"
 #include "glm/ext/matrix_clip_space.hpp"
+#include <chrono>
 #include <effect_renderer/renderer/renderer.hpp>
 #include <effect_renderer/renderer/renderer_builder.hpp>
 #include <format>
 #include <print>
+#include <thread>
+#include <unistd.h>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
@@ -122,6 +127,8 @@ effect::renderer::Renderer effect::renderer::RendererBuilder::build(
 
     auto data_writer = DataWriterBuilder{}.build(device);
 
+    auto transfer_queue = TransferQueueBuilder{}.build(device, queue);
+    transfer_queue->init();
     auto scene_data = api::vulkan::SceneDataBuilder{}
                           .set_target_format(vk::Format::eR8G8B8A8Srgb)
                           .set_target_extent({window_dimensions.width,
@@ -144,7 +151,11 @@ effect::renderer::Renderer effect::renderer::RendererBuilder::build(
     auto uniform_data = effect::renderer::UniformData{};
     uniform_data.projection_matrix = projection_matrix;
     uniform_data.view_matrix = view_matrix;
-    scene_data.update_uniforms(device, queue, data_writer, uniform_data, 0);
+
+    // TODO: Problem here, move happens before transfer does!
+    scene_data.update_uniforms(device, transfer_queue.get(), data_writer,
+                               uniform_data, 0);
+    transfer_queue->wait_idle(device);
 
     return {std::move(device),
             std::move(queue),
@@ -156,5 +167,6 @@ effect::renderer::Renderer effect::renderer::RendererBuilder::build(
             post_process_set,
             std::move(data_writer),
             std::move(instance),
-            std::move(scene_data)};
+            std::move(scene_data),
+            std::move(transfer_queue)};
 }

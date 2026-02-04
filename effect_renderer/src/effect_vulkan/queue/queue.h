@@ -3,6 +3,7 @@
 
 #include "effect_common/util/util_macros.hpp"
 #include "effect_vulkan/frame/frame.h"
+#include "effect_vulkan/transfer/transfer_queue.h"
 #include <functional>
 #include <utility>
 #include <vulkan/vulkan.hpp>
@@ -33,7 +34,7 @@ class Queue {
     Queue& operator=(Queue&&) = delete;
     ~Queue() = default;
 
-    void submit(Frame& frame) const;
+    void submit(Frame& frame, const TransferQueue* transfer_queue) const;
     void instant_submit(const Device& device,
                         std::function<void(vk::CommandBuffer)> recording) const;
     void destroy(const Device& device);

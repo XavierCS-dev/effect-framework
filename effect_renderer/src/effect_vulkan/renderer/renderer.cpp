@@ -42,6 +42,8 @@ void Renderer::resize(uint32_t width, uint32_t height) {
 }
 
 std::pair<Instance, vk::SurfaceKHR> Renderer::destroy() {
+    idle();
+    m_transfer_queue->destroy(m_device);
     m_scene_data.destroy(m_device);
     m_queue.destroy(m_device);
     m_depth_image.destroy(m_device);
@@ -65,6 +67,7 @@ void Renderer::begin_frame(uint64_t frame_index) {
     auto& current_frame = m_frames.at(m_frame_indices.flight_index);
     m_scene_data.reset_instance_offset(m_frame_indices.flight_index);
     current_frame.wait_and_reset(m_device);
+    m_transfer_queue->begin_frame(m_frame_indices.flight_index);
 }
 
 void Renderer::regenerate_draws(std::span<RenderNode> nodes) {
@@ -183,7 +186,7 @@ void Renderer::draw(std::span<RenderNode> render_nodes) {
         cmd, api::vulkan::BarrierType::eSwapchainDrawToPresent,
         current_frame.swapchain_image);
     cmd.end();
-    m_queue.submit(current_frame);
+    m_queue.submit(current_frame, m_transfer_queue.get());
     m_swapchain.present(m_queue, m_device);
 }
 
@@ -215,7 +218,8 @@ void Renderer::update_instances(
 }
 
 void Renderer::update_uniforms(const renderer::UniformData& uniform_data) {
-    m_scene_data.update_uniforms(m_device, m_queue, m_data_writer, uniform_data,
+    m_scene_data.update_uniforms(m_device, m_transfer_queue.get(),
+                                 m_data_writer, uniform_data,
                                  m_frame_indices.flight_index);
 }
 

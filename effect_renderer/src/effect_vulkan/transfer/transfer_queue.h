@@ -4,18 +4,18 @@
 #include "effect_common/util/util_macros.hpp"
 #include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/buffers/buffer_builder.h"
-#include "effect_vulkan/constants.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/image.h"
 #include "effect_vulkan/util/util.h"
 #include "vulkan/vulkan.hpp"
-#include <array>
 #include <condition_variable>
 #include <cstdint>
 #include <deque>
 #include <functional>
+#include <memory>
 #include <mutex>
-#include <queue>
+#include <print>
+#include <source_location>
 #include <stop_token>
 #include <thread>
 #include <utility>
@@ -26,6 +26,12 @@ namespace effect::api::vulkan {
 struct Job {
     std::function<void()> job;
     uint64_t wait_value;
+};
+
+struct WorkerData {
+    std::condition_variable cv{};
+    std::mutex mutex{};
+    std::jthread worker{};
 };
 
 // Temporary, so we don't import the real buffer
@@ -62,9 +68,14 @@ class TransferQueue {
                   vk::Semaphore timeline_semaphore)
         : m_device{device}, m_queue{queue},
           m_transfer_frames{std::move(transfer_frames)},
-          m_timeline_semaphore{timeline_semaphore} {
-        m_worker = std::jthread(&TransferQueue::m_run_worker, this);
-    }
+          m_timeline_semaphore{timeline_semaphore},
+          m_worker_data{std::make_unique<WorkerData>()} {}
+
+    TransferQueue(const TransferQueue&) = delete;
+    TransferQueue& operator=(const TransferQueue&) = delete;
+    TransferQueue(TransferQueue&&) = delete;
+    TransferQueue& operator=(TransferQueue&&) = delete;
+    ~TransferQueue() = default;
 
     /// Offset is element offset
     template <typename T>
@@ -91,10 +102,17 @@ class TransferQueue {
                                      UnmanagedBuffer<T>& buffer,
                                      uint64_t length);
 
+    void wait_idle(const Device& device);
+
     /// Reset transfer frame buffer offset and set flight index
     /// reset instance staging buffer offset too
     void begin_frame(uint64_t flight_index);
     void destroy(const Device& device);
+    void init() {
+        // This becomes invalid upon move
+        m_worker_data->worker =
+            std::jthread(&TransferQueue::m_run_worker, this);
+    }
 
   private:
     void m_schedule_job(Job job);
@@ -102,18 +120,16 @@ class TransferQueue {
     vk::CommandBuffer m_get_cmd(const Device& device);
     uint64_t m_next_target() { return ++m_semaphore_target; }
     void m_resize_instant_buffer(const Device& device, uint64_t data_bytes);
-    vk::Device m_device;
-    vk::Queue m_queue;
+    vk::Device m_device{nullptr};
+    vk::Queue m_queue{nullptr};
     // Instead have transfer frames with each staging buffer also having a
     // pointer
-    std::vector<TransferFrame> m_transfer_frames;
-    vk::Semaphore m_timeline_semaphore;
-    uint64_t m_semaphore_target;
+    std::vector<TransferFrame> m_transfer_frames{};
+    vk::Semaphore m_timeline_semaphore{nullptr};
+    uint64_t m_semaphore_target{0};
     std::deque<Job> m_jobs{};
-    std::condition_variable m_cv{};
-    std::mutex m_mutex{};
-    std::jthread m_worker{};
-    uint64_t m_flight_index;
+    std::unique_ptr<WorkerData> m_worker_data{};
+    uint64_t m_flight_index{0};
 };
 
 template <typename T, typename U>
@@ -173,8 +189,17 @@ UnmanagedBuffer<T> TransferQueue::resize_buffer(const Device& device,
                     ? buffer.m_allocation_info.size
                     : length_bytes;
     copy_buffers(device, buffer, new_buffer, 0, 0, size);
+    // TODO: Problem here is that function must be copyable..not possible if it
+    // owns the buffer. Only solution is to store these buffers in possibly a
+    // genvec.. Temporary fix here, but ugly...another synchronisation issue
+    // elsewhere too.. Probably also a memory bug as the moved buffer goes out
+    // of scope, and any uses of it (eg accessing allocation in the future, are
+    // UB!)
     m_schedule_job(
-        {[&, old_buf = std::move(buffer)]() { old_buf.destroy(device); },
+        {[allocator = device.allocator(), old_allocation = buffer.m_allocation,
+          old_buffer = buffer.m_buffer] mutable {
+             vmaDestroyBuffer(allocator, old_buffer, old_allocation);
+         },
          m_semaphore_target});
     m_next_target();
     return new_buffer;
@@ -186,12 +211,14 @@ void TransferQueue::transfer_copy_less(const Device& device, std::span<T> data,
                                        uint64_t dst_offset) {
     auto wait = m_semaphore_target;
     if (dst.host_visible()) {
-        auto job = [&]() {
-            vmaCopyMemoryToAllocation(device.allocator(), data.data(),
-                                      dst.m_allocation, dst_offset,
-                                      data.size_bytes());
+        auto job = [allocator = device.allocator(),
+                    allocation = dst.m_allocation, buffer = dst.m_buffer,
+                    data = data.data(), offset = dst_offset,
+                    size = data.size_bytes()]() {
+            vmaCopyMemoryToAllocation(allocator, data, allocation, offset,
+                                      size);
         };
-        m_schedule_job({.job = std::move(job), .wait_value = wait});
+        m_schedule_job({.job = job, .wait_value = wait});
         m_next_target();
         return;
     } else {
@@ -203,10 +230,12 @@ void TransferQueue::transfer_copy_less(const Device& device, std::span<T> data,
             staging_buffer = resize_buffer(device, staging_buffer,
                                            buffer_offset + data.size_bytes());
         }
-        auto job = [&]() {
-            vmaCopyMemoryToAllocation(device.allocator(), data.data(),
-                                      staging_buffer.m_allocation,
-                                      buffer_offset, data.size_bytes());
+        auto job = [allocator = device.allocator(),
+                    allocation = staging_buffer.m_allocation,
+                    buffer = dst.m_buffer, data = data.data(),
+                    offset = buffer_offset, size = data.size_bytes()]() {
+            vmaCopyMemoryToAllocation(allocator, data, allocation, offset,
+                                      size);
         };
 
         m_schedule_job({.job = job, .wait_value = m_semaphore_target});
@@ -252,19 +281,19 @@ void TransferQueue::transfer(const Device& device, std::span<T> data,
 
 inline void TransferQueue::m_schedule_job(Job job) {
     {
-        std::lock_guard<std::mutex> lock{m_mutex};
+        std::lock_guard<std::mutex> lock{m_worker_data->mutex};
         m_jobs.push_back(job);
     }
-    m_cv.notify_one();
+    m_worker_data->cv.notify_one();
 }
 
 inline void TransferQueue::m_run_worker(std::stop_token stop_token) {
     while (!stop_token.stop_requested()) {
         Job job;
         {
-            std::unique_lock<std::mutex> lock{m_mutex};
-            m_cv.wait(lock, [&] {
-                return !stop_token.stop_requested() || !m_jobs.empty();
+            std::unique_lock<std::mutex> lock{m_worker_data->mutex};
+            m_worker_data->cv.wait(lock, [&] {
+                return stop_token.stop_requested() || !m_jobs.empty();
             });
             if (stop_token.stop_requested()) {
                 return;
@@ -390,8 +419,11 @@ inline void TransferQueue::begin_frame(uint64_t flight_index) {
 }
 
 inline void TransferQueue::destroy(const Device& device) {
-    m_worker.request_stop();
-    m_cv.notify_all();
+    m_worker_data->worker.request_stop();
+    m_worker_data->cv.notify_all();
+    if (m_worker_data->worker.joinable()) {
+        m_worker_data->worker.join();
+    }
     for (auto& frame : m_transfer_frames) {
         frame.instant_buffer.destroy(device);
         frame.staging_buffer.destroy(device);
@@ -437,6 +469,14 @@ inline void TransferQueue::m_resize_instant_buffer(const Device& device,
         frame.instant_buffer.destroy(device);
         frame.instant_buffer = std::move(new_staging_buffer);
     }
+}
+
+inline void TransferQueue::wait_idle(const Device& device) {
+    auto wait_info = vk::SemaphoreWaitInfo{}
+                         .setSemaphores(m_timeline_semaphore)
+                         .setValues(m_semaphore_target);
+    check_result(device.device().waitSemaphores(wait_info, UINT32_MAX),
+                 std::source_location::current(), true);
 }
 
 } // namespace effect::api::vulkan

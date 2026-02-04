@@ -15,6 +15,7 @@
 #include "effect_vulkan/rendering/material.h"
 #include "effect_vulkan/rendering/mesh.h"
 #include "effect_vulkan/texture/texture_pool.h"
+#include <array>
 #include <cstdint>
 #include <effect_vulkan/rendering/render_instance.h>
 #include <vulkan/vulkan.hpp>
@@ -42,6 +43,7 @@ class SceneData {
         // descriptor set doesn't need to be updated
         api::vulkan::DescriptorSet descriptor_set;
         uint64_t instance_offset;
+        std::array<renderer::UniformData, 1> uniform_array{};
     };
 
     SceneData(api::vulkan::ManagedBuffer<renderer::Vertex> vertex_buffer,
@@ -86,7 +88,7 @@ class SceneData {
                           uint64_t current_frame);
 
     void update_uniforms(const api::vulkan::Device& device,
-                         const api::vulkan::Queue& queue,
+                         api::vulkan::TransferQueue* queue,
                          api::vulkan::DataWriter& data_writer,
                          const renderer::UniformData& data, uint64_t frame);
 

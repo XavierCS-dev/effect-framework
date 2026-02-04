@@ -6,13 +6,14 @@
 #include "effect_vulkan/transfer/transfer_queue.h"
 #include "effect_vulkan/transfer/transfer_queue_builder.h"
 #include "vulkan/vulkan.hpp"
+#include <memory>
 #include <utility>
 #include <vector>
 
 using namespace effect::api::vulkan;
 
-TransferQueue TransferQueueBuilder::build(const Device& device,
-                                          const Queue& queue) {
+std::unique_ptr<TransferQueue> TransferQueueBuilder::build(const Device& device,
+                                                           const Queue& queue) {
     auto semapore_type_info =
         vk::SemaphoreTypeCreateInfo{}
             .setSemaphoreType(vk::SemaphoreType::eTimeline)
@@ -41,13 +42,13 @@ TransferQueue TransferQueueBuilder::build(const Device& device,
         auto instant_buffer = buffer_builder.build_unmanaged(device);
         auto instant_fence = device.device().createFence(fence_info);
         auto cmd_pool = device.device().createCommandPool(pool_info);
-        auto cmds = device.device().allocateCommandBuffers(cmd_info);
         cmd_info.setCommandPool(cmd_pool);
+        auto cmds = device.device().allocateCommandBuffers(cmd_info);
         transfer_frames.emplace_back(std::move(staging_buffer),
                                      std::move(instant_buffer), instant_fence,
                                      cmd_pool, std::move(cmds));
     }
 
-    return {device.device(), queue.queue(), std::move(transfer_frames),
-            semaphore};
+    return std::make_unique<TransferQueue>(
+        device.device(), queue.queue(), std::move(transfer_frames), semaphore);
 }

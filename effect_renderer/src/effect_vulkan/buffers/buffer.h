@@ -4,7 +4,6 @@
 #include "effect_common/util/util_macros.hpp"
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/device/device.h"
-#include "effect_vulkan/queue/queue.h"
 #include "vk_mem_alloc.h"
 #include "vulkan/vulkan.hpp"
 #include <algorithm>

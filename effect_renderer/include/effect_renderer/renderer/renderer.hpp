@@ -3,6 +3,8 @@
 
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_renderer/scene_data/scene_data.hpp"
+#include "effect_vulkan/transfer/transfer_queue.h"
+#include <algorithm>
 #include <effect_common/debug/debug_ui.hpp>
 #include <effect_common/util/util_macros.hpp>
 #include <effect_renderer/common.h>
@@ -14,6 +16,7 @@
 #include <effect_vulkan/image/depth_image.h>
 #include <effect_vulkan/swapchain/swapchain.h>
 #include <functional>
+#include <memory>
 #include <span>
 
 namespace effect::api::vulkan {
@@ -36,7 +39,8 @@ class Renderer {
              api::vulkan::DescriptorPool post_process_pool,
              api::vulkan::DescriptorSet post_process_set,
              api::vulkan::DataWriter data_writer, Instance instance,
-             renderer::SceneData scene_data)
+             renderer::SceneData scene_data,
+             std::unique_ptr<api::vulkan::TransferQueue> transfer_queue)
         : m_device{std::move(device)}, m_queue{std::move(queue)},
           m_swapchain{std::move(swapchain)},
           m_depth_image{std::move(depth_image)}, m_frames{std::move(frames)},
@@ -44,8 +48,8 @@ class Renderer {
           m_post_process_pool{std::move(post_process_pool)},
           m_post_process_set{post_process_set},
           m_data_writer{std::move(data_writer)},
-          m_instance{std::move(instance)}, m_scene_data(std::move(scene_data)) {
-    }
+          m_instance{std::move(instance)}, m_scene_data(std::move(scene_data)),
+          m_transfer_queue{std::move(transfer_queue)} {}
 
     GETTER_REF_MUT(instance)
     GETTER_EMBEDDED(swapchain, surface)
@@ -96,6 +100,7 @@ class Renderer {
     api::vulkan::DataWriter m_data_writer;
     Instance m_instance;
     renderer::SceneData m_scene_data;
+    std::unique_ptr<api::vulkan::TransferQueue> m_transfer_queue;
     api::vulkan::FrameIndices m_frame_indices{};
     std::optional<const std::reference_wrapper<const DebugUI>> m_debug_ui{};
 };

@@ -8,6 +8,7 @@
 #include "engine_util/dynamic_lib/lib_loader.hpp"
 #include <dlfcn.h>
 #include <expected>
+#include <print>
 
 using namespace effect::engine;
 

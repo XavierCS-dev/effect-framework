@@ -15,7 +15,7 @@ void Queue::destroy(const Device& device) {
     device.device().destroyCommandPool(m_instant_pool);
 }
 
-void Queue::submit(Frame& frame) const {
+void Queue::submit(Frame& frame, const TransferQueue* transfer_queue) const {
 
     // WARNING: According to vulkan guide by khronos, all should have the colour
     // attachment output stage mask
@@ -23,10 +23,13 @@ void Queue::submit(Frame& frame) const {
     // WARNING: ending the command buffer is up to the frame, and not the
     // responsibility of queue
 
-    auto wait_semaphore_info =
+    std::vector<vk::SemaphoreSubmitInfo> wait_semaphore_infos = {
         vk::SemaphoreSubmitInfo{}
             .setSemaphore(frame.acquire_semaphore)
-            .setStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput);
+            .setStageMask(vk::PipelineStageFlagBits2::eColorAttachmentOutput),
+        vk::SemaphoreSubmitInfo{}
+            .setSemaphore(transfer_queue->timeline_semaphore())
+            .setValue(transfer_queue->semaphore_target())};
 
     // timeline semaphore is waited on by the frame cpu side at the start of the
     // frame, and the current value should have already been waited on by now,
@@ -46,7 +49,7 @@ void Queue::submit(Frame& frame) const {
     auto submit_info = vk::SubmitInfo2{}
                            .setCommandBufferInfos(cmd_submit_info)
                            .setSignalSemaphoreInfos(signal_semaphore_infos)
-                           .setWaitSemaphoreInfos(wait_semaphore_info);
+                           .setWaitSemaphoreInfos(wait_semaphore_infos);
     try {
         m_queue.submit2(submit_info);
     } catch (std::exception const& error) {

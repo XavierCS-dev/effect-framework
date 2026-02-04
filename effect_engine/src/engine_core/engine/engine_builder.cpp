@@ -42,7 +42,7 @@ Engine EngineBuilder::build() {
     SDL_Vulkan_CreateSurface(window, instance.instance(), nullptr,
                              reinterpret_cast<VkSurfaceKHR*>(&surface));
     auto renderer = renderer::RendererBuilder{}
-                        .set_present_mode(EFE_PRESENT_MODE_VSYNC)
+                        .set_present_mode(EFE_PRESENT_MODE_UNLOCKED)
                         .set_surface(surface)
                         .set_window_width(desired_extent.width)
                         .set_window_height(desired_extent.height)

@@ -7,10 +7,8 @@
 #include "effect_vulkan/device/device.h"
 #include <algorithm>
 #include <cstdint>
-#include <print>
-#include <source_location>
+#include <effect_vulkan/queue/queue.h>
 #include <utility>
-#include <vector>
 
 namespace effect::api::vulkan {
 struct MemoryBlock {
