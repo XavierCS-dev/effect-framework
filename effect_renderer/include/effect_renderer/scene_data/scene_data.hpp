@@ -32,7 +32,6 @@ class SceneData {
     GETTER_REF_MUT(meshes)
     GETTER_REF_MUT(instances)
     GETTER_REF_MUT(frame_data)
-    GETTER_REF_MUT(frame_staging_buffer)
 
     struct FrameData {
         api::vulkan::UnmanagedBuffer<renderer::RenderInstanceData>
@@ -51,14 +50,12 @@ class SceneData {
               api::vulkan::DrawImage target_image,
               api::vulkan::Pipeline pipeline, api::vulkan::TexturePool textures,
               api::vulkan::BufferAllocator<UniformData> uniform_allocator,
-              api::vulkan::ManagedBuffer<uint8_t> frame_staging_buffer,
               std::vector<FrameData> frame_data)
         : m_vertex_buffer{std::move(vertex_buffer)},
           m_index_buffer{std::move(index_buffer)},
           m_target_image{std::move(target_image)},
           m_pipeline{std::move(pipeline)}, m_textures{std::move(textures)},
           m_uniform_buffer_allocator{std::move(uniform_allocator)},
-          m_frame_staging_buffer{std::move(frame_staging_buffer)},
           m_frame_data{std::move(frame_data)} {}
 
     EfeMeshID insert_mesh(const api::vulkan::Device& device,
@@ -116,7 +113,6 @@ class SceneData {
             frame.descriptor_pool.destroy(device);
             frame.descriptor_set.destroy(device);
         }
-        m_frame_staging_buffer.destroy(device);
         m_target_image.destroy(device);
         m_pipeline.destroy(device);
         m_textures.destroy(device);
@@ -130,7 +126,6 @@ class SceneData {
     api::vulkan::TexturePool m_textures;
     api::vulkan::BufferAllocator<renderer::UniformData>
         m_uniform_buffer_allocator;
-    api::vulkan::ManagedBuffer<uint8_t> m_frame_staging_buffer;
     std::vector<FrameData> m_frame_data;
     renderer::GenVec<api::vulkan::Material> m_materials;
     renderer::GenVec<api::vulkan::Mesh> m_meshes;

@@ -25,10 +25,6 @@ effect::renderer::SceneData SceneDataBuilder::build(const Device& device) {
                             .set_initial_size(1)
                             .set_buffer_type(BufferType::eIndex)
                             .build_managed(device);
-    auto staging_buffer = BufferBuilder<uint8_t>{}
-                              .set_initial_size(1)
-                              .set_buffer_type(BufferType::eStaging)
-                              .build_managed(device);
 
     auto instance_buffer_builder = BufferBuilder<renderer::RenderInstanceData>{}
                                        .set_initial_size(1)
@@ -110,8 +106,8 @@ effect::renderer::SceneData SceneDataBuilder::build(const Device& device) {
         device.device().updateDescriptorSets(uniform_desc_write, {});
     }
 
-    return {std::move(vertex_buffer),  std::move(index_buffer),
-            std::move(target_image),   std::move(pipeline),
-            std::move(texture_pool),   std::move(uniform_buffer_allocator),
-            std::move(staging_buffer), std::move(frame_data)};
+    return {std::move(vertex_buffer), std::move(index_buffer),
+            std::move(target_image),  std::move(pipeline),
+            std::move(texture_pool),  std::move(uniform_buffer_allocator),
+            std::move(frame_data)};
 }

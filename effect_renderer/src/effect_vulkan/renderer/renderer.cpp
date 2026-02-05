@@ -259,8 +259,6 @@ void Renderer::export_buffer_data(std::span<RenderNode> render_nodes,
     }
     debug_info.instance_buffer_size =
         m_scene_data.instance_buffer_size(m_frame_indices.flight_index);
-    debug_info.staging_buffer_size =
-        m_scene_data.frame_staging_buffer().allocator().capacity();
 }
 
 void Renderer::remove_instances(EfeRenderInstanceBlockID id) {

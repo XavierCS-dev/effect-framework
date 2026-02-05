@@ -16,10 +16,10 @@ void DebugUI::begin_render_frame(DebugInfo& info) {
     ImGui::NewFrame();
     ImGui::Text("FPS %d\nPosition x: %f, y: %f, z: %f\nNode Count %d\nInstance "
                 "count %d\n Instance Buffer allocation size "
-                "%ld\nStaging Buffer size: %ld",
+                "%ld\n",
                 info.fps, info.world_position.x, info.world_position.y,
                 info.world_position.z, info.node_count, info.instance_count,
-                info.instance_buffer_size, info.staging_buffer_size);
+                info.instance_buffer_size);
 }
 
 void DebugUI::render(vk::CommandBuffer cmd) const {
