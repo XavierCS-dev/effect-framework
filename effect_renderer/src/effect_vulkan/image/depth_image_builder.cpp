@@ -1,21 +1,20 @@
 #include "effect_vulkan/image/depth_image_builder.h"
-#include "effect_vulkan/image/image_builder.h"
 #include "vk_mem_alloc.h"
-#include <print>
 #include <vulkan/vulkan_enums.hpp>
 
 using namespace effect::api::vulkan;
 
 Image DepthImageBuilder::get_image_only(const Device& device, uint32_t width,
                                         uint32_t height) {
-    return ImageBuilder{}
-        .set_aspect_mask(vk::ImageAspectFlagBits::eDepth)
-        .set_format(vk::Format::eD32Sfloat)
-        .set_memory_usage(VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE)
-        .set_usages(vk::ImageUsageFlagBits::eDepthStencilAttachment |
-                    vk::ImageUsageFlagBits::eSampled)
-        .set_extent({width, height, 1})
-        .build(device);
+    return Image::build(
+        ImageDesc{.device = device,
+                  .memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
+                  .mip_levels = 1,
+                  .aspect_mask = vk::ImageAspectFlagBits::eDepth,
+                  .usages = vk::ImageUsageFlagBits::eDepthStencilAttachment |
+                            vk::ImageUsageFlagBits::eInputAttachment,
+                  .format = vk::Format::eD32Sfloat,
+                  .extent = {width, height, 1}});
 }
 
 DepthImage DepthImageBuilder::build(const Device& device) {

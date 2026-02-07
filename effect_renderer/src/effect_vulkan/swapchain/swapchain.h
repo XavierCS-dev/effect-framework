@@ -17,10 +17,10 @@ namespace effect::api::vulkan {
 
 struct SwapchainDesc {
     const Device& device;
-    vk::SurfaceKHR surface;
-    vk::Extent2D extent;
-    vk::Format format;
-    EfePresentMode present_mode;
+    vk::SurfaceKHR surface{};
+    vk::Extent2D extent{};
+    vk::Format format{};
+    EfePresentMode present_mode{};
 };
 
 class Swapchain {

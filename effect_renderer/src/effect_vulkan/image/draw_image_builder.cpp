@@ -1,7 +1,7 @@
+#include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/draw_image.h"
 #include "effect_vulkan/image/draw_image_builder.h"
-#include "effect_vulkan/image/image_builder.h"
-#include <print>
+#include "effect_vulkan/image/image.h"
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -10,15 +10,16 @@ using namespace effect::api::vulkan;
 
 Image DrawImageBuilder::get_image_only(const Device& device, uint32_t width,
                                        uint32_t height) {
-    return ImageBuilder{}
-        .set_aspect_mask(vk::ImageAspectFlagBits::eColor)
-        .set_format(vk::Format::eR8G8B8A8Srgb)
-        .set_memory_usage(VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE)
-        .set_usages(vk::ImageUsageFlagBits::eColorAttachment |
-                    vk::ImageUsageFlagBits::eInputAttachment |
-                    vk::ImageUsageFlagBits::eTransientAttachment)
-        .set_extent({width, height, 1})
-        .build(device);
+    return Image::build(
+        ImageDesc{.device = device,
+                  .memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
+                  .mip_levels = 1,
+                  .aspect_mask = vk::ImageAspectFlagBits::eColor,
+                  .usages = vk::ImageUsageFlagBits::eColorAttachment |
+                            vk::ImageUsageFlagBits::eInputAttachment |
+                            vk::ImageUsageFlagBits::eTransientAttachment,
+                  .format = vk::Format::eR8G8B8A8Srgb,
+                  .extent = {width, height, 1}});
 }
 
 DrawImage DrawImageBuilder::build(const Device& device) {

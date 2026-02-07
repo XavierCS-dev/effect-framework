@@ -12,8 +12,8 @@ namespace effect::renderer {
 class InstanceBuilder;
 
 struct InstanceDesc {
-    std::string app_name;
-    bool debug;
+    std::string app_name{};
+    bool debug{};
 };
 
 class Instance {

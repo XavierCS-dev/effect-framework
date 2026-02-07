@@ -3,6 +3,7 @@
 
 #include "effect_vulkan/device/device.h"
 #include "vk_mem_alloc.h"
+#include "vulkan/vulkan.hpp"
 #include <effect_common/debug/logger.hpp>
 #include <effect_common/util/util_macros.hpp>
 #include <utility>
@@ -10,6 +11,16 @@
 #include <vulkan/vulkan_structs.hpp>
 
 namespace effect::api::vulkan {
+
+struct ImageDesc {
+    const Device& device;
+    VmaMemoryUsage memory_usage{};
+    uint32_t mip_levels{};
+    vk::ImageAspectFlagBits aspect_mask{};
+    vk::ImageUsageFlags usages{};
+    vk::Format format{};
+    vk::Extent3D extent{};
+};
 
 class Image {
   public:
@@ -25,6 +36,8 @@ class Image {
         : m_image{image}, m_image_view{image_view}, m_allocation{allocation},
           m_extent{extent}, m_subresource_range{subresource_range},
           m_format{format} {}
+
+    static Image build(const ImageDesc& desc);
 
     Image(const Image&) = delete;
     Image& operator=(const Image&) = delete;

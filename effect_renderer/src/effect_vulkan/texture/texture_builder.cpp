@@ -1,6 +1,6 @@
 #include "effect_common/debug/logger.hpp"
+#include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/image.h"
-#include "effect_vulkan/image/image_builder.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/texture/texture.h"
 #include "effect_vulkan/texture/texture_builder.h"
@@ -69,7 +69,7 @@ Texture TextureBuilder::build(const Device& device, const Queue& queue,
         effect::log_err("Failed to create texture, missing image data",
                         std::source_location::current(), true);
     }
-    auto required_mip_levels =
+    uint32_t required_mip_levels =
         std::floor(std::log2(std::max(image_data->width, image_data->height))) +
         1;
     auto standard_usages = vk::ImageUsageFlagBits::eTransferDst |
@@ -78,17 +78,15 @@ Texture TextureBuilder::build(const Device& device, const Queue& queue,
         image_data->requires_mip_levels
             ? standard_usages | vk::ImageUsageFlagBits::eTransferSrc
             : standard_usages;
-    auto image =
-        ImageBuilder{}
-            .set_aspect_mask(vk::ImageAspectFlagBits::eColor)
-            .set_format(format)
-            .set_mip_levels(image_data->requires_mip_levels
-                                ? required_mip_levels
-                                : 1) // TODO: Change 1 to built in mip levels
-            .set_memory_usage(VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE)
-            .set_usages(image_usage)
-            .set_extent({extent.width, extent.height, 1})
-            .build(device);
+
+    auto image = Image::build(ImageDesc{
+        .device = device,
+        .memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
+        .mip_levels = image_data->requires_mip_levels ? required_mip_levels : 1,
+        .aspect_mask = vk::ImageAspectFlagBits::eColor,
+        .usages = image_usage,
+        .format = format,
+        .extent = {extent.width, extent.height, 1}});
 
     if (image_data->requires_mip_levels) {
         generate_mip_levels(device, queue, writer, image, image_data,

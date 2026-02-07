@@ -12,6 +12,7 @@
 #include <vulkan/vulkan_structs.hpp>
 
 namespace effect::api::vulkan {
+
 class DrawImage {
   public:
     GETTER_REF(sampler)
@@ -44,6 +45,7 @@ class DrawImage {
     Image m_image;
     vk::Sampler m_sampler{};
 };
+
 } // namespace effect::api::vulkan
 
 #endif

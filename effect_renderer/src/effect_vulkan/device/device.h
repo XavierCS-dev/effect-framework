@@ -16,8 +16,8 @@ struct DeviceProperties {
 };
 
 struct DeviceDesc {
-    vk::SurfaceKHR surface;
-    const vkb::Instance& instance;
+    vk::SurfaceKHR surface{};
+    const vkb::Instance& instance{};
 };
 
 class Device {

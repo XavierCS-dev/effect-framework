@@ -1,6 +1,5 @@
 #include "effect_vulkan/image/draw_image.h"
 #include "effect_vulkan/image/draw_image_builder.h"
-#include "effect_vulkan/image/image_builder.h"
 #include "vk_mem_alloc.h"
 #include "vulkan/vulkan.hpp"
 #include <utility>
