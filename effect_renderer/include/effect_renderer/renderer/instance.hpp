@@ -11,6 +11,11 @@ namespace effect::renderer {
 
 class InstanceBuilder;
 
+struct InstanceDesc {
+    std::string app_name;
+    bool debug;
+};
+
 class Instance {
   public:
     GETTER(instance)
@@ -18,6 +23,8 @@ class Instance {
 
     Instance(vk::Instance instance, vkb::Instance vkb_instance)
         : m_instance{instance}, m_vkb_instance{vkb_instance} {}
+
+    static Instance build(const InstanceDesc& desc);
 
     Instance(const Instance&) = delete;
     Instance& operator=(const Instance&) = delete;

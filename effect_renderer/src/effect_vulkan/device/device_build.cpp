@@ -1,15 +1,6 @@
-#include "VkBootstrap.h"
+#include "effect_common/debug/logger.hpp"
 #include "effect_vulkan/device/device.h"
-#include "effect_vulkan/device/device_builder.h"
 #include "effect_vulkan/util/util.h"
-#include "vk_mem_alloc.h"
-#include "vulkan/vulkan.hpp"
-#include <effect_common/debug/logger.hpp>
-#include <print>
-#include <source_location>
-#include <vulkan/vulkan_core.h>
-#include <vulkan/vulkan_enums.hpp>
-#include <vulkan/vulkan_structs.hpp>
 
 using namespace effect::api::vulkan;
 
@@ -29,8 +20,8 @@ bool check_blit_support(vk::PhysicalDevice physical_device) {
     return true;
 }
 
-Device DeviceBuilder::build(const vkb::Instance& instance) {
-    vkb::PhysicalDeviceSelector selector{instance};
+Device Device::build(const DeviceDesc& desc) {
+    vkb::PhysicalDeviceSelector selector{desc.instance};
     auto features =
         vk::PhysicalDeviceFeatures{}.setLogicOp(true).setSamplerAnisotropy(
             true);
@@ -49,7 +40,7 @@ Device DeviceBuilder::build(const vkb::Instance& instance) {
                           .setDynamicRendering(true);
     auto features14 =
         vk::PhysicalDeviceVulkan14Features{}.setDynamicRenderingLocalRead(true);
-    auto r_physical_devices = selector.set_surface(surface)
+    auto r_physical_devices = selector.set_surface(desc.surface)
                                   .set_minimum_version(1, 4)
                                   .set_required_features(features)
                                   .set_required_features_11(features11)
@@ -82,7 +73,7 @@ Device DeviceBuilder::build(const vkb::Instance& instance) {
                            VMA_ALLOCATOR_CREATE_BUFFER_DEVICE_ADDRESS_BIT;
     allocator_info.vulkanApiVersion = VK_API_VERSION_1_4;
     allocator_info.device = device.device;
-    allocator_info.instance = instance.instance;
+    allocator_info.instance = desc.instance.instance;
     allocator_info.physicalDevice = physical_device.physical_device;
     VmaAllocator allocator;
     api::vulkan::check_result(static_cast<vk::Result>(vmaCreateAllocator(

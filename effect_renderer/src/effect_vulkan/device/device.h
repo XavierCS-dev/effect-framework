@@ -15,6 +15,11 @@ struct DeviceProperties {
     float max_sampler_anisotropy{1.0};
 };
 
+struct DeviceDesc {
+    vk::SurfaceKHR surface;
+    const vkb::Instance& instance;
+};
+
 class Device {
   public:
     GETTER(device)
@@ -29,6 +34,8 @@ class Device {
         : m_device{device}, m_physical_device{physical_device},
           m_vkb_device{vkb_device}, m_allocator{allocator},
           m_properties{properties} {}
+
+    static Device build(const DeviceDesc& desc);
 
     Device(const Device&) = delete;
     Device& operator=(const Device&) = delete;

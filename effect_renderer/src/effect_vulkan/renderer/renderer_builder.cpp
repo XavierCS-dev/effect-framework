@@ -4,24 +4,19 @@
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/descriptors/descriptor_pool_builder.h"
 #include "effect_vulkan/descriptors/descriptor_set_builder.h"
-#include "effect_vulkan/device/device_builder.h"
+#include "effect_vulkan/device/device.h"
 #include "effect_vulkan/frame/frame.h"
-#include "effect_vulkan/frame/frame_builder.h"
 #include "effect_vulkan/image/depth_image_builder.h"
 #include "effect_vulkan/pipeline/graphics_pipeline_builder.h"
-#include "effect_vulkan/queue/queue_builder.h"
+#include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/scene/scene_data_builder.h"
-#include "effect_vulkan/swapchain/swapchain_builder.h"
+#include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/transfer/data_writer_builder.h"
 #include "effect_vulkan/transfer/transfer_queue.h"
 #include "effect_vulkan/transfer/transfer_queue_builder.h"
 #include "glm/ext/matrix_clip_space.hpp"
-#include <chrono>
 #include <effect_renderer/renderer/renderer.hpp>
 #include <effect_renderer/renderer/renderer_builder.hpp>
-#include <format>
-#include <print>
-#include <thread>
 #include <unistd.h>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
@@ -30,61 +25,25 @@
 
 using namespace effect::api::vulkan;
 
-vk::PresentModeKHR get_present_mode(const Device& device,
-                                    vk::SurfaceKHR surface,
-                                    EfePresentMode present_mode) {
-    auto available_present_modes =
-        device.physical_device().getSurfacePresentModesKHR(surface);
-    switch (present_mode) {
-    case EFE_PRESENT_MODE_UNLOCKED:
-        for (auto& mode : available_present_modes) {
-            if (mode == vk::PresentModeKHR::eMailbox) {
-                return vk::PresentModeKHR::eMailbox;
-            }
-        }
-        effect::log_err("Mailbox present mode not available, using FIFO",
-                        std::source_location::current(), false);
-        return vk::PresentModeKHR::eFifo;
-    case EFE_PRESENT_MODE_VSYNC:
-        for (auto& mode : available_present_modes) {
-            if (mode == vk::PresentModeKHR::eFifoLatestReady) {
-                return vk::PresentModeKHR::eFifoLatestReady;
-            }
-        }
-        return vk::PresentModeKHR::eFifo;
-    default:
-        effect::log_err(std::format("Invalid present mode: {}",
-                                    static_cast<uint32_t>(present_mode)),
-                        std::source_location::current(), true);
-    }
-
-    // Dead code but compiler is upset without it..sometimes
-    return vk::PresentModeKHR::eFifo;
-}
-
 effect::renderer::Renderer effect::renderer::RendererBuilder::build(
     effect::renderer::Instance&& instance) {
     static_assert(FRAMES_IN_FLIGHT > 0);
     auto window_dimensions = vk::Extent2D{window_width, window_height};
 
-    auto device =
-        DeviceBuilder{}.set_surface(surface).build(instance.vkb_instance());
+    auto device = Device::build(
+        DeviceDesc{.surface = surface, .instance = instance.vkb_instance()});
 
-    vk::PresentModeKHR vk_present_mode =
-        get_present_mode(device, surface, present_mode);
+    auto queue = Queue::build(QueueDesc{.device = device});
 
-    auto queue = QueueBuilder{}.build(device);
-
-    auto swapchain = SwapchainBuilder{}
-                         .set_extent(window_dimensions)
-                         .set_swapchain_format(vk::Format::eB8G8R8A8Srgb)
-                         .set_present_mode(vk_present_mode)
-                         .set_surface(surface)
-                         .build(device);
-
+    auto swapchain =
+        Swapchain::build(SwapchainDesc{.device = device,
+                                       .surface = surface,
+                                       .extent = window_dimensions,
+                                       .format = vk::Format::eB8G8R8A8Srgb,
+                                       .present_mode = present_mode});
     std::vector<Frame> frames{};
     for (uint64_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
-        frames.emplace_back(FrameBuilder{}.build(device, queue));
+        frames.emplace_back(Frame::build({.device = device, .queue = queue}));
     }
 
     auto depth_image =

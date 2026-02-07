@@ -1,17 +1,12 @@
 #include "effect_vulkan/frame/frame.h"
-#include "effect_vulkan/frame/frame_builder.h"
-#include <cstdlib>
-#include <exception>
-#include <print>
-#include <vulkan/vulkan_core.h>
-#include <vulkan/vulkan_handles.hpp>
+#include "effect_vulkan/queue/queue.h"
 
 using namespace effect::api::vulkan;
 
-Frame FrameBuilder::build(const Device& device, const Queue& queue) {
-    auto vk_device = device.device();
-    auto pool_info =
-        vk::CommandPoolCreateInfo{}.setQueueFamilyIndex(queue.queue_family());
+Frame Frame::build(const FrameDesc& desc) {
+    auto vk_device = desc.device.device();
+    auto pool_info = vk::CommandPoolCreateInfo{}.setQueueFamilyIndex(
+        desc.queue.queue_family());
     auto pool = vk_device.createCommandPool(pool_info);
     auto cmd_info = vk::CommandBufferAllocateInfo{}
                         .setCommandBufferCount(1)

@@ -16,9 +16,8 @@ class RendererBuilder {
     SETTER(uint32_t, window_width, window_width)
     SETTER(uint32_t, window_height, window_height)
 
-    uint32_t window_width;
-    uint32_t window_height;
-    // Unavoidable for now
+    uint32_t window_width{};
+    uint32_t window_height{};
     vk::SurfaceKHR surface{};
     EfePresentMode present_mode{};
 

@@ -11,8 +11,10 @@
 
 namespace effect::api::vulkan {
 
-// I don't think the queue should have to wait on the timeline semaphore CPU
-// side
+struct QueueDesc {
+    const Device& device;
+};
+
 class Queue {
   public:
     GETTER(queue)
@@ -23,6 +25,8 @@ class Queue {
           vk::CommandPool pool)
         : m_queue{queue}, m_queue_family{queue_family}, m_instant_cmd{cmd},
           m_instant_pool{pool} {}
+
+    static Queue build(const QueueDesc& desc);
 
     Queue(const Queue&) = delete;
     Queue& operator=(const Queue&) = delete;

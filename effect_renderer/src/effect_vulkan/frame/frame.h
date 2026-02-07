@@ -1,12 +1,23 @@
 #ifndef EFFECT_VULKAN_FRAME_H
 #define EFFECT_VULKAN_FRAME_H
 
+#include "effect_renderer/primitives/render_instance_data.hpp"
+#include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_vulkan/device/device.h"
+#include <array>
 #include <effect_common/util/util_macros.hpp>
 #include <utility>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
+
 namespace effect::api::vulkan {
+
+class Queue;
+
+struct FrameDesc {
+    const Device& device;
+    const Queue& queue;
+};
 
 class Frame {
   public:
@@ -18,6 +29,8 @@ class Frame {
           vk::Semaphore timeline_semaphore)
         : m_pool{pool}, m_command_buffer{buffer},
           m_timeline_semaphore{timeline_semaphore} {}
+
+    static Frame build(const FrameDesc& desc);
 
     Frame(const Frame&) = delete;
     Frame& operator=(const Frame&) = delete;

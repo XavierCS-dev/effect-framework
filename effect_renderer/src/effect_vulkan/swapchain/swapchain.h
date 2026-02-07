@@ -2,6 +2,7 @@
 #define EFFECT_VULKAN_SWAPCHAIN_H
 
 #include "effect_common/util/util_macros.hpp"
+#include "effect_renderer/common.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/frame/frame.h"
@@ -12,33 +13,15 @@
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
-// Render semaphores: As many as there are swapchain images because the
-// rendering is to that particular swapchain image, and there is no way to know
-// if it has been presented, ie swapchain images don't necessarly match frames
-// in flight
-// Acquire / present complete semaphore: as many as there are frames
-// in flight, to stop the CPU getting ahead
-
-/*
-Steps (swapchain image only):
-1. wait on timeline semaphore
-2. acquire image, set acquire semaphore
-3. transition image with memory barrier to colour attachment optimal
-4. draw image, and set wait semaphore to acquire semaphore, and signal semaphore
-to render semaphore
-5. transition image to present optimal
-6. call present, and wait on render semaphore.
-
-Barrier for the swapchain image can be round in the guide or sasche willems
-vulkan 1.3 examples. Barriers for swapchain image can be done within the
-swapchain.
-
-The render image, will transition between colour attachment optimal and input
-attachment (texture source for swapchain image) will have to come up with own
-barriers
-*/
-
 namespace effect::api::vulkan {
+
+struct SwapchainDesc {
+    const Device& device;
+    vk::SurfaceKHR surface;
+    vk::Extent2D extent;
+    vk::Format format;
+    EfePresentMode present_mode;
+};
 
 class Swapchain {
   public:
@@ -61,6 +44,8 @@ class Swapchain {
           m_render_semaphores{render_semaphores},
           m_acquire_semaphores{acquire_semaphores}, m_extent{extent},
           m_present_mode{present_mode} {}
+
+    static Swapchain build(const SwapchainDesc& desc);
 
     Swapchain(const Swapchain&) = delete;
     Swapchain& operator=(const Swapchain&) = delete;

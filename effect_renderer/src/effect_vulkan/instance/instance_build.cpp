@@ -1,16 +1,15 @@
 #include "effect_common/debug/logger.hpp"
 #include "effect_renderer/renderer/instance.hpp"
-#include <effect_renderer/renderer/instance_builder.hpp>
 
 using namespace effect::renderer;
 
-Instance InstanceBuilder::build() {
+Instance Instance::build(const InstanceDesc& desc) {
     auto instance_builder = vkb::InstanceBuilder{}
-                                .set_app_name(app_name.c_str())
-                                .request_validation_layers(debug_enable)
+                                .set_app_name(desc.app_name.c_str())
+                                .request_validation_layers(desc.debug)
                                 .use_default_debug_messenger()
                                 .require_api_version(1, 4);
-    if (debug_enable) {
+    if (desc.debug) {
         instance_builder = instance_builder.add_validation_feature_enable(
             VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT);
     }
