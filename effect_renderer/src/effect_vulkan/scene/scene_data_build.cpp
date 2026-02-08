@@ -1,38 +1,26 @@
-#include "effect_renderer/primitives/render_instance_data.hpp"
-#include "effect_renderer/primitives/vertex.hpp"
-#include "effect_vulkan/buffers/buffer.h"
-#include "effect_vulkan/buffers/buffer_allocator.h"
-#include "effect_vulkan/common.h"
+#include "effect_renderer/scene_data/scene_data.hpp"
 #include "effect_vulkan/constants.h"
-#include "effect_vulkan/descriptors/descriptor_pool.h"
-#include "effect_vulkan/descriptors/descriptor_set.h"
-#include "effect_vulkan/image/draw_image.h"
-#include "effect_vulkan/pipeline/pipeline.h"
-#include "effect_vulkan/scene/scene_data_builder.h"
-#include "effect_vulkan/texture/texture_pool.h"
-#include <effect_renderer/primitives/uniform_data.hpp>
-#include <utility>
-#include <vulkan/vulkan_enums.hpp>
 
 using namespace effect::api::vulkan;
 
-effect::renderer::SceneData SceneDataBuilder::build(const Device& device) {
+effect::renderer::SceneData
+effect::renderer::SceneData::build(const SceneDataDesc& desc) {
 
     auto vertex_buffer = Buffer<renderer::Vertex>::build_managed(BufferDesc{
-        .device = device, .initial_size = 1, .type = BufferType::eVertex});
+        .device = desc.device, .initial_size = 1, .type = BufferType::eVertex});
     auto index_buffer = Buffer<renderer::Index>::build_managed(BufferDesc{
-        .device = device, .initial_size = 1, .type = BufferType::eIndex});
+        .device = desc.device, .initial_size = 1, .type = BufferType::eIndex});
 
     auto instance_buffer_desc = BufferDesc{
-        .device = device, .initial_size = 1, .type = BufferType::eGeneral};
+        .device = desc.device, .initial_size = 1, .type = BufferType::eGeneral};
 
     auto uniform_buffer_desc = BufferDesc{
-        .device = device, .initial_size = 1, .type = BufferType::eUniform};
+        .device = desc.device, .initial_size = 1, .type = BufferType::eUniform};
 
     auto uniform_buffer_allocator = BufferAllocator<renderer::UniformData>{1};
 
     auto pool_desc = DescriptorPoolDesc{
-        .device = device,
+        .device = desc.device,
         .sizes = {vk::DescriptorPoolSize{}.setDescriptorCount(1).setType(
             vk::DescriptorType::eUniformBuffer)},
         .flags = vk::DescriptorPoolCreateFlagBits::eUpdateAfterBind};
@@ -46,7 +34,7 @@ effect::renderer::SceneData SceneDataBuilder::build(const Device& device) {
             vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool);
 
     auto set_desc =
-        DescriptorSetDesc{.device = device, .layout_info = layout_info};
+        DescriptorSetDesc{.device = desc.device, .layout_info = layout_info};
 
     std::vector<effect::renderer::SceneData::FrameData> frame_data{};
     for (uint32_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
@@ -57,21 +45,21 @@ effect::renderer::SceneData SceneDataBuilder::build(const Device& device) {
             DescriptorPool::build(pool_desc), DescriptorSet::build(set_desc),
             0);
         auto& frame = frame_data[i];
-        frame.descriptor_pool.allocate_descriptor_set(device,
+        frame.descriptor_pool.allocate_descriptor_set(desc.device,
                                                       frame.descriptor_set);
     }
 
     auto texture_pool = TexturePool::build(TexturePoolDesc{
-        .device = device, .texture_limit = 16000, .sampler_limit = 16000});
+        .device = desc.device, .texture_limit = 16000, .sampler_limit = 16000});
 
     auto target_image =
-        DrawImage::build(DrawImageDesc{.device = device,
-                                       .extent = target_extent,
+        DrawImage::build(DrawImageDesc{.device = desc.device,
+                                       .extent = desc.target_extent,
                                        .format = vk::Format::eR8G8B8A8Srgb,
                                        .filter = vk::Filter::eLinear});
 
     auto pipeline = Pipeline::build(PipelineDesc{
-        .device = device,
+        .device = desc.device,
         .type = PipelineType::eDraw,
         .out_attachment_format = vk::Format::eR8G8B8A8Srgb,
         .shaders = {ShaderStage{.stage = vk::ShaderStageFlagBits::eVertex,
@@ -96,7 +84,7 @@ effect::renderer::SceneData SceneDataBuilder::build(const Device& device) {
                 .setDescriptorCount(1)
                 .setDescriptorType(vk::DescriptorType::eUniformBuffer)
                 .setDstSet(frame.descriptor_set.set);
-        device.device().updateDescriptorSets(uniform_desc_write, {});
+        desc.device.device().updateDescriptorSets(uniform_desc_write, {});
     }
 
     return {std::move(vertex_buffer), std::move(index_buffer),

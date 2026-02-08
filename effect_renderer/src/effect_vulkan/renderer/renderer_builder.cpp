@@ -1,4 +1,5 @@
 #include "effect_renderer/renderer/instance.hpp"
+#include "effect_renderer/scene_data/scene_data.hpp"
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
@@ -8,7 +9,6 @@
 #include "effect_vulkan/image/depth_image.h"
 #include "effect_vulkan/pipeline/pipeline.h"
 #include "effect_vulkan/queue/queue.h"
-#include "effect_vulkan/scene/scene_data_builder.h"
 #include "effect_vulkan/swapchain/swapchain.h"
 #include "effect_vulkan/transfer/data_writer.h"
 #include "effect_vulkan/transfer/transfer_queue.h"
@@ -81,11 +81,11 @@ effect::renderer::Renderer effect::renderer::RendererBuilder::build(
     auto transfer_queue = TransferQueue::build(
         TransferQueueDesc{.device = device, .queue = queue});
     transfer_queue->init();
-    auto scene_data = api::vulkan::SceneDataBuilder{}
-                          .set_target_format(vk::Format::eR8G8B8A8Srgb)
-                          .set_target_extent({window_dimensions.width,
-                                              window_dimensions.height})
-                          .build(device);
+    auto scene_data = SceneData::build(SceneDataDesc{
+        .device = device,
+        .target_extent = {window_dimensions.width, window_dimensions.height},
+        .target_format = vk::Format::eR8G8B8A8Srgb});
+
     post_process_pool.write_image_descriptor_set(
         device, post_process_set, vk::ImageLayout::eRenderingLocalRead,
         vk::DescriptorType::eInputAttachment,

@@ -15,12 +15,20 @@
 #include "effect_vulkan/rendering/material.h"
 #include "effect_vulkan/rendering/mesh.h"
 #include "effect_vulkan/texture/texture_pool.h"
+#include "vulkan/vulkan.hpp"
 #include <array>
 #include <cstdint>
 #include <effect_vulkan/rendering/render_instance.h>
 #include <vulkan/vulkan.hpp>
 
 namespace effect::renderer {
+
+struct SceneDataDesc {
+    const Device& device;
+    vk::Extent2D target_extent;
+    vk::Format target_format;
+};
+
 class SceneData {
   public:
     GETTER_REF_MUT(vertex_buffer)
@@ -57,6 +65,8 @@ class SceneData {
           m_pipeline{std::move(pipeline)}, m_textures{std::move(textures)},
           m_uniform_buffer_allocator{std::move(uniform_allocator)},
           m_frame_data{std::move(frame_data)} {}
+
+    static SceneData build(const SceneDataDesc& desc);
 
     EfeMeshID insert_mesh(const api::vulkan::Device& device,
                           const api::vulkan::Queue& queue,
