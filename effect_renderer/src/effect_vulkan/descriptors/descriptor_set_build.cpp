@@ -1,0 +1,12 @@
+#include "effect_vulkan/descriptors/descriptor_set.h"
+
+using namespace effect::api::vulkan;
+
+DescriptorSet DescriptorSet::build(const DescriptorSetDesc& desc) {
+    auto layout =
+        desc.device.device().createDescriptorSetLayout(desc.layout_info);
+    return DescriptorSet{
+        .set = nullptr,
+        .layout = layout,
+    };
+}

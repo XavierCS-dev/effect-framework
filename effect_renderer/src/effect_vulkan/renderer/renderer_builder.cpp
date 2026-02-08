@@ -1,7 +1,7 @@
 #include "effect_renderer/renderer/instance.hpp"
 #include "effect_vulkan/constants.h"
-#include "effect_vulkan/descriptors/descriptor_pool_builder.h"
-#include "effect_vulkan/descriptors/descriptor_set_builder.h"
+#include "effect_vulkan/descriptors/descriptor_pool.h"
+#include "effect_vulkan/descriptors/descriptor_set.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/frame/frame.h"
 #include "effect_vulkan/image/depth_image.h"
@@ -47,12 +47,10 @@ effect::renderer::Renderer effect::renderer::RendererBuilder::build(
     auto depth_image = DepthImage::build(
         DepthImageDesc{.device = device, .extent = window_dimensions});
 
-    auto post_process_pool =
-        DescriptorPoolBuilder{}
-            .add_pool_size(
-                vk::DescriptorPoolSize{}.setDescriptorCount(1).setType(
-                    vk::DescriptorType::eInputAttachment))
-            .build(device);
+    auto post_process_pool = DescriptorPool::build(DescriptorPoolDesc{
+        .device = device,
+        .sizes = {vk::DescriptorPoolSize{}.setDescriptorCount(1).setType(
+            vk::DescriptorType::eInputAttachment)}});
 
     auto post_process_bindings =
         vk::DescriptorSetLayoutBinding{}
@@ -62,9 +60,8 @@ effect::renderer::Renderer effect::renderer::RendererBuilder::build(
             .setStageFlags(vk::ShaderStageFlagBits::eFragment);
     auto post_process_layout_info =
         vk::DescriptorSetLayoutCreateInfo{}.setBindings(post_process_bindings);
-    auto post_process_set = DescriptorSetBuilder{}
-                                .set_layout_info(post_process_layout_info)
-                                .build(device);
+    auto post_process_set = DescriptorSet::build(DescriptorSetDesc{
+        .device = device, .layout_info = post_process_layout_info});
     post_process_pool.allocate_descriptor_set(device, post_process_set);
 
     auto post_process_pipeline =

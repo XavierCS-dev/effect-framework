@@ -4,17 +4,26 @@
 #include "effect_vulkan/descriptors/descriptor_set.h"
 #include "effect_vulkan/device/device.h"
 #include <effect_common/util/util_macros.hpp>
+#include <vector>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 namespace effect::api::vulkan {
 
+struct DescriptorPoolDesc {
+    const Device& device;
+    std::vector<vk::DescriptorPoolSize> sizes{};
+    vk::DescriptorPoolCreateFlags flags{};
+};
+
 // Allocate stupid high number of combined image sampler, and re-allocating
 // won't be necessaru
 class DescriptorPool {
   public:
     DescriptorPool(vk::DescriptorPool pool) : m_pool{pool} {}
+
+    static DescriptorPool build(const DescriptorPoolDesc& desc);
 
     DescriptorPool(const DescriptorPool&) = delete;
     DescriptorPool& operator=(const DescriptorPool&) = delete;

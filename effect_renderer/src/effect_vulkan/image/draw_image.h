@@ -15,9 +15,9 @@ namespace effect::api::vulkan {
 
 struct DrawImageDesc {
     const Device& device;
-    vk::Extent2D extent;
-    vk::Format format;
-    vk::Filter filter;
+    vk::Extent2D extent{};
+    vk::Format format{};
+    vk::Filter filter{};
 };
 
 class DrawImage {

@@ -3,8 +3,8 @@
 #include "effect_vulkan/buffers/buffer_allocator.h"
 #include "effect_vulkan/buffers/buffer_builder.h"
 #include "effect_vulkan/constants.h"
-#include "effect_vulkan/descriptors/descriptor_pool_builder.h"
-#include "effect_vulkan/descriptors/descriptor_set_builder.h"
+#include "effect_vulkan/descriptors/descriptor_pool.h"
+#include "effect_vulkan/descriptors/descriptor_set.h"
 #include "effect_vulkan/image/draw_image.h"
 #include "effect_vulkan/pipeline/graphics_pipeline_builder.h"
 #include "effect_vulkan/scene/scene_data_builder.h"
@@ -36,12 +36,11 @@ effect::renderer::SceneData SceneDataBuilder::build(const Device& device) {
 
     auto uniform_buffer_allocator = BufferAllocator<renderer::UniformData>{1};
 
-    auto descriptor_pool_builder =
-        DescriptorPoolBuilder{}
-            .add_pool_size(
-                vk::DescriptorPoolSize{}.setDescriptorCount(1).setType(
-                    vk::DescriptorType::eUniformBuffer))
-            .set_flags(vk::DescriptorPoolCreateFlagBits::eUpdateAfterBind);
+    auto pool_desc = DescriptorPoolDesc{
+        .device = device,
+        .sizes = {vk::DescriptorPoolSize{}.setDescriptorCount(1).setType(
+            vk::DescriptorType::eUniformBuffer)},
+        .flags = vk::DescriptorPoolCreateFlagBits::eUpdateAfterBind};
     auto binding = vk::DescriptorSetLayoutBinding{}
                        .setBinding(0)
                        .setDescriptorCount(1)
@@ -50,15 +49,16 @@ effect::renderer::SceneData SceneDataBuilder::build(const Device& device) {
     auto layout_info =
         vk::DescriptorSetLayoutCreateInfo{}.setBindings(binding).setFlags(
             vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool);
-    auto descriptor_set_builder =
-        DescriptorSetBuilder{}.set_layout_info(layout_info);
+
+    auto set_desc =
+        DescriptorSetDesc{.device = device, .layout_info = layout_info};
 
     std::vector<effect::renderer::SceneData::FrameData> frame_data{};
     for (uint32_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
         frame_data.emplace_back(instance_buffer_builder.build_unmanaged(device),
                                 uniform_buffer_builder.build_unmanaged(device),
-                                descriptor_pool_builder.build(device),
-                                descriptor_set_builder.build(device), 0);
+                                DescriptorPool::build(pool_desc),
+                                DescriptorSet::build(set_desc), 0);
         auto& frame = frame_data[i];
         frame.descriptor_pool.allocate_descriptor_set(device,
                                                       frame.descriptor_set);

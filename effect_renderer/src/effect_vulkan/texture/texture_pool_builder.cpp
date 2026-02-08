@@ -1,5 +1,5 @@
-#include "effect_vulkan/descriptors/descriptor_pool_builder.h"
-#include "effect_vulkan/descriptors/descriptor_set_builder.h"
+#include "effect_vulkan/descriptors/descriptor_pool.h"
+#include "effect_vulkan/descriptors/descriptor_set.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/texture/texture_pool.h"
 #include "effect_vulkan/texture/texture_pool_builder.h"
@@ -11,16 +11,15 @@
 using namespace effect::api::vulkan;
 
 TexturePool TexturePoolBuilder::build(const Device& device) {
-    auto descriptor_pool =
-        DescriptorPoolBuilder{}
-            .add_pool_size(vk::DescriptorPoolSize{}
-                               .setDescriptorCount(texture_limit)
-                               .setType(vk::DescriptorType::eSampledImage))
-            .add_pool_size(vk::DescriptorPoolSize{}
-                               .setDescriptorCount(sampler_limit)
-                               .setType(vk::DescriptorType::eSampler))
-            .set_flags(vk::DescriptorPoolCreateFlagBits::eUpdateAfterBind)
-            .build(device);
+    auto descriptor_pool = DescriptorPool::build(DescriptorPoolDesc{
+        .device = device,
+        .sizes = {vk::DescriptorPoolSize{}
+                      .setDescriptorCount(texture_limit)
+                      .setType(vk::DescriptorType::eSampledImage),
+                  vk::DescriptorPoolSize{}
+                      .setDescriptorCount(sampler_limit)
+                      .setType(vk::DescriptorType::eSampler)},
+        .flags = vk::DescriptorPoolCreateFlagBits::eUpdateAfterBind});
     std::vector<vk::DescriptorSetLayoutBinding> bindings{};
     bindings.push_back(vk::DescriptorSetLayoutBinding{}
                            .setBinding(1)
@@ -47,8 +46,9 @@ TexturePool TexturePoolBuilder::build(const Device& device) {
             .setFlags(
                 vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool)
             .setPNext(&binding_flags);
-    auto descriptor_set =
-        DescriptorSetBuilder{}.set_layout_info(layout_info).build(device);
+
+    auto descriptor_set = DescriptorSet::build(
+        DescriptorSetDesc{.device = device, .layout_info = layout_info});
     descriptor_pool.allocate_descriptor_set(device, descriptor_set);
 
     return TexturePool{std::move(descriptor_pool), descriptor_set,
