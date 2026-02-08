@@ -8,10 +8,14 @@
 
 namespace effect::engine {
 
+struct EngineRunnerDesc {};
+
 class EngineRunner {
   public:
     EngineRunner(EfeEngineHandle engine_handle)
         : m_engine_handle{std::move(engine_handle)} {};
+
+    static EngineRunner build(const EngineRunnerDesc& desc);
 
     void init();
     std::expected<int, std::string> run();

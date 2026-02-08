@@ -1,6 +1,5 @@
 #include "effect_common/debug/logger.hpp"
 #include "engine_core/engine/engine_runner.hpp"
-#include "engine_core/engine/engine_runner_builder.hpp"
 #include "stb_image.h"
 #include <engine_util/gltf/gltf_loader.hpp>
 
@@ -8,7 +7,7 @@ using namespace effect::engine;
 
 int main(void) {
 
-    auto engine_runner = EngineRunnerBuilder{}.build();
+    auto engine_runner = EngineRunner::build({});
 
     engine_runner.init();
     auto run = engine_runner.run();
