@@ -2,7 +2,6 @@
 #include "engine_core/engine/engine_runner.hpp"
 #include "engine_core/engine/engine_runner_builder.hpp"
 #include "stb_image.h"
-#include <effect_renderer/renderer/renderer_builder.hpp>
 #include <engine_core/engine/engine_builder.hpp>
 #include <engine_util/gltf/gltf_loader.hpp>
 

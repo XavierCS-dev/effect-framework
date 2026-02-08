@@ -1,44 +1,26 @@
-#include "effect_renderer/renderer/instance.hpp"
-#include "effect_renderer/scene_data/scene_data.hpp"
-#include "effect_vulkan/common.h"
-#include "effect_vulkan/constants.h"
-#include "effect_vulkan/descriptors/descriptor_pool.h"
-#include "effect_vulkan/descriptors/descriptor_set.h"
-#include "effect_vulkan/device/device.h"
-#include "effect_vulkan/frame/frame.h"
-#include "effect_vulkan/image/depth_image.h"
-#include "effect_vulkan/pipeline/pipeline.h"
-#include "effect_vulkan/queue/queue.h"
-#include "effect_vulkan/swapchain/swapchain.h"
-#include "effect_vulkan/transfer/data_writer.h"
-#include "effect_vulkan/transfer/transfer_queue.h"
+#include "effect_renderer/renderer/renderer.hpp"
 #include "glm/ext/matrix_clip_space.hpp"
-#include <effect_renderer/renderer/renderer.hpp>
-#include <effect_renderer/renderer/renderer_builder.hpp>
-#include <unistd.h>
-#include <vulkan/vulkan_core.h>
-#include <vulkan/vulkan_enums.hpp>
-#include <vulkan/vulkan_handles.hpp>
-#include <vulkan/vulkan_structs.hpp>
 
 using namespace effect::api::vulkan;
 
-effect::renderer::Renderer effect::renderer::RendererBuilder::build(
-    effect::renderer::Instance&& instance) {
+effect::renderer::Renderer
+effect::renderer::Renderer::build(const RendererDesc& desc,
+                                  Instance&& instance) {
     static_assert(FRAMES_IN_FLIGHT > 0);
-    auto window_dimensions = vk::Extent2D{window_width, window_height};
+    auto window_dimensions =
+        vk::Extent2D{desc.window_width, desc.window_height};
 
-    auto device = Device::build(
-        DeviceDesc{.surface = surface, .instance = instance.vkb_instance()});
+    auto device = Device::build(DeviceDesc{
+        .surface = desc.surface, .instance = instance.vkb_instance()});
 
     auto queue = Queue::build(QueueDesc{.device = device});
 
     auto swapchain =
         Swapchain::build(SwapchainDesc{.device = device,
-                                       .surface = surface,
+                                       .surface = desc.surface,
                                        .extent = window_dimensions,
                                        .format = vk::Format::eB8G8R8A8Srgb,
-                                       .present_mode = present_mode});
+                                       .present_mode = desc.present_mode});
     std::vector<Frame> frames{};
     for (uint64_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
         frames.emplace_back(Frame::build({.device = device, .queue = queue}));

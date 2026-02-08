@@ -4,6 +4,7 @@
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_renderer/scene_data/scene_data.hpp"
 #include "effect_vulkan/transfer/transfer_queue.h"
+#include "vulkan/vulkan.hpp"
 #include <algorithm>
 #include <effect_common/debug/debug_ui.hpp>
 #include <effect_common/util/util_macros.hpp>
@@ -29,6 +30,13 @@ struct FrameIndices {
 
 namespace effect::renderer {
 
+struct RendererDesc {
+    uint32_t window_width{};
+    uint32_t window_height{};
+    vk::SurfaceKHR surface{};
+    EfePresentMode present_mode{};
+};
+
 class Renderer {
   public:
     Renderer(api::vulkan::Device device, api::vulkan::Queue queue,
@@ -50,6 +58,8 @@ class Renderer {
           m_data_writer{std::move(data_writer)},
           m_instance{std::move(instance)}, m_scene_data(std::move(scene_data)),
           m_transfer_queue{std::move(transfer_queue)} {}
+
+    static Renderer build(const RendererDesc& desc, Instance&& instance);
 
     GETTER_REF_MUT(instance)
     GETTER_EMBEDDED(swapchain, surface)

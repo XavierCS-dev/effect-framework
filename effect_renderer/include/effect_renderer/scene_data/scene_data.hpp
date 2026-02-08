@@ -25,8 +25,8 @@ namespace effect::renderer {
 
 struct SceneDataDesc {
     const Device& device;
-    vk::Extent2D target_extent;
-    vk::Format target_format;
+    vk::Extent2D target_extent{};
+    vk::Format target_format{};
 };
 
 class SceneData {

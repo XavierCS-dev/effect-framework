@@ -6,7 +6,7 @@
 #include "effect_common/debug/debug_ui.hpp"
 #include "effect_renderer/common.h"
 #include "effect_renderer/renderer/instance.hpp"
-#include "effect_renderer/renderer/renderer_builder.hpp"
+#include "effect_renderer/renderer/renderer.hpp"
 #include "engine_core/engine/engine.hpp"
 #include "engine_core/engine/engine_builder.hpp"
 #include "engine_core/inputs/input_registry.hpp"
@@ -15,6 +15,7 @@
 #include <cassert>
 #include <effect_common/debug/debug.hpp>
 #include <optional>
+#include <utility>
 #include <vulkan/vulkan_core.h>
 
 using namespace effect::engine;
@@ -42,12 +43,12 @@ Engine EngineBuilder::build() {
     vk::SurfaceKHR surface;
     SDL_Vulkan_CreateSurface(window, instance.instance(), nullptr,
                              reinterpret_cast<VkSurfaceKHR*>(&surface));
-    auto renderer = renderer::RendererBuilder{}
-                        .set_present_mode(EFE_PRESENT_MODE_UNLOCKED)
-                        .set_surface(surface)
-                        .set_window_width(desired_extent.width)
-                        .set_window_height(desired_extent.height)
-                        .build(std::move(instance));
+    auto renderer = renderer::Renderer::build(
+        renderer::RendererDesc{.window_width = desired_extent.width,
+                               .window_height = desired_extent.height,
+                               .surface = surface,
+                               .present_mode = EFE_PRESENT_MODE_UNLOCKED},
+        std::move(instance));
 
     auto input_registry = InputRegistry{SDL_GetKeyboardState(nullptr)};
 
