@@ -5,7 +5,7 @@
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/descriptors/descriptor_pool_builder.h"
 #include "effect_vulkan/descriptors/descriptor_set_builder.h"
-#include "effect_vulkan/image/draw_image_builder.h"
+#include "effect_vulkan/image/draw_image.h"
 #include "effect_vulkan/pipeline/graphics_pipeline_builder.h"
 #include "effect_vulkan/scene/scene_data_builder.h"
 #include "effect_vulkan/texture/texture_pool_builder.h"
@@ -69,10 +69,11 @@ effect::renderer::SceneData SceneDataBuilder::build(const Device& device) {
                             .set_texture_limit(16000)
                             .build(device);
 
-    auto target_image = DrawImageBuilder{}
-                            .set_extent(target_extent)
-                            .set_filtering(vk::Filter::eLinear)
-                            .build(device);
+    auto target_image =
+        DrawImage::build(DrawImageDesc{.device = device,
+                                       .extent = target_extent,
+                                       .format = vk::Format::eR8G8B8A8Srgb,
+                                       .filter = vk::Filter::eLinear});
 
     auto pipeline =
         GraphicsPipelineBuilder{}

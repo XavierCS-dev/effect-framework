@@ -13,6 +13,13 @@
 
 namespace effect::api::vulkan {
 
+struct DrawImageDesc {
+    const Device& device;
+    vk::Extent2D extent;
+    vk::Format format;
+    vk::Filter filter;
+};
+
 class DrawImage {
   public:
     GETTER_REF(sampler)
@@ -24,6 +31,10 @@ class DrawImage {
 
     DrawImage(Image image, vk::Sampler sampler)
         : m_image{std::move(image)}, m_sampler{sampler} {}
+
+    static DrawImage build(const DrawImageDesc& desc);
+    static Image get_image_only(const Device& device, uint32_t width,
+                                uint32_t height);
 
     DrawImage(const DrawImage&) = delete;
     DrawImage& operator=(const DrawImage&) = delete;

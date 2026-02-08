@@ -1,15 +1,9 @@
-#include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/draw_image.h"
-#include "effect_vulkan/image/draw_image_builder.h"
-#include "effect_vulkan/image/image.h"
-#include <vulkan/vulkan_core.h>
-#include <vulkan/vulkan_enums.hpp>
-#include <vulkan/vulkan_structs.hpp>
 
 using namespace effect::api::vulkan;
 
-Image DrawImageBuilder::get_image_only(const Device& device, uint32_t width,
-                                       uint32_t height) {
+Image DrawImage::get_image_only(const Device& device, uint32_t width,
+                                uint32_t height) {
     return Image::build(
         ImageDesc{.device = device,
                   .memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
@@ -22,15 +16,15 @@ Image DrawImageBuilder::get_image_only(const Device& device, uint32_t width,
                   .extent = {width, height, 1}});
 }
 
-DrawImage DrawImageBuilder::build(const Device& device) {
-
-    auto image = get_image_only(device, extent.width, extent.height);
+DrawImage DrawImage::build(const DrawImageDesc& desc) {
+    auto image =
+        get_image_only(desc.device, desc.extent.width, desc.extent.height);
 
     auto sampler_info =
         vk::SamplerCreateInfo{} // What to do when more fragments than texels
-            .setMagFilter(filtering)
+            .setMagFilter(desc.filter)
             // what to do when more texels than fragments
-            .setMinFilter(filtering)
+            .setMinFilter(desc.filter)
             .setMipmapMode(vk::SamplerMipmapMode::eNearest)
             .setAddressModeU(vk::SamplerAddressMode::eClampToBorder)
             .setAddressModeV(vk::SamplerAddressMode::eClampToBorder)
@@ -45,7 +39,6 @@ DrawImage DrawImageBuilder::build(const Device& device) {
             .setMaxLod(0)
             .setBorderColor(vk::BorderColor::eFloatOpaqueBlack)
             .setUnnormalizedCoordinates(false);
-    auto sampler = device.device().createSampler(sampler_info);
-
+    auto sampler = desc.device.device().createSampler(sampler_info);
     return {std::move(image), sampler};
 }

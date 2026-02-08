@@ -1,12 +1,10 @@
-#include "effect_common/debug/logger.hpp"
-#include "effect_renderer/common.h"
 #include "effect_renderer/renderer/instance.hpp"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/descriptors/descriptor_pool_builder.h"
 #include "effect_vulkan/descriptors/descriptor_set_builder.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/frame/frame.h"
-#include "effect_vulkan/image/depth_image_builder.h"
+#include "effect_vulkan/image/depth_image.h"
 #include "effect_vulkan/pipeline/graphics_pipeline_builder.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/scene/scene_data_builder.h"
@@ -46,8 +44,8 @@ effect::renderer::Renderer effect::renderer::RendererBuilder::build(
         frames.emplace_back(Frame::build({.device = device, .queue = queue}));
     }
 
-    auto depth_image =
-        DepthImageBuilder{}.set_extent(window_dimensions).build(device);
+    auto depth_image = DepthImage::build(
+        DepthImageDesc{.device = device, .extent = window_dimensions});
 
     auto post_process_pool =
         DescriptorPoolBuilder{}

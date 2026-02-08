@@ -9,6 +9,12 @@
 #include <vulkan/vulkan.hpp>
 
 namespace effect::api::vulkan {
+
+struct DepthImageDesc {
+    const Device& device;
+    vk::Extent2D extent{};
+};
+
 class DepthImage {
   public:
     GETTER_REF(sampler)
@@ -20,6 +26,10 @@ class DepthImage {
 
     DepthImage(Image image, vk::Sampler sampler)
         : m_image{std::move(image)}, m_sampler{sampler} {}
+
+    static DepthImage build(const DepthImageDesc& desc);
+    static Image get_image_only(const Device& device, uint32_t width,
+                                uint32_t height);
 
     DepthImage(const DepthImage&) = delete;
     DepthImage& operator=(const DepthImage) = delete;
