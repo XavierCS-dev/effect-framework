@@ -36,11 +36,18 @@ struct ImageBlitInfo {
     vk::Offset3D dst_offset;
 };
 
+struct DataWriterDesc {
+    const Device& device;
+};
+
 class DataWriter {
   public:
     template <typename T>
     DataWriter(ManagedBuffer<T> staging_buffer)
         : m_staging_buffer{std::move(staging_buffer)} {}
+
+    static DataWriter build(const DataWriterDesc& desc);
+
     /// Write data to a buffer, to a location which is decided by its allocator
     template <typename T>
     [[nodiscard]]

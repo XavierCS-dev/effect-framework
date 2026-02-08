@@ -10,9 +10,8 @@
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/scene/scene_data_builder.h"
 #include "effect_vulkan/swapchain/swapchain.h"
-#include "effect_vulkan/transfer/data_writer_builder.h"
+#include "effect_vulkan/transfer/data_writer.h"
 #include "effect_vulkan/transfer/transfer_queue.h"
-#include "effect_vulkan/transfer/transfer_queue_builder.h"
 #include "glm/ext/matrix_clip_space.hpp"
 #include <effect_renderer/renderer/renderer.hpp>
 #include <effect_renderer/renderer/renderer_builder.hpp>
@@ -77,9 +76,10 @@ effect::renderer::Renderer effect::renderer::RendererBuilder::build(
                                 .entry_point = "fragMain"}},
         .layouts = {post_process_set.layout}});
 
-    auto data_writer = DataWriterBuilder{}.build(device);
+    auto data_writer = DataWriter::build(DataWriterDesc{.device = device});
 
-    auto transfer_queue = TransferQueueBuilder{}.build(device, queue);
+    auto transfer_queue = TransferQueue::build(
+        TransferQueueDesc{.device = device, .queue = queue});
     transfer_queue->init();
     auto scene_data = api::vulkan::SceneDataBuilder{}
                           .set_target_format(vk::Format::eR8G8B8A8Srgb)

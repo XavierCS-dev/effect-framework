@@ -58,6 +58,13 @@ struct TransferFrame {
     std::vector<vk::CommandBuffer> used_cmds{};
 };
 
+class Queue;
+
+struct TransferQueueDesc {
+    const Device& device;
+    Queue& queue;
+};
+
 class TransferQueue {
   public:
     GETTER(timeline_semaphore)
@@ -70,6 +77,8 @@ class TransferQueue {
           m_transfer_frames{std::move(transfer_frames)},
           m_timeline_semaphore{timeline_semaphore},
           m_worker_data{std::make_unique<WorkerData>()} {}
+
+    static std::unique_ptr<TransferQueue> build(const TransferQueueDesc& desc);
 
     TransferQueue(const TransferQueue&) = delete;
     TransferQueue& operator=(const TransferQueue&) = delete;
