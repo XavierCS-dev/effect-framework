@@ -1,27 +1,25 @@
-#include "effect_vulkan/pipeline/graphics_pipeline_builder.h"
+#include "effect_common/debug/logger.hpp"
+#include "effect_common/util/util.hpp"
+#include "effect_vulkan/common.h"
 #include "effect_vulkan/pipeline/pipeline.h"
 #include "effect_vulkan/pipeline/push_constants.h"
 #include "effect_vulkan/util/util.h"
-#include <cstdlib>
-#include <effect_common/util/util.hpp>
-#include <source_location>
-#include <vulkan/vulkan_enums.hpp>
-#include <vulkan/vulkan_structs.hpp>
 
 using namespace effect::api::vulkan;
 
-Pipeline
-GraphicsPipelineBuilder::m_build_post_process_pipeline(const Device& device) {
-    auto layout_info = vk::PipelineLayoutCreateInfo{}.setSetLayouts(layouts);
+Pipeline build_post_process_pipeline(const PipelineDesc& desc) {
+    auto layout_info =
+        vk::PipelineLayoutCreateInfo{}.setSetLayouts(desc.layouts);
     layout_info.setPushConstantRangeCount(0);
-    auto pipeline_layout = device.device().createPipelineLayout(layout_info);
+    auto pipeline_layout =
+        desc.device.device().createPipelineLayout(layout_info);
 
     std::vector<vk::PipelineShaderStageCreateInfo> shader_stage_infos{};
     std::vector<vk::ShaderModule> modules{};
-    for (auto& shader_stage : shaders) {
-        auto shader_data = util::as_bytes(shader_stage.path);
+    for (auto& shader_stage : desc.shaders) {
+        auto shader_data = effect::util::as_bytes(shader_stage.path);
         auto module_info = vk::ShaderModuleCreateInfo{}.setCode(shader_data);
-        auto module = device.device().createShaderModule(module_info);
+        auto module = desc.device.device().createShaderModule(module_info);
         modules.emplace_back(module);
         auto shader_info = vk::PipelineShaderStageCreateInfo{}
                                .setModule(module)
@@ -81,7 +79,7 @@ GraphicsPipelineBuilder::m_build_post_process_pipeline(const Device& device) {
     auto pipeline_rendering_info =
         vk::PipelineRenderingCreateInfo{}
             .setColorAttachmentCount(1)
-            .setColorAttachmentFormats(out_attachment_format)
+            .setColorAttachmentFormats(desc.out_attachment_format)
             .setDepthAttachmentFormat(vk::Format::eD32Sfloat);
 
     auto pipeline_info = vk::GraphicsPipelineCreateInfo{}
@@ -99,17 +97,19 @@ GraphicsPipelineBuilder::m_build_post_process_pipeline(const Device& device) {
                              .setPNext(&pipeline_rendering_info);
 
     auto [res, pipelines] =
-        device.device().createGraphicsPipelines(nullptr, pipeline_info);
-    api::vulkan::check_result(res, std::source_location::current(), true);
+        desc.device.device().createGraphicsPipelines(nullptr, pipeline_info);
+    check_result(res, std::source_location::current(), true);
 
     for (auto module : modules) {
-        device.device().destroyShaderModule(module);
+        desc.device.device().destroyShaderModule(module);
     }
 
     return Pipeline{pipelines.back(), pipeline_layout};
 }
-Pipeline GraphicsPipelineBuilder::m_build_draw_pipeline(const Device& device) {
-    auto layout_info = vk::PipelineLayoutCreateInfo{}.setSetLayouts(layouts);
+
+Pipeline build_draw_pipeline(const PipelineDesc& desc) {
+    auto layout_info =
+        vk::PipelineLayoutCreateInfo{}.setSetLayouts(desc.layouts);
     std::vector<vk::PushConstantRange> push_ranges{};
     push_ranges.push_back(vk::PushConstantRange{}
                               .setOffset(0)
@@ -122,14 +122,15 @@ Pipeline GraphicsPipelineBuilder::m_build_draw_pipeline(const Device& device) {
             .setStageFlags(vk::ShaderStageFlagBits::eFragment));
     layout_info = layout_info.setPushConstantRanges(push_ranges);
 
-    auto pipeline_layout = device.device().createPipelineLayout(layout_info);
+    auto pipeline_layout =
+        desc.device.device().createPipelineLayout(layout_info);
 
     std::vector<vk::PipelineShaderStageCreateInfo> shader_stage_infos{};
     std::vector<vk::ShaderModule> modules{};
-    for (auto& shader_stage : shaders) {
+    for (auto& shader_stage : desc.shaders) {
         auto shader_data = effect::util::as_bytes(shader_stage.path);
         auto module_info = vk::ShaderModuleCreateInfo{}.setCode(shader_data);
-        auto module = device.device().createShaderModule(module_info);
+        auto module = desc.device.device().createShaderModule(module_info);
         modules.emplace_back(module);
         auto shader_info = vk::PipelineShaderStageCreateInfo{}
                                .setModule(module)
@@ -196,7 +197,7 @@ Pipeline GraphicsPipelineBuilder::m_build_draw_pipeline(const Device& device) {
     auto pipeline_rendering_info =
         vk::PipelineRenderingCreateInfo{}
             .setColorAttachmentCount(1)
-            .setColorAttachmentFormats(out_attachment_format)
+            .setColorAttachmentFormats(desc.out_attachment_format)
             .setDepthAttachmentFormat(vk::Format::eD32Sfloat);
 
     auto pipeline_info = vk::GraphicsPipelineCreateInfo{}
@@ -214,25 +215,28 @@ Pipeline GraphicsPipelineBuilder::m_build_draw_pipeline(const Device& device) {
                              .setPNext(&pipeline_rendering_info);
 
     auto [res, pipelines] =
-        device.device().createGraphicsPipelines(nullptr, pipeline_info);
-    api::vulkan::check_result(res, std::source_location::current(), true);
+        desc.device.device().createGraphicsPipelines(nullptr, pipeline_info);
+    check_result(res, std::source_location::current(), true);
 
     for (auto module : modules) {
-        device.device().destroyShaderModule(module);
+        desc.device.device().destroyShaderModule(module);
     }
 
     return Pipeline{pipelines.back(), pipeline_layout};
 }
 
-Pipeline GraphicsPipelineBuilder::build(const Device& device) {
-    switch (pipeline_type) {
-    case GraphicsPipelineType::eDraw:
-        return m_build_draw_pipeline(device);
-    case GraphicsPipelineType::ePostProcess:
-        return m_build_post_process_pipeline(device);
+Pipeline Pipeline::build(const PipelineDesc& desc) {
+    switch (desc.type) {
+    case PipelineType::eDraw:
+        return build_draw_pipeline(desc);
+    case PipelineType::ePostProcess:
+        return build_post_process_pipeline(desc);
+    case PipelineType::eCompute:
+        effect::log_err("Compute pipelines not yet supported",
+                        std::source_location::current(), true);
     }
     effect::log_err(std::format("Invalid pipeline type: {}",
-                                static_cast<uint32_t>(pipeline_type)),
+                                static_cast<uint32_t>(desc.type)),
                     std::source_location::current(), true);
     std::abort();
 }

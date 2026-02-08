@@ -2,11 +2,12 @@
 #include "effect_renderer/primitives/vertex.hpp"
 #include "effect_vulkan/buffers/buffer_allocator.h"
 #include "effect_vulkan/buffers/buffer_builder.h"
+#include "effect_vulkan/common.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/descriptors/descriptor_set.h"
 #include "effect_vulkan/image/draw_image.h"
-#include "effect_vulkan/pipeline/graphics_pipeline_builder.h"
+#include "effect_vulkan/pipeline/pipeline.h"
 #include "effect_vulkan/scene/scene_data_builder.h"
 #include "effect_vulkan/texture/texture_pool_builder.h"
 #include <effect_renderer/primitives/uniform_data.hpp>
@@ -75,21 +76,18 @@ effect::renderer::SceneData SceneDataBuilder::build(const Device& device) {
                                        .format = vk::Format::eR8G8B8A8Srgb,
                                        .filter = vk::Filter::eLinear});
 
-    auto pipeline =
-        GraphicsPipelineBuilder{}
-            .add_layout(frame_data[0].descriptor_set.layout)
-            .add_layout(texture_pool.descriptor_set().layout)
-            .set_out_attachment_format(vk::Format::eR8G8B8A8Srgb)
-            .set_pipeline_type(GraphicsPipelineType::eDraw)
-            .add_shader(ShaderStage{}
-                            .set_entry_point("vertMain")
-                            .set_path("triangle.spv")
-                            .set_stage(vk::ShaderStageFlagBits::eVertex))
-            .add_shader(ShaderStage{}
-                            .set_entry_point("fragMain")
-                            .set_path("triangle_frag.spv")
-                            .set_stage(vk::ShaderStageFlagBits::eFragment))
-            .build(device);
+    auto pipeline = Pipeline::build(PipelineDesc{
+        .device = device,
+        .type = PipelineType::eDraw,
+        .out_attachment_format = vk::Format::eR8G8B8A8Srgb,
+        .shaders = {ShaderStage{.stage = vk::ShaderStageFlagBits::eVertex,
+                                .path = "triangle.spv",
+                                .entry_point = "vertMain"},
+                    ShaderStage{.stage = vk::ShaderStageFlagBits::eFragment,
+                                .path = "triangle_frag.spv",
+                                .entry_point = "fragMain"}},
+        .layouts = {frame_data[0].descriptor_set.layout,
+                    texture_pool.descriptor_set().layout}});
 
     for (auto& frame : frame_data) {
         auto uniform_desc_info = vk::DescriptorBufferInfo{}

@@ -2,12 +2,23 @@
 #define EFFECT_VULKAN_PIPELINE_H
 
 #include "effect_common/util/util_macros.hpp"
+#include "effect_vulkan/common.h"
 #include "effect_vulkan/device/device.h"
+#include "vulkan/vulkan.hpp"
 #include <utility>
+#include <vector>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
 
 namespace effect::api::vulkan {
+
+struct PipelineDesc {
+    const Device& device;
+    PipelineType type;
+    vk::Format out_attachment_format;
+    std::vector<ShaderStage> shaders;
+    std::vector<vk::DescriptorSetLayout> layouts;
+};
 
 class Pipeline {
   public:
@@ -15,6 +26,8 @@ class Pipeline {
     GETTER(layout)
     Pipeline(vk::Pipeline pipeline, vk::PipelineLayout layout)
         : m_pipeline{pipeline}, m_layout{layout} {}
+
+    static Pipeline build(const PipelineDesc& desc);
 
     Pipeline(const Pipeline&) = delete;
     Pipeline& operator=(const Pipeline&) = delete;

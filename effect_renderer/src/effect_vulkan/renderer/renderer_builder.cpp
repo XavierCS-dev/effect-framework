@@ -1,11 +1,12 @@
 #include "effect_renderer/renderer/instance.hpp"
+#include "effect_vulkan/common.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/descriptors/descriptor_set.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/frame/frame.h"
 #include "effect_vulkan/image/depth_image.h"
-#include "effect_vulkan/pipeline/graphics_pipeline_builder.h"
+#include "effect_vulkan/pipeline/pipeline.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/scene/scene_data_builder.h"
 #include "effect_vulkan/swapchain/swapchain.h"
@@ -64,20 +65,17 @@ effect::renderer::Renderer effect::renderer::RendererBuilder::build(
         .device = device, .layout_info = post_process_layout_info});
     post_process_pool.allocate_descriptor_set(device, post_process_set);
 
-    auto post_process_pipeline =
-        GraphicsPipelineBuilder{}
-            .add_shader(ShaderStage{}
-                            .set_entry_point("vertMain")
-                            .set_path("post_process.spv")
-                            .set_stage(vk::ShaderStageFlagBits::eVertex))
-            .add_shader(ShaderStage{}
-                            .set_entry_point("fragMain")
-                            .set_path("post_process.spv")
-                            .set_stage(vk::ShaderStageFlagBits::eFragment))
-            .set_out_attachment_format(swapchain.format())
-            .set_pipeline_type(GraphicsPipelineType::ePostProcess)
-            .add_layout(post_process_set.layout)
-            .build(device);
+    auto post_process_pipeline = Pipeline::build(PipelineDesc{
+        .device = device,
+        .type = PipelineType::ePostProcess,
+        .out_attachment_format = swapchain.format(),
+        .shaders = {ShaderStage{.stage = vk::ShaderStageFlagBits::eVertex,
+                                .path = "post_process.spv",
+                                .entry_point = "vertMain"},
+                    ShaderStage{.stage = vk::ShaderStageFlagBits::eFragment,
+                                .path = "post_process.spv",
+                                .entry_point = "fragMain"}},
+        .layouts = {post_process_set.layout}});
 
     auto data_writer = DataWriterBuilder{}.build(device);
 
