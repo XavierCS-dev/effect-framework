@@ -5,7 +5,6 @@
 #include "effect_renderer/scene_data/scene_data.hpp"
 #include "effect_vulkan/transfer/transfer_queue.h"
 #include "vulkan/vulkan.hpp"
-#include <algorithm>
 #include <effect_common/debug/debug_ui.hpp>
 #include <effect_common/util/util_macros.hpp>
 #include <effect_renderer/common.h>

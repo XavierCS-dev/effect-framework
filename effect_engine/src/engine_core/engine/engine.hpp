@@ -13,6 +13,12 @@
 
 namespace effect::engine {
 
+struct EngineDesc {
+    std::string app_name;
+    EfeExtent2D desired_extent{};
+    bool debug_ui;
+};
+
 class Engine {
   public:
     GETTER(running)
@@ -24,6 +30,8 @@ class Engine {
         : m_renderer(std::move(renderer)), m_window(window),
           m_desired_extent{desired_extent}, m_input_registry{registry},
           m_debug_ui{std::move(debug_ui)} {}
+
+    static Engine build(const EngineDesc& desc);
 
     // input registry refresh can go in here
     void begin_frame(uint64_t frame_num);
