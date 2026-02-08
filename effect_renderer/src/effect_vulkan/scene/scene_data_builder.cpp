@@ -1,7 +1,7 @@
 #include "effect_renderer/primitives/render_instance_data.hpp"
 #include "effect_renderer/primitives/vertex.hpp"
+#include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/buffers/buffer_allocator.h"
-#include "effect_vulkan/buffers/buffer_builder.h"
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
@@ -18,22 +18,16 @@ using namespace effect::api::vulkan;
 
 effect::renderer::SceneData SceneDataBuilder::build(const Device& device) {
 
-    auto vertex_buffer = BufferBuilder<renderer::Vertex>{}
-                             .set_initial_size(1)
-                             .set_buffer_type(BufferType::eVertex)
-                             .build_managed(device);
-    auto index_buffer = BufferBuilder<uint32_t>{}
-                            .set_initial_size(1)
-                            .set_buffer_type(BufferType::eIndex)
-                            .build_managed(device);
+    auto vertex_buffer = Buffer<renderer::Vertex>::build_managed(BufferDesc{
+        .device = device, .initial_size = 1, .type = BufferType::eVertex});
+    auto index_buffer = Buffer<renderer::Index>::build_managed(BufferDesc{
+        .device = device, .initial_size = 1, .type = BufferType::eIndex});
 
-    auto instance_buffer_builder = BufferBuilder<renderer::RenderInstanceData>{}
-                                       .set_initial_size(1)
-                                       .set_buffer_type(BufferType::eGeneral);
+    auto instance_buffer_desc = BufferDesc{
+        .device = device, .initial_size = 1, .type = BufferType::eGeneral};
 
-    auto uniform_buffer_builder = BufferBuilder<renderer::UniformData>{}
-                                      .set_initial_size(1)
-                                      .set_buffer_type(BufferType::eUniform);
+    auto uniform_buffer_desc = BufferDesc{
+        .device = device, .initial_size = 1, .type = BufferType::eUniform};
 
     auto uniform_buffer_allocator = BufferAllocator<renderer::UniformData>{1};
 
@@ -56,10 +50,12 @@ effect::renderer::SceneData SceneDataBuilder::build(const Device& device) {
 
     std::vector<effect::renderer::SceneData::FrameData> frame_data{};
     for (uint32_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
-        frame_data.emplace_back(instance_buffer_builder.build_unmanaged(device),
-                                uniform_buffer_builder.build_unmanaged(device),
-                                DescriptorPool::build(pool_desc),
-                                DescriptorSet::build(set_desc), 0);
+        frame_data.emplace_back(
+            Buffer<renderer::RenderInstanceData>::build_unmanaged(
+                instance_buffer_desc),
+            Buffer<renderer::UniformData>::build_unmanaged(uniform_buffer_desc),
+            DescriptorPool::build(pool_desc), DescriptorSet::build(set_desc),
+            0);
         auto& frame = frame_data[i];
         frame.descriptor_pool.allocate_descriptor_set(device,
                                                       frame.descriptor_set);

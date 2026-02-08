@@ -3,7 +3,8 @@
 
 #include "effect_common/util/util_macros.hpp"
 #include "effect_vulkan/buffers/buffer.h"
-#include "effect_vulkan/buffers/buffer_builder.h"
+#include "effect_vulkan/buffers/buffer_build.h"
+#include "effect_vulkan/common.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/image.h"
 #include "effect_vulkan/util/util.h"
@@ -189,10 +190,10 @@ template <typename T>
 UnmanagedBuffer<T> TransferQueue::resize_buffer(const Device& device,
                                                 UnmanagedBuffer<T>& buffer,
                                                 uint64_t length) {
-    auto new_buffer = BufferBuilder<T>{}
-                          .set_buffer_type(buffer.m_buffer_type)
-                          .set_initial_size(length)
-                          .build_unmanaged(device);
+    auto new_buffer =
+        Buffer<T>::build_unmanaged(BufferDesc{.device = device,
+                                              .initial_size = length,
+                                              .type = buffer.m_buffer_type});
     auto length_bytes = length * sizeof(T);
     auto size = length_bytes >= buffer.m_allocation_info.size
                     ? buffer.m_allocation_info.size
@@ -446,11 +447,10 @@ inline void TransferQueue::m_resize_instant_buffer(const Device& device,
                                                    uint64_t size_needed) {
     auto& frame = m_transfer_frames[m_flight_index];
     if (frame.instant_buffer.m_allocation_info.size < size_needed) {
-        auto new_staging_buffer =
-            BufferBuilder<uint8_t>{}
-                .set_buffer_type(BufferType::eStaging)
-                .set_initial_size(size_needed + (size_needed / 2))
-                .build_unmanaged(device);
+        auto new_staging_buffer = Buffer<uint8_t>::build_unmanaged(
+            BufferDesc{.device = device,
+                       .initial_size = size_needed + (size_needed / 2),
+                       .type = BufferType::eStaging});
         auto cmd = m_get_cmd(device);
         auto buffer_copy =
             vk::BufferCopy2{}.setSrcOffset(0).setDstOffset(0).setSize(

@@ -16,6 +16,11 @@ enum class BufferType {
     eUniform,
 };
 
+enum class BufferManagementType {
+    eManaged,
+    eUnmanaged,
+};
+
 enum class MaterialType : uint8_t {
     eOpaque,
     eTransparent,

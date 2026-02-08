@@ -1,3 +1,5 @@
+#include "effect_vulkan/buffers/buffer.h"
+#include "effect_vulkan/common.h"
 #include "effect_vulkan/constants.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/transfer/transfer_queue.h"
@@ -25,14 +27,14 @@ TransferQueue::build(const TransferQueueDesc& desc) {
                         .setLevel(vk::CommandBufferLevel::ePrimary)
                         .setCommandBufferCount(10);
 
-    auto buffer_builder = BufferBuilder<uint8_t>{}
-                              .set_initial_size(10000000) // About 10MB
-                              .set_buffer_type(BufferType::eStaging);
+    auto buffer_desc = BufferDesc{.device = desc.device,
+                                  .initial_size = 10000000,
+                                  .type = BufferType::eStaging};
 
     std::vector<TransferFrame> transfer_frames{};
     for (uint32_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
-        auto staging_buffer = buffer_builder.build_unmanaged(desc.device);
-        auto instant_buffer = buffer_builder.build_unmanaged(desc.device);
+        auto staging_buffer = Buffer<uint8_t>::build_unmanaged(buffer_desc);
+        auto instant_buffer = Buffer<uint8_t>::build_unmanaged(buffer_desc);
         auto instant_fence = desc.device.device().createFence(fence_info);
         auto cmd_pool = desc.device.device().createCommandPool(pool_info);
         cmd_info.setCommandPool(cmd_pool);

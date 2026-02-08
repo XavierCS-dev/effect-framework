@@ -3,7 +3,6 @@
 
 #include "effect_common/util/util_macros.hpp"
 #include "effect_vulkan/buffers/buffer.h"
-#include "effect_vulkan/buffers/buffer_builder.h"
 #include "effect_vulkan/device/device.h"
 #include <algorithm>
 #include <cstdint>
@@ -62,10 +61,10 @@ void BufferAllocator<T>::grow_allocation(const Device& device,
                                          UnmanagedBuffer<T>& buffer,
                                          uint64_t amt) {
     auto to_alloc = std::max(m_capacity + amt, m_capacity + (m_capacity / 2));
-    auto new_buffer = BufferBuilder<T>{}
-                          .set_buffer_type(buffer.m_buffer_type)
-                          .set_initial_size(to_alloc)
-                          .build_unmanaged(device);
+    auto new_buffer =
+        Buffer<T>::build_unmanaged(BufferDesc{.device = device,
+                                              .initial_size = to_alloc,
+                                              .type = buffer.m_buffer_type});
     queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
         auto buffer_copy =
             vk::BufferCopy2{}.setSrcOffset(0).setDstOffset(0).setSize(

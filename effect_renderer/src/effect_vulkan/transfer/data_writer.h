@@ -3,7 +3,6 @@
 
 #include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/buffers/buffer_allocator.h"
-#include "effect_vulkan/buffers/buffer_builder.h"
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/image.h"
@@ -196,10 +195,10 @@ void DataWriter::copy_unmanaged_buffers(
             (dst.m_allocation_info.size + dst.m_allocation_info.size / 2) /
                 sizeof(U),
             size_needed / sizeof(U));
-        auto new_buffer = BufferBuilder<U>{}
-                              .set_buffer_type(dst.m_buffer_type)
-                              .set_initial_size(to_alloc)
-                              .build_unmanaged(device);
+        auto new_buffer =
+            Buffer<U>::build_unmanaged(BufferDesc{.device = device,
+                                                  .initial_size = to_alloc,
+                                                  .type = dst.m_buffer_type});
         queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
             auto buffer_copy =
                 vk::BufferCopy2{}.setSrcOffset(0).setDstOffset(0).setSize(
@@ -257,10 +256,10 @@ void DataWriter::write_unmanaged(const Device& device, const Queue& queue,
                                  UnmanagedBuffer<T>& dst, uint64_t offset) {
     auto size_needed = data.size_bytes() + (offset * sizeof(T));
     if (dst.m_allocation_info.size < size_needed) {
-        auto new_buffer = BufferBuilder<T>{}
-                              .set_buffer_type(dst.m_buffer_type)
-                              .set_initial_size(data.size() + offset)
-                              .build_unmanaged(device);
+        auto new_buffer = Buffer<T>::build_unmanaged(
+            BufferDesc{.device = device,
+                       .initial_size = data.size() + offset,
+                       .type = dst.m_buffer_type});
         queue.instant_submit(device, [&](vk::CommandBuffer cmd) {
             auto region =
                 vk::BufferCopy2{}.setSrcOffset(0).setDstOffset(0).setSize(
