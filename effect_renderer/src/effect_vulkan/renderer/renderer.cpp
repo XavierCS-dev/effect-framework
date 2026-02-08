@@ -1,5 +1,4 @@
 #include "effect_common/debug/debug_ui.hpp"
-#include "effect_debug/debug_ui_builder.h"
 #include "effect_renderer/primitives/render_node.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_renderer/renderer/instance.hpp"
@@ -11,7 +10,6 @@
 #include "effect_vulkan/synchronisation/barriers.h"
 #include "imgui_impl_vulkan.h"
 #include <cstdint>
-#include <effect_debug/debug_ui_builder.h>
 #include <effect_renderer/renderer/renderer.hpp>
 #include <optional>
 #include <print>
@@ -191,16 +189,15 @@ void Renderer::draw(std::span<RenderNode> render_nodes) {
 }
 
 DebugUI Renderer::create_debug_ui(SDL_Window* window) {
-    return DebugUIBuilder{}
-        .set_physical_device(m_device.physical_device())
-        .set_device(m_device.device())
-        .set_instance(m_instance.instance())
-        .set_queue(m_queue.queue())
-        .set_queue_family(m_queue.queue_family())
-        .set_target_format(m_swapchain.format())
-        .set_depth_format(m_depth_image.format())
-        .set_window(window)
-        .build();
+    return DebugUI::build(
+        DebugUIDesc{.instance = m_instance.instance(),
+                    .physical_device = m_device.physical_device(),
+                    .device = m_device.device(),
+                    .queue_family = m_queue.queue_family(),
+                    .queue = m_queue.queue(),
+                    .window = window,
+                    .target_format = m_swapchain.format(),
+                    .depth_format = m_depth_image.format()});
 }
 
 void Renderer::destroy_debug_ui(DebugUI ui) {
