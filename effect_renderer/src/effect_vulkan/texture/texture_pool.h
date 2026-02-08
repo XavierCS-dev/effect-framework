@@ -19,9 +19,12 @@
 #include <vulkan/vulkan_structs.hpp>
 namespace effect::api::vulkan {
 
-// TexturePool is a memory bug waiting to happen...needs a better implementation
-// Perhaps replace the class with a function
-// then for id tracking, including in scene, just a custom generational vector?
+struct TexturePoolDesc {
+    const Device& device;
+    uint32_t texture_limit;
+    uint32_t sampler_limit;
+};
+
 class TexturePool {
   public:
     GETTER(descriptor_set)
@@ -31,6 +34,8 @@ class TexturePool {
         : m_descriptor_pool{std::move(descriptor_pool)},
           m_descriptor_set{descriptor_set}, m_texture_limit{texture_limit},
           m_sampler_limit{sampler_limit} {}
+
+    static TexturePool build(const TexturePoolDesc& desc);
 
     TexturePool(const TexturePool&) = delete;
     TexturePool& operator=(const TexturePool&) = delete;

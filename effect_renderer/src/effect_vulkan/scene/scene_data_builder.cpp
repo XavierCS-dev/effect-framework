@@ -9,7 +9,7 @@
 #include "effect_vulkan/image/draw_image.h"
 #include "effect_vulkan/pipeline/pipeline.h"
 #include "effect_vulkan/scene/scene_data_builder.h"
-#include "effect_vulkan/texture/texture_pool_builder.h"
+#include "effect_vulkan/texture/texture_pool.h"
 #include <effect_renderer/primitives/uniform_data.hpp>
 #include <utility>
 #include <vulkan/vulkan_enums.hpp>
@@ -61,10 +61,8 @@ effect::renderer::SceneData SceneDataBuilder::build(const Device& device) {
                                                       frame.descriptor_set);
     }
 
-    auto texture_pool = TexturePoolBuilder{}
-                            .set_sampler_limit(16000)
-                            .set_texture_limit(16000)
-                            .build(device);
+    auto texture_pool = TexturePool::build(TexturePoolDesc{
+        .device = device, .texture_limit = 16000, .sampler_limit = 16000});
 
     auto target_image =
         DrawImage::build(DrawImageDesc{.device = device,
