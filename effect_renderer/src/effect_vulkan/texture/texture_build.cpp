@@ -1,13 +1,5 @@
-#include "effect_common/debug/logger.hpp"
-#include "effect_vulkan/device/device.h"
-#include "effect_vulkan/image/image.h"
-#include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/texture/texture.h"
-#include "effect_vulkan/texture/texture_builder.h"
 #include "effect_vulkan/transfer/data_writer.h"
-#include "vulkan/vulkan.hpp"
-#include <algorithm>
-#include <cmath>
 
 using namespace effect::api::vulkan;
 
@@ -63,45 +55,43 @@ void generate_mip_levels(const Device& device, const Queue& queue,
     });
 }
 
-Texture TextureBuilder::build(const Device& device, const Queue& queue,
-                              DataWriter& writer) {
-    if (image_data == nullptr) {
+Texture Texture::build(const TextureDesc& desc) {
+    if (desc.image == nullptr) {
         effect::log_err("Failed to create texture, missing image data",
                         std::source_location::current(), true);
     }
     uint32_t required_mip_levels =
-        std::floor(std::log2(std::max(image_data->width, image_data->height))) +
+        std::floor(std::log2(std::max(desc.image->width, desc.image->height))) +
         1;
     auto standard_usages = vk::ImageUsageFlagBits::eTransferDst |
                            vk::ImageUsageFlagBits ::eSampled;
     auto image_usage =
-        image_data->requires_mip_levels
+        desc.image->requires_mip_levels
             ? standard_usages | vk::ImageUsageFlagBits::eTransferSrc
             : standard_usages;
 
     auto image = Image::build(ImageDesc{
-        .device = device,
+        .device = desc.device,
         .memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
-        .mip_levels = image_data->requires_mip_levels ? required_mip_levels : 1,
+        .mip_levels = desc.image->requires_mip_levels ? required_mip_levels : 1,
         .aspect_mask = vk::ImageAspectFlagBits::eColor,
         .usages = image_usage,
-        .format = format,
-        .extent = {extent.width, extent.height, 1}});
+        .format = desc.format,
+        .extent = {desc.extent.width, desc.extent.height, 1}});
 
-    if (image_data->requires_mip_levels) {
-        generate_mip_levels(device, queue, writer, image, image_data,
-                            required_mip_levels);
+    if (desc.image->requires_mip_levels) {
+        generate_mip_levels(desc.device, desc.queue, desc.writer, image,
+                            desc.image, required_mip_levels);
     } else {
         auto write_info = ImageWriteInfo{
             .src_layout = vk::ImageLayout::eUndefined,
             .dst_layout = vk::ImageLayout::eShaderReadOnlyOptimal,
             .target_level = 0};
-        writer.write_image_packed(device, image, *image_data, queue,
-                                  write_info);
+        desc.writer.write_image_packed(desc.device, image, *desc.image,
+                                       desc.queue, write_info);
     }
 
-    auto texture = Texture{sampler, std::move(image)};
-    // Doesn't work if not a texture... but we need to pass images
+    auto texture = Texture{desc.sampler, std::move(image)};
 
     return texture;
 }

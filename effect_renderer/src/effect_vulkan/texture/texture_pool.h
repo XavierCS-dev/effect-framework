@@ -21,8 +21,8 @@ namespace effect::api::vulkan {
 
 struct TexturePoolDesc {
     const Device& device;
-    uint32_t texture_limit;
-    uint32_t sampler_limit;
+    uint32_t texture_limit{};
+    uint32_t sampler_limit{};
 };
 
 class TexturePool {

@@ -1,7 +1,7 @@
 #include "effect_renderer/common.h"
 #include "effect_renderer/image/image_data.hpp"
 #include "effect_vulkan/texture/sampler.h"
-#include "effect_vulkan/texture/texture_builder.h"
+#include "effect_vulkan/texture/texture.h"
 #include "effect_vulkan/texture/texture_pool.h"
 #include "effect_vulkan/transfer/data_writer.h"
 #include <algorithm>
@@ -82,14 +82,15 @@ EfeTextureID TexturePool::create_texture(const Device& device,
                         std::source_location::current(), true);
     }
 
-    auto texture =
-        TextureBuilder{}
-            .set_extent(vk::Extent2D{static_cast<uint32_t>(img_data.width),
-                                     static_cast<uint32_t>(img_data.height)})
-            .set_format(vk::Format::eR8G8B8A8Srgb)
-            .set_sampler(sampler_id)
-            .set_image_data(&img_data)
-            .build(device, queue, writer);
+    auto texture = Texture::build(TextureDesc{
+        .device = device,
+        .queue = queue,
+        .writer = writer,
+        .extent = vk::Extent2D{static_cast<uint32_t>(img_data.width),
+                               static_cast<uint32_t>(img_data.height)},
+        .format = vk::Format::eR8G8B8A8Srgb,
+        .sampler = sampler_id,
+        .image = &img_data});
 
     auto id = m_textures.insert(std::move(texture));
     auto& texture_ref = m_textures.get(id).value().get();
