@@ -8,15 +8,15 @@
 #include "engine_util/dynamic_lib/lib_loader.hpp"
 #include <dlfcn.h>
 #include <expected>
-#include <print>
 
 using namespace effect::engine;
 
 void EngineRunner::init() {
+    // need to load game lib HERE, then call init app,
+    // THEN init engine..
     m_engine_handle.engine.init();
     m_engine_api.set_camera_speed = EfeSetCameraSpeed;
     m_engine_api.check_engine_api = EfeCheckEngineAPI;
-    m_game_api = load_game_lib("./libgame");
     m_game_api.init_game(&m_engine_handle, &m_engine_api);
 }
 

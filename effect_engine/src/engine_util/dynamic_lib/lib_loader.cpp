@@ -21,6 +21,10 @@ GameFuncPtr get_func(void* handle, const char* function_name) {
     return reinterpret_cast<GameFuncPtr>(GetProcAddress(handle, function_name));
 }
 
+AppInitPtr get_init_func(void* handle, const char* function_name) {
+    return reinterpret_cast<AppInitPtr>(GetProcAddress(handle, function_name));
+}
+
 std::optional<std::string> get_lib_error() {
     if (auto error = GetLastError()) {
         return std::format("{}", error);
@@ -42,6 +46,10 @@ GameFuncPtr get_func(void* handle, const char* function_name) {
     return reinterpret_cast<GameFuncPtr>(dlsym(handle, function_name));
 }
 
+AppInitPtr get_init_func(void* handle, const char* function_name) {
+    return reinterpret_cast<AppInitPtr>(dlsym(handle, function_name));
+}
+
 std::optional<std::string> get_lib_error() {
     if (auto error = dlerror()) {
         return error;
@@ -57,6 +65,13 @@ std::expected<EfeGameAPI, std::string> load_lib(std::filesystem::path path) {
     game_api.handle = open_lib(path);
     if (auto error = get_lib_error()) {
         return std::unexpected{error.value()};
+    }
+
+    game_api.init_app = get_init_func(game_api.handle, "init_app");
+    if (auto error = get_lib_error()) {
+        unload_lib(game_api.handle);
+        game_api.handle = nullptr;
+        return std::unexpected(error.value());
     }
 
     game_api.init_game = get_func(game_api.handle, "init_game");

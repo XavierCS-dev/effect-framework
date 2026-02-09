@@ -1,5 +1,5 @@
-#ifndef EFFECT_ENGINE_ENGINER_HANDLER_HPP
-#define EFFECT_ENGINE_ENGINER_HANDLER_HPP
+#ifndef EFFECT_ENGINE_ENGINE_HANDLER_HPP
+#define EFFECT_ENGINE_ENGINE_HANDLER_HPP
 
 #include "engine_core/engine/engine.hpp"
 #include <effect_engine/engine/engine_handle.h>

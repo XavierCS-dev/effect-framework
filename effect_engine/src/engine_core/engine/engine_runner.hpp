@@ -1,6 +1,7 @@
 #ifndef EFFECT_ENGINE_ENGINE_RUNNER_HPP
 #define EFFECT_ENGINE_ENGINE_RUNNER_HPP
 
+#include "effect_engine/app/app_handle.h"
 #include "effect_engine/engine/engine_handle.h"
 #include "engine_core/engine/engine_handler.hpp"
 #include <effect_engine/game/game_api.h>
