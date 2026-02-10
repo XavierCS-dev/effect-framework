@@ -8,7 +8,7 @@ typedef struct EfeEngineHandle {
     effect::engine::Engine engine;
 } EfeEngineHandle;
 
-void EfeSetCameraSpeed(EfeEngineHandle* engine_handle, float speed);
+void EfeEngineSetCameraSpeed(EfeEngineHandle* engine_handle, float speed);
 }
 
 #endif

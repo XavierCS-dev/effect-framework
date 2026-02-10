@@ -34,7 +34,7 @@ Engine Engine::build(const EngineDesc& desc) {
         renderer::RendererDesc{.window_width = desc.desired_extent.width,
                                .window_height = desc.desired_extent.height,
                                .surface = surface,
-                               .present_mode = EFE_PRESENT_MODE_UNLOCKED},
+                               .present_mode = desc.present_mode},
         std::move(instance));
 
     auto input_registry = InputRegistry{SDL_GetKeyboardState(nullptr)};

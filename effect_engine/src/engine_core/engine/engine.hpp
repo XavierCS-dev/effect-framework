@@ -5,6 +5,7 @@
 #include "effect_common/debug/debug_ui.hpp"
 #include "effect_common/util/util_macros.hpp"
 #include "effect_engine/primitives/extent.h"
+#include "effect_renderer/common.h"
 #include "effect_renderer/primitives/render_node.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_renderer/renderer/renderer.hpp"
@@ -17,6 +18,7 @@ struct EngineDesc {
     std::string app_name;
     EfeExtent2D desired_extent{};
     bool debug_ui;
+    EfePresentMode present_mode;
 };
 
 class Engine {

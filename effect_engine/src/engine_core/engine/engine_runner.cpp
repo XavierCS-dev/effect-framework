@@ -2,7 +2,6 @@
 #include "SDL3/SDL_timer.h"
 #include "effect_engine/engine/engine_handle.h"
 #include "effect_engine/game/game_api.h"
-#include "effect_engine/misc/api_check.h"
 #include "engine_core/engine/engine_handler.hpp"
 #include "engine_core/engine/engine_runner.hpp"
 #include "engine_util/dynamic_lib/lib_loader.hpp"
@@ -15,8 +14,7 @@ void EngineRunner::init() {
     // need to load game lib HERE, then call init app,
     // THEN init engine..
     m_engine_handle.engine.init();
-    m_engine_api.set_camera_speed = EfeSetCameraSpeed;
-    m_engine_api.check_engine_api = EfeCheckEngineAPI;
+    m_engine_api.set_camera_speed = EfeEngineSetCameraSpeed;
     m_game_api.init_game(&m_engine_handle, &m_engine_api);
 }
 

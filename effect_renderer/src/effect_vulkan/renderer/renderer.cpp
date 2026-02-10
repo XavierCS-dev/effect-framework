@@ -184,7 +184,7 @@ void Renderer::draw(std::span<RenderNode> render_nodes) {
         cmd, api::vulkan::BarrierType::eSwapchainDrawToPresent,
         current_frame.swapchain_image);
     cmd.end();
-    m_queue.submit(current_frame, m_transfer_queue.get());
+    m_queue.submit(m_device, current_frame, m_transfer_queue.get());
     m_swapchain.present(m_queue, m_device);
 }
 

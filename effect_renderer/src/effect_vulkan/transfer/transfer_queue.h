@@ -112,7 +112,7 @@ class TransferQueue {
                                      UnmanagedBuffer<T>& buffer,
                                      uint64_t length);
 
-    void wait_idle(const Device& device);
+    void wait_idle(const Device& device) const;
 
     /// Reset transfer frame buffer offset and set flight index
     /// reset instance staging buffer offset too
@@ -480,7 +480,7 @@ inline void TransferQueue::m_resize_instant_buffer(const Device& device,
     }
 }
 
-inline void TransferQueue::wait_idle(const Device& device) {
+inline void TransferQueue::wait_idle(const Device& device) const {
     auto wait_info = vk::SemaphoreWaitInfo{}
                          .setSemaphores(m_timeline_semaphore)
                          .setValues(m_semaphore_target);

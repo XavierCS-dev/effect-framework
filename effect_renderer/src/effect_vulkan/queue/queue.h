@@ -38,7 +38,8 @@ class Queue {
     Queue& operator=(Queue&&) = delete;
     ~Queue() = default;
 
-    void submit(Frame& frame, const TransferQueue* transfer_queue) const;
+    void submit(const Device& device, Frame& frame,
+                const TransferQueue* transfer_queue) const;
     void instant_submit(const Device& device,
                         std::function<void(vk::CommandBuffer)> recording) const;
     void destroy(const Device& device);
