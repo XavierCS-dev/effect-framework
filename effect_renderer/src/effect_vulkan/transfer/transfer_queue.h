@@ -34,30 +34,6 @@ struct WorkerData {
     std::jthread worker{};
 };
 
-// Temporary, so we don't import the real buffer
-// The "real" buffer will just contain an ID in the future, + any other
-// information the transfer system needs
-
-struct TransferFrame {
-    TransferFrame(UnmanagedBuffer<uint8_t> staging_buffer,
-                  UnmanagedBuffer<uint8_t> instant_buffer,
-                  vk::Fence instant_fence, vk::CommandPool cmd_pool,
-                  std::vector<vk::CommandBuffer> cmds)
-        : staging_buffer{std::move(staging_buffer)},
-          instant_buffer{std::move(instant_buffer)},
-          instant_fence{std::move(instant_fence)}, cmd_pool{cmd_pool},
-          free_cmds{std::move(cmds)} {}
-    UnmanagedBuffer<uint8_t> staging_buffer;
-    uint64_t offset_bytes{0};
-    UnmanagedBuffer<uint8_t> instant_buffer;
-    vk::Fence instant_fence;
-    uint64_t instant_offset{0};
-    vk::CommandPool cmd_pool;
-    // CMD vectors to be used from the main thread only!!!
-    std::vector<vk::CommandBuffer> free_cmds{};
-    std::vector<vk::CommandBuffer> used_cmds{};
-};
-
 class Queue;
 
 struct TransferQueueDesc {
