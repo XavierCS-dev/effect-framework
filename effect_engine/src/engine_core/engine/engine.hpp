@@ -71,6 +71,7 @@ class Engine {
     double m_accumulated_time{0.0};
     renderer::UniformData m_uniform_data{};
     renderer::DebugInfo m_debug_info{};
+    float ypos{2.8};
 };
 } // namespace effect::engine
 

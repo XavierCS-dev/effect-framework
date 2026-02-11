@@ -272,8 +272,8 @@ void DataWriter::write_unmanaged(const Device& device, const Queue& queue,
         });
         dst.destroy(device);
         dst = std::move(new_buffer);
-        write_unchecked(device, queue, data, dst, offset);
     }
+    write_unchecked(device, queue, data, dst, offset);
 }
 
 } // namespace effect::api::vulkan

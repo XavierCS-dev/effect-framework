@@ -142,6 +142,7 @@ void effect::renderer::SceneData::update_instances(
                 id.generation, id.index),
             std::source_location::current(), true);
     }
+
     auto& render_instance_block = render_instance_block_res.value().get();
     auto& frame = m_frame_data[current_frame];
     auto& instance_offset = frame.instance_offset;

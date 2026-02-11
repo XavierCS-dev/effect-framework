@@ -5,8 +5,10 @@
 #include "engine_core/engine/engine_handler.hpp"
 #include "engine_core/engine/engine_runner.hpp"
 #include "engine_util/dynamic_lib/lib_loader.hpp"
+#include <chrono>
 #include <dlfcn.h>
 #include <expected>
+#include <thread>
 
 using namespace effect::engine;
 

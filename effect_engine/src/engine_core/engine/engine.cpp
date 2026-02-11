@@ -57,6 +57,7 @@ void Engine::init() {
     // Maybe when loading models properly, don't instantly create data in scene
     // data
     m_render_nodes.push_back(load_model(m_renderer, "./cube.glb"));
+    m_render_nodes.push_back(load_model(m_renderer, "./cube.glb"));
     // Temporary while loading the model the current way. This is to reset the
     // instance buffer offset to keep the sizes between the buffers the same so
     // it is easily readable in the debug ui
@@ -147,12 +148,18 @@ void Engine::process_inputs(double delta_time) {
 void Engine::update() {
     // This is catestrophic in any normal circumstance but right now we
     // pretend this instance data is a parameter
-
-    for (auto& node : m_render_nodes) {
-        m_renderer.update_instances(node.instance_block, m_instance_data);
-        m_visible_nodes.push_back(node);
+    ypos += 0.005;
+    if (ypos >= 8.0) {
+        ypos = 1.0;
     }
 
+    auto& node = m_render_nodes[0];
+    auto base = glm::identity<glm::mat4>();
+    std::vector<effect::renderer::RenderInstanceData> dat = {
+        renderer::RenderInstanceData{glm::translate(base, {0.0, ypos, 0.0})}};
+    m_instance_data[0] = dat[0];
+    m_renderer.update_instances(node.instance_block, m_instance_data);
+    m_visible_nodes.push_back(node);
     m_renderer.regenerate_draws(m_visible_nodes);
 }
 
