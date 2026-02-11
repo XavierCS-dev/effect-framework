@@ -1,9 +1,9 @@
 #include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/common.h"
-#include "effect_vulkan/constants.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/transfer/transfer_queue.h"
 #include <memory>
+#include <utility>
 
 using namespace effect::api::vulkan;
 
@@ -31,20 +31,15 @@ TransferQueue::build(const TransferQueueDesc& desc) {
                                   .initial_size = 10000000,
                                   .type = BufferType::eStaging};
 
-    std::vector<TransferFrame> transfer_frames{};
-    for (uint32_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
-        auto staging_buffer = Buffer<uint8_t>::build_unmanaged(buffer_desc);
-        auto instant_buffer = Buffer<uint8_t>::build_unmanaged(buffer_desc);
-        auto instant_fence = desc.device.device().createFence(fence_info);
-        auto cmd_pool = desc.device.device().createCommandPool(pool_info);
-        cmd_info.setCommandPool(cmd_pool);
-        auto cmds = desc.device.device().allocateCommandBuffers(cmd_info);
-        transfer_frames.emplace_back(std::move(staging_buffer),
-                                     std::move(instant_buffer), instant_fence,
-                                     cmd_pool, std::move(cmds));
-    }
+    auto staging_buffer = Buffer<uint8_t>::build_unmanaged(buffer_desc);
+    auto instant_buffer = Buffer<uint8_t>::build_unmanaged(buffer_desc);
+    auto instant_fence = desc.device.device().createFence(fence_info);
+    auto cmd_pool = desc.device.device().createCommandPool(pool_info);
+    cmd_info.setCommandPool(cmd_pool);
+    auto cmds = desc.device.device().allocateCommandBuffers(cmd_info);
 
     return std::make_unique<TransferQueue>(
-        desc.device.device(), desc.queue.queue(), std::move(transfer_frames),
-        semaphore);
+        desc.device.device(), desc.queue.queue(), semaphore,
+        std::move(staging_buffer), std::move(instant_buffer), instant_fence,
+        cmd_pool, std::move(cmds));
 }

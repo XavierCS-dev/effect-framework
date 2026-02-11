@@ -16,6 +16,7 @@
 #include "glm/ext/matrix_transform.hpp"
 #include "glm/ext/vector_float3.hpp"
 #include <SDL3/SDL_keycode.h>
+#include <cmath>
 #include <cstdlib>
 #include <print>
 #include <unistd.h>
@@ -148,17 +149,23 @@ void Engine::process_inputs(double delta_time) {
 void Engine::update() {
     // This is catestrophic in any normal circumstance but right now we
     // pretend this instance data is a parameter
-    ypos += 0.005;
-    if (ypos >= 8.0) {
-        ypos = 1.0;
-    }
+    ypos += 0.015;
 
     auto& node = m_render_nodes[0];
-    auto base = glm::identity<glm::mat4>();
-    std::vector<effect::renderer::RenderInstanceData> dat = {
-        renderer::RenderInstanceData{glm::translate(base, {0.0, ypos, 0.0})}};
-    m_instance_data[0] = dat[0];
-    m_renderer.update_instances(node.instance_block, m_instance_data);
+    static auto instance_copy = m_instance_data;
+
+    /* for (size_t i = 0; i < m_instance_data.size(); ++i) {
+        if (i % 2 == 0) {
+            instance_copy[i] = renderer::RenderInstanceData{
+                glm::translate(m_instance_data[i].transformation,
+                               {0.0, 3 * (std::sin(ypos)), 0.0})};
+        } else {
+            instance_copy[i] = renderer::RenderInstanceData{
+                glm::translate(m_instance_data[i].transformation,
+                               {0.0, 3 * (std::sin(-ypos)), 0.0})};
+        }
+    } */
+    m_renderer.update_instances(node.instance_block, instance_copy);
     m_visible_nodes.push_back(node);
     m_renderer.regenerate_draws(m_visible_nodes);
 }
