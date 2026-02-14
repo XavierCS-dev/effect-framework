@@ -8,6 +8,8 @@ set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3")
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -O1")
 include(FetchContent)
 
+add_compile_definitions(EFFECT_ENGINE_API_VER="0.0.1")
+
 if(DEFINED ENV{EFFECT_DEBUG_MODE})
   set(CMAKE_BUILD_TYPE Debug)
   message("EFFECT ENGINE: Compiling in debug mode!")

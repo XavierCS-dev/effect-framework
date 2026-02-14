@@ -2,7 +2,7 @@
 #include "effect_engine/primitives/extent.h"
 #include "engine_core/app/app_handler.hpp"
 
-const std::string ENGINE_API_VERSION = "0.0.1";
+const std::string ENGINE_API_VERSION = EFFECT_ENGINE_API_VER;
 
 extern "C" {
 
