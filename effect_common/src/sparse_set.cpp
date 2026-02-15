@@ -1,4 +1,5 @@
 #include "effect_common/sparse_set/sparse_set.hpp"
+#include <algorithm>
 #include <cstring>
 
 using namespace effect::common;
@@ -29,10 +30,7 @@ std::expected<void, EffectMemoryError> SparseSet::realloc(size_t count) {
             m_sparse_set.pop(*m_reverse_map[i]);
         }
     }
-    if (count < m_packed_size) {
-        m_packed_size = count;
-    }
-
+    m_packed_size = std::min(count, m_packed_size);
     m_packed_capacity = count;
     m_reverse_map.resize(count);
     return {};
