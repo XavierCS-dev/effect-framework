@@ -40,6 +40,7 @@ template <typename T> class GenVec {
     GenVec& operator=(GenVec&& other) {
         m_entries = std::move(other.m_entries);
         m_free_indices = std::move(other.m_free_indices);
+        return *this;
     }
     GenVec(const GenVec& other) = delete;
     GenVec& operator=(const GenVec&) = delete;
