@@ -29,6 +29,10 @@ std::expected<void, EffectMemoryError> SparseSet::realloc(size_t count) {
             m_sparse_set.pop(*m_reverse_map[i]);
         }
     }
+    if (count < m_packed_size) {
+        m_packed_size = count;
+    }
+
     m_packed_capacity = count;
     m_reverse_map.resize(count);
     return {};
