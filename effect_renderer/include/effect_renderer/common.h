@@ -1,16 +1,13 @@
 #ifndef EFFECT_RENDERER_COMMON_H
 #define EFFECT_RENDERER_COMMON_H
 
+#include "effect_common/common.h"
 #include <stddef.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
-typedef struct EfeGenIndex {
-    uint32_t index;
-    uint32_t generation;
-} EfeGenIndex;
 
 typedef EfeGenIndex EfeBufferID;
 typedef EfeGenIndex EfeTextureID;

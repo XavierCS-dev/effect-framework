@@ -1,13 +1,14 @@
 #ifndef EFFECT_COMMON_GEN_VEC_HPP
 #define EFFECT_COMMON_GEN_VEC_HPP
 
-#include "effect_renderer/common.h"
+#include "effect_common/common.h"
 #include <algorithm>
 #include <cstdint>
 #include <functional>
 #include <optional>
 #include <utility>
 #include <vector>
+
 namespace effect::renderer {
 
 template <typename T> struct GenEntry {
