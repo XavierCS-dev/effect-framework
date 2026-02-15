@@ -37,8 +37,11 @@ template <typename T> class GenVec {
     GenVec(GenVec&& other)
         : m_entries{std::move(other.m_entries)},
           m_free_indices{std::move(other.m_free_indices)} {}
+    GenVec& operator=(GenVec&& other) {
+        m_entries = std::move(other.m_entries);
+        m_free_indices = std::move(other.m_free_indices);
+    }
     GenVec(const GenVec& other) = delete;
-    GenVec& operator=(GenVec&&) = delete;
     GenVec& operator=(const GenVec&) = delete;
     ~GenVec() = default;
     [[nodiscard]]
