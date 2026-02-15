@@ -70,8 +70,8 @@ class TexturePool {
   private:
     DescriptorPool m_descriptor_pool;
     DescriptorSet m_descriptor_set;
-    renderer::GenVec<vk::Sampler> m_samplers{};
-    renderer::GenVec<Texture> m_textures{};
+    common::GenVec<vk::Sampler> m_samplers{};
+    common::GenVec<Texture> m_textures{};
     uint32_t m_texture_limit{};
     uint32_t m_sampler_limit{};
 };

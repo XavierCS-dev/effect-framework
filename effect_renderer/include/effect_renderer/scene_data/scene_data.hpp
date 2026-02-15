@@ -137,9 +137,9 @@ class SceneData {
     api::vulkan::BufferAllocator<renderer::UniformData>
         m_uniform_buffer_allocator;
     std::vector<FrameData> m_frame_data;
-    renderer::GenVec<api::vulkan::Material> m_materials;
-    renderer::GenVec<api::vulkan::Mesh> m_meshes;
-    renderer::GenVec<api::vulkan::RenderInstanceBlock> m_instances;
+    common::GenVec<api::vulkan::Material> m_materials;
+    common::GenVec<api::vulkan::Mesh> m_meshes;
+    common::GenVec<api::vulkan::RenderInstanceBlock> m_instances;
 };
 
 } // namespace effect::renderer

@@ -10,7 +10,7 @@
 #include <utility>
 #include <vector>
 
-namespace effect::renderer {
+namespace effect::common {
 
 template <typename T> struct GenEntry {
     T entry;
@@ -131,6 +131,6 @@ template <typename T> std::vector<GenEntry<T>*> GenVec<T>::valid() {
     return valid_entries;
 }
 
-} // namespace effect::renderer
+} // namespace effect::common
 
 #endif
