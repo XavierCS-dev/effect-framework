@@ -4,6 +4,7 @@
 #include "effect_common/common.h"
 #include <algorithm>
 #include <cstdint>
+#include <deque>
 #include <functional>
 #include <optional>
 #include <utility>
@@ -51,7 +52,7 @@ template <typename T> class GenVec {
 
   private:
     std::vector<GenEntry<T>> m_entries{};
-    std::vector<GenIndex> m_free_indices{};
+    std::deque<GenIndex> m_free_indices{};
 };
 
 template <typename T> void GenVec<T>::clear() {
@@ -75,8 +76,8 @@ template <typename T> GenIndex GenVec<T>::insert(T value) {
     if (m_free_indices.size() > 0) {
         // Certain IDs are naturally going to be reused more than others
         // 32 bits should be enough where stale IDs don't become an issue
-        auto index = m_free_indices.back();
-        m_free_indices.pop_back();
+        auto index = m_free_indices.front();
+        m_free_indices.pop_front();
         GenEntry<T> temp{std::move(value), index.generation};
         std::swap(m_entries[index.index], temp);
         return index;
