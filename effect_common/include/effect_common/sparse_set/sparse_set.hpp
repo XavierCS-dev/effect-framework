@@ -72,6 +72,7 @@ class SparseSet {
     [[nodiscard]]
     std::optional<void*> get(GenIndex index);
     void pop(GenIndex index);
+    void clear();
 
     /// There is no bounds checking here, and it is the responsibility of the
     /// user to cast this back to the correct type with the correct alignment.

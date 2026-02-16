@@ -10,6 +10,12 @@ void* SparseSet::operator[](size_t index) {
     return (char*)(m_packed_array) + (index * m_stride);
 }
 
+void SparseSet::clear() {
+    m_sparse_set.clear();
+    m_reverse_map.clear();
+    m_packed_size = 0;
+}
+
 std::expected<void, EffectMemoryError> SparseSet::realloc(size_t count) {
     if (m_packed_array == nullptr) {
         m_packed_array = std::aligned_alloc(m_alignment, count * m_stride);
