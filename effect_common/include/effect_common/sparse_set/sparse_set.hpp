@@ -7,8 +7,10 @@
 #include <expected>
 #include <format>
 #include <optional>
+
+#include "effect_common/debug/error.hpp"
+
 namespace effect::common {
-using EffectMemoryError = const char*;
 
 // TODO: Replace runtime errors with fatal effect log
 class SparseSet {
