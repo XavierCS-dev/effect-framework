@@ -1,3 +1,4 @@
+#include "effect_common/debug/logger.hpp"
 #include "effect_engine/engine/engine_handle.h"
 #include "effect_engine/game/game_api.h"
 #include <engine_util/dynamic_lib/lib_loader.hpp>
@@ -103,6 +104,10 @@ void unload_lib(EfeGameAPI& game_api) { unload_lib(game_api.handle); }
 using namespace effect::engine;
 
 EfeGameAPI effect::engine::load_game_lib(std::filesystem::path path) {
+    auto lib = load_lib(path);
+    if (!lib.has_value()) {
+        effect::log_err(lib.error(), std::source_location::current(), true);
+    }
     return load_lib(path).value();
 }
 
