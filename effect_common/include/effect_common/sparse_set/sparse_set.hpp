@@ -1,12 +1,12 @@
 #ifndef EFFECT_COMMON_SPARSE_SET_HPP
 #define EFFECT_COMMON_SPARSE_SET_HPP
 
+#include "effect_common/debug/logger.hpp"
 #include "effect_common/gen_vec/gen_vec.hpp"
 #include <cstddef>
 #include <expected>
 #include <format>
 #include <optional>
-#include <stdexcept>
 namespace effect::common {
 using EffectMemoryError = const char*;
 
@@ -19,12 +19,14 @@ class SparseSet {
           m_item_bytes{item_bytes} {
         alignment = m_alignment;
         if ((alignment & (alignment - 1)) != 0) {
-            throw std::runtime_error(
-                std::format("Alignment {} is not a power of 2!", alignment));
+            effect::log_err(
+                std::format("Alignment {} is not a power of 2!", alignment),
+                std::source_location::current(), true);
         }
         if (item_bytes == 0) {
-            throw std::runtime_error(
-                "Tried to initialise SparseSet with item bytes size of 0");
+            effect::log_err(
+                "Tried to initialise SparseSet with item bytes size of 0",
+                std::source_location::current(), true);
         }
         m_stride = (item_bytes + (alignment - 1)) & -alignment;
     }
