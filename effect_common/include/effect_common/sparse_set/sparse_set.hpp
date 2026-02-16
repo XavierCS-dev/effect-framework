@@ -12,7 +12,6 @@
 
 namespace effect::common {
 
-// TODO: Replace runtime errors with fatal effect log
 class SparseSet {
   public:
     /// Item bytes should include padding of the structure!
