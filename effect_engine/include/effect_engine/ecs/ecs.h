@@ -12,36 +12,35 @@ typedef struct EfeECSQuery EfeECSQuery;
 typedef struct EfeECSRunAPI EfeECSRunAPI;
 typedef struct EfeECSWorld EfeECSWorld;
 
-typedef uint32_t EfeECSComponentID;
+typedef uint32_t EfeECSCompID;
 // ECS won't touch the engine, the engine will be modified by registered
 // callbacks
 typedef void (*EfeECSSystem)(EfeECSQuery* query, EfeECSRunAPI* run_api);
 
-typedef struct EfeECSComponentInfo {
-    EfeECSComponentID id;
+typedef struct EfeECSCompInfo {
+    EfeECSCompID id;
     size_t size;
-} EfeECSComponentInfo;
+} EfeECSCompInfo;
 
-typedef struct EfeECSComponentIterator {
+typedef struct EfeECSCompIter {
     void* data;
     size_t length;
-} EfeECSComponentIterator;
+} EfeECSCompIter;
 
 // TODO: Register entities
 typedef struct EfeEcsInitAPI {
-    void (*register_component)(EfeECSWorld* ecs, EfeECSComponentInfo component);
-    void (*register_system)(EfeECSWorld* ecs, EfeECSComponentID* components,
+    void (*register_component)(EfeECSWorld* ecs, EfeECSCompInfo component);
+    void (*register_system)(EfeECSWorld* ecs, EfeECSCompID* components,
                             uint32_t length, EfeECSSystem system);
-    void (*spawn_entity)(EfeECSWorld* ecs, EfeECSComponentID* components,
+    void (*spawn_entity)(EfeECSWorld* ecs, EfeECSCompID* components,
                          uint32_t length);
 
 } EfeEcsInitAPI;
 
 typedef struct EfeECSRunAPI {
-    void (*spawn_entity)(EfeECSWorld* ecs, EfeECSComponentID* components,
+    void (*spawn_entity)(EfeECSWorld* ecs, EfeECSCompID* components,
                          uint32_t length);
-    EfeECSComponentIterator (*get_component)(EfeECSQuery* query,
-                                             EfeECSComponentID component);
+    EfeECSCompIter (*get_component)(EfeECSQuery* query, EfeECSCompID component);
 } EfeECSRunAPI;
 
 #ifdef __cplusplus

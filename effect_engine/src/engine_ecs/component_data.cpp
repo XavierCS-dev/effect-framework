@@ -6,7 +6,7 @@
 
 using namespace effect::engine;
 
-ComponentData::ComponentData(std::span<EfeECSComponentInfo> infos) {
+ComponentData::ComponentData(std::span<EfeECSCompInfo> infos) {
     for (size_t i = 0; i < infos.size(); ++i) {
         auto& info = infos[i];
         void* data = malloc(info.size * 2);
@@ -28,7 +28,7 @@ ComponentData::~ComponentData() {
 void ComponentData::m_realloc(size_t count) {
     // Reallocs should abort the program here as it is in a tight loop
     [[unlikely]]
-    if (m_component_arrays.size() < 0) {
+    if (m_component_arrays.size() == 0) {
         effect::log_err("Attempted to use a moved from component data",
                         std::source_location::current(), true);
     } else {
@@ -67,7 +67,7 @@ void ComponentData::insert_entity(std::span<void*> components) {
     ++m_length;
 }
 
-EfeECSComponentIterator ComponentData::get_component(EfeECSComponentID id) {
+EfeECSCompIter ComponentData::get_component(EfeECSCompID id) {
     auto idx = m_component_index[id];
     auto& data = m_component_arrays[idx];
     return {data.data, m_length};
