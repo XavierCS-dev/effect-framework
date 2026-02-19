@@ -1,0 +1,58 @@
+#ifndef EFFECT_ENGINE_COMPONENT_DATA_HPP
+#define EFFECT_ENGINE_COMPONENT_DATA_HPP
+
+#include "effect_engine/ecs/ecs.h"
+#include <span>
+#include <unordered_map>
+#include <vector>
+namespace effect::engine {
+
+struct ComponentArray {
+    ComponentArray(void* data, uint32_t component_size)
+        : data{data}, component_size{component_size} {}
+
+    void* operator[](size_t index) {
+        return reinterpret_cast<std::byte*>(data) + (index * component_size);
+    }
+
+    void* data;
+    // assume C alignment?``
+    size_t component_size;
+};
+
+class ComponentData {
+  public:
+    ComponentData(std::span<EfeECSComponentInfo> infos);
+    ComponentData(const ComponentData&) = delete;
+    ComponentData& operator=(const ComponentData&) = delete;
+    ComponentData(ComponentData&& other)
+        : m_component_arrays{std::exchange(other.m_component_arrays, {})},
+          m_component_index{std::move(other.m_component_index)},
+          m_length{other.m_length}, m_capacity(other.m_capacity) {}
+    ComponentData& operator=(ComponentData&& other) {
+
+        std::swap(m_component_arrays, other.m_component_arrays);
+        std::swap(m_component_index, other.m_component_index);
+        std::swap(m_length, other.m_length);
+        std::swap(m_capacity, other.m_capacity);
+
+        return *this;
+    }
+    ~ComponentData();
+
+    EfeECSComponentIterator get_component(EfeECSComponentID id);
+    void insert_entity(std::span<void*> components);
+    void remove_entity();
+
+  private:
+    void m_realloc(size_t count);
+    // component arrays and ids share the same index
+    std::vector<ComponentArray> m_component_arrays{};
+    std::unordered_map<EfeECSComponentID, size_t> m_component_index{};
+    size_t m_length{};
+    size_t m_capacity{};
+};
+
+} // namespace effect::engine
+
+#endif
