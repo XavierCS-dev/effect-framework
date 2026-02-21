@@ -149,6 +149,7 @@ void Engine::process_inputs(double delta_time) {
 void Engine::update() {
     // This is catestrophic in any normal circumstance but right now we
     // pretend this instance data is a parameter
+
     ypos += 0.015;
 
     auto& node = m_render_nodes[0];

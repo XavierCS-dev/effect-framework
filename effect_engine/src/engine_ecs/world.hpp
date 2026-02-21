@@ -5,6 +5,7 @@
 #include "engine_ecs/archetype.hpp"
 #include "engine_ecs/ecs_id.hpp"
 #include "engine_ecs/system.hpp"
+#include <memory>
 #include <unordered_map>
 
 namespace effect::engine {
@@ -15,6 +16,7 @@ class World {
     void register_component(EfeEcsCompInfo info);
     void register_system(std::span<EfeEcsCompID> components,
                          EfeEcsSystem system);
+    void advance_systems();
     void spawn_entity(std::span<EfeEcsComp> components);
     void delete_entity();
 
@@ -25,6 +27,15 @@ class World {
     IdGenerator m_archetype_id_gen{};
     std::vector<SystemData> m_systems{};
 };
+
 } // namespace effect::engine
+
+extern "C" {
+typedef struct EfeEcsWorld {
+    std::unique_ptr<effect::engine::World> world;
+} EfeEcsWorld;
+}
+
+// namespace effect::engine
 
 #endif

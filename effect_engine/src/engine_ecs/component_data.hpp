@@ -53,8 +53,8 @@ class ComponentData {
     std::vector<ComponentArray> m_component_arrays{};
     std::unordered_map<EfeEcsCompID, uint32_t> m_component_index{};
     std::unordered_map<EfeEcsEntID, uint32_t> m_entity_index{};
-    size_t m_length{};
-    size_t m_capacity{};
+    uint32_t m_length{};
+    uint32_t m_capacity{};
 };
 
 } // namespace effect::engine

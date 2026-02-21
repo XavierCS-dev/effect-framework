@@ -1,14 +1,14 @@
 #ifndef EFFECT_ENGINE_ECS_H
 #define EFFECT_ENGINE_ECS_H
 
-#include <cstddef>
+#include <stddef.h>
 #include <stdint.h>
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-typedef struct EfEcsSQuery EfeEcsQuery;
+typedef struct EfeEcsQuery EfeEcsQuery;
 typedef struct EfeEcsRunAPI EfeEcsRunAPI;
 typedef struct EfeEcsWorld EfeEcsWorld;
 typedef uint32_t EfeEcsCompID;
@@ -19,31 +19,30 @@ typedef void (*EfeEcsSystem)(EfeEcsQuery* query, EfeEcsRunAPI* run_api);
 
 typedef struct EfeEcsCompInfo {
     EfeEcsCompID id;
-    size_t size;
+    uint32_t size;
 } EfeEcsCompInfo;
 
 typedef struct EfeEcsComp {
-    EfeEcsCompID id{};
-    void* data{nullptr};
+    EfeEcsCompID id;
+    void* data;
 } EfeEcsComp;
 
 typedef struct EfeEcsCompIter {
     void* data;
-    size_t length;
+    uint32_t length;
 } EfeEcsCompIter;
 
-// TODO: Register entities
 typedef struct EfeEcsInitAPI {
-    void (*register_component)(EfeEcsWorld* ecs, EfeEcsCompInfo component);
-    void (*register_system)(EfeEcsWorld* ecs, EfeEcsCompID* components,
+    void (*register_component)(EfeEcsWorld* world, EfeEcsCompInfo component);
+    void (*register_system)(EfeEcsWorld* world, EfeEcsCompID* components,
                             uint32_t length, EfeEcsSystem system);
-    void (*spawn_entity)(EfeEcsWorld* ecs, EfeEcsCompID* components,
+    void (*spawn_entity)(EfeEcsWorld* world, EfeEcsComp* components,
                          uint32_t length);
 
 } EfeEcsInitAPI;
 
 typedef struct EfeEcsRunAPI {
-    void (*spawn_entity)(EfeEcsWorld* ecs, EfeEcsCompID* components,
+    void (*spawn_entity)(EfeEcsWorld* world, EfeEcsComp* components,
                          uint32_t length);
     EfeEcsCompIter (*get_component)(EfeEcsQuery* query, EfeEcsCompID component);
 } EfeEcsRunAPI;

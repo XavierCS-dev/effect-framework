@@ -18,12 +18,8 @@ void* open_lib(std::filesystem::path path) {
 
 void unload_lib(void* handle) { FreeLibrary(handle); }
 
-GameFuncPtr get_func(void* handle, const char* function_name) {
-    return reinterpret_cast<GameFuncPtr>(GetProcAddress(handle, function_name));
-}
-
-AppInitPtr get_init_func(void* handle, const char* function_name) {
-    return reinterpret_cast<AppInitPtr>(GetProcAddress(handle, function_name));
+void* get_func(void* handle, const char* function_name) {
+    return GetProcAddress(handle, function_name);
 }
 
 std::optional<std::string> get_lib_error() {
@@ -43,12 +39,8 @@ void* open_lib(std::filesystem::path path) {
 
 void unload_lib(void* handle) { dlclose(handle); }
 
-GameFuncPtr get_func(void* handle, const char* function_name) {
-    return reinterpret_cast<GameFuncPtr>(dlsym(handle, function_name));
-}
-
-AppInitPtr get_init_func(void* handle, const char* function_name) {
-    return reinterpret_cast<AppInitPtr>(dlsym(handle, function_name));
+void* get_func(void* handle, const char* function_name) {
+    return dlsym(handle, function_name);
 }
 
 std::optional<std::string> get_lib_error() {
@@ -68,28 +60,32 @@ std::expected<EfeGameAPI, std::string> load_lib(std::filesystem::path path) {
         return std::unexpected{error.value()};
     }
 
-    game_api.init_app = get_init_func(game_api.handle, "init_app");
+    game_api.init_app =
+        reinterpret_cast<AppInitPtr>(get_func(game_api.handle, "init_app"));
     if (auto error = get_lib_error()) {
         unload_lib(game_api.handle);
         game_api.handle = nullptr;
         return std::unexpected(error.value());
     }
 
-    game_api.init_game = get_func(game_api.handle, "init_game");
+    game_api.init_game =
+        reinterpret_cast<GameFuncPtr>(get_func(game_api.handle, "init_game"));
     if (auto error = get_lib_error()) {
         unload_lib(game_api.handle);
         game_api.handle = nullptr;
         return std::unexpected(error.value());
     }
 
-    game_api.run_game = get_func(game_api.handle, "run_game");
+    game_api.init_ecs =
+        reinterpret_cast<EcsInitPtr>(get_func(game_api.handle, "init_ecs"));
     if (auto error = get_lib_error()) {
         unload_lib(game_api.handle);
         game_api.handle = nullptr;
         return std::unexpected(error.value());
     }
 
-    game_api.cleanup_game = get_func(game_api.handle, "cleanup_game");
+    game_api.cleanup_game = reinterpret_cast<GameFuncPtr>(
+        get_func(game_api.handle, "cleanup_game"));
     if (auto error = get_lib_error()) {
         unload_lib(game_api.handle);
         game_api.handle = nullptr;

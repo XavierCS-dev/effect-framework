@@ -6,6 +6,7 @@
 #include "engine_ecs/world.hpp"
 #include <algorithm>
 #include <format>
+#include <print>
 
 using namespace effect::engine;
 
@@ -65,7 +66,8 @@ void World::spawn_entity(std::span<EfeEcsComp> components) {
             infos.push_back(m_components[component.id]);
         }
         auto archetype_id = m_archetype_id_gen.get_id();
-        m_archetypes[archetype_id] = {.id = archetype_id,
-                                      .component_data = ComponentData(infos)};
+        m_archetypes.insert(
+            {archetype_id, Archetype{.id = archetype_id,
+                                     .component_data = ComponentData(infos)}});
     }
 }

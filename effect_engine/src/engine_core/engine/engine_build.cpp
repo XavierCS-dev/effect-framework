@@ -1,7 +1,10 @@
 #include "SDL3/SDL_init.h"
 #include "SDL3/SDL_vulkan.h"
 #include "effect_common/debug/debug.hpp"
+#include "effect_engine/ecs/ecs.h"
 #include "engine_core/engine/engine.hpp"
+#include "engine_ecs/world.hpp"
+#include <memory>
 
 using namespace effect::engine;
 
@@ -44,6 +47,8 @@ Engine Engine::build(const EngineDesc& desc) {
         debug_ui = renderer.create_debug_ui(window);
     }
 
-    return {std::move(renderer), window, desc.desired_extent, input_registry,
-            debug_ui};
+    auto ecs_world = EfeEcsWorld{.world = std::make_unique<World>()};
+
+    return {std::move(renderer), window,   desc.desired_extent,
+            input_registry,      debug_ui, std::move(ecs_world)};
 }

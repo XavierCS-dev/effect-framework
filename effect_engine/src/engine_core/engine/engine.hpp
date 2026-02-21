@@ -4,6 +4,7 @@
 #include "SDL3/SDL_video.h"
 #include "effect_common/debug/debug_ui.hpp"
 #include "effect_common/util/util_macros.hpp"
+#include "effect_engine/ecs/ecs.h"
 #include "effect_engine/primitives/extent.h"
 #include "effect_renderer/common.h"
 #include "effect_renderer/primitives/render_node.hpp"
@@ -11,6 +12,7 @@
 #include "effect_renderer/renderer/renderer.hpp"
 #include "engine_core/camera/camera.hpp"
 #include "engine_core/inputs/input_registry.hpp"
+#include "engine_ecs/world.hpp"
 
 namespace effect::engine {
 
@@ -25,13 +27,14 @@ class Engine {
   public:
     GETTER(running)
     GETTER(initialised)
+    GETTER_REF_MUT(ecs_world)
 
     Engine(renderer::Renderer renderer, SDL_Window* window,
            EfeExtent2D desired_extent, InputRegistry registry,
-           std::optional<renderer::DebugUI> debug_ui)
+           std::optional<renderer::DebugUI> debug_ui, EfeEcsWorld ecs_world)
         : m_renderer(std::move(renderer)), m_window(window),
           m_desired_extent{desired_extent}, m_input_registry{registry},
-          m_debug_ui{std::move(debug_ui)} {}
+          m_debug_ui{std::move(debug_ui)}, m_ecs_world{std::move(ecs_world)} {}
 
     static Engine build(const EngineDesc& desc);
 
@@ -60,6 +63,7 @@ class Engine {
     EfeExtent2D m_desired_extent;
     InputRegistry m_input_registry;
     std::optional<renderer::DebugUI> m_debug_ui;
+    EfeEcsWorld m_ecs_world{};
     std::vector<renderer::RenderInstanceData> m_instance_data{};
     Camera m_camera;
     CameraController m_camera_controller;

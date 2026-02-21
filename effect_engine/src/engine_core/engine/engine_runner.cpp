@@ -5,10 +5,8 @@
 #include "engine_core/engine/engine_handler.hpp"
 #include "engine_core/engine/engine_runner.hpp"
 #include "engine_util/dynamic_lib/lib_loader.hpp"
-#include <chrono>
 #include <dlfcn.h>
 #include <expected>
-#include <thread>
 
 using namespace effect::engine;
 
@@ -18,6 +16,7 @@ void EngineRunner::init() {
     m_engine_handle.engine.init();
     m_engine_api.set_camera_speed = EfeEngineSetCameraSpeed;
     m_game_api.init_game(&m_engine_handle, &m_engine_api);
+    m_game_api.init_ecs(&m_engine_handle.engine.ecs_world(), &m_ecs_init_api);
 }
 
 std::expected<int, std::string> EngineRunner::run() {
@@ -43,7 +42,6 @@ std::expected<int, std::string> EngineRunner::run() {
         }
 
         engine.process_inputs(delta_time);
-        m_game_api.run_game(&m_engine_handle, &m_engine_api);
         engine.update();
         engine.draw();
         ++frame;

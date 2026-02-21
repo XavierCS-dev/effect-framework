@@ -1,8 +1,10 @@
 #include "effect_engine/app/app_handle.h"
+#include "effect_engine/ecs/ecs.h"
 #include "effect_engine/game/game_api.h"
 #include "effect_renderer/common.h"
 #include "engine_core/app/app_handler.hpp"
 #include "engine_core/engine/engine_runner.hpp"
+#include "engine_ecs/ecs_defs.hpp"
 #include "engine_util/dynamic_lib/lib_loader.hpp"
 
 using namespace effect::engine;
@@ -25,5 +27,12 @@ EngineRunner::build([[maybe_unused]] const EngineRunnerDesc& desc) {
         .present_mode = app_handle.vsync ? EFE_PRESENT_MODE_VSYNC
                                          : EFE_PRESENT_MODE_UNLOCKED})));
     runner.m_game_api = game_api;
+    runner.m_ecs_init_api =
+        EfeEcsInitAPI{.register_component = EfeEcsRegisterComponent,
+                      .register_system = EfeEcsRegisterSystem,
+                      .spawn_entity = EfeEcsSpawnEntity};
+    runner.m_ecs_run_api = EfeEcsRunAPI{.spawn_entity = EfeEcsSpawnEntity,
+                                        .get_component = EfeEcsGetComponent};
+
     return runner;
 }
