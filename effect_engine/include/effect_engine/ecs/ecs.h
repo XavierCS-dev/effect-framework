@@ -8,40 +8,40 @@
 extern "C" {
 #endif
 
-typedef struct EfeECSQuery EfeECSQuery;
-typedef struct EfeECSRunAPI EfeECSRunAPI;
-typedef struct EfeECSWorld EfeECSWorld;
-
-typedef uint32_t EfeECSCompID;
+typedef struct EfEcsSQuery EfeEcsQuery;
+typedef struct EfeEcsRunAPI EfeEcsRunAPI;
+typedef struct EfeEcsWorld EfeEcsWorld;
+typedef uint32_t EfeEcsCompID;
+typedef uint32_t EfeEcsEntID;
 // ECS won't touch the engine, the engine will be modified by registered
 // callbacks
-typedef void (*EfeECSSystem)(EfeECSQuery* query, EfeECSRunAPI* run_api);
+typedef void (*EfeEcsSystem)(EfeEcsQuery* query, EfeEcsRunAPI* run_api);
 
-typedef struct EfeECSCompInfo {
-    EfeECSCompID id;
+typedef struct EfeEcsCompInfo {
+    EfeEcsCompID id;
     size_t size;
-} EfeECSCompInfo;
+} EfeEcsCompInfo;
 
-typedef struct EfeECSCompIter {
+typedef struct EfeEcsCompIter {
     void* data;
     size_t length;
-} EfeECSCompIter;
+} EfeEcsCompIter;
 
 // TODO: Register entities
 typedef struct EfeEcsInitAPI {
-    void (*register_component)(EfeECSWorld* ecs, EfeECSCompInfo component);
-    void (*register_system)(EfeECSWorld* ecs, EfeECSCompID* components,
-                            uint32_t length, EfeECSSystem system);
-    void (*spawn_entity)(EfeECSWorld* ecs, EfeECSCompID* components,
+    void (*register_component)(EfeEcsWorld* ecs, EfeEcsCompInfo component);
+    void (*register_system)(EfeEcsWorld* ecs, EfeEcsCompID* components,
+                            uint32_t length, EfeEcsSystem system);
+    void (*spawn_entity)(EfeEcsWorld* ecs, EfeEcsCompID* components,
                          uint32_t length);
 
 } EfeEcsInitAPI;
 
-typedef struct EfeECSRunAPI {
-    void (*spawn_entity)(EfeECSWorld* ecs, EfeECSCompID* components,
+typedef struct EfeEcsRunAPI {
+    void (*spawn_entity)(EfeEcsWorld* ecs, EfeEcsCompID* components,
                          uint32_t length);
-    EfeECSCompIter (*get_component)(EfeECSQuery* query, EfeECSCompID component);
-} EfeECSRunAPI;
+    EfeEcsCompIter (*get_component)(EfeEcsQuery* query, EfeEcsCompID component);
+} EfeEcsRunAPI;
 
 #ifdef __cplusplus
 }

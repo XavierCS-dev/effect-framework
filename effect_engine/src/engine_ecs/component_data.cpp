@@ -1,4 +1,5 @@
 #include "effect_common/debug/logger.hpp"
+#include "effect_engine/ecs/ecs.h"
 #include "engine_ecs/component_data.hpp"
 #include <cassert>
 #include <cstdlib>
@@ -71,4 +72,8 @@ EfeECSCompIter ComponentData::get_component(EfeECSCompID id) {
     auto idx = m_component_index[id];
     auto& data = m_component_arrays[idx];
     return {data.data, m_length};
+}
+
+bool ComponentData::contains_component(EfeECSCompID id) {
+    return m_component_index.contains(id);
 }

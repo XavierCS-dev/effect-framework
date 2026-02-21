@@ -23,7 +23,7 @@ struct ComponentArray {
 
 class ComponentData {
   public:
-    ComponentData(std::span<EfeECSCompInfo> infos);
+    ComponentData(std::span<EfeEcsCompInfo> infos);
     ComponentData(const ComponentData&) = delete;
     ComponentData& operator=(const ComponentData&) = delete;
     ComponentData(ComponentData&& other)
@@ -41,7 +41,9 @@ class ComponentData {
     }
     ~ComponentData();
 
-    EfeECSCompIter get_component(EfeECSCompID id);
+    bool contains_component(EfeEcsCompID id);
+
+    EfeEcsCompIter get_component(EfeEcsCompID id);
     void insert_entity(std::span<void*> components);
     void remove_entity();
 
@@ -49,7 +51,7 @@ class ComponentData {
     void m_realloc(size_t count);
     // component arrays and ids share the same index
     std::vector<ComponentArray> m_component_arrays{};
-    std::unordered_map<EfeECSCompID, size_t> m_component_index{};
+    std::unordered_map<EfeEcsCompID, size_t> m_component_index{};
     size_t m_length{};
     size_t m_capacity{};
 };
