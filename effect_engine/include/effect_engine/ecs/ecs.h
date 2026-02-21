@@ -22,6 +22,11 @@ typedef struct EfeEcsCompInfo {
     size_t size;
 } EfeEcsCompInfo;
 
+typedef struct EfeEcsComp {
+    EfeEcsCompID id{};
+    void* data{nullptr};
+} EfeEcsComp;
+
 typedef struct EfeEcsCompIter {
     void* data;
     size_t length;

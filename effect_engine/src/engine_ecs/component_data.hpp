@@ -44,14 +44,15 @@ class ComponentData {
     bool contains_component(EfeEcsCompID id);
 
     EfeEcsCompIter get_component(EfeEcsCompID id);
-    void insert_entity(std::span<void*> components);
+    void insert_entity(EfeEcsEntID id, std::span<EfeEcsComp> components);
     void remove_entity();
 
   private:
-    void m_realloc(size_t count);
+    void m_realloc(uint32_t count);
     // component arrays and ids share the same index
     std::vector<ComponentArray> m_component_arrays{};
-    std::unordered_map<EfeEcsCompID, size_t> m_component_index{};
+    std::unordered_map<EfeEcsCompID, uint32_t> m_component_index{};
+    std::unordered_map<EfeEcsEntID, uint32_t> m_entity_index{};
     size_t m_length{};
     size_t m_capacity{};
 };

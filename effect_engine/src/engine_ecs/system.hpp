@@ -6,8 +6,8 @@
 namespace effect::engine {
 
 struct SystemData {
-    EfeECSSystem system{nullptr};
-    std::vector<EfeECSCompID> components{};
+    EfeEcsSystem system{nullptr};
+    std::vector<EfeEcsCompID> components{};
 };
 
 } // namespace effect::engine

@@ -1,6 +1,7 @@
 #include "effect_common/debug/logger.hpp"
 #include "effect_engine/ecs/ecs.h"
 #include "engine_ecs/archetype.hpp"
+#include "engine_ecs/component_data.hpp"
 #include "engine_ecs/system.hpp"
 #include "engine_ecs/world.hpp"
 #include <algorithm>
@@ -8,7 +9,7 @@
 
 using namespace effect::engine;
 
-void World::register_component(EfeECSCompInfo info) {
+void World::register_component(EfeEcsCompInfo info) {
     if (m_components.contains(info.id)) {
         effect::log_err(
             std::format("Component {} already registered!", info.id),
@@ -17,8 +18,8 @@ void World::register_component(EfeECSCompInfo info) {
     m_components[info.id] = info;
 }
 
-void World::register_system(std::span<EfeECSCompID> components,
-                            EfeECSSystem system) {
+void World::register_system(std::span<EfeEcsCompID> components,
+                            EfeEcsSystem system) {
     if (components.size() == 0) {
         effect::log_err("Supplied 0 components!",
                         std::source_location::current(), true);
@@ -33,11 +34,38 @@ void World::register_system(std::span<EfeECSCompID> components,
     m_systems.emplace_back(std::move(system_data));
 }
 
-void World::spawn_entity(std::span<EfeECSCompID> components) {
-    // We need to find which archetype to put this entity into,
-    // then we need to figure out how to delete the entity later
+void World::spawn_entity(std::span<EfeEcsComp> components) {
+    // Sorting so that the signature of systems and entities are always the same
+    std::sort(components.begin(), components.end(),
+              [](auto& a, auto& b) { return a.id < b.id; });
 
-    // TODO: When creating a new entity in an archetype, supply default data.
-    // Also the entity ID should be stored somewhere... it should also be
-    // accessible via iterator
+    auto entity_id = m_entity_id_gen.get_id();
+
+    bool inserted = false;
+    for (auto& archetype : m_archetypes) {
+        auto& comp_data = archetype.second.component_data;
+        auto match = true;
+        for (auto& component : components) {
+            if (!comp_data.contains_component(component.id)) {
+                match = false;
+                break;
+            }
+        }
+
+        if (match) {
+            comp_data.insert_entity(entity_id, components);
+            inserted = true;
+            break;
+        }
+    }
+
+    if (!inserted) {
+        std::vector<EfeEcsCompInfo> infos{};
+        for (auto& component : components) {
+            infos.push_back(m_components[component.id]);
+        }
+        auto archetype_id = m_archetype_id_gen.get_id();
+        m_archetypes[archetype_id] = {.id = archetype_id,
+                                      .component_data = ComponentData(infos)};
+    }
 }
