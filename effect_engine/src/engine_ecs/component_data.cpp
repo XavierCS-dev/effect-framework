@@ -4,6 +4,7 @@
 #include <cassert>
 #include <cstdlib>
 #include <cstring>
+#include <print>
 
 using namespace effect::engine;
 
@@ -70,7 +71,7 @@ void ComponentData::insert_entity(EfeEcsEntID id,
     }
 
     m_entity_index[id] = m_length;
-    ++m_length;
+    m_length += 1;
 }
 
 EfeEcsCompIter ComponentData::get_component(EfeEcsCompID id) {

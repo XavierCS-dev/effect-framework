@@ -5,6 +5,7 @@
 #include "effect_common/debug/debug_ui.hpp"
 #include "effect_common/util/util_macros.hpp"
 #include "effect_engine/ecs/ecs.h"
+#include "effect_engine/game/game_api.h"
 #include "effect_engine/primitives/extent.h"
 #include "effect_renderer/common.h"
 #include "effect_renderer/primitives/render_node.hpp"
@@ -49,7 +50,7 @@ class Engine {
     // self explanatory
     void draw();
 
-    void init();
+    void init(EfeGameAPI& game_api);
 
     void set_camera_speed(float speed);
     void toggle_menu_mode();

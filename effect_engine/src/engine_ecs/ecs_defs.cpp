@@ -1,6 +1,8 @@
 #include "effect_engine/ecs/ecs.h"
 #include "engine_ecs/ecs_defs.hpp"
 #include "engine_ecs/query.hpp"
+#include "engine_ecs/world.hpp"
+#include <print>
 
 extern "C" {
 

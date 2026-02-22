@@ -27,12 +27,6 @@ EngineRunner::build([[maybe_unused]] const EngineRunnerDesc& desc) {
         .present_mode = app_handle.vsync ? EFE_PRESENT_MODE_VSYNC
                                          : EFE_PRESENT_MODE_UNLOCKED})));
     runner.m_game_api = game_api;
-    runner.m_ecs_init_api =
-        EfeEcsInitAPI{.register_component = EfeEcsRegisterComponent,
-                      .register_system = EfeEcsRegisterSystem,
-                      .spawn_entity = EfeEcsSpawnEntity};
-    runner.m_ecs_run_api = EfeEcsRunAPI{.spawn_entity = EfeEcsSpawnEntity,
-                                        .get_component = EfeEcsGetComponent};
 
     return runner;
 }

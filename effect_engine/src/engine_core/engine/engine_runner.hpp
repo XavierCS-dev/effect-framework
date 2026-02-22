@@ -26,8 +26,6 @@ class EngineRunner {
     EfeEngineHandle m_engine_handle;
     EfeEngineAPI m_engine_api{};
     EfeGameAPI m_game_api{};
-    EfeEcsInitAPI m_ecs_init_api{};
-    EfeEcsRunAPI m_ecs_run_api{};
 };
 
 } // namespace effect::engine

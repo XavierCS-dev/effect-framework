@@ -13,10 +13,9 @@ using namespace effect::engine;
 void EngineRunner::init() {
     // need to load game lib HERE, then call init app,
     // THEN init engine..
-    m_engine_handle.engine.init();
+    m_engine_handle.engine.init(m_game_api);
     m_engine_api.set_camera_speed = EfeEngineSetCameraSpeed;
     m_game_api.init_game(&m_engine_handle, &m_engine_api);
-    m_game_api.init_ecs(&m_engine_handle.engine.ecs_world(), &m_ecs_init_api);
 }
 
 std::expected<int, std::string> EngineRunner::run() {

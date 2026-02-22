@@ -3,6 +3,7 @@
 #include "SDL3/SDL_keycode.h"
 #include "SDL3/SDL_scancode.h"
 #include "SDL3/SDL_vulkan.h"
+#include "effect_engine/game/game_api.h"
 #include "effect_renderer/common.h"
 #include "effect_renderer/primitives/render_instance_data.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
@@ -24,7 +25,7 @@
 
 using namespace effect::engine;
 
-void Engine::init() {
+void Engine::init(EfeGameAPI& game_api) {
     m_camera = Camera{};
     m_camera.base_speed = 30.0;
     m_camera.look_speed = 0.05;
@@ -77,6 +78,8 @@ void Engine::init() {
     m_instance_data = std::move(instance_data);
     m_renderer.update_instances(m_render_nodes[0].instance_block,
                                 m_instance_data);
+
+    m_ecs_world.world->init(m_ecs_world, game_api);
 
     m_initialised = true;
 }
@@ -149,6 +152,8 @@ void Engine::process_inputs(double delta_time) {
 void Engine::update() {
     // This is catestrophic in any normal circumstance but right now we
     // pretend this instance data is a parameter
+
+    m_ecs_world.world->advance_systems();
 
     ypos += 0.015;
 

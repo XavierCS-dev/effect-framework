@@ -2,7 +2,10 @@
 #define EFFECT_ENGINE_ECS_DEFS_HPP
 
 #include "effect_engine/ecs/ecs.h"
-#include "engine_ecs/world.hpp"
+
+namespace effect::engine {
+class EcsWorld;
+}
 
 extern "C" {
 
