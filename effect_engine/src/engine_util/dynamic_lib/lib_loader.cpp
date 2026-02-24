@@ -5,6 +5,7 @@
 #include <expected>
 #include <filesystem>
 #include <optional>
+#include <print>
 
 #ifdef WIN32
 #include <format>

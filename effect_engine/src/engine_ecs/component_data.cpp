@@ -1,9 +1,11 @@
+#include "effect_common/debug/debug.hpp"
 #include "effect_common/debug/logger.hpp"
 #include "effect_engine/ecs/ecs.h"
 #include "engine_ecs/component_data.hpp"
 #include <cassert>
 #include <cstdlib>
 #include <cstring>
+#include <format>
 #include <print>
 
 using namespace effect::engine;
@@ -60,7 +62,7 @@ void ComponentData::insert_entity(EfeEcsEntID id,
     }
 
     if (m_length == m_capacity) {
-        m_realloc(m_capacity + (m_capacity / 2));
+        m_realloc(m_capacity + (m_capacity / 2) + 1);
     }
 
     // It is assumed the component array components and the void* span of
@@ -70,8 +72,35 @@ void ComponentData::insert_entity(EfeEcsEntID id,
                m_component_arrays[i].component_size);
     }
 
-    m_entity_index[id] = m_length;
+    m_entity_index.insert({id, m_length});
+    m_reverse_map.push_back(id);
     m_length += 1;
+}
+
+void ComponentData::delete_entity(EfeEcsEntID id) {
+    if (!m_entity_index.contains(id)) {
+        effect::log_err(
+            std::format(
+                "Tried to remove entity {} from a component data it was not in",
+                id),
+            std::source_location::current(), true);
+    }
+    auto idx = m_entity_index[id];
+
+    if (idx != m_length - 1) {
+        for (size_t i = 0; i < m_component_arrays.size(); ++i) {
+            auto& component = m_component_arrays[i];
+            memcpy(component[idx], component[m_length - 1],
+                   component.component_size);
+        }
+        m_reverse_map[idx] = m_reverse_map.back();
+        m_reverse_map.pop_back();
+    } else {
+        m_reverse_map.pop_back();
+    }
+
+    m_entity_index.erase(id);
+    m_length -= 1;
 }
 
 EfeEcsCompIter ComponentData::get_component(EfeEcsCompID id) {
@@ -82,4 +111,12 @@ EfeEcsCompIter ComponentData::get_component(EfeEcsCompID id) {
 
 bool ComponentData::contains_component(EfeEcsCompID id) {
     return m_component_index.contains(id);
+}
+
+EfeEcsEntID ComponentData::get_entity(uint32_t component_index) {
+    effect::verify(component_index < m_reverse_map.size(),
+                   std::source_location::current(),
+                   "Invalid component index provided");
+
+    return m_reverse_map[component_index];
 }

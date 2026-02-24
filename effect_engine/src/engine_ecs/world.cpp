@@ -14,6 +14,7 @@ using namespace effect::engine;
 
 void World::init(EfeEcsWorld& world, EfeGameAPI& game_api) {
     game_api.init_ecs(&world, &m_ecs_init_api);
+    m_world_ptr = &world;
 }
 
 void World::register_component(EfeEcsCompInfo info) {
@@ -48,6 +49,7 @@ void World::spawn_entity(std::span<EfeEcsComp> components) {
 
     auto entity_id = m_entity_id_gen.get_id();
 
+    Archetype* inserted_archetype{};
     bool inserted = false;
     for (auto& archetype : m_archetypes) {
         auto& comp_data = archetype.second.component_data;
@@ -62,6 +64,7 @@ void World::spawn_entity(std::span<EfeEcsComp> components) {
         if (match) {
             comp_data.insert_entity(entity_id, components);
             inserted = true;
+            inserted_archetype = &archetype.second;
             break;
         }
     }
@@ -73,7 +76,6 @@ void World::spawn_entity(std::span<EfeEcsComp> components) {
         }
         auto archetype_id = m_archetype_id_gen.get_id();
         auto comp_data = ComponentData(infos);
-        auto entity_id = m_entity_id_gen.get_id();
         comp_data.insert_entity(entity_id, components);
         m_archetypes.insert_or_assign(
             archetype_id, Archetype{.id = archetype_id,
@@ -90,7 +92,15 @@ void World::spawn_entity(std::span<EfeEcsComp> components) {
                 system.archetypes.insert(archetype_id);
             }
         }
+        inserted_archetype = &m_archetypes.at(archetype_id);
     }
+    m_entities.insert({entity_id, *inserted_archetype});
+}
+
+void World::delete_entity(EfeEcsEntID id) {
+    auto& archetype = m_entities.at(id);
+    archetype.component_data.delete_entity(id);
+    m_entities.erase(id);
 }
 
 void World::advance_systems() {
@@ -104,7 +114,7 @@ void World::advance_systems() {
             auto& archetype = m_archetypes.at(archetype_id);
             auto query =
                 EfeEcsQuery{.component_data = archetype.component_data};
-            system.system(&query, &m_ecs_run_api);
+            system.system(m_world_ptr, &query, &m_ecs_run_api);
         }
     }
 }

@@ -22,7 +22,15 @@ void EfeEcsSpawnEntity(EfeEcsWorld* world, EfeEcsComp* components,
     world->world->spawn_entity(std::span<EfeEcsComp>(components, length));
 }
 
+void EfeEcsDeleteEntity(EfeEcsWorld* world, EfeEcsEntID id) {
+    world->world->delete_entity(id);
+}
+
 EfeEcsCompIter EfeEcsGetComponent(EfeEcsQuery* query, EfeEcsCompID component) {
     return query->component_data.get_component(component);
+}
+
+EfeEcsEntID EfeEcsGetEntity(EfeEcsQuery* query, uint32_t component_index) {
+    return query->component_data.get_entity(component_index);
 }
 }

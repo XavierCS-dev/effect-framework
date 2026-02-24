@@ -17,7 +17,11 @@ void EfeEcsRegisterSystem(EfeEcsWorld* world, EfeEcsCompID* components,
 void EfeEcsSpawnEntity(EfeEcsWorld* world, EfeEcsComp* components,
                        uint32_t length);
 
+void EfeEcsDeleteEntity(EfeEcsWorld* world, EfeEcsEntID id);
+
 EfeEcsCompIter EfeEcsGetComponent(EfeEcsQuery* query, EfeEcsCompID component);
+
+EfeEcsEntID EfeEcsGetEntity(EfeEcsQuery* query, uint32_t component_index);
 }
 
 #endif

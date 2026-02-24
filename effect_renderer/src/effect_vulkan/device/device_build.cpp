@@ -1,6 +1,8 @@
 #include "effect_common/debug/logger.hpp"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/util/util.h"
+#include <print>
+#include <vulkan/vulkan_core.h>
 
 using namespace effect::api::vulkan;
 

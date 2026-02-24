@@ -7,6 +7,7 @@
 #include "engine_util/dynamic_lib/lib_loader.hpp"
 #include <dlfcn.h>
 #include <expected>
+#include <unistd.h>
 
 using namespace effect::engine;
 

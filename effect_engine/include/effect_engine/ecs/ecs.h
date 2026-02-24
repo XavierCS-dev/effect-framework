@@ -15,7 +15,8 @@ typedef uint32_t EfeEcsCompID;
 typedef uint32_t EfeEcsEntID;
 // ECS won't touch the engine, the engine will be modified by registered
 // callbacks
-typedef void (*EfeEcsSystem)(EfeEcsQuery* query, EfeEcsRunAPI* run_api);
+typedef void (*EfeEcsSystem)(EfeEcsWorld* world, EfeEcsQuery* query,
+                             EfeEcsRunAPI* run_api);
 
 typedef struct EfeEcsCompInfo {
     EfeEcsCompID id;
@@ -44,7 +45,9 @@ typedef struct EfeEcsInitAPI {
 typedef struct EfeEcsRunAPI {
     void (*spawn_entity)(EfeEcsWorld* world, EfeEcsComp* components,
                          uint32_t length);
+    void (*delete_entity)(EfeEcsWorld* world, EfeEcsEntID entity);
     EfeEcsCompIter (*get_component)(EfeEcsQuery* query, EfeEcsCompID component);
+    EfeEcsEntID (*get_entity)(EfeEcsQuery* query, uint32_t component_index);
 } EfeEcsRunAPI;
 
 #ifdef __cplusplus

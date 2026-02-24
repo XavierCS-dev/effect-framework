@@ -20,7 +20,9 @@ class World {
                           .register_system = EfeEcsRegisterSystem,
                           .spawn_entity = EfeEcsSpawnEntity};
         m_ecs_run_api = EfeEcsRunAPI{.spawn_entity = EfeEcsSpawnEntity,
-                                     .get_component = EfeEcsGetComponent};
+                                     .delete_entity = EfeEcsDeleteEntity,
+                                     .get_component = EfeEcsGetComponent,
+                                     .get_entity = EfeEcsGetEntity};
     }
 
     void init(EfeEcsWorld& world, EfeGameAPI& game_api);
@@ -30,11 +32,12 @@ class World {
                          EfeEcsSystem system);
     void advance_systems();
     void spawn_entity(std::span<EfeEcsComp> components);
-    void delete_entity();
+    void delete_entity(EfeEcsEntID id);
 
   private:
     std::unordered_map<EfeEcsCompID, EfeEcsCompInfo> m_components{};
     std::unordered_map<ArchetypeID, Archetype> m_archetypes{};
+    std::unordered_map<EfeEcsEntID, Archetype&> m_entities{};
     IdGenerator m_entity_id_gen{};
     IdGenerator m_archetype_id_gen{};
     std::vector<SystemData> m_systems{};
@@ -42,6 +45,7 @@ class World {
   private:
     EfeEcsInitAPI m_ecs_init_api{};
     EfeEcsRunAPI m_ecs_run_api{};
+    EfeEcsWorld* m_world_ptr{nullptr};
 };
 
 } // namespace effect::engine

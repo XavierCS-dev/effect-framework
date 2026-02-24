@@ -10,7 +10,7 @@ typedef struct EfeEngineHandle EfeEngineHandle;
 
 typedef struct EfeEngineAPI {
     void (*set_camera_speed)(EfeEngineHandle* engine_handle, float speed);
-} EngineAPI;
+} EfeEngineAPI;
 
 #ifdef __cplusplus
 }
