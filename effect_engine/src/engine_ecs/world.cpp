@@ -1,3 +1,4 @@
+#include "effect_common/debug/debug.hpp"
 #include "effect_common/debug/logger.hpp"
 #include "effect_engine/ecs/ecs.h"
 #include "effect_engine/game/game_api.h"
@@ -98,6 +99,8 @@ void World::spawn_entity(std::span<EfeEcsComp> components) {
 }
 
 void World::delete_entity(EfeEcsEntID id) {
+    effect::verify(m_entities.contains(id), std::source_location::current(),
+                   std::format("Tried to remove invalid entity ID: {}", id));
     auto& archetype = m_entities.at(id);
     archetype.component_data.delete_entity(id);
     m_entities.erase(id);
