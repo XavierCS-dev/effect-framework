@@ -33,6 +33,12 @@ class World {
     void advance_systems();
     void spawn_entity(std::span<EfeEcsComp> components);
     void delete_entity(EfeEcsEntID id);
+    // Clears entity data while preserving allocations
+    void clear();
+    // Clears entity data and shrinks allocations, while removing empty
+    // archetypes
+    void reset();
+    void delete_empty_archetypes();
 
   private:
     std::unordered_map<EfeEcsCompID, EfeEcsCompInfo> m_components{};

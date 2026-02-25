@@ -121,3 +121,20 @@ EfeEcsEntID ComponentData::get_entity(uint32_t component_index) {
 
     return m_reverse_map[component_index];
 }
+
+void ComponentData::clear() {
+    m_component_index.clear();
+    m_reverse_map.clear();
+    m_entity_index.clear();
+    m_length = 0;
+}
+
+void ComponentData::reset() {
+    clear();
+    for (auto& array : m_component_arrays) {
+        array.data = realloc(array.data, array.component_size * 2);
+    }
+    m_capacity = 2;
+}
+
+uint32_t ComponentData::length() { return m_length; }

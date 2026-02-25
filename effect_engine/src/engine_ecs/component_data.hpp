@@ -52,6 +52,9 @@ class ComponentData {
     void delete_entity(EfeEcsEntID id);
     EfeEcsEntID get_entity(uint32_t component_index);
     void remove_entity();
+    void reset();
+    void clear();
+    uint32_t length();
 
   private:
     void m_realloc(uint32_t count);

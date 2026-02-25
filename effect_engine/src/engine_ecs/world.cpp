@@ -121,3 +121,54 @@ void World::advance_systems() {
         }
     }
 }
+
+void World::clear() {
+    m_entities.clear();
+    for (auto& archetype : m_archetypes) {
+        archetype.second.component_data.clear();
+    }
+}
+
+void World::delete_empty_archetypes() {
+    std::vector<ArchetypeID> to_remove{};
+    for (auto& archetype : m_archetypes) {
+        if (archetype.second.component_data.length() == 0) {
+            to_remove.push_back(archetype.second.id);
+        }
+    }
+
+    for (auto& system : m_systems) {
+        for (auto id : to_remove) {
+            if (system.archetypes.contains(id)) {
+                system.archetypes.erase(id);
+            }
+        }
+    }
+
+    // In theory, entity archetype map only contains non-empty archetypes,
+    // therefore we don't need to iterate over it. However, going to add a debug
+    // mode check to make sure!
+
+#ifndef NDEBUG
+    for (auto& entity : m_entities) {
+        for (auto archetype : to_remove) {
+            if (entity.second.id == archetype) {
+                effect::log_err("Detected entity with dead archetype",
+                                std::source_location::current(), true);
+            }
+        }
+    }
+#endif
+
+    for (auto id : to_remove) {
+        m_archetypes.erase(id);
+    }
+}
+
+void World::reset() {
+    m_entities.clear();
+    delete_empty_archetypes();
+    for (auto& archetype : m_archetypes) {
+        archetype.second.component_data.reset();
+    }
+}
