@@ -95,6 +95,7 @@ void ComponentData::delete_entity(EfeEcsEntID id) {
         }
         m_reverse_map[idx] = m_reverse_map.back();
         m_reverse_map.pop_back();
+        m_entity_index[m_reverse_map[idx]] = idx;
     } else {
         m_reverse_map.pop_back();
     }

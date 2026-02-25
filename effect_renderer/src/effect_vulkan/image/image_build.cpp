@@ -1,4 +1,5 @@
 #include "effect_vulkan/image/image.h"
+#include "vulkan/vulkan.hpp"
 
 using namespace effect::api::vulkan;
 
