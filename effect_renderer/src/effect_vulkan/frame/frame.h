@@ -3,8 +3,11 @@
 
 #include "effect_renderer/primitives/render_instance_data.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
+#include "effect_vulkan/buffers/buffer.h"
+#include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/device/device.h"
 #include <array>
+#include <cstdint>
 #include <effect_common/util/util_macros.hpp>
 #include <utility>
 #include <vulkan/vulkan.hpp>
@@ -26,9 +29,13 @@ class Frame {
     GETTER(semaphore_target)
 
     Frame(vk::CommandPool pool, vk::CommandBuffer buffer,
-          vk::Semaphore timeline_semaphore)
+          vk::Semaphore timeline_semaphore,
+          UnmanagedBuffer<renderer::RenderInstanceData> instance_buffer,
+          UnmanagedBuffer<renderer::UniformData> uniform_buffer)
         : m_pool{pool}, m_command_buffer{buffer},
-          m_timeline_semaphore{timeline_semaphore} {}
+          m_timeline_semaphore{timeline_semaphore},
+          m_instance_buffer{std::move(instance_buffer)},
+          m_uniform_buffer{std::move(uniform_buffer)} {}
 
     static Frame build(const FrameDesc& desc);
 
@@ -44,6 +51,9 @@ class Frame {
           m_command_buffer{std::exchange(other.m_command_buffer, nullptr)},
           m_timeline_semaphore{
               std::exchange(other.m_timeline_semaphore, nullptr)},
+          m_instance_buffer{std::move(other.m_instance_buffer)},
+          m_uniform_buffer{std::move(other.m_uniform_buffer)},
+          m_instance_buffer_offset{std::move(other.m_instance_buffer_offset)},
           m_semaphore_target{other.m_semaphore_target} {}
     Frame& operator=(Frame&&) = delete;
     ~Frame() = default;
@@ -62,6 +72,9 @@ class Frame {
     vk::CommandPool m_pool{};
     vk::CommandBuffer m_command_buffer{};
     vk::Semaphore m_timeline_semaphore{};
+    UnmanagedBuffer<renderer::RenderInstanceData> m_instance_buffer;
+    UnmanagedBuffer<renderer::UniformData> m_uniform_buffer;
+    uint64_t m_instance_buffer_offset{0};
     uint64_t m_semaphore_target{0};
 };
 

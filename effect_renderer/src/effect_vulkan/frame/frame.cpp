@@ -24,4 +24,6 @@ void Frame::destroy(const Device& device) {
     vk_device.freeCommandBuffers(m_pool, m_command_buffer);
     vk_device.destroyCommandPool(m_pool);
     vk_device.destroySemaphore(m_timeline_semaphore);
+    m_instance_buffer.destroy(device);
+    m_uniform_buffer.destroy(device);
 }

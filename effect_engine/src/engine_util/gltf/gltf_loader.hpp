@@ -12,6 +12,7 @@
 #include <fastgltf/util.hpp>
 #include <filesystem>
 #include <string_view>
+#include <unordered_map>
 #include <vector>
 
 namespace effect::engine {
@@ -36,6 +37,7 @@ class GLTFAssetLoader {
     std::vector<renderer::ModelTexture> textures{};
     std::vector<renderer::ModelMaterial> materials{};
     std::vector<renderer::ModelMesh> meshes{};
+    std::unordered_map<std::string, std::vector<size_t>> mesh_map{};
     std::vector<renderer::ModelNode> nodes{};
 
     void destroy();

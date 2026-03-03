@@ -278,12 +278,18 @@ void GLTFAssetLoader::m_load_meshes(fastgltf::Expected<fastgltf::Asset>& asset,
     for (auto& asset_mesh : asset->meshes) {
         auto mesh = renderer::ModelMesh{};
         mesh.name = asset_mesh.name;
+        std::println("Mesh Name: {}", mesh.name);
         mesh.primitives.reserve(asset_mesh.primitives.size());
         for (auto& asset_primitive : asset_mesh.primitives) {
             mesh.primitives.push_back(m_load_primitive(
                 asset, asset_mesh, asset_path, asset_primitive));
         }
         meshes.push_back(mesh);
+        if (!mesh_map.contains(mesh.name)) {
+            mesh_map.insert({mesh.name, {meshes.size() - 1}});
+        } else {
+            mesh_map.at(mesh.name).push_back(meshes.size() - 1);
+        }
     }
 }
 

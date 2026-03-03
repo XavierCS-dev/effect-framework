@@ -1,3 +1,8 @@
+#include "effect_renderer/primitives/render_instance_data.hpp"
+#include "effect_renderer/primitives/uniform_data.hpp"
+#include "effect_vulkan/buffers/buffer.h"
+#include "effect_vulkan/buffers/buffer_build.h"
+#include "effect_vulkan/common.h"
 #include "effect_vulkan/frame/frame.h"
 #include "effect_vulkan/queue/queue.h"
 
@@ -21,5 +26,16 @@ Frame Frame::build(const FrameDesc& desc) {
     auto semaphore_info =
         vk::SemaphoreCreateInfo{}.setPNext(&semapore_type_info);
     auto timeline_semaphore = vk_device.createSemaphore(semaphore_info);
-    return Frame{pool, cmd_buffer, timeline_semaphore};
+    auto instance_buffer_desc = BufferDesc{
+        .device = desc.device, .initial_size = 1, .type = BufferType::eGeneral};
+    auto instance_buffer =
+        Buffer<renderer::RenderInstanceData>::build_unmanaged(
+            instance_buffer_desc);
+
+    auto uniform_buffer_desc = BufferDesc{
+        .device = desc.device, .initial_size = 1, .type = BufferType::eGeneral};
+    auto uniform_buffer =
+        Buffer<renderer::UniformData>::build_unmanaged(uniform_buffer_desc);
+    return Frame{pool, cmd_buffer, timeline_semaphore,
+                 std::move(instance_buffer), std::move(uniform_buffer)};
 }
