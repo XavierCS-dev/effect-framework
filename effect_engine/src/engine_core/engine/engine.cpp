@@ -58,7 +58,7 @@ void Engine::init(EfeGameAPI& game_api) {
     // temporary model to test inputs.
     // Maybe when loading models properly, don't instantly create data in scene
     // data
-    m_render_nodes.push_back(load_model(m_renderer, "./untextured_cube.glb"));
+    m_render_nodes.push_back(load_model(m_renderer, "./cube.glb"));
     // Temporary while loading the model the current way. This is to reset the
     // instance buffer offset to keep the sizes between the buffers the same so
     // it is easily readable in the debug ui

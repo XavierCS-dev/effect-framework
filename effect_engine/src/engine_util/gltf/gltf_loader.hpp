@@ -50,6 +50,10 @@ class GLTFAssetLoader {
                        std::string_view asset_path);
     void m_load_textures(fastgltf::Expected<fastgltf::Asset>& asset);
     void m_load_materials(fastgltf::Expected<fastgltf::Asset>& asset);
+    renderer::ModelPrimitive
+    m_load_primitive(fastgltf::Expected<fastgltf::Asset>& asset,
+                     fastgltf::Mesh& asset_mesh, std::string_view asset_path,
+                     fastgltf::Primitive& asset_primitive);
     void m_load_meshes(fastgltf::Expected<fastgltf::Asset>& asset,
                        std::string_view asset_path);
     void m_load_nodes(fastgltf::Expected<fastgltf::Asset>& asset);

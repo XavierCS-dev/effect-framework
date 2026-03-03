@@ -7,9 +7,12 @@
 #include "glm/ext/matrix_transform.hpp"
 #include "glm/fwd.hpp"
 #include "glm/gtc/quaternion.hpp"
+#include <algorithm>
+#include <fastgltf/types.hpp>
 #include <format>
 #include <optional>
 #include <print>
+#include <string_view>
 
 using namespace effect::engine;
 
@@ -194,6 +197,82 @@ void GLTFAssetLoader::m_load_materials(
     m_defaults.material = materials.size() - 1;
 }
 
+effect::renderer::ModelPrimitive GLTFAssetLoader::m_load_primitive(
+    fastgltf::Expected<fastgltf::Asset>& asset, fastgltf::Mesh& asset_mesh,
+    std::string_view asset_path, fastgltf::Primitive& asset_primitive) {
+    auto primitive = renderer::ModelPrimitive{};
+
+    if (!asset_primitive.indicesAccessor.has_value()) {
+        effect::log_err(std::format("Couldn't find inidices for {}, for {}",
+                                    asset_mesh.name, asset_path),
+                        std::source_location::current(), true);
+    }
+
+    auto& index_accessor =
+        asset->accessors[asset_primitive.indicesAccessor.value()];
+    primitive.indices.reserve(index_accessor.count);
+    for (auto index : fastgltf::iterateAccessor<std::uint32_t>(
+             asset.get(), index_accessor)) {
+        primitive.indices.push_back(index);
+    }
+
+    auto find_position = asset_primitive.findAttribute("POSITION");
+    auto& position_accessor = asset->accessors[find_position->accessorIndex];
+    primitive.vertices =
+        std::vector(position_accessor.count, renderer::ModelVertex{});
+    if (!position_accessor.bufferViewIndex.has_value()) {
+        effect::log_err(std::format("Couldn't find vertices for {}, for {}",
+                                    asset_mesh.name, asset_path),
+                        std::source_location::current(), true);
+    }
+    fastgltf::iterateAccessorWithIndex<glm::vec3>(
+        asset.get(), position_accessor, [&](glm::vec3 pos, uint32_t index) {
+            primitive.vertices[index].position = pos;
+            primitive.vertices[index].position.z *= -1.0f;
+        });
+
+    auto find_normal = asset_primitive.findAttribute("NORMAL");
+    auto& normal_accessor = asset->accessors[find_normal->accessorIndex];
+    if (!normal_accessor.bufferViewIndex.has_value()) {
+        effect::log_err(std::format("Couldn't find normals for {}, for {}",
+                                    asset_mesh.name, asset_path),
+                        std::source_location::current(), true);
+    }
+    fastgltf::iterateAccessorWithIndex<glm::vec3>(
+        asset.get(), normal_accessor, [&](glm::vec3 normal, uint32_t index) {
+            primitive.vertices[index].normal = normal;
+            primitive.vertices[index].normal.z *= -1.0f;
+        });
+
+    // Ugly but not sure how else to write it, could use a branch to check for
+    // "needs_uvs", but I don't like that either
+    if (asset_primitive.materialIndex.has_value()) {
+        primitive.material_index = *asset_primitive.materialIndex;
+        auto& material = asset->materials[*asset_primitive.materialIndex];
+        if (material.pbrData.baseColorTexture.has_value()) {
+            auto find_coord = asset_primitive.findAttribute(std::format(
+                "TEXCOORD_{}",
+                material.pbrData.baseColorTexture.value().texCoordIndex));
+            auto& coord_accessor = asset->accessors[find_coord->accessorIndex];
+            fastgltf::iterateAccessorWithIndex<glm::vec2>(
+                asset.get(), coord_accessor, [&](glm::vec2 uv, uint32_t index) {
+                    primitive.vertices[index].uv = uv;
+                });
+        } else {
+            for (auto& vertex : primitive.vertices) {
+                vertex.uv = {1.0, 1.0};
+            }
+        }
+    } else {
+        primitive.material_index = m_defaults.material.value();
+        for (auto& vertex : primitive.vertices) {
+            vertex.uv = {1.0, 1.0};
+        }
+    }
+
+    return primitive;
+}
+
 void GLTFAssetLoader::m_load_meshes(fastgltf::Expected<fastgltf::Asset>& asset,
                                     std::string_view asset_path) {
     for (auto& asset_mesh : asset->meshes) {
@@ -201,80 +280,8 @@ void GLTFAssetLoader::m_load_meshes(fastgltf::Expected<fastgltf::Asset>& asset,
         mesh.name = asset_mesh.name;
         mesh.primitives.reserve(asset_mesh.primitives.size());
         for (auto& asset_primitive : asset_mesh.primitives) {
-            auto primitive = renderer::ModelPrimitive{};
-            primitive.material_index = asset_primitive.materialIndex.value_or(
-                m_defaults.material.value());
-            if (asset_primitive.indicesAccessor.has_value()) {
-                auto& accessor =
-                    asset->accessors[asset_primitive.indicesAccessor.value()];
-                primitive.indices.reserve(accessor.count);
-                for (auto index : fastgltf::iterateAccessor<std::uint32_t>(
-                         asset.get(), accessor)) {
-                    primitive.indices.push_back(index);
-                }
-            }
-
-            // Get the vertices..and the correct UV coordinates..requires
-            // looking at the material index
-            auto find_position = asset_primitive.findAttribute("POSITION");
-            auto& position_accessor =
-                asset->accessors[find_position->accessorIndex];
-            primitive.vertices =
-                std::vector(position_accessor.count, renderer::ModelVertex{});
-            if (!position_accessor.bufferViewIndex.has_value()) {
-                effect::log_err(
-                    std::format("Couldn't find vertices for {}, for {}",
-                                asset_mesh.name, asset_path),
-                    std::source_location::current(), true);
-            }
-            fastgltf::iterateAccessorWithIndex<glm::vec3>(
-                asset.get(), position_accessor,
-                [&](glm::vec3 pos, uint32_t index) {
-                    primitive.vertices[index].position = pos;
-                    primitive.vertices[index].position.z *= -1.0f;
-                });
-
-            auto find_normal = asset_primitive.findAttribute("NORMAL");
-            auto& normal_accessor =
-                asset->accessors[find_normal->accessorIndex];
-            if (!normal_accessor.bufferViewIndex.has_value()) {
-                effect::log_err(
-                    std::format("Couldn't find normals for {}, for {}",
-                                asset_mesh.name, asset_path),
-                    std::source_location::current(), true);
-            }
-            fastgltf::iterateAccessorWithIndex<glm::vec3>(
-                asset.get(), normal_accessor,
-                [&](glm::vec3 normal, uint32_t index) {
-                    primitive.vertices[index].normal = normal;
-                    primitive.vertices[index].normal.z *= -1.0f;
-                });
-
-            // load UV
-            if (asset_primitive.materialIndex.has_value()) {
-                auto& material = asset->materials[primitive.material_index];
-                if (!material.pbrData.baseColorTexture.has_value()) {
-                    for (auto& vertex : primitive.vertices) {
-                        vertex.uv = {1.0, 1.0};
-                    }
-                } else {
-                    auto find_coord = asset_primitive.findAttribute(std::format(
-                        "TEXCOORD_{}", material.pbrData.baseColorTexture.value()
-                                           .texCoordIndex));
-                    auto& coord_accessor =
-                        asset->accessors[find_coord->accessorIndex];
-                    fastgltf::iterateAccessorWithIndex<glm::vec2>(
-                        asset.get(), coord_accessor,
-                        [&](glm::vec2 uv, uint32_t index) {
-                            primitive.vertices[index].uv = uv;
-                        });
-                }
-            } else {
-                for (auto& vertex : primitive.vertices) {
-                    vertex.uv = {1.0, 1.0};
-                }
-            }
-            mesh.primitives.push_back(primitive);
+            mesh.primitives.push_back(m_load_primitive(
+                asset, asset_mesh, asset_path, asset_primitive));
         }
         meshes.push_back(mesh);
     }
