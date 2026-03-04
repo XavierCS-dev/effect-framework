@@ -44,6 +44,16 @@ template <typename T> class UnmanagedBuffer {
           m_host_visible{other.m_host_visible},
 
           m_alive{std::exchange(other.m_alive, false)} {}
+    UnmanagedBuffer& operator=(UnmanagedBuffer&& other) {
+        std::swap(m_buffer, other.m_buffer);
+        std::swap(m_allocation, other.m_allocation);
+        std::swap(m_allocation_info, other.m_allocation_info);
+        std::swap(m_allocation_create_info, other.m_allocation_create_info);
+        std::swap(m_buffer_type, other.m_buffer_type);
+        std::swap(m_host_visible, other.m_host_visible);
+        std::swap(m_alive, other.m_alive);
+        return *this;
+    }
     ~UnmanagedBuffer() = default;
 
     size_t allocation_size();
@@ -52,17 +62,6 @@ template <typename T> class UnmanagedBuffer {
 
   private:
     // needed for realloc_no_copy
-    UnmanagedBuffer& operator=(UnmanagedBuffer&& other) {
-        m_buffer = std::exchange(other.m_buffer, nullptr);
-        m_allocation = std::exchange(other.m_allocation, nullptr);
-        m_allocation_info = std::move(other.m_allocation_info);
-        m_allocation_create_info = std::move(other.m_allocation_create_info);
-        m_buffer_type = other.m_buffer_type;
-        m_host_visible = other.m_host_visible;
-        m_alive = std::exchange(other.m_alive, false);
-
-        return *this;
-    }
     friend DataWriter;
     friend BufferAllocator<T>;
     friend TransferQueue;

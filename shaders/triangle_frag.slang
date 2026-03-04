@@ -4,19 +4,18 @@ struct VertexOutput {
 };
 
 struct PushConstants {
-    [[vk::offset(16)]]
+    [[vk::offset(24)]]
     uint texture_idx;
-    [[vk::offset(20)]]
+    [[vk::offset(28)]]
     uint sampler_idx;
 };
 
 [[vk::push_constant]]
 ConstantBuffer<PushConstants> pconstants;
 
-
-[[vk::binding(0, 1)]]
+[[vk::binding(0, 0)]]
 SamplerState[] samplers;
-[[vk::binding(1, 1)]]
+[[vk::binding(1, 0)]]
 Texture2D[] textures;
 
 [shader("fragment")]

@@ -14,7 +14,7 @@ namespace effect::api::vulkan {
 struct RenderContext {
     vk::ImageView target_view;
     vk::ImageView depth_view;
-    std::array<vk::DescriptorSet, 2> descriptor_sets;
+    std::array<vk::DescriptorSet, 1> descriptor_sets;
     vk::Pipeline pipeline;
     vk::PipelineLayout pipeline_layout;
     // Will need a submesh buffer soon!

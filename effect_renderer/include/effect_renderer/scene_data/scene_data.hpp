@@ -7,8 +7,6 @@
 #include "effect_renderer/primitives/render_instance_data.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_vulkan/buffers/buffer.h"
-#include "effect_vulkan/buffers/buffer_allocator.h"
-#include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/device/device.h"
 #include "effect_vulkan/image/draw_image.h"
 #include "effect_vulkan/pipeline/pipeline.h"
@@ -45,10 +43,6 @@ class SceneData {
         api::vulkan::UnmanagedBuffer<renderer::RenderInstanceData>
             instance_buffer;
         api::vulkan::UnmanagedBuffer<renderer::UniformData> uniform_data;
-        api::vulkan::DescriptorPool descriptor_pool;
-        // The uniform buffer shouldn't grow in size, therefore no realloc and
-        // descriptor set doesn't need to be updated
-        api::vulkan::DescriptorSet descriptor_set;
         uint64_t instance_offset;
         std::array<renderer::UniformData, 1> uniform_array{};
     };
@@ -57,13 +51,11 @@ class SceneData {
               api::vulkan::ManagedBuffer<uint32_t> index_buffer,
               api::vulkan::DrawImage target_image,
               api::vulkan::Pipeline pipeline, api::vulkan::TexturePool textures,
-              api::vulkan::BufferAllocator<UniformData> uniform_allocator,
               std::vector<FrameData> frame_data)
         : m_vertex_buffer{std::move(vertex_buffer)},
           m_index_buffer{std::move(index_buffer)},
           m_target_image{std::move(target_image)},
           m_pipeline{std::move(pipeline)}, m_textures{std::move(textures)},
-          m_uniform_buffer_allocator{std::move(uniform_allocator)},
           m_frame_data{std::move(frame_data)} {}
 
     static SceneData build(const SceneDataDesc& desc);
@@ -114,14 +106,14 @@ class SceneData {
 
     void reset_instance_offset(uint64_t frame);
 
+    api::vulkan::UnmanagedBuffer<UniformData>& uniform_buffer(uint64_t frame);
+
     void destroy(const api::vulkan::Device& device) {
         m_vertex_buffer.destroy(device);
         m_index_buffer.destroy(device);
         for (auto& frame : m_frame_data) {
             frame.uniform_data.destroy(device);
             frame.instance_buffer.destroy(device);
-            frame.descriptor_pool.destroy(device);
-            frame.descriptor_set.destroy(device);
         }
         m_target_image.destroy(device);
         m_pipeline.destroy(device);
@@ -134,8 +126,6 @@ class SceneData {
     api::vulkan::DrawImage m_target_image;
     api::vulkan::Pipeline m_pipeline;
     api::vulkan::TexturePool m_textures;
-    api::vulkan::BufferAllocator<renderer::UniformData>
-        m_uniform_buffer_allocator;
     std::vector<FrameData> m_frame_data;
     common::GenVec<api::vulkan::Material> m_materials;
     common::GenVec<api::vulkan::Mesh> m_meshes;

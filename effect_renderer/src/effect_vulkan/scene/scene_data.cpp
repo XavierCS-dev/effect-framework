@@ -4,8 +4,8 @@
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_renderer/primitives/vertex.hpp"
 #include "effect_renderer/scene_data/scene_data.hpp"
+#include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/buffers/buffer_allocator.h"
-#include "effect_vulkan/constants.h"
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/rendering/material.h"
 #include "effect_vulkan/rendering/mesh.h"
@@ -14,10 +14,8 @@
 #include "effect_vulkan/transfer/data_writer.h"
 #include "effect_vulkan/transfer/transfer_queue.h"
 #include "effect_vulkan/util/util.h"
-#include "vulkan/vulkan.hpp"
 #include <effect_common/gen_vec/gen_vec.hpp>
 #include <format>
-#include <print>
 #include <vector>
 
 using namespace effect::api::vulkan;
@@ -198,4 +196,9 @@ uint64_t effect::renderer::SceneData::instance_buffer_size(uint64_t frame) {
 
 void effect::renderer::SceneData::reset_instance_offset(uint64_t frame) {
     m_frame_data[frame].instance_offset = 0;
+}
+
+UnmanagedBuffer<effect::renderer::UniformData>&
+effect::renderer::SceneData::uniform_buffer(uint64_t frame) {
+    return m_frame_data[frame].uniform_data;
 }

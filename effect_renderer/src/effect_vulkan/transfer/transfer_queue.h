@@ -186,12 +186,8 @@ UnmanagedBuffer<T> TransferQueue::resize_buffer(const Device& device,
                     ? buffer.m_allocation_info.size
                     : length_bytes;
     copy_buffers(device, buffer, new_buffer, 0, 0, size);
-    // TODO: Problem here is that function must be copyable..not possible if it
-    // owns the buffer. Only solution is to store these buffers in possibly a
-    // genvec.. Temporary fix here, but ugly...another synchronisation issue
-    // elsewhere too.. Probably also a memory bug as the moved buffer goes out
-    // of scope, and any uses of it (eg accessing allocation in the future, are
-    // UB!)
+    // TODO: Really we should take ownership of the buffer in resize buffer to
+    // prevent anyone calling destroy first!
     m_schedule_job(
         {[allocator = device.allocator(), old_allocation = buffer.m_allocation,
           old_buffer = buffer.m_buffer] mutable {

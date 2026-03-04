@@ -9,6 +9,7 @@ namespace effect::api::vulkan {
 struct VertexPushConstants {
     vk::DeviceAddress vertex_buffer;
     vk::DeviceAddress entity_buffer;
+    vk::DeviceAddress uniform_buffer;
 };
 
 struct FragmentPushConstants {

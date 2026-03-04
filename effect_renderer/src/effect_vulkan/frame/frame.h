@@ -6,6 +6,7 @@
 #include "effect_vulkan/buffers/buffer.h"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/device/device.h"
+#include "effect_vulkan/transfer/transfer_queue.h"
 #include <array>
 #include <cstdint>
 #include <effect_common/util/util_macros.hpp>
@@ -16,6 +17,7 @@
 namespace effect::api::vulkan {
 
 class Queue;
+class DataWriter;
 
 struct FrameDesc {
     const Device& device;
@@ -61,6 +63,13 @@ class Frame {
     // wait on timeline semaphore then reset command pool
     void wait_and_reset(const Device& device);
     uint64_t increment_semaphore();
+
+    void write_uniform_data(const Device& device, TransferQueue& queue,
+                            std::span<renderer::UniformData> uniform_data);
+    void write_instance_data(
+        const Device& device, TransferQueue& queue,
+        std::span<renderer::RenderInstanceData> render_instance_data);
+
     void destroy(const Device& device);
 
     vk::Semaphore acquire_semaphore{};
