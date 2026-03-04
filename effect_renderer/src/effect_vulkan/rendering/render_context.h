@@ -3,6 +3,7 @@
 
 #include "effect_renderer/scene_data/scene_data.hpp"
 #include "effect_vulkan/device/device.h"
+#include "effect_vulkan/frame/frame.h"
 #include "effect_vulkan/pipeline/push_constants.h"
 #include <memory>
 #include <vulkan/vulkan.hpp>
@@ -25,9 +26,10 @@ struct RenderContext {
     vk::Rect2D render_area;
 
     static RenderContext from_scene(const Device& device,
-                                    renderer::SceneData& data,
+                                    renderer::SceneData& data, Frame& frame,
                                     vk::Extent2D render_extent,
-                                    vk::ImageView depth_view, uint64_t frame);
+                                    vk::ImageView depth_view,
+                                    uint64_t frame_num);
 };
 
 } // namespace effect::api::vulkan

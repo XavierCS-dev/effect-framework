@@ -1,4 +1,5 @@
 #include "effect_renderer/primitives/render_instance_data.hpp"
+#include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_vulkan/frame/frame.h"
 #include "effect_vulkan/transfer/data_writer.h"
 #include "effect_vulkan/util/util.h"
@@ -23,8 +24,10 @@ void Frame::wait_and_reset(const Device& device) {
 uint64_t Frame::increment_semaphore() { return ++m_semaphore_target; }
 
 void Frame::write_uniform_data(const Device& device, TransferQueue& queue,
-                               std::span<renderer::UniformData> uniform_data) {
-    queue.transfer_copy_less(device, uniform_data, m_uniform_buffer, 0);
+                               const renderer::UniformData& uniform_data) {
+    m_uniform_data[0] = uniform_data;
+    queue.transfer_copy_less<renderer::UniformData>(device, m_uniform_data,
+                                                    m_uniform_buffer, 0);
 }
 
 void Frame::write_instance_data(

@@ -29,6 +29,7 @@ class Frame {
     GETTER(command_buffer)
     GETTER(timeline_semaphore)
     GETTER(semaphore_target)
+    GETTER_REF(uniform_buffer)
 
     Frame(vk::CommandPool pool, vk::CommandBuffer buffer,
           vk::Semaphore timeline_semaphore,
@@ -55,6 +56,7 @@ class Frame {
               std::exchange(other.m_timeline_semaphore, nullptr)},
           m_instance_buffer{std::move(other.m_instance_buffer)},
           m_uniform_buffer{std::move(other.m_uniform_buffer)},
+          m_uniform_data{std::move(other.m_uniform_data)},
           m_instance_buffer_offset{std::move(other.m_instance_buffer_offset)},
           m_semaphore_target{other.m_semaphore_target} {}
     Frame& operator=(Frame&&) = delete;
@@ -65,7 +67,7 @@ class Frame {
     uint64_t increment_semaphore();
 
     void write_uniform_data(const Device& device, TransferQueue& queue,
-                            std::span<renderer::UniformData> uniform_data);
+                            const renderer::UniformData& uniform_data);
     void write_instance_data(
         const Device& device, TransferQueue& queue,
         std::span<renderer::RenderInstanceData> render_instance_data);
@@ -83,6 +85,7 @@ class Frame {
     vk::Semaphore m_timeline_semaphore{};
     UnmanagedBuffer<renderer::RenderInstanceData> m_instance_buffer;
     UnmanagedBuffer<renderer::UniformData> m_uniform_buffer;
+    std::array<renderer::UniformData, 1> m_uniform_data{};
     uint64_t m_instance_buffer_offset{0};
     uint64_t m_semaphore_target{0};
 };

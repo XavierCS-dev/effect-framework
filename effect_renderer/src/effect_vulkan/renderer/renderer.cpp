@@ -125,8 +125,9 @@ void Renderer::draw(std::span<RenderNode> render_nodes) {
         cmd, api::vulkan::BarrierType::eSwapchainUndefinedToDraw,
         current_frame.swapchain_image);
     auto render_ctx = api::vulkan::RenderContext::from_scene(
-        m_device, m_scene_data, m_scene_data.target_image().extent(),
-        m_depth_image.image_view(), frame_num);
+        m_device, m_scene_data, current_frame,
+        m_scene_data.target_image().extent(), m_depth_image.image_view(),
+        frame_num);
 
     auto scene_renderer = api::vulkan::SceneRenderer{render_ctx, cmd};
     scene_renderer.begin();
@@ -215,9 +216,8 @@ void Renderer::update_instances(
 }
 
 void Renderer::update_uniforms(const renderer::UniformData& uniform_data) {
-    m_scene_data.update_uniforms(m_device, m_transfer_queue.get(),
-                                 m_data_writer, uniform_data,
-                                 m_frame_indices.flight_index);
+    auto& current_frame = m_frames[m_frame_indices.flight_index];
+    current_frame.write_uniform_data(m_device, *m_transfer_queue, uniform_data);
 }
 
 EfeSamplerID
