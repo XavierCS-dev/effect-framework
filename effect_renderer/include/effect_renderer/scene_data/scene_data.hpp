@@ -17,6 +17,7 @@
 #include <array>
 #include <cstdint>
 #include <effect_vulkan/rendering/render_instance.h>
+#include <unordered_map>
 #include <vulkan/vulkan.hpp>
 
 namespace effect::renderer {
@@ -48,10 +49,11 @@ class SceneData {
 
     static SceneData build(const SceneDataDesc& desc);
 
-    EfeMeshID insert_mesh(const api::vulkan::Device& device,
-                          const api::vulkan::Queue& queue,
-                          api::vulkan::DataWriter& data_writer,
-                          const renderer::CombinedMesh& model_mesh);
+    void insert_mesh(const api::vulkan::Device& device,
+                     const api::vulkan::Queue& queue,
+                     api::vulkan::DataWriter& data_writer,
+                     const renderer::CombinedMesh& model_mesh,
+                     EfeMeshID mesh_id);
     EfeMaterialID insert_material(const renderer::CombinedMaterial& material);
     EfeTextureID insert_texture(const api::vulkan::Device& device,
                                 const api::vulkan::Queue& queue,
@@ -87,7 +89,7 @@ class SceneData {
     api::vulkan::Pipeline m_pipeline;
     api::vulkan::TexturePool m_textures;
     common::GenVec<api::vulkan::Material> m_materials;
-    common::GenVec<api::vulkan::Mesh> m_meshes;
+    std::unordered_map<EfeMeshID, api::vulkan::Mesh> m_meshes{};
 };
 
 } // namespace effect::renderer

@@ -16,7 +16,7 @@ typedef struct EfeEngineAPI {
                       EfeModelAssetID id);
     void (*unload_gltf)(EfeEngineHandle* engine, EfeModelAssetID id);
     void (*load_mesh)(EfeEngineHandle* engine, const char* mesh_name,
-                      EfeMeshID id);
+                      EfeModelAssetID asset_id, EfeMeshID mesh_id);
     void (*unload_mesh)(EfeEngineHandle* engine, EfeMeshID id);
 } EfeEngineAPI;
 

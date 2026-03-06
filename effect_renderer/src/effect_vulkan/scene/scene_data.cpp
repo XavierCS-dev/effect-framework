@@ -1,7 +1,5 @@
 #include "effect_renderer/common.h"
 #include "effect_renderer/primitives/model_data.hpp"
-#include "effect_renderer/primitives/render_instance_data.hpp"
-#include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_renderer/primitives/vertex.hpp"
 #include "effect_renderer/scene_data/scene_data.hpp"
 #include "effect_vulkan/buffers/buffer.h"
@@ -9,7 +7,6 @@
 #include "effect_vulkan/queue/queue.h"
 #include "effect_vulkan/rendering/material.h"
 #include "effect_vulkan/rendering/mesh.h"
-#include "effect_vulkan/rendering/render_instance.h"
 #include "effect_vulkan/texture/sampler.h"
 #include "effect_vulkan/transfer/data_writer.h"
 #include "effect_vulkan/transfer/transfer_queue.h"
@@ -20,9 +17,9 @@
 
 using namespace effect::api::vulkan;
 
-EfeMeshID effect::renderer::SceneData::insert_mesh(
+void effect::renderer::SceneData::insert_mesh(
     const Device& device, const Queue& queue, DataWriter& data_writer,
-    const renderer::CombinedMesh& model_mesh) {
+    const renderer::CombinedMesh& model_mesh, EfeMeshID mesh_id) {
     auto vertices = std::vector<renderer::Vertex>{};
     auto indices = std::vector<uint32_t>{};
     for (auto& primitive : model_mesh.primitives) {
@@ -62,7 +59,7 @@ EfeMeshID effect::renderer::SceneData::insert_mesh(
         index_offset += primitive.indices.size();
     }
 
-    return m_meshes.insert(mesh);
+    m_meshes.insert({mesh_id, mesh});
 }
 
 EfeMaterialID effect::renderer::SceneData::insert_material(
@@ -106,7 +103,8 @@ effect::renderer::SceneData::insert_sampler(const Device& device,
 }
 
 void effect::renderer::SceneData::remove_mesh(EfeMeshID id) {
-    auto mesh = m_meshes.pop(id).value();
+    auto mesh = m_meshes.at(id);
+    m_meshes.erase(id);
     m_vertex_buffer.allocator().free_block(mesh.vertex_memory_info);
     m_index_buffer.allocator().free_block(mesh.index_memory_info);
 }

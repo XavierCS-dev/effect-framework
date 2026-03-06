@@ -59,6 +59,8 @@ class Engine {
     void toggle_menu_mode();
     void load_gltf(std::filesystem::path& path, EfeModelAssetID id);
     void unload_gltf(EfeModelAssetID id);
+    void load_mesh(std::string mesh_name, EfeModelAssetID asset_id,
+                   EfeMeshID mesh_id);
 
     void idle();
     void destroy();

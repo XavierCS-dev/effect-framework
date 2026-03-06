@@ -154,3 +154,9 @@ void Engine::load_gltf(std::filesystem::path& path, EfeModelAssetID id) {
 }
 
 void Engine::unload_gltf(EfeModelAssetID id) { m_asset_loader.unload_gltf(id); }
+
+void Engine::load_mesh(std::string mesh_name, EfeModelAssetID asset_id,
+                       EfeMeshID mesh_id) {
+    effect::engine::load_mesh(m_renderer, m_asset_loader, asset_id, mesh_name,
+                              mesh_id);
+}

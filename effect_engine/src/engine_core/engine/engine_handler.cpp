@@ -19,4 +19,9 @@ void EfeEngineLoadGLTF(EfeEngineHandle* engine, const char* path,
 void EfeEngineUnloadGLTF(EfeEngineHandle* engine, EfeModelAssetID id) {
     engine->engine.unload_gltf(id);
 }
+
+void EfeEngineLoadMesh(EfeEngineHandle* engine, const char* mesh_name,
+                       EfeModelAssetID asset_id, EfeMeshID mesh_id) {
+    engine->engine.load_mesh(mesh_name, asset_id, mesh_id);
+}
 }

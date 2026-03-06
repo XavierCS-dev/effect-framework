@@ -74,7 +74,7 @@ class Renderer {
     EfeTextureID insert_texture(const renderer::CombinedImage& image,
                                 EfeSamplerID sampler);
     EfeMaterialID insert_material(const renderer::CombinedMaterial& material);
-    EfeMeshID insert_mesh(const renderer::CombinedMesh& mesh);
+    void insert_mesh(const renderer::CombinedMesh& mesh, EfeMeshID id);
 
     DebugUI create_debug_ui(SDL_Window* window);
     void destroy_debug_ui(DebugUI ui);

@@ -18,6 +18,7 @@ void EngineRunner::init() {
     m_engine_api.set_camera_speed = EfeEngineSetCameraSpeed;
     m_engine_api.load_gltf = EfeEngineLoadGLTF;
     m_engine_api.unload_gltf = EfeEngineUnloadGLTF;
+    m_engine_api.load_mesh = EfeEngineLoadMesh;
     m_game_api.init_game(&m_engine_handle, &m_engine_api);
 }
 

@@ -1,6 +1,7 @@
 #ifndef EFFECT_GLTF_LOADER_H
 #define EFFECT_GLTF_LOADER_H
 
+#include "effect_common/util/util_macros.hpp"
 #include "fastgltf/core.hpp"
 #include "fastgltf/types.hpp"
 #include "stb_image.h"
@@ -29,8 +30,13 @@ struct DefaultIndices {
 // perpendicular normal etc
 class GLTFAssetLoader {
   public:
+    GETTER(path)
+
     GLTFAssetLoader() = delete;
-    GLTFAssetLoader(std::filesystem::path& path) { m_load_data(path); }
+    GLTFAssetLoader(std::filesystem::path& path) {
+        m_load_data(path);
+        m_path = path;
+    }
     GLTFAssetLoader(const GLTFAssetLoader&) = delete;
     GLTFAssetLoader& operator=(const GLTFAssetLoader&) = delete;
     GLTFAssetLoader(GLTFAssetLoader&&) = default;
@@ -64,6 +70,7 @@ class GLTFAssetLoader {
     void m_load_nodes(fastgltf::Expected<fastgltf::Asset>& asset);
 
     DefaultIndices m_defaults{};
+    std::string m_path{};
 };
 
 } // namespace effect::engine

@@ -16,7 +16,7 @@ typedef EfeGenIndex EfePipelineID;
 typedef EfeGenIndex EfeTransformID;
 typedef EfeGenIndex EfeRenderObjectID;
 typedef EfeGenIndex EfeSamplerID;
-typedef EfeGenIndex EfeMeshID;
+typedef uint32_t EfeMeshID;
 typedef EfeGenIndex EfeNodeID;
 typedef EfeGenIndex EfeRenderInstanceBlockID;
 

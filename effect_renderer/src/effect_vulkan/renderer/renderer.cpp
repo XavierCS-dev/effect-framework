@@ -1,4 +1,5 @@
 #include "effect_common/debug/debug_ui.hpp"
+#include "effect_renderer/common.h"
 #include "effect_renderer/primitives/render_node.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_renderer/renderer/instance.hpp"
@@ -189,8 +190,8 @@ Renderer::insert_material(const renderer::CombinedMaterial& material) {
     return m_scene_data.insert_material(material);
 }
 
-EfeMeshID Renderer::insert_mesh(const renderer::CombinedMesh& mesh) {
-    return m_scene_data.insert_mesh(m_device, m_queue, m_data_writer, mesh);
+void Renderer::insert_mesh(const renderer::CombinedMesh& mesh, EfeMeshID id) {
+    m_scene_data.insert_mesh(m_device, m_queue, m_data_writer, mesh, id);
 }
 
 void Renderer::export_buffer_data(DebugInfo& debug_info) {
