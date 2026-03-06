@@ -1,6 +1,7 @@
 #ifndef EFFECT_RENDERER_RENDERER_HPP
 #define EFFECT_RENDERER_RENDERER_HPP
 
+#include "effect_renderer/primitives/draw_cmd.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_renderer/scene_data/scene_data.hpp"
 #include "effect_vulkan/transfer/transfer_queue.h"

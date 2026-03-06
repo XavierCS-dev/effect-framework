@@ -1,6 +1,7 @@
 #include "effect_common/debug/debug.hpp"
 #include "effect_common/debug/logger.hpp"
 #include "effect_engine/ecs/ecs.h"
+#include "effect_engine/ecs/render_components.h"
 #include "effect_engine/game/game_api.h"
 #include "engine_ecs/archetype.hpp"
 #include "engine_ecs/component_data.hpp"
@@ -14,6 +15,8 @@
 using namespace effect::engine;
 
 void World::init(EfeEcsWorld& world, EfeGameAPI& game_api) {
+    register_component({.id = 0, .size = sizeof(EfeECSTransformComp)});
+    register_component({.id = 1, .size = sizeof(EfeECSMeshComp)});
     game_api.init_ecs(&world, &m_ecs_init_api);
     m_world_ptr = &world;
 }
@@ -81,15 +84,15 @@ void World::spawn_entity(std::span<EfeEcsComp> components) {
         m_archetypes.insert_or_assign(
             archetype_id, Archetype{.id = archetype_id,
                                     .component_data = std::move(comp_data)});
+
         for (auto& system : m_systems) {
-            bool match = true;
+            uint32_t matches = 0;
             for (auto& info : infos) {
-                if (!system.components.contains(info.id)) {
-                    match = false;
-                    break;
+                if (system.components.contains(info.id)) {
+                    matches += 1;
                 }
             }
-            if (match) {
+            if (matches == system.components.size()) {
                 system.archetypes.insert(archetype_id);
             }
         }
