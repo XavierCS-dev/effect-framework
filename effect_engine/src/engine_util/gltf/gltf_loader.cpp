@@ -9,6 +9,7 @@
 #include "glm/gtc/quaternion.hpp"
 #include <algorithm>
 #include <fastgltf/types.hpp>
+#include <filesystem>
 #include <format>
 #include <optional>
 #include <print>
@@ -55,7 +56,7 @@ get_mip_filter(effect::renderer::ModelFilter filter) {
     return effect::renderer::ModelFilter::eLinear;
 }
 
-void GLTFAssetLoader::destroy() {
+GLTFAssetLoader::~GLTFAssetLoader() {
     for (auto& image : images) {
         stbi_image_free(image.data.data);
     }
@@ -278,7 +279,6 @@ void GLTFAssetLoader::m_load_meshes(fastgltf::Expected<fastgltf::Asset>& asset,
     for (auto& asset_mesh : asset->meshes) {
         auto mesh = renderer::ModelMesh{};
         mesh.name = asset_mesh.name;
-        std::println("Mesh Name: {}", mesh.name);
         mesh.primitives.reserve(asset_mesh.primitives.size());
         for (auto& asset_primitive : asset_mesh.primitives) {
             mesh.primitives.push_back(m_load_primitive(
@@ -332,7 +332,7 @@ void GLTFAssetLoader::m_load_nodes(fastgltf::Expected<fastgltf::Asset>& asset) {
     }
 }
 
-void GLTFAssetLoader::m_load_data(std::filesystem::path asset_path) {
+void GLTFAssetLoader::m_load_data(std::filesystem::path& asset_path) {
     auto data = fastgltf::GltfDataBuffer::FromPath(asset_path);
     if (data.error() != fastgltf::Error::None) {
         effect::log_err(
@@ -346,7 +346,12 @@ void GLTFAssetLoader::m_load_data(std::filesystem::path asset_path) {
                                      fastgltf::Options::LoadExternalImages);
     if (asset.error() != fastgltf::Error::None) {
         if (asset.error() == fastgltf::Error::InvalidPath) {
-            std::println("Here");
+            effect::log_err("Invalid GLTF Path",
+                            std::source_location::current(), false);
+            effect::log_err(
+                std::format("Current Path: {}",
+                            std::filesystem::current_path().string()),
+                std::source_location::current(), false);
         }
         effect::log_err(std::format("Failed to load gltf as asset {}: {}",
                                     asset_path.string(),

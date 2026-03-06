@@ -30,7 +30,12 @@ struct DefaultIndices {
 class GLTFAssetLoader {
   public:
     GLTFAssetLoader() = delete;
-    GLTFAssetLoader(std::filesystem::path path) { m_load_data(path); }
+    GLTFAssetLoader(std::filesystem::path& path) { m_load_data(path); }
+    GLTFAssetLoader(const GLTFAssetLoader&) = delete;
+    GLTFAssetLoader& operator=(const GLTFAssetLoader&) = delete;
+    GLTFAssetLoader(GLTFAssetLoader&&) = default;
+    GLTFAssetLoader& operator=(GLTFAssetLoader&&) = default;
+    ~GLTFAssetLoader();
 
     std::vector<renderer::ModelSampler> samplers{};
     std::vector<renderer::ModelImage> images{};
@@ -40,13 +45,11 @@ class GLTFAssetLoader {
     std::unordered_map<std::string, std::vector<size_t>> mesh_map{};
     std::vector<renderer::ModelNode> nodes{};
 
-    void destroy();
-
     // look at destroy func or custom destructor etc to destroy stb image memory
 
   private:
     // Called by constructor
-    void m_load_data(std::filesystem::path asset_path);
+    void m_load_data(std::filesystem::path& asset_path);
     void m_load_samplers(fastgltf::Expected<fastgltf::Asset>& asset);
     void m_load_images(fastgltf::Expected<fastgltf::Asset>& asset,
                        std::string_view asset_path);

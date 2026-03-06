@@ -2,6 +2,7 @@
 #define EFFECT_ENGINE_ENGINE_HPP
 
 #include "SDL3/SDL_video.h"
+#include "effect_common/common.h"
 #include "effect_common/debug/debug_ui.hpp"
 #include "effect_common/util/util_macros.hpp"
 #include "effect_engine/ecs/ecs.h"
@@ -14,6 +15,8 @@
 #include "engine_core/camera/camera.hpp"
 #include "engine_core/inputs/input_registry.hpp"
 #include "engine_ecs/world.hpp"
+#include "engine_util/assets/asset_loader.hpp"
+#include <filesystem>
 
 namespace effect::engine {
 
@@ -54,6 +57,8 @@ class Engine {
 
     void set_camera_speed(float speed);
     void toggle_menu_mode();
+    void load_gltf(std::filesystem::path& path, EfeModelAssetID id);
+    void unload_gltf(EfeModelAssetID id);
 
     void idle();
     void destroy();
@@ -70,13 +75,13 @@ class Engine {
     CameraController m_camera_controller;
     std::vector<renderer::RenderNode> m_render_nodes{};
     std::vector<renderer::RenderNode> m_visible_nodes{};
+    AssetLoader m_asset_loader{};
     bool m_initialised{false};
     bool m_menu_mode{false};
     bool m_running{true};
     double m_accumulated_time{0.0};
     renderer::UniformData m_uniform_data{};
     renderer::DebugInfo m_debug_info{};
-    float ypos{2.8};
 };
 } // namespace effect::engine
 

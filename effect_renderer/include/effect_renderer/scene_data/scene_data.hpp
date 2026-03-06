@@ -36,27 +36,15 @@ class SceneData {
     GETTER_REF_MUT(textures)
     GETTER_REF_MUT(materials)
     GETTER_REF_MUT(meshes)
-    GETTER_REF_MUT(instances)
-    GETTER_REF_MUT(frame_data)
-
-    struct FrameData {
-        api::vulkan::UnmanagedBuffer<renderer::RenderInstanceData>
-            instance_buffer;
-        api::vulkan::UnmanagedBuffer<renderer::UniformData> uniform_data;
-        uint64_t instance_offset;
-        std::array<renderer::UniformData, 1> uniform_array{};
-    };
 
     SceneData(api::vulkan::ManagedBuffer<renderer::Vertex> vertex_buffer,
               api::vulkan::ManagedBuffer<uint32_t> index_buffer,
               api::vulkan::DrawImage target_image,
-              api::vulkan::Pipeline pipeline, api::vulkan::TexturePool textures,
-              std::vector<FrameData> frame_data)
+              api::vulkan::Pipeline pipeline, api::vulkan::TexturePool textures)
         : m_vertex_buffer{std::move(vertex_buffer)},
           m_index_buffer{std::move(index_buffer)},
           m_target_image{std::move(target_image)},
-          m_pipeline{std::move(pipeline)}, m_textures{std::move(textures)},
-          m_frame_data{std::move(frame_data)} {}
+          m_pipeline{std::move(pipeline)}, m_textures{std::move(textures)} {}
 
     static SceneData build(const SceneDataDesc& desc);
 
@@ -72,24 +60,6 @@ class SceneData {
                                 EfeSamplerID sampler);
     EfeSamplerID insert_sampler(const api::vulkan::Device& device,
                                 renderer::CombinedSampler sampler);
-    EfeRenderInstanceBlockID
-    insert_instances(const api::vulkan::Device& device,
-                     const api::vulkan::Queue& queue,
-                     api::vulkan::DataWriter& data_writer,
-                     std::span<renderer::RenderInstanceData> instances,
-                     EfeMeshID mesh, uint32_t current_frame);
-
-    void update_instances(const api::vulkan::Device& device,
-                          const api::vulkan::Queue& queue,
-                          api::vulkan::DataWriter& data_writer,
-                          EfeRenderInstanceBlockID id,
-                          std::span<renderer::RenderInstanceData> data,
-                          uint64_t current_frame);
-
-    void update_uniforms(const api::vulkan::Device& device,
-                         api::vulkan::TransferQueue* queue,
-                         api::vulkan::DataWriter& data_writer,
-                         const renderer::UniformData& data, uint64_t frame);
 
     void remove_mesh(EfeMeshID id);
     void remove_material(EfeMaterialID material);
@@ -97,24 +67,14 @@ class SceneData {
                         EfeSamplerID sampler);
     void remove_texture(const api::vulkan::Device& device,
                         EfeTextureID texture);
-    void remove_instance_block(EfeRenderInstanceBlockID id);
-
     void resize_target_image(const api::vulkan::Device& device, uint32_t width,
                              uint32_t height);
-
-    uint64_t instance_buffer_size(uint64_t frame);
-
-    void reset_instance_offset(uint64_t frame);
 
     api::vulkan::UnmanagedBuffer<UniformData>& uniform_buffer(uint64_t frame);
 
     void destroy(const api::vulkan::Device& device) {
         m_vertex_buffer.destroy(device);
         m_index_buffer.destroy(device);
-        for (auto& frame : m_frame_data) {
-            frame.uniform_data.destroy(device);
-            frame.instance_buffer.destroy(device);
-        }
         m_target_image.destroy(device);
         m_pipeline.destroy(device);
         m_textures.destroy(device);
@@ -126,10 +86,8 @@ class SceneData {
     api::vulkan::DrawImage m_target_image;
     api::vulkan::Pipeline m_pipeline;
     api::vulkan::TexturePool m_textures;
-    std::vector<FrameData> m_frame_data;
     common::GenVec<api::vulkan::Material> m_materials;
     common::GenVec<api::vulkan::Mesh> m_meshes;
-    common::GenVec<api::vulkan::RenderInstanceBlock> m_instances;
 };
 
 } // namespace effect::renderer

@@ -63,47 +63,8 @@ void Renderer::begin_frame(uint64_t frame_index) {
                        .flight_index =
                            frame_index % api::vulkan::FRAMES_IN_FLIGHT};
     auto& current_frame = m_frames.at(m_frame_indices.flight_index);
-    m_scene_data.reset_instance_offset(m_frame_indices.flight_index);
     current_frame.wait_and_reset(m_device);
     m_transfer_queue->begin_frame(m_frame_indices.flight_index);
-}
-
-void Renderer::regenerate_draws(std::span<RenderNode> nodes) {
-    for (auto& node : nodes) {
-        node.draws.clear();
-#ifndef NDEBUG
-        assert(m_scene_data.meshes().contains(node.mesh));
-        assert(m_scene_data.instances().contains(node.instance_block));
-        auto& mesh_data = m_scene_data.meshes().get(node.mesh).value().get();
-        auto& render_instance =
-            m_scene_data.instances().get(node.instance_block).value().get();
-#else
-        auto& mesh_data = (*(m_scene_data.meshes().get(node.mesh))).get();
-        auto& render_instance =
-            (*(m_scene_data.instances().get(node.instance_block))).get();
-#endif
-        for (auto& surface : mesh_data.surfaces) {
-#ifndef NDEBUG
-            assert(m_scene_data.materials().contains(surface.material));
-            auto& material =
-                m_scene_data.materials().get(surface.material).value().get();
-#else
-            auto& material =
-                (*(m_scene_data.materials().get(surface.material))).get();
-#endif
-#ifndef NDEBUG
-            assert(m_scene_data.textures().contains_texture(material.texture));
-            assert(m_scene_data.textures().contains_sampler(material.sampler));
-#endif
-            node.draws.emplace_back(
-                surface.index_count, render_instance.count,
-                surface.index_offset, surface.vertex_offset,
-                render_instance.first_instance,
-                FragmentPushConstants{
-                    static_cast<uint32_t>(material.texture.index),
-                    static_cast<uint32_t>(material.sampler.index)});
-        }
-    }
 }
 
 void Renderer::draw(std::span<RenderNode> render_nodes) {
@@ -126,8 +87,7 @@ void Renderer::draw(std::span<RenderNode> render_nodes) {
         current_frame.swapchain_image);
     auto render_ctx = api::vulkan::RenderContext::from_scene(
         m_device, m_scene_data, current_frame,
-        m_scene_data.target_image().extent(), m_depth_image.image_view(),
-        frame_num);
+        m_scene_data.target_image().extent(), m_depth_image.image_view());
 
     auto scene_renderer = api::vulkan::SceneRenderer{render_ctx, cmd};
     scene_renderer.begin();
@@ -208,13 +168,6 @@ void Renderer::destroy_debug_ui(DebugUI ui) {
 
 void Renderer::set_debug_ui(const DebugUI& ui) { m_debug_ui.emplace(ui); }
 
-void Renderer::update_instances(
-    EfeRenderInstanceBlockID block_id,
-    std::span<renderer::RenderInstanceData> instance_data) {
-    m_scene_data.update_instances(m_device, m_queue, m_data_writer, block_id,
-                                  instance_data, m_frame_indices.flight_index);
-}
-
 void Renderer::update_uniforms(const renderer::UniformData& uniform_data) {
     auto& current_frame = m_frames[m_frame_indices.flight_index];
     current_frame.write_uniform_data(m_device, *m_transfer_queue, uniform_data);
@@ -240,24 +193,7 @@ EfeMeshID Renderer::insert_mesh(const renderer::CombinedMesh& mesh) {
     return m_scene_data.insert_mesh(m_device, m_queue, m_data_writer, mesh);
 }
 
-EfeRenderInstanceBlockID
-Renderer::insert_intances(std::span<renderer::RenderInstanceData> instance_data,
-                          EfeMeshID mesh) {
-    return m_scene_data.insert_instances(m_device, m_queue, m_data_writer,
-                                         instance_data, mesh,
-                                         m_frame_indices.flight_index);
-}
-
-void Renderer::export_buffer_data(std::span<RenderNode> render_nodes,
-                                  DebugInfo& debug_info) {
-    for (auto& node : render_nodes) {
-        auto block = m_scene_data.instances().get(node.instance_block);
-        debug_info.instance_count += block->get().count;
-    }
-    debug_info.instance_buffer_size =
-        m_scene_data.instance_buffer_size(m_frame_indices.flight_index);
-}
-
-void Renderer::remove_instances(EfeRenderInstanceBlockID id) {
-    m_scene_data.remove_instance_block(id);
+void Renderer::export_buffer_data(DebugInfo& debug_info) {
+    debug_info.instance_count = 0;
+    debug_info.instance_buffer_size = 0;
 }

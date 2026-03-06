@@ -11,6 +11,8 @@ typedef struct EfeGenIndex {
     uint32_t generation;
 } EfeGenIndex;
 
+typedef uint32_t EfeModelAssetID;
+
 #ifdef __cplusplus
 }
 #endif

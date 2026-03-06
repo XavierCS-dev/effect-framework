@@ -105,62 +105,6 @@ effect::renderer::SceneData::insert_sampler(const Device& device,
     return m_textures.create_sampler(device, sampler_info);
 }
 
-EfeRenderInstanceBlockID effect::renderer::SceneData::insert_instances(
-    const Device& device, const Queue& queue, DataWriter& writer,
-    std::span<renderer::RenderInstanceData> instance_data, EfeMeshID mesh,
-    uint32_t current_frame) {
-    if (!m_meshes.contains(mesh)) {
-        effect::log_err(std::format("Invalid mesh: Gen: {}, idx: {}",
-                                    mesh.generation, mesh.index),
-                        std::source_location::current(), true);
-    }
-
-    auto& instance_buffer = m_frame_data[current_frame].instance_buffer;
-    auto& instance_offset = m_frame_data[current_frame].instance_offset;
-    auto instance_block = RenderInstanceBlock{};
-    writer.write_unmanaged(device, queue, instance_data, instance_buffer,
-                           instance_offset);
-    instance_block.mesh = mesh;
-    instance_block.count = instance_data.size();
-    instance_block.first_instance = instance_offset;
-    instance_offset += instance_data.size();
-    return m_instances.insert(instance_block);
-}
-
-void effect::renderer::SceneData::update_instances(
-    const Device& device, const Queue& queue, DataWriter& data_writer,
-    EfeRenderInstanceBlockID id, std::span<renderer::RenderInstanceData> data,
-    uint64_t current_frame) {
-    // Rewrite all of this
-    auto render_instance_block_res = m_instances.get(id);
-    if (!render_instance_block_res) {
-        effect::log_err(
-            std::format(
-                "Attempted to update invalid instance block: gen: {}, id: {}",
-                id.generation, id.index),
-            std::source_location::current(), true);
-    }
-
-    auto& render_instance_block = render_instance_block_res.value().get();
-    auto& frame = m_frame_data[current_frame];
-    auto& instance_offset = frame.instance_offset;
-    data_writer.write_unmanaged(device, queue, data, frame.instance_buffer,
-                                instance_offset);
-    render_instance_block.first_instance = instance_offset;
-    render_instance_block.count = data.size();
-    instance_offset += data.size();
-}
-
-void effect::renderer::SceneData::update_uniforms(
-    const Device& device, TransferQueue* queue,
-    [[maybe_unused]] DataWriter& data_writer, const renderer::UniformData& data,
-    uint64_t current_frame) {
-    auto& frame = m_frame_data[current_frame];
-    frame.uniform_array[0] = data;
-    queue->transfer_copy_less<renderer::UniformData>(
-        device, frame.uniform_array, frame.uniform_data, 0);
-}
-
 void effect::renderer::SceneData::remove_mesh(EfeMeshID id) {
     auto mesh = m_meshes.pop(id).value();
     m_vertex_buffer.allocator().free_block(mesh.vertex_memory_info);
@@ -180,25 +124,7 @@ void effect::renderer::SceneData::remove_texture(const Device& device,
     m_textures.remove_texture(device, texture);
 }
 
-void effect::renderer::SceneData::remove_instance_block(
-    EfeRenderInstanceBlockID id) {
-    auto _ = m_instances.pop(id).value();
-}
-
 void effect::renderer::SceneData::resize_target_image(
     const api::vulkan::Device& device, uint32_t width, uint32_t height) {
     m_target_image.resize(device, width, height);
-}
-
-uint64_t effect::renderer::SceneData::instance_buffer_size(uint64_t frame) {
-    return m_frame_data[frame].instance_buffer.allocation_size();
-}
-
-void effect::renderer::SceneData::reset_instance_offset(uint64_t frame) {
-    m_frame_data[frame].instance_offset = 0;
-}
-
-UnmanagedBuffer<effect::renderer::UniformData>&
-effect::renderer::SceneData::uniform_buffer(uint64_t frame) {
-    return m_frame_data[frame].uniform_data;
 }

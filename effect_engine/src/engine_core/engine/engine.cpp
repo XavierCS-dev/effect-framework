@@ -3,6 +3,7 @@
 #include "SDL3/SDL_keycode.h"
 #include "SDL3/SDL_scancode.h"
 #include "SDL3/SDL_vulkan.h"
+#include "effect_common/common.h"
 #include "effect_engine/game/game_api.h"
 #include "effect_renderer/common.h"
 #include "effect_renderer/primitives/render_instance_data.hpp"
@@ -19,6 +20,7 @@
 #include <SDL3/SDL_keycode.h>
 #include <cmath>
 #include <cstdlib>
+#include <filesystem>
 #include <print>
 #include <unistd.h>
 #include <vector>
@@ -54,29 +56,6 @@ void Engine::init(EfeGameAPI& game_api) {
     m_input_registry.bindings.cam_backward_bind = SDL_SCANCODE_S;
     m_input_registry.bindings.cam_right_bind = SDL_SCANCODE_D;
     m_input_registry.bindings.cam_left_bind = SDL_SCANCODE_A;
-
-    // temporary model to test inputs.
-    // Maybe when loading models properly, don't instantly create data in scene
-    // data
-    m_render_nodes.push_back(load_model(m_renderer, "./cube.glb"));
-    // Temporary while loading the model the current way. This is to reset the
-    // instance buffer offset to keep the sizes between the buffers the same so
-    // it is easily readable in the debug ui
-    m_renderer.begin_frame(0);
-
-    std::vector<renderer::RenderInstanceData> instance_data;
-
-    for (auto i = 0; i < 200; i += 2) {
-        for (auto j = 0; j < 200; j += 2) {
-            renderer::RenderInstanceData data{};
-            data.transformation =
-                glm::translate(glm::identity<glm::mat4>(), {i, 1.0, j});
-            instance_data.push_back(data);
-        }
-    }
-    m_instance_data = std::move(instance_data);
-    m_renderer.update_instances(m_render_nodes[0].instance_block,
-                                m_instance_data);
 
     m_ecs_world.world->init(m_ecs_world, game_api);
 
@@ -120,8 +99,6 @@ void Engine::process_event(const SDL_Event& event) {
     }
 }
 
-void Engine::toggle_menu_mode() { m_menu_mode = !m_menu_mode; }
-
 void Engine::process_inputs(double delta_time) {
     if (m_debug_ui) {
         m_accumulated_time += delta_time;
@@ -132,7 +109,7 @@ void Engine::process_inputs(double delta_time) {
             m_accumulated_time = 0.0;
         }
         m_debug_info.instance_count = 0;
-        m_renderer.export_buffer_data(m_render_nodes, m_debug_info);
+        m_renderer.export_buffer_data(m_debug_info);
         m_debug_ui->begin_render_frame(m_debug_info);
         m_renderer.set_debug_ui(*m_debug_ui);
     }
@@ -153,29 +130,9 @@ void Engine::update() {
     // pretend this instance data is a parameter
 
     m_ecs_world.world->advance_systems();
-
-    ypos += 0.015;
-
-    auto& node = m_render_nodes[0];
-    static auto instance_copy = m_instance_data;
-
-    /* for (size_t i = 0; i < m_instance_data.size(); ++i) {
-        if (i % 2 == 0) {
-            instance_copy[i] = renderer::RenderInstanceData{
-                glm::translate(m_instance_data[i].transformation,
-                               {0.0, 3 * (std::sin(ypos)), 0.0})};
-        } else {
-            instance_copy[i] = renderer::RenderInstanceData{
-                glm::translate(m_instance_data[i].transformation,
-                               {0.0, 3 * (std::sin(-ypos)), 0.0})};
-        }
-    } */
-    m_renderer.update_instances(node.instance_block, instance_copy);
-    m_visible_nodes.push_back(node);
-    m_renderer.regenerate_draws(m_visible_nodes);
 }
 
-void Engine::draw() { m_renderer.draw(m_visible_nodes); }
+void Engine::draw() { m_renderer.draw({}); }
 
 void Engine::idle() { m_renderer.idle(); };
 
@@ -189,3 +146,11 @@ void Engine::destroy() {
     SDL_DestroyWindow(m_window);
     SDL_Quit();
 }
+
+void Engine::toggle_menu_mode() { m_menu_mode = !m_menu_mode; }
+
+void Engine::load_gltf(std::filesystem::path& path, EfeModelAssetID id) {
+    m_asset_loader.load_gltf(path, id);
+}
+
+void Engine::unload_gltf(EfeModelAssetID id) { m_asset_loader.unload_gltf(id); }

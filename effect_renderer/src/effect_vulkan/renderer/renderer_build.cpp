@@ -73,22 +73,6 @@ effect::renderer::Renderer::build(const RendererDesc& desc,
         vk::DescriptorType::eInputAttachment,
         scene_data.target_image().image_view(),
         scene_data.target_image().sampler());
-    auto projection_matrix = glm::perspective(
-        glm::radians(60.0f),
-        static_cast<float>(window_dimensions.width) / window_dimensions.height,
-        10000.0f, 0.1f);
-
-    glm::mat4 view_matrix =
-        glm::lookAtLH(glm::vec3{0.0f, 0.0f, -10.0f},
-                      glm::vec3{0.0f, 0.0f, 1.0f}, glm::vec3{0.0f, 1.0f, 0.0f});
-
-    auto uniform_data = effect::renderer::UniformData{};
-    uniform_data.projection_matrix = projection_matrix;
-    uniform_data.view_matrix = view_matrix;
-
-    // TODO: Problem here, move happens before transfer does!
-    scene_data.update_uniforms(device, transfer_queue.get(), data_writer,
-                               uniform_data, 0);
     transfer_queue->wait_idle(device);
 
     return {std::move(device),

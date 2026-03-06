@@ -8,8 +8,6 @@
 #include "engine_util/gltf/gltf_loader.hpp"
 #include <filesystem>
 namespace effect::engine {
-renderer::RenderNode load_model(renderer::Renderer& renderer,
-                                std::filesystem::path path);
 
 EfeMeshID load_dynamic_mesh(renderer::Renderer& renderer,
                             GLTFAssetLoader& asset, std::string_view mesh_name,

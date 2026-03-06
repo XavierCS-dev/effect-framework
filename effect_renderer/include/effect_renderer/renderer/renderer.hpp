@@ -68,9 +68,6 @@ class Renderer {
     void draw(std::span<RenderNode> nodes);
 
     void regenerate_draws(std::span<RenderNode> nodes);
-    void
-    update_instances(EfeRenderInstanceBlockID block_id,
-                     std::span<renderer::RenderInstanceData> instance_data);
 
     void update_uniforms(const renderer::UniformData& uniform_data);
     EfeSamplerID insert_sampler(const renderer::CombinedSampler& sampler);
@@ -78,16 +75,11 @@ class Renderer {
                                 EfeSamplerID sampler);
     EfeMaterialID insert_material(const renderer::CombinedMaterial& material);
     EfeMeshID insert_mesh(const renderer::CombinedMesh& mesh);
-    EfeRenderInstanceBlockID
-    insert_intances(std::span<renderer::RenderInstanceData> instance_data,
-                    EfeMeshID mesh);
 
     DebugUI create_debug_ui(SDL_Window* window);
     void destroy_debug_ui(DebugUI ui);
     void set_debug_ui(const DebugUI& ui);
-    void export_buffer_data(std::span<renderer::RenderNode> render_nodes,
-                            DebugInfo& debug_info);
-    void remove_instances(EfeRenderInstanceBlockID id);
+    void export_buffer_data(DebugInfo& debug_info);
 
     void idle();
 
