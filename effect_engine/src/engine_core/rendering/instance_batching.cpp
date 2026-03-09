@@ -8,6 +8,7 @@
 #include "instance_batching.hpp"
 #include <cassert>
 #include <glm/gtc/type_ptr.hpp>
+#include <print>
 #include <vector>
 
 using namespace effect::engine;
@@ -51,6 +52,8 @@ std::vector<effect::renderer::DrawCmd> effect::engine::create_entity_draws(
         auto& mesh = renderer.get_mesh(bucket.first);
         for (auto& primtive : mesh.surfaces) {
             auto& material = renderer.get_material(primtive.material);
+            std::println("Index count: {}, Instance count: {}",
+                         primtive.index_count, instance_count);
             draw_cmds.emplace_back(
                 primtive.index_count, instance_count, primtive.index_offset,
                 mesh.vertex_offset, begin,

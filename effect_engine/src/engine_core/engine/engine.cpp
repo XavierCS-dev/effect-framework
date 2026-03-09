@@ -136,9 +136,8 @@ void Engine::update() {
 void Engine::draw() {
     auto draws =
         create_entity_draws(*m_ecs_world.world, m_renderer, m_instance_data);
-    std::println("Draw count: {}", draws.size());
     m_renderer.update_instances(m_instance_data);
-    m_renderer.draw({});
+    m_renderer.draw(draws);
 }
 
 void Engine::idle() { m_renderer.idle(); };
