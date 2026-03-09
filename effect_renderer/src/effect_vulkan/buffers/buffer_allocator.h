@@ -10,6 +10,8 @@
 #include <utility>
 
 namespace effect::api::vulkan {
+
+/// Based on elements
 struct MemoryBlock {
     uint64_t offset;
     uint64_t length;

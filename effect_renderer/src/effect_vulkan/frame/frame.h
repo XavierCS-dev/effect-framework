@@ -73,8 +73,7 @@ class Frame {
                             const renderer::UniformData& uniform_data);
     void write_instance_data(
         const Device& device, TransferQueue& queue,
-        std::span<renderer::RenderInstanceData> render_instance_data,
-        std::span<RenderInstanceBlock> blocks);
+        std::span<renderer::RenderInstanceData> render_instance_data);
 
     void destroy(const Device& device);
 

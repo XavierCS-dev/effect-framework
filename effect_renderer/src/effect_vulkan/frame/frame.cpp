@@ -4,6 +4,7 @@
 #include "effect_vulkan/transfer/data_writer.h"
 #include "effect_vulkan/util/util.h"
 #include <cstdint>
+#include <print>
 #include <source_location>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
@@ -32,8 +33,7 @@ void Frame::write_uniform_data(const Device& device, TransferQueue& queue,
 
 void Frame::write_instance_data(
     const Device& device, TransferQueue& queue,
-    std::span<renderer::RenderInstanceData> render_instance_data,
-    std::span<RenderInstanceBlock> blocks) {
+    std::span<renderer::RenderInstanceData> render_instance_data) {
     auto size_needed = render_instance_data.size() + m_instance_buffer_offset;
     if (size_needed > (m_instance_buffer.allocation_size() /
                        sizeof(renderer::RenderInstanceData))) {
@@ -43,7 +43,6 @@ void Frame::write_instance_data(
     queue.transfer_copy_less(device, render_instance_data, m_instance_buffer,
                              m_instance_buffer_offset);
     m_instance_buffer_offset += render_instance_data.size();
-    m_render_instance_blocks.append_range(blocks);
 }
 
 void Frame::destroy(const Device& device) {

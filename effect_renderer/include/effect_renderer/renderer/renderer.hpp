@@ -65,16 +65,21 @@ class Renderer {
     GETTER_EMBEDDED(swapchain, surface)
 
     void begin_frame(uint64_t frame_index);
-    void draw(std::span<RenderNode> nodes);
+    void draw(std::span<DrawCmd> draws);
 
     void regenerate_draws(std::span<RenderNode> nodes);
 
     void update_uniforms(const renderer::UniformData& uniform_data);
+    void
+    update_instances(std::span<renderer::RenderInstanceData> instance_data);
     EfeSamplerID insert_sampler(const renderer::CombinedSampler& sampler);
     EfeTextureID insert_texture(const renderer::CombinedImage& image,
                                 EfeSamplerID sampler);
     EfeMaterialID insert_material(const renderer::CombinedMaterial& material);
     void insert_mesh(const renderer::CombinedMesh& mesh, EfeMeshID id);
+
+    const Mesh& get_mesh(EfeMeshID id);
+    const Material& get_material(EfeMaterialID id);
 
     DebugUI create_debug_ui(SDL_Window* window);
     void destroy_debug_ui(DebugUI ui);

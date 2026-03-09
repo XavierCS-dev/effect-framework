@@ -75,8 +75,6 @@ class Engine {
     std::vector<renderer::RenderInstanceData> m_instance_data{};
     Camera m_camera;
     CameraController m_camera_controller;
-    std::vector<renderer::RenderNode> m_render_nodes{};
-    std::vector<renderer::RenderNode> m_visible_nodes{};
     AssetLoader m_asset_loader{};
     bool m_initialised{false};
     bool m_menu_mode{false};

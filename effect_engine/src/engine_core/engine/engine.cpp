@@ -11,6 +11,7 @@
 #include "effect_vulkan/constants.h"
 #include "engine_core/camera/camera.hpp"
 #include "engine_core/engine/engine.hpp"
+#include "engine_core/rendering/instance_batching.hpp"
 #include "engine_util/model_loader.hpp"
 #include "glm/detail/qualifier.hpp"
 #include "glm/ext/matrix_clip_space.hpp"
@@ -65,7 +66,7 @@ void Engine::init(EfeGameAPI& game_api) {
 void Engine::begin_frame(uint64_t frame_number) {
     m_renderer.begin_frame(frame_number);
     m_input_registry.refresh();
-    m_visible_nodes.clear();
+    m_instance_data.clear();
 }
 
 void Engine::set_camera_speed(float speed) { m_camera.base_speed = speed; }
@@ -102,7 +103,7 @@ void Engine::process_event(const SDL_Event& event) {
 void Engine::process_inputs(double delta_time) {
     if (m_debug_ui) {
         m_accumulated_time += delta_time;
-        m_debug_info.node_count = m_render_nodes.size();
+        m_debug_info.node_count = 0;
         m_debug_info.world_position = m_camera.eye;
         if (m_accumulated_time > 0.5) {
             m_debug_info.fps = 1.0 / delta_time;
@@ -132,7 +133,13 @@ void Engine::update() {
     m_ecs_world.world->advance_systems();
 }
 
-void Engine::draw() { m_renderer.draw({}); }
+void Engine::draw() {
+    auto draws =
+        create_entity_draws(*m_ecs_world.world, m_renderer, m_instance_data);
+    std::println("Draw count: {}", draws.size());
+    m_renderer.update_instances(m_instance_data);
+    m_renderer.draw({});
+}
 
 void Engine::idle() { m_renderer.idle(); };
 

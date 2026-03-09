@@ -1,5 +1,6 @@
 #include "effect_common/debug/debug_ui.hpp"
 #include "effect_renderer/common.h"
+#include "effect_renderer/primitives/draw_cmd.hpp"
 #include "effect_renderer/primitives/render_node.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_renderer/renderer/instance.hpp"
@@ -68,7 +69,7 @@ void Renderer::begin_frame(uint64_t frame_index) {
     m_transfer_queue->begin_frame(m_frame_indices.flight_index);
 }
 
-void Renderer::draw(std::span<RenderNode> render_nodes) {
+void Renderer::draw(std::span<DrawCmd> draws) {
     auto frame_num = m_frame_indices.flight_index;
     auto& current_frame = m_frames.at(frame_num);
     m_swapchain.next_image(m_device, current_frame, frame_num);
@@ -92,9 +93,7 @@ void Renderer::draw(std::span<RenderNode> render_nodes) {
 
     auto scene_renderer = api::vulkan::SceneRenderer{render_ctx, cmd};
     scene_renderer.begin();
-    for (const auto& node : render_nodes) {
-        scene_renderer.draw(node.draws);
-    }
+    scene_renderer.draw(draws);
     scene_renderer.end();
 
     api::vulkan::insert_image_barrier(
@@ -174,6 +173,12 @@ void Renderer::update_uniforms(const renderer::UniformData& uniform_data) {
     current_frame.write_uniform_data(m_device, *m_transfer_queue, uniform_data);
 }
 
+void Renderer::update_instances(
+    std::span<renderer::RenderInstanceData> instance_data) {
+    auto& frame = m_frames[m_frame_indices.flight_index];
+    frame.write_instance_data(m_device, *m_transfer_queue, instance_data);
+}
+
 EfeSamplerID
 Renderer::insert_sampler(const renderer::CombinedSampler& sampler) {
     return m_scene_data.insert_sampler(m_device, sampler);
@@ -192,6 +197,14 @@ Renderer::insert_material(const renderer::CombinedMaterial& material) {
 
 void Renderer::insert_mesh(const renderer::CombinedMesh& mesh, EfeMeshID id) {
     m_scene_data.insert_mesh(m_device, m_queue, m_data_writer, mesh, id);
+}
+
+const Mesh& Renderer::get_mesh(EfeMeshID id) {
+    return m_scene_data.get_mesh(id);
+}
+
+const Material& Renderer::get_material(EfeMaterialID id) {
+    return m_scene_data.get_material(id);
 }
 
 void Renderer::export_buffer_data(DebugInfo& debug_info) {

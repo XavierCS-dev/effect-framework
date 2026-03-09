@@ -63,6 +63,9 @@ class SceneData {
     EfeSamplerID insert_sampler(const api::vulkan::Device& device,
                                 renderer::CombinedSampler sampler);
 
+    const Mesh& get_mesh(EfeMeshID id);
+    const Material& get_material(EfeMaterialID id);
+
     void remove_mesh(EfeMeshID id);
     void remove_material(EfeMaterialID material);
     void remove_sampler(const api::vulkan::Device& device,

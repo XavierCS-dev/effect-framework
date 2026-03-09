@@ -1,3 +1,4 @@
+#include "effect_common/debug/debug.hpp"
 #include "effect_renderer/common.h"
 #include "effect_renderer/primitives/model_data.hpp"
 #include "effect_renderer/primitives/vertex.hpp"
@@ -100,6 +101,24 @@ effect::renderer::SceneData::insert_sampler(const Device& device,
     sampler_info.mag_filter = get_filter(sampler.mag_filter);
     sampler_info.mip_filter = get_sampler_filter(sampler.mip_filter);
     return m_textures.create_sampler(device, sampler_info);
+}
+
+const Mesh& effect::renderer::SceneData::get_mesh(EfeMeshID id) {
+#ifndef NDEBUG
+    effect::verify(m_meshes.contains(id), std::source_location::current(),
+                   std::format("Invalid mesh id: {}", id));
+#endif
+    return m_meshes[id];
+}
+
+const Material& effect::renderer::SceneData::get_material(EfeMaterialID id) {
+#ifndef NDEBUG
+    effect::verify(m_materials.contains(id), std::source_location::current(),
+                   std::format("Invalid material id: {} gen: {}", id.index,
+                               id.generation));
+#endif
+
+    return m_materials.get(id).value();
 }
 
 void effect::renderer::SceneData::remove_mesh(EfeMeshID id) {

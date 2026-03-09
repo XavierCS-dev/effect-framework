@@ -9,6 +9,7 @@
 #include "engine_ecs/system.hpp"
 #include <memory>
 #include <unordered_map>
+#include <vector>
 
 namespace effect::engine {
 
@@ -33,6 +34,7 @@ class World {
     void advance_systems();
     void spawn_entity(std::span<EfeEcsComp> components);
     void delete_entity(EfeEcsEntID id);
+    const std::vector<Archetype*>& query_renderable() const;
     // Clears entity data while preserving allocations
     void clear();
     // Clears entity data and shrinks allocations, while removing empty
@@ -47,6 +49,7 @@ class World {
     IdGenerator m_entity_id_gen{};
     IdGenerator m_archetype_id_gen{};
     std::vector<SystemData> m_systems{};
+    std::vector<Archetype*> m_renderable{};
 
   private:
     EfeEcsInitAPI m_ecs_init_api{};

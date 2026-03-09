@@ -1,5 +1,6 @@
 #include "effect_common/debug/debug.hpp"
 #include "effect_common/debug/logger.hpp"
+#include "effect_engine/ecs/builtin_component_ids.h"
 #include "effect_engine/ecs/ecs.h"
 #include "effect_engine/ecs/render_components.h"
 #include "effect_engine/game/game_api.h"
@@ -9,14 +10,17 @@
 #include "engine_ecs/system.hpp"
 #include "engine_ecs/world.hpp"
 #include <algorithm>
+#include <assert.h>
 #include <format>
 #include <print>
 
 using namespace effect::engine;
 
 void World::init(EfeEcsWorld& world, EfeGameAPI& game_api) {
-    register_component({.id = 0, .size = sizeof(EfeECSTransformComp)});
-    register_component({.id = 1, .size = sizeof(EfeECSMeshComp)});
+    register_component(
+        {.id = EFE_ECS_COMP_ID_TRANSFORM, .size = sizeof(EfeECSTransformComp)});
+    register_component(
+        {.id = EFE_ECS_COMP_ID_MESH, .size = sizeof(EfeECSMeshComp)});
     game_api.init_ecs(&world, &m_ecs_init_api);
     m_world_ptr = &world;
 }
@@ -74,6 +78,7 @@ void World::spawn_entity(std::span<EfeEcsComp> components) {
     }
 
     if (!inserted) {
+
         std::vector<EfeEcsCompInfo> infos{};
         for (auto& component : components) {
             infos.push_back(m_components.at(component.id));
@@ -97,6 +102,20 @@ void World::spawn_entity(std::span<EfeEcsComp> components) {
             }
         }
         inserted_archetype = &m_archetypes.at(archetype_id);
+
+#ifndef NDEBUG
+        assert(EFE_ECS_COMP_ID_TRANSFORM == 0);
+        assert(EFE_ECS_COMP_ID_MESH == 1);
+        assert(EFE_ECS_RENDER_COMP_COUNT == 2);
+#endif
+        // TODO: clean this up! Checking for render components, magic numbers,
+        // so bug prone!
+        if (components.size() >= 2) {
+            if (components[0].id == 0 && components[1].id == 1) {
+                m_renderable.push_back(&*inserted_archetype);
+                std::println("Here");
+            }
+        }
     }
     m_entities.insert({entity_id, *inserted_archetype});
 }
@@ -125,6 +144,10 @@ void World::advance_systems() {
     }
 }
 
+const std::vector<Archetype*>& World::query_renderable() const {
+    return m_renderable;
+}
+
 void World::clear() {
     m_entities.clear();
     for (auto& archetype : m_archetypes) {
@@ -133,10 +156,10 @@ void World::clear() {
 }
 
 void World::delete_empty_archetypes() {
-    std::vector<ArchetypeID> to_remove{};
+    std::unordered_set<ArchetypeID> to_remove{};
     for (auto& archetype : m_archetypes) {
         if (archetype.second.component_data.length() == 0) {
-            to_remove.push_back(archetype.second.id);
+            to_remove.insert(archetype.second.id);
         }
     }
 
@@ -162,6 +185,19 @@ void World::delete_empty_archetypes() {
         }
     }
 #endif
+
+    // TODO: Figure out how to remove archetypes from renderable efficiently
+    std::vector<size_t> indexes{};
+    for (size_t i = 0; i < m_renderable.size(); ++i) {
+        auto* archetype = m_renderable[i];
+        if (to_remove.contains(archetype->id)) {
+            indexes.push_back(i);
+        }
+    }
+
+    for (int64_t i = static_cast<int64_t>(indexes.size()) - 1; i >= 0; --i) {
+        m_renderable.erase(m_renderable.begin() + indexes[i]);
+    }
 
     for (auto id : to_remove) {
         m_archetypes.erase(id);
