@@ -45,8 +45,7 @@ void Engine::init(EfeGameAPI& game_api) {
     m_camera.yaw = -90.0;
     m_camera.pitch = 0.0;
 
-    m_uniform_data = {m_camera.projection, m_camera.view, glm::mat4{},
-                      glm::mat4{}};
+    m_uniform_data = {m_camera.projection, m_camera.view};
     // TODO: temporary
     m_camera.eye = glm::vec3{0.0, 4.0, 10.0};
 

@@ -113,7 +113,6 @@ void World::spawn_entity(std::span<EfeEcsComp> components) {
         if (components.size() >= 2) {
             if (components[0].id == 0 && components[1].id == 1) {
                 m_renderable.push_back(&*inserted_archetype);
-                std::println("Here");
             }
         }
     }

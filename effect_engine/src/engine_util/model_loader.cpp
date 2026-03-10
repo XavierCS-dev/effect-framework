@@ -8,6 +8,7 @@
 #include "engine_util/gltf/gltf_loader.hpp"
 #include "vulkan/vulkan.hpp"
 #include <engine_util/model_loader.hpp>
+#include <print>
 #include <vulkan/vulkan_core.h>
 
 using namespace effect::engine;
@@ -56,6 +57,7 @@ void effect::engine::load_mesh(renderer::Renderer& renderer,
                                       .metallic = material.metallic,
                                       .roughness = material.roughness});
         combined_primitive.material = material_id;
+
         combined_mesh.primitives.emplace_back(std::move(combined_primitive));
     }
     renderer.insert_mesh(combined_mesh, mesh_id);

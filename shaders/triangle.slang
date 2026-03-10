@@ -18,8 +18,6 @@ struct EntityData {
 struct SceneData {
   float4x4 projection;
   float4x4 view;
-  float4x4 _padding;
-  float4x4 __padding;
 };
 
 struct PushConstants {

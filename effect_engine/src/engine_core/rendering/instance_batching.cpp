@@ -42,21 +42,17 @@ std::vector<effect::renderer::DrawCmd> effect::engine::create_entity_draws(
         }
     }
 
-    // Now for each bucket, copy instance data into empty out, and create the
-    // draw cmds
     for (auto& bucket : mesh_bucket) {
         auto& instances = bucket.second;
-        auto begin = empty_out.size();
+        auto instance_offset = empty_out.size();
         auto instance_count = instances.size();
         empty_out.append_range(instances);
         auto& mesh = renderer.get_mesh(bucket.first);
-        for (auto& primtive : mesh.surfaces) {
-            auto& material = renderer.get_material(primtive.material);
-            std::println("Index count: {}, Instance count: {}",
-                         primtive.index_count, instance_count);
+        for (auto& primitive : mesh.surfaces) {
+            auto& material = renderer.get_material(primitive.material);
             draw_cmds.emplace_back(
-                primtive.index_count, instance_count, primtive.index_offset,
-                mesh.vertex_offset, begin,
+                primitive.index_count, instance_count, primitive.index_offset,
+                primitive.vertex_offset, instance_offset,
                 renderer::FragmentPushConstants{material.texture.index,
                                                 material.sampler.index});
         }

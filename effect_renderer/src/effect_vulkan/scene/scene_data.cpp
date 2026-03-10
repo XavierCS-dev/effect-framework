@@ -22,7 +22,7 @@ void effect::renderer::SceneData::insert_mesh(
     const Device& device, const Queue& queue, DataWriter& data_writer,
     const renderer::CombinedMesh& model_mesh, EfeMeshID mesh_id) {
     auto vertices = std::vector<renderer::Vertex>{};
-    auto indices = std::vector<uint32_t>{};
+    auto indices = std::vector<renderer::Index>{};
     for (auto& primitive : model_mesh.primitives) {
         indices.append_range(primitive.indices);
         for (auto& vertex : primitive.vertices) {
@@ -32,7 +32,7 @@ void effect::renderer::SceneData::insert_mesh(
     auto vertex_block = data_writer.write_data<renderer::Vertex>(
         device, queue, vertices, m_vertex_buffer.unmanaged(),
         m_vertex_buffer.allocator());
-    auto index_block = data_writer.write_data<uint32_t>(
+    auto index_block = data_writer.write_data<renderer::Index>(
         device, queue, indices, m_index_buffer.unmanaged(),
         m_index_buffer.allocator());
     auto mesh = Mesh{};
