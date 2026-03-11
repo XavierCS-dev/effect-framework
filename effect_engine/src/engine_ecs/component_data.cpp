@@ -105,6 +105,11 @@ void ComponentData::delete_entity(EfeEcsEntID id) {
 }
 
 EfeEcsCompIter ComponentData::get_component(EfeEcsCompID id) {
+#ifndef NDEBUG
+    effect::verify(
+        m_component_index.contains(id), std::source_location::current(),
+        std::format("Entity does not contain component with id: {}", id));
+#endif
     auto idx = m_component_index[id];
     auto& data = m_component_arrays[idx];
     return {data.data, m_length};

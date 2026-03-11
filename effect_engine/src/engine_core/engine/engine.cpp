@@ -125,11 +125,11 @@ void Engine::process_inputs(double delta_time) {
     m_renderer.update_uniforms(m_uniform_data);
 }
 
-void Engine::update() {
+void Engine::update(double delta_time) {
     // This is catestrophic in any normal circumstance but right now we
     // pretend this instance data is a parameter
 
-    m_ecs_world.world->advance_systems();
+    m_ecs_world.world->advance_systems(delta_time);
 }
 
 void Engine::draw() {

@@ -31,7 +31,7 @@ class World {
     void register_component(EfeEcsCompInfo info);
     void register_system(std::span<EfeEcsCompID> components,
                          EfeEcsSystem system);
-    void advance_systems();
+    void advance_systems(double delta_time);
     void spawn_entity(std::span<EfeEcsComp> components);
     void delete_entity(EfeEcsEntID id);
     const std::vector<Archetype*>& query_renderable() const;

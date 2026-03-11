@@ -127,7 +127,7 @@ void World::delete_entity(EfeEcsEntID id) {
     m_entities.erase(id);
 }
 
-void World::advance_systems() {
+void World::advance_systems(double delta_time) {
     // Need to query components for each system
     // Luckily each system caches the archetypes it needs to run over!
     for (auto& system : m_systems) {
@@ -138,7 +138,7 @@ void World::advance_systems() {
             auto& archetype = m_archetypes.at(archetype_id);
             auto query =
                 EfeEcsQuery{.component_data = archetype.component_data};
-            system.system(m_world_ptr, &query, &m_ecs_run_api);
+            system.system(m_world_ptr, &query, &m_ecs_run_api, delta_time);
         }
     }
 }

@@ -16,7 +16,7 @@ typedef uint32_t EfeEcsEntID;
 // ECS won't touch the engine, the engine will be modified by registered
 // callbacks
 typedef void (*EfeEcsSystem)(EfeEcsWorld* world, EfeEcsQuery* query,
-                             EfeEcsRunAPI* run_api);
+                             EfeEcsRunAPI* run_api, double delta_time);
 
 typedef struct EfeEcsCompInfo {
     EfeEcsCompID id;

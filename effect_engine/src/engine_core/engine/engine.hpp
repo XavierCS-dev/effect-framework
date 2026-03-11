@@ -49,7 +49,7 @@ class Engine {
     void process_event(const SDL_Event& event);
     void process_inputs(double delta_time);
     // draw regeneration and ECS
-    void update();
+    void update(double delta_time);
     // self explanatory
     void draw();
 
