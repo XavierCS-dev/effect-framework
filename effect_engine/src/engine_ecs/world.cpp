@@ -18,9 +18,9 @@ using namespace effect::engine;
 
 void World::init(EfeEcsWorld& world, EfeGameAPI& game_api) {
     register_component(
-        {.id = EFE_ECS_COMP_ID_TRANSFORM, .size = sizeof(EfeECSTransformComp)});
+        {.id = EFE_ECS_COMP_ID_TRANSFORM, .size = sizeof(EfeEcsCompTransform)});
     register_component(
-        {.id = EFE_ECS_COMP_ID_MESH, .size = sizeof(EfeECSMeshComp)});
+        {.id = EFE_ECS_COMP_ID_MESH, .size = sizeof(EfeEcsCompMesh)});
     game_api.init_ecs(&world, &m_ecs_init_api);
     m_world_ptr = &world;
 }

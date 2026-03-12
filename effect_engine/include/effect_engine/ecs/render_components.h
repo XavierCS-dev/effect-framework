@@ -6,14 +6,14 @@
 extern "C" {
 #endif
 
-typedef struct EfeECSTransformComp {
+typedef struct EfeEcsCompTransform {
     // Column major
     float transform[4][4];
-} EfeTransformComp;
+} EfeEcsCompTransform;
 
-typedef struct EfeECSMeshComp {
+typedef struct EfeEcsCompMesh {
     EfeMeshID mesh;
-} EfeMeshComp;
+} EfeEcsCompMesh;
 
 #ifdef __cplusplus
 }

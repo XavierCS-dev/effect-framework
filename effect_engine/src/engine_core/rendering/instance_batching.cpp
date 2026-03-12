@@ -29,10 +29,10 @@ void effect::engine::create_entity_draws(
         auto transforms =
             archetype->component_data.get_component(EFE_ECS_COMP_ID_TRANSFORM);
         auto* transform_data =
-            static_cast<EfeECSTransformComp*>(transforms.data);
+            static_cast<EfeEcsCompTransform*>(transforms.data);
         auto meshes =
             archetype->component_data.get_component(EFE_ECS_COMP_ID_MESH);
-        auto* mesh_ids = static_cast<EfeECSMeshComp*>(meshes.data);
+        auto* mesh_ids = static_cast<EfeEcsCompMesh*>(meshes.data);
         for (size_t i = 0; i < archetype->component_data.length(); ++i) {
             if (!mesh_buckets.contains(mesh_ids[i].mesh)) {
                 mesh_buckets.insert({mesh_ids[i].mesh, {}});
