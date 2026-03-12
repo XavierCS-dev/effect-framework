@@ -10,9 +10,12 @@ namespace effect::engine {
 /// TODO: Optimise....
 /// Empty out is expected to be empty
 /// Transform components are assumed to be column major
-std::vector<renderer::DrawCmd>
-create_entity_draws(World& ecs_world, renderer::Renderer& renderer,
-                    std::vector<renderer::RenderInstanceData>& empty_out);
+void create_entity_draws(
+    World& ecs_world, renderer::Renderer& renderer,
+    std::vector<renderer::RenderInstanceData>& empty_out,
+    std::vector<renderer::DrawCmd>& draws_out,
+    std::unordered_map<EfeMeshID, std::vector<renderer::RenderInstanceData>>&
+        mesh_buckets);
 } // namespace effect::engine
 
 #endif

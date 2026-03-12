@@ -9,21 +9,22 @@
 #include <cassert>
 #include <glm/gtc/type_ptr.hpp>
 #include <print>
+#include <unordered_map>
 #include <vector>
 
 using namespace effect::engine;
 
-std::vector<effect::renderer::DrawCmd> effect::engine::create_entity_draws(
+void effect::engine::create_entity_draws(
     World& ecs_world, renderer::Renderer& renderer,
-    std::vector<renderer::RenderInstanceData>& empty_out) {
+    std::vector<renderer::RenderInstanceData>& empty_out,
+    std::vector<renderer::DrawCmd>& draws_out,
+    std::unordered_map<EfeMeshID, std::vector<renderer::RenderInstanceData>>&
+        mesh_buckets) {
 #ifndef NDEBUG
     effect::verify(empty_out.empty(), std::source_location::current(),
                    "Got non-empty instance data vector");
 #endif
-    std::vector<renderer::DrawCmd> draw_cmds{};
     auto& renderables = ecs_world.query_renderable();
-    std::unordered_map<EfeMeshID, std::vector<renderer::RenderInstanceData>>
-        mesh_bucket{};
     for (auto* archetype : renderables) {
         auto transforms =
             archetype->component_data.get_component(EFE_ECS_COMP_ID_TRANSFORM);
@@ -33,16 +34,16 @@ std::vector<effect::renderer::DrawCmd> effect::engine::create_entity_draws(
             archetype->component_data.get_component(EFE_ECS_COMP_ID_MESH);
         auto* mesh_ids = static_cast<EfeECSMeshComp*>(meshes.data);
         for (size_t i = 0; i < archetype->component_data.length(); ++i) {
-            if (!mesh_bucket.contains(mesh_ids[i].mesh)) {
-                mesh_bucket.insert({mesh_ids[i].mesh, {}});
+            if (!mesh_buckets.contains(mesh_ids[i].mesh)) {
+                mesh_buckets.insert({mesh_ids[i].mesh, {}});
             }
-            mesh_bucket[mesh_ids[i].mesh].push_back(
+            mesh_buckets[mesh_ids[i].mesh].push_back(
                 {.transformation =
                      glm::make_mat4(&transform_data[i].transform[0][0])});
         }
     }
 
-    for (auto& bucket : mesh_bucket) {
+    for (auto& bucket : mesh_buckets) {
         auto& instances = bucket.second;
         auto instance_offset = empty_out.size();
         auto instance_count = instances.size();
@@ -50,12 +51,11 @@ std::vector<effect::renderer::DrawCmd> effect::engine::create_entity_draws(
         auto& mesh = renderer.get_mesh(bucket.first);
         for (auto& primitive : mesh.surfaces) {
             auto& material = renderer.get_material(primitive.material);
-            draw_cmds.emplace_back(
+            draws_out.emplace_back(
                 primitive.index_count, instance_count, primitive.index_offset,
                 primitive.vertex_offset, instance_offset,
                 renderer::FragmentPushConstants{material.texture.index,
                                                 material.sampler.index});
         }
     }
-    return draw_cmds;
 }

@@ -66,6 +66,10 @@ void Engine::begin_frame(uint64_t frame_number) {
     m_renderer.begin_frame(frame_number);
     m_input_registry.refresh();
     m_instance_data.clear();
+    m_draws.clear();
+    for (auto& bucket : m_mesh_buckets) {
+        bucket.second.clear();
+    }
 }
 
 void Engine::set_camera_speed(float speed) { m_camera.base_speed = speed; }
@@ -133,10 +137,10 @@ void Engine::update(double delta_time) {
 }
 
 void Engine::draw() {
-    auto draws =
-        create_entity_draws(*m_ecs_world.world, m_renderer, m_instance_data);
+    create_entity_draws(*m_ecs_world.world, m_renderer, m_instance_data,
+                        m_draws, m_mesh_buckets);
     m_renderer.update_instances(m_instance_data);
-    m_renderer.draw(draws);
+    m_renderer.draw(m_draws);
 }
 
 void Engine::idle() { m_renderer.idle(); };

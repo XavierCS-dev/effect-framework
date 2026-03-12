@@ -9,6 +9,8 @@
 #include "effect_engine/game/game_api.h"
 #include "effect_engine/primitives/extent.h"
 #include "effect_renderer/common.h"
+#include "effect_renderer/primitives/draw_cmd.hpp"
+#include "effect_renderer/primitives/render_instance_data.hpp"
 #include "effect_renderer/primitives/render_node.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_renderer/renderer/renderer.hpp"
@@ -17,6 +19,8 @@
 #include "engine_ecs/world.hpp"
 #include "engine_util/assets/asset_loader.hpp"
 #include <filesystem>
+#include <unordered_map>
+#include <vector>
 
 namespace effect::engine {
 
@@ -73,6 +77,9 @@ class Engine {
     std::optional<renderer::DebugUI> m_debug_ui;
     EfeEcsWorld m_ecs_world{};
     std::vector<renderer::RenderInstanceData> m_instance_data{};
+    std::vector<renderer::DrawCmd> m_draws{};
+    std::unordered_map<EfeMeshID, std::vector<renderer::RenderInstanceData>>
+        m_mesh_buckets{};
     Camera m_camera;
     CameraController m_camera_controller;
     AssetLoader m_asset_loader{};
