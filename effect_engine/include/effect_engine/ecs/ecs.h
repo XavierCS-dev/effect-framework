@@ -19,8 +19,7 @@ typedef void (*EfeEcsSystem)(EfeEcsWorld* world, EfeEcsQuery* query,
                              EfeEcsRunAPI* run_api, double delta_time);
 
 typedef struct EfeEcsCompInfo {
-    EfeEcsCompID id;
-    uint32_t size;
+    size_t size;
 } EfeEcsCompInfo;
 
 typedef struct EfeEcsComp {
@@ -35,11 +34,11 @@ typedef struct EfeEcsCompIter {
 
 typedef struct EfeEcsInitAPI {
     void (*register_component)(EfeEcsWorld* world, EfeEcsCompInfo component);
-    void (*register_system)(EfeEcsWorld* world, EfeEcsCompID* components,
-                            uint32_t length, EfeEcsSystem system);
+    void (*register_system)(EfeEcsWorld* world, EfeEcsSystem system, ...);
     void (*spawn_entity)(EfeEcsWorld* world, EfeEcsComp* components,
                          uint32_t length);
-
+    EfeEcsCompID (*load_component)(EfeEcsWorld* world,
+                                   EfeEcsCompID component_id);
 } EfeEcsInitAPI;
 
 typedef struct EfeEcsRunAPI {
