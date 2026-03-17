@@ -26,10 +26,10 @@ extern "C" {
 
 // TODO: use in system files to load an already registered component into
 // SYSTEM files. Components are registered in the component files!
-#define LOAD_COMPONENT(efe_ecs_world, efe_ecs_api, component_id)               \
+#define LOAD_COMPONENT(efe_ecs_world, efe_ecs_api, component_name)             \
     do {                                                                       \
-        component_id =                                                         \
-            efe_ecs_api->load_component(efe_ecs_world, component_id);          \
+        COMPONENT(component_name) =                                            \
+            efe_ecs_api->load_component(efe_ecs_world, "component_name");      \
     } while (0)
 
 // Must not use do while as it returns a value

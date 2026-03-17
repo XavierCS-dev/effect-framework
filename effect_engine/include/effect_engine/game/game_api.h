@@ -8,20 +8,40 @@
 extern "C" {
 #endif
 
-typedef void (*GameFuncPtr)(EfeEngineHandle*, EfeEngineAPI*);
+typedef void (*SceneInitPtr)(EfeEngineHandle*, EfeApiEngineScene*, EfeEcsWorld*,
+                             EfeEcsApiInit*);
 
 typedef void (*AppInitPtr)(EfeAppHandle*, EfeAppAPI*);
 
 typedef void (*EcsInitPtr)(EfeEcsWorld* world, EfeEcsInitAPI* api);
 
-typedef struct EfeGameAPI {
-    // Handle is the handle to game dynamic library
+typedef void (*EfeEcsSystem)(EfeEcsWorld* world, EfeEcsQuery* query,
+                             EfeEcsApiSystem* system_api, double delta_time);
+
+typedef void (*EfeEcsSystemInit)(EfeEcsWorld*, EfeEcsApiSystemInit*);
+
+typedef void (*EfeEcsComponentInit)(EfeEcsWorld*, EfeEcsApiComponentInit*);
+
+typedef struct EfeApiGameConfig {
     void* handle;
     AppInitPtr init_app;
-    GameFuncPtr init_game;
-    GameFuncPtr cleanup_game;
-    EcsInitPtr init_ecs;
-} EfeGameAPI;
+} EfeApiGameConfig;
+
+typedef struct EfeApiGameScene {
+    void* handle;
+    SceneInitPtr init_scene;
+};
+
+typedef struct EfeApiGameSystem {
+    void* handle;
+    EfeEcsSystem system;
+    EfeEcsSystemInit init_system;
+};
+
+typedef struct EfeApiGameComponent {
+    void* handle;
+    EfeEcsComponentInit init_components;
+};
 
 #ifdef __cplusplus
 }

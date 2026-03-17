@@ -11,11 +11,12 @@ extern "C" {
 
 void EfeEcsRegisterComponent(EfeEcsWorld* world, EfeEcsCompInfo component_info);
 
-void EfeEcsRegisterSystem(EfeEcsWorld* world, EfeEcsCompID* components,
-                          uint32_t length, EfeEcsSystem system);
+void EfeEcsRegisterSystem(EfeEcsWorld* world, EfeEcsSystem system, ...);
 
-void EfeEcsSpawnEntity(EfeEcsWorld* world, EfeEcsComp* components,
-                       uint32_t length);
+void EfeEcsSpawnEntity(EfeEcsWorld* world, ...);
+
+EfeEcsCompID EfeEcsLoadComponent(EfeEcsWorld* world,
+                                 const char* component_name);
 
 void EfeEcsDeleteEntity(EfeEcsWorld* world, EfeEcsEntID id);
 

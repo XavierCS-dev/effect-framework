@@ -16,8 +16,8 @@ struct ComponentArray {
         return reinterpret_cast<std::byte*>(data) + (index * component_size);
     }
 
+    // Alignment is assumed to be the same as C
     void* data;
-    // assume C alignment?``
     size_t component_size;
 };
 
@@ -61,8 +61,8 @@ class ComponentData {
     // component arrays and ids share the same index
     std::vector<ComponentArray> m_component_arrays{};
     std::unordered_map<EfeEcsCompID, uint32_t> m_component_index{};
-    // index corresponds to component index in component array
-    std::vector<EfeEcsCompID> m_reverse_map{};
+    // Entity index corresponds to component index in component array
+    std::vector<EfeEcsEntID> m_reverse_map{};
     std::unordered_map<EfeEcsEntID, uint32_t> m_entity_index{};
     uint32_t m_length{};
     uint32_t m_capacity{};
