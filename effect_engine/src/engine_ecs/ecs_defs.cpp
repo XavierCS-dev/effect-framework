@@ -2,7 +2,10 @@
 #include "engine_ecs/ecs_defs.hpp"
 #include "engine_ecs/query.hpp"
 #include "engine_ecs/world.hpp"
+#include <cstdarg>
+#include <cstdint>
 #include <print>
+#include <span>
 
 extern "C" {
 
@@ -11,16 +14,24 @@ void EfeEcsRegisterComponent(EfeEcsWorld* world,
     world->world->register_component(component_info);
 }
 
-void EfeEcsRegisterSystem(EfeEcsWorld* world, EfeEcsCompID* components,
-                          uint32_t length, EfeEcsSystem system) {
-    world->world->register_system(std::span<EfeEcsCompID>(components, length),
-                                  system);
+void EfeEcsRegisterSystem(EfeEcsWorld* world, EfeEcsSystem system,
+                          EfeEcsCompID component_ids[],
+                          size_t component_count) {
+    if (component_count == 0) {
+        return;
+    }
+    world->world->register_system(
+        std::span<EfeEcsCompID>(component_ids, component_count), system);
 }
 
-void EfeEcsSpawnEntity(EfeEcsWorld* world, EfeEcsComp* components,
-                       uint32_t length) {
-    world->world->spawn_entity(std::span<EfeEcsComp>(components, length));
+void EfeEcsSpawnEntity(EfeEcsWorld* world, EfeEcsComp components[],
+                       size_t component_count) {
+    world->world->spawn_entity(
+        std::span<EfeEcsComp>(components, component_count));
 }
+
+EfeEcsCompID EfeEcsLoadComponent(EfeEcsWorld* world,
+                                 const char* component_name) {}
 
 void EfeEcsDeleteEntity(EfeEcsWorld* world, EfeEcsEntID id) {
     world->world->delete_entity(id);

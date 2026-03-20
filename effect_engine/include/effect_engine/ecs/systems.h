@@ -6,6 +6,7 @@ extern "C" {
 #endif
 
 // Needed for NULL
+#include "effect_engine/ecs/ecs.h"
 #include "stddef.h"
 #include <stdint.h>
 
@@ -14,8 +15,9 @@ extern "C" {
 
 #define REGISTER_SYSTEM(efe_ecs_world, efe_ecs_api, name, ...)                 \
     do {                                                                       \
-        efe_ecs_api->register_system(efe_ecs_world, &name, __VA_ARGS__,        \
-                                     UINT32_MAX);                              \
+        EfeEcsCompID ids[] = {__VA_ARGS__};                                    \
+        efe_ecs_api->register_system(efe_ecs_world, &name, ids,                \
+                                     sizeof(ids) / sizeof(EfeEcsCompID));      \
     } while (0)
 
 #ifdef __cplusplus

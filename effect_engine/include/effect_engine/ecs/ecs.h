@@ -34,8 +34,11 @@ typedef struct EfeEcsCompIter {
 
 typedef struct EfeEcsInitAPI {
     void (*register_component)(EfeEcsWorld* world, EfeEcsCompInfo component);
-    void (*register_system)(EfeEcsWorld* world, EfeEcsSystem system, ...);
-    void (*spawn_entity)(EfeEcsWorld* world, ...);
+    void (*register_system)(EfeEcsWorld* world, EfeEcsSystem system,
+                            EfeEcsCompID component_ids[],
+                            size_t component_count);
+    void (*spawn_entity)(EfeEcsWorld* world, EfeEcsComp components[],
+                         size_t component_count);
     EfeEcsCompID (*load_component)(EfeEcsWorld* world,
                                    const char* component_name);
 } EfeEcsInitAPI;
