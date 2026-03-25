@@ -25,7 +25,6 @@ class EngineRunner {
   private:
     EfeEngineHandle m_engine_handle;
     EfeEngineAPI m_engine_api{};
-    EfeGameAPI m_game_api{};
 };
 
 } // namespace effect::engine

@@ -14,12 +14,10 @@ using namespace effect::engine;
 void EngineRunner::init() {
     // need to load game lib HERE, then call init app,
     // THEN init engine..
-    m_engine_handle.engine.init(m_game_api);
     m_engine_api.set_camera_speed = EfeEngineSetCameraSpeed;
     m_engine_api.load_gltf = EfeEngineLoadGLTF;
     m_engine_api.unload_gltf = EfeEngineUnloadGLTF;
     m_engine_api.load_mesh = EfeEngineLoadMesh;
-    m_game_api.init_game(&m_engine_handle, &m_engine_api);
 }
 
 std::expected<int, std::string> EngineRunner::run() {
@@ -49,8 +47,6 @@ std::expected<int, std::string> EngineRunner::run() {
         ++frame;
     }
     engine.idle();
-    m_game_api.cleanup_game(&m_engine_handle, &m_engine_api);
-    unload_game_lib(m_game_api);
     engine.destroy();
     return 0;
 }

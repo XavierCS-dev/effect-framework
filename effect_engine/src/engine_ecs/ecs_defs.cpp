@@ -9,6 +9,7 @@
 
 extern "C" {
 
+/*
 void EfeEcsRegisterComponent(EfeEcsWorld* world,
                              EfeEcsCompInfo component_info) {
     world->world->register_component(component_info);
@@ -31,7 +32,9 @@ void EfeEcsSpawnEntity(EfeEcsWorld* world, EfeEcsComp components[],
 }
 
 EfeEcsCompID EfeEcsLoadComponent(EfeEcsWorld* world,
-                                 const char* component_name) {}
+                                 const char* component_name) {
+    return world->world->get_component_id(component_name);
+}
 
 void EfeEcsDeleteEntity(EfeEcsWorld* world, EfeEcsEntID id) {
     world->world->delete_entity(id);
@@ -44,4 +47,6 @@ EfeEcsCompIter EfeEcsGetComponent(EfeEcsQuery* query, EfeEcsCompID component) {
 EfeEcsEntID EfeEcsGetEntity(EfeEcsQuery* query, uint32_t component_index) {
     return query->component_data.get_entity(component_index);
 }
+
+*/
 }

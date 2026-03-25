@@ -9,7 +9,7 @@ extern "C" {
 
 typedef struct EfeAppHandle EfeAppHandle;
 
-typedef struct EfeAppAPI {
+typedef struct EfeApiApp {
     void (*check_app_api)(const char* api_string);
     void (*set_app_name)(EfeAppHandle* app, const char* app_name);
     void (*set_resolution)(EfeAppHandle* app, uint32_t width, uint32_t height);

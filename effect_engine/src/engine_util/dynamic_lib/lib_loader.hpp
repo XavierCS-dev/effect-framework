@@ -6,9 +6,10 @@
 namespace effect::engine {
 
 /// Suports Linux and Windows
+/*
 EfeGameAPI load_game_lib(std::filesystem::path path);
 void unload_game_lib(EfeGameAPI game_api);
-
+*/
 } // namespace effect::engine
 
 #endif

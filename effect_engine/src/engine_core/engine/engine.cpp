@@ -28,7 +28,7 @@
 
 using namespace effect::engine;
 
-void Engine::init(EfeGameAPI& game_api) {
+void Engine::init() {
     m_camera = Camera{};
     m_camera.base_speed = 30.0;
     m_camera.look_speed = 0.05;
@@ -57,7 +57,7 @@ void Engine::init(EfeGameAPI& game_api) {
     m_input_registry.bindings.cam_right_bind = SDL_SCANCODE_D;
     m_input_registry.bindings.cam_left_bind = SDL_SCANCODE_A;
 
-    m_ecs_world.world->init(m_ecs_world, game_api);
+    //  m_ecs_world.world->init(m_ecs_world, game_api);
 
     m_initialised = true;
 }
@@ -129,18 +129,20 @@ void Engine::process_inputs(double delta_time) {
     m_renderer.update_uniforms(m_uniform_data);
 }
 
-void Engine::update(double delta_time) {
+void Engine::update([[maybe_unused]] double delta_time) {
     // This is catestrophic in any normal circumstance but right now we
     // pretend this instance data is a parameter
 
-    m_ecs_world.world->advance_systems(delta_time);
+    // m_ecs_world.world->advance_systems(delta_time);
 }
 
 void Engine::draw() {
+    /*
     create_entity_draws(*m_ecs_world.world, m_renderer, m_instance_data,
                         m_draws, m_mesh_buckets);
     m_renderer.update_instances(m_instance_data);
     m_renderer.draw(m_draws);
+    */
 }
 
 void Engine::idle() { m_renderer.idle(); };

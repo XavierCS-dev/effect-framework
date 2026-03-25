@@ -11,7 +11,7 @@ using namespace effect::engine;
 
 EngineRunner
 EngineRunner::build([[maybe_unused]] const EngineRunnerDesc& desc) {
-    EfeGameAPI game_api = load_game_lib("./libgame");
+    [[maybe_unused]]
     EfeAppAPI app_api{};
     EfeAppHandle app_handle{};
     app_api.set_app_name = EfeAppSetName;
@@ -19,14 +19,12 @@ EngineRunner::build([[maybe_unused]] const EngineRunnerDesc& desc) {
     app_api.set_resolution = EfeAppSetResolution;
     app_api.enable_debug_ui = EfeAppEnableDebugUI;
     app_api.enable_vsync = EfeAppEnableVsync;
-    game_api.init_app(&app_handle, &app_api);
     auto runner = EngineRunner(EfeEngineHandle(Engine::build(EngineDesc{
         .app_name = app_handle.name,
         .desired_extent = app_handle.window_resolution,
         .debug_ui = app_handle.debug_ui,
         .present_mode = app_handle.vsync ? EFE_PRESENT_MODE_VSYNC
                                          : EFE_PRESENT_MODE_UNLOCKED})));
-    runner.m_game_api = game_api;
 
     return runner;
 }

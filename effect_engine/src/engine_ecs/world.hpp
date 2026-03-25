@@ -16,17 +16,19 @@ namespace effect::engine {
 class World {
   public:
     World() {
-        m_ecs_init_api =
-            EfeEcsInitAPI{.register_component = EfeEcsRegisterComponent,
-                          .register_system = EfeEcsRegisterSystem,
-                          .spawn_entity = EfeEcsSpawnEntity};
-        m_ecs_run_api = EfeEcsRunAPI{.spawn_entity = EfeEcsSpawnEntity,
-                                     .delete_entity = EfeEcsDeleteEntity,
-                                     .get_component = EfeEcsGetComponent,
-                                     .get_entity = EfeEcsGetEntity};
+        /*
+          m_ecs_init_api =
+              EfeEcsInitAPI{.register_component = EfeEcsRegisterComponent,
+                            .register_system = EfeEcsRegisterSystem,
+                            .spawn_entity = EfeEcsSpawnEntity};
+          m_ecs_run_api = EfeEcsRunAPI{.spawn_entity = EfeEcsSpawnEntity,
+                                       .delete_entity = EfeEcsDeleteEntity,
+                                       .get_component = EfeEcsGetComponent,
+                                       .get_entity = EfeEcsGetEntity};
+                                     */
     }
 
-    void init(EfeEcsWorld& world, EfeGameAPI& game_api);
+    void init(EfeEcsWorld& world);
 
     void register_component(EfeEcsCompInfo info);
     void register_system(std::span<EfeEcsCompID> components,
@@ -34,6 +36,7 @@ class World {
     void advance_systems(double delta_time);
     void spawn_entity(std::span<EfeEcsComp> components);
     void delete_entity(EfeEcsEntID id);
+    EfeEcsCompID get_component_id(const char* component_name);
     const std::vector<Archetype*>& query_renderable() const;
     // Clears entity data while preserving allocations
     void clear();
@@ -44,6 +47,7 @@ class World {
 
   private:
     std::unordered_map<EfeEcsCompID, EfeEcsCompInfo> m_components{};
+    std::unordered_map<std::string, EfeEcsCompID> m_component_ids{};
     std::unordered_map<ArchetypeID, Archetype> m_archetypes{};
     std::unordered_map<EfeEcsEntID, Archetype&> m_entities{};
     IdGenerator m_entity_id_gen{};
@@ -52,8 +56,6 @@ class World {
     std::vector<Archetype*> m_renderable{};
 
   private:
-    EfeEcsInitAPI m_ecs_init_api{};
-    EfeEcsRunAPI m_ecs_run_api{};
     EfeEcsWorld* m_world_ptr{nullptr};
 };
 

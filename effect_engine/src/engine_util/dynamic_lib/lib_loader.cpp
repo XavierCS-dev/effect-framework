@@ -7,7 +7,7 @@
 #include <optional>
 #include <print>
 
-#ifdef WIN32
+/* #ifdef WIN32
 #include <format>
 #include <libloaderapi.h>
 #include <windows.h>
@@ -110,4 +110,4 @@ EfeGameAPI effect::engine::load_game_lib(std::filesystem::path path) {
 
 void effect::engine::unload_game_lib(EfeGameAPI game_api) {
     unload_lib(game_api);
-}
+} */

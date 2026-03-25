@@ -16,15 +16,7 @@
 
 using namespace effect::engine;
 
-void World::init(EfeEcsWorld& world, EfeGameAPI& game_api) {
-    register_component(
-        {.id = EFE_ECS_COMP_ID_TRANSFORM, .size = sizeof(EfeEcsCompTransform)});
-    register_component(
-        {.id = EFE_ECS_COMP_ID_MESH, .size = sizeof(EfeEcsCompMesh)});
-    game_api.init_ecs(&world, &m_ecs_init_api);
-    m_world_ptr = &world;
-}
-
+/*
 void World::register_component(EfeEcsCompInfo info) {
     if (m_components.contains(info.id)) {
         effect::log_err(
@@ -49,6 +41,7 @@ void World::register_system(std::span<EfeEcsCompID> components,
     // the cache to?
     m_systems.emplace_back(std::move(system_data));
 }
+
 
 void World::spawn_entity(std::span<EfeEcsComp> components) {
     // Sorting so that the signature of systems and entities are always the same
@@ -210,3 +203,4 @@ void World::reset() {
         archetype.second.component_data.reset();
     }
 }
+*/

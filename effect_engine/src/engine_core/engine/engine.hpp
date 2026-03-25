@@ -57,7 +57,7 @@ class Engine {
     // self explanatory
     void draw();
 
-    void init(EfeGameAPI& game_api);
+    void init();
 
     void set_camera_speed(float speed);
     void toggle_menu_mode();

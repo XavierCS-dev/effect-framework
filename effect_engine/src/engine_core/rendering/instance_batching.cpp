@@ -14,6 +14,7 @@
 
 using namespace effect::engine;
 
+/*
 void effect::engine::create_entity_draws(
     World& ecs_world, renderer::Renderer& renderer,
     std::vector<renderer::RenderInstanceData>& empty_out,
@@ -59,3 +60,4 @@ void effect::engine::create_entity_draws(
         }
     }
 }
+*/

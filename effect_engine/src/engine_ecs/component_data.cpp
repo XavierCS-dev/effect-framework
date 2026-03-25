@@ -10,7 +10,7 @@
 
 using namespace effect::engine;
 
-ComponentData::ComponentData(std::span<EfeEcsCompInfo> infos) {
+/* ComponentData::ComponentData(std::span<EfeEcsCompInfo> infos) {
     for (size_t i = 0; i < infos.size(); ++i) {
         auto& info = infos[i];
         void* data = malloc(info.size * 2);
@@ -21,6 +21,7 @@ ComponentData::ComponentData(std::span<EfeEcsCompInfo> infos) {
     m_length = 0;
 }
 
+*/
 ComponentData::~ComponentData() {
     for (auto& component : m_component_arrays) {
         if (component.data != nullptr) {
@@ -28,6 +29,7 @@ ComponentData::~ComponentData() {
         }
     }
 }
+/*
 
 void ComponentData::m_realloc(uint32_t count) {
     // Reallocs should abort the program here as it is in a tight loop
@@ -142,4 +144,4 @@ void ComponentData::reset() {
     m_capacity = 2;
 }
 
-uint32_t ComponentData::length() { return m_length; }
+uint32_t ComponentData::length() { return m_length; } */
