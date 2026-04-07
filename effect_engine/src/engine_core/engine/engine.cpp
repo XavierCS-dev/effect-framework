@@ -57,6 +57,8 @@ void Engine::init() {
     m_input_registry.bindings.cam_right_bind = SDL_SCANCODE_D;
     m_input_registry.bindings.cam_left_bind = SDL_SCANCODE_A;
 
+    std::println("Game not initialised!");
+    std::abort();
     //  m_ecs_world.world->init(m_ecs_world, game_api);
 
     m_initialised = true;

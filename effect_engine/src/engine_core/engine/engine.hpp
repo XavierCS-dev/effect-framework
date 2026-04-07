@@ -76,6 +76,7 @@ class Engine {
     InputRegistry m_input_registry;
     std::optional<renderer::DebugUI> m_debug_ui;
     EfeEcsWorld m_ecs_world{};
+    EfeApiGameConfig m_game_config{};
     std::vector<renderer::RenderInstanceData> m_instance_data{};
     std::vector<renderer::DrawCmd> m_draws{};
     std::unordered_map<EfeMeshID, std::vector<renderer::RenderInstanceData>>
