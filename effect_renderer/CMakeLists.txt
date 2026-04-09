@@ -9,15 +9,15 @@ include(FetchContent)
 find_package(Vulkan REQUIRED)
 
 add_compile_definitions(GLM_FORCE_LEFT_HANDED GLM_FORCE_DEPTH_ZERO_TO_ONE)
-set(IMGUI_VER "1.90.9")
-set(GLM_VER "1.0.1")
-set(VMA_VER "3.3.0")
 set(VKBOOTSTRAP_VER "1.4.327")
-set(FASTGLTF_VER "0.9.0")
-add_subdirectory("deps/vk-bootstrap-${VKBOOTSTRAP_VER}")
-add_subdirectory("deps/include")
-FetchContent_Declare(EffectCommon SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../effect_common")
-FetchContent_MakeAvailable(EffectCommon)
+set(VMA_VER "3.3.0")
+
+if (NOT TARGET vk-bootstrap)
+  add_subdirectory("${PROJECT_SOURCE_DIR}/deps/vk-bootstrap-${VKBOOTSTRAP_VER}")
+endif()
+if (NOT TARGET VmaLib)
+  add_subdirectory("${PROJECT_SOURCE_DIR}/deps/include")
+endif()
 
 set(PUBLIC_LIBS EffectCommon Vulkan::Vulkan vk-bootstrap VmaLib)
 
@@ -45,11 +45,11 @@ set_target_properties(EffectRendererLib PROPERTIES EXPORT_COMPILE_COMMANDS ON)
 
 target_include_directories(EffectRendererLib PUBLIC src)
 target_include_directories(EffectRendererLib PUBLIC include)
-target_link_libraries(EffectRendererLib PRIVATE PUBLIC ${PUBLIC_LIBS})
+target_link_libraries(EffectRendererLib PUBLIC ${PUBLIC_LIBS})
 
 
 set_source_files_properties(
-    "deps/VulkanMemoryAllocator-3.3.0/include/vk_mem_alloc.h"
+    "deps/VulkanMemoryAllocator-${VMA_VER}/include/vk_mem_alloc.h"
     PROPERTIES APPEND_STRING PROPERTY COMPILE_FLAGS "-w"
 )
 

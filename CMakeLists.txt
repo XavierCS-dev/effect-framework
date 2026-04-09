@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.31...4.1)
-project(EffectEngine VERSION 0.0.1 DESCRIPTION "The Effect game engine" LANGUAGES C CXX)
+project(EffectEngine VERSION 0.0.3 DESCRIPTION "The Effect game framework" LANGUAGES C CXX)
 set(CXX_STANDARD_REQUIRED ON)
 set(CXX_STANDARD 26)
 set(C_STANDARD 23)
@@ -8,7 +8,6 @@ set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3")
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -O1 -pedantic")
 include(FetchContent)
 
-add_compile_definitions(EFFECT_ENGINE_API_VER="0.0.3")
 
 if(DEFINED ENV{EFFECT_DEBUG_MODE})
   set(CMAKE_BUILD_TYPE Debug)
@@ -20,26 +19,26 @@ else()
   message("EFFECT_ENGINE: Set EFFECT_DEBUG_MODE env for debug mode.")
 endif()
 
+add_subdirectory("effect_renderer")
+add_subdirectory("effect_common")
 
-add_subdirectory("effect_engine")
 
-set(LIBS SDL3::SDL3 EffectEngineLib EffectRendererLib EffectCommon)
+# TODO: Everything beyond this point
+set(LIBS EffectRendererLib EffectCommon)
 
-file(GLOB SRC CONFIGURE_DEPENDS main.cpp)
+add_library(EffectEngine STATIC main.cpp)
 
-add_executable(EffectEngine ${SRC})
 set_target_properties(EffectEngine PROPERTIES CXX_STANDARD 26)
 set_target_properties(EffectEngine PROPERTIES EXPORT_COMPILE_COMMANDS ON)
-target_include_directories(EffectEngine PUBLIC effect_engine/include PRIVATE effect_engine/src)
-target_link_libraries(EffectEngine PRIVATE ${LIBS})
+target_link_libraries(EffectEngine PUBLIC ${LIBS})
 
 
-if (DEFINED ENV{EFFECT_DEBUG_MODE})
+#[[ if (DEFINED ENV{EFFECT_DEBUG_MODE})
   target_compile_options(EffectEngineLib PRIVATE -Wall -Wextra -Werror -Wfatal-errors -Wswitch-enum)
   target_link_options(EffectEngineLib PRIVATE -Wall -Wextra -Werror -Wfatal-errors -Wswitch-enum)
   if (DEFINED ENV{EFFECT_DEBUG_ASAN})
     set (CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -g -fno-omit-frame-pointer -fsanitize=address")
     set (CMAKE_LINKER_FLAGS_DEBUG "${CMAKE_LINKER_FLAGS_DEBUG} -g -fno-omit-frame-pointer -fsanitize=address")
   endif()
-endif()
+endif() ]]
 
