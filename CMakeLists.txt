@@ -8,19 +8,18 @@ set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3")
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -O1 -pedantic")
 include(FetchContent)
 
+add_subdirectory("effect_renderer")
+add_subdirectory("effect_common")
 
-if(DEFINED ENV{EFFECT_DEBUG_MODE})
+if(NOT CMAKE_BUILD_TYPE STREQUAL Release)
   set(CMAKE_BUILD_TYPE Debug)
   message("EFFECT ENGINE: Compiling in debug mode!")
 else()
-  set(CMAKE_BUILD_TYPE Release)
   add_compile_definitions(NDEBUG)
   message("EFFECT_ENGINE: Compiling in release mode!")
   message("EFFECT_ENGINE: Set EFFECT_DEBUG_MODE env for debug mode.")
 endif()
 
-add_subdirectory("effect_renderer")
-add_subdirectory("effect_common")
 
 
 # TODO: Everything beyond this point
@@ -31,14 +30,3 @@ add_library(EffectEngine STATIC main.cpp)
 set_target_properties(EffectEngine PROPERTIES CXX_STANDARD 26)
 set_target_properties(EffectEngine PROPERTIES EXPORT_COMPILE_COMMANDS ON)
 target_link_libraries(EffectEngine PUBLIC ${LIBS})
-
-
-#[[ if (DEFINED ENV{EFFECT_DEBUG_MODE})
-  target_compile_options(EffectEngineLib PRIVATE -Wall -Wextra -Werror -Wfatal-errors -Wswitch-enum)
-  target_link_options(EffectEngineLib PRIVATE -Wall -Wextra -Werror -Wfatal-errors -Wswitch-enum)
-  if (DEFINED ENV{EFFECT_DEBUG_ASAN})
-    set (CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -g -fno-omit-frame-pointer -fsanitize=address")
-    set (CMAKE_LINKER_FLAGS_DEBUG "${CMAKE_LINKER_FLAGS_DEBUG} -g -fno-omit-frame-pointer -fsanitize=address")
-  endif()
-endif() ]]
-

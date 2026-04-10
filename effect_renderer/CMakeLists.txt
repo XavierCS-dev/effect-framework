@@ -21,7 +21,7 @@ endif()
 
 set(PUBLIC_LIBS EffectCommon Vulkan::Vulkan vk-bootstrap VmaLib)
 
-if(DEFINED ENV{EFFECT_DEBUG_MODE})
+if(NOT CMAKE_BUILD_TYPE STREQUAL Release)
   set(CMAKE_BUILD_TYPE Debug)
   message("EFFECT RENDERER: Compiling in debug mode!")
 else()

@@ -34,7 +34,7 @@ endif()
 
 set(PUBLIC_LIBS DearImGUI glm fastgltf stb SDL3::SDL3)
 
-if(DEFINED ENV{EFFECT_DEBUG_MODE})
+if(NOT CMAKE_BUILD_TYPE STREQUAL Release)
   set(CMAKE_BUILD_TYPE Debug)
   message("EFFECT COMMON: Compiling in debug mode!")
 else()
