@@ -1,7 +1,7 @@
-#include "effect_vulkan/texture/texture.h"
-#include "effect_vulkan/transfer/data_writer.h"
+#include "effect_vulkan/texture/texture.hpp"
+#include "effect_vulkan/transfer/data_writer.hpp"
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 void generate_mip_levels(const Device& device, const Queue& queue,
                          DataWriter& writer, Image& image,

@@ -1,8 +1,8 @@
 #include "effect_renderer/primitives/render_instance_data.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_vulkan/buffers/buffer.hpp"
-#include "effect_vulkan/buffers/buffer_build.h"
-#include "effect_vulkan/common.h"
+#include "effect_vulkan/buffers/buffer_build.hpp"
+#include "effect_vulkan/common.hpp"
 #include "effect_vulkan/frame/frame.hpp"
 #include "effect_vulkan/queue/queue.hpp"
 

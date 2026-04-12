@@ -1,15 +1,15 @@
-#ifndef EFFECT_VULKAN_DESCRIPTOR_POOL_H
-#define EFFECT_VULKAN_DESCRIPTOR_POOL_H
+#ifndef EFFECT_VULKAN_DESCRIPTOR_POOL_HPP
+#define EFFECT_VULKAN_DESCRIPTOR_POOL_HPP
 
-#include "effect_vulkan/descriptors/descriptor_set.h"
-#include "effect_vulkan/device/device.h"
+#include "effect_vulkan/descriptors/descriptor_set.hpp"
+#include "effect_vulkan/device/device.hpp"
 #include <effect_common/util/util_macros.hpp>
 #include <vector>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
-namespace effect::api::vulkan {
+namespace effect::renderer::vulkan {
 
 struct DescriptorPoolDesc {
     const Device& device;
@@ -45,6 +45,6 @@ class DescriptorPool {
     vk::DescriptorPool m_pool{};
 };
 
-} // namespace effect::api::vulkan
+} // namespace effect::renderer::vulkan
 
 #endif

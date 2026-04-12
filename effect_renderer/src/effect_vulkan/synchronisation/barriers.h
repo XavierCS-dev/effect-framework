@@ -1,13 +1,13 @@
-#ifndef EFFECT_VULKAN_BARRIERS_H
-#define EFFECT_VULKAN_BARRIERS_H
+#ifndef EFFECT_VULKAN_BARRIERS_HPP
+#define EFFECT_VULKAN_BARRIERS_HPP
 
-#include "effect_vulkan/image/image.h"
+#include "effect_vulkan/image/image.hpp"
 #include <optional>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
-namespace effect::api::vulkan {
+namespace effect::renderer::vulkan {
 
 enum class BarrierType {
     eSwapchainUndefinedToDraw,
@@ -33,6 +33,6 @@ void insert_image_barrier(
     vk::ImageSubresourceRange subresource_range = default_image_range(),
     vk::DependencyFlags dependency_flags = {});
 
-} // namespace effect::api::vulkan
+} // namespace effect::renderer::vulkan
 
 #endif

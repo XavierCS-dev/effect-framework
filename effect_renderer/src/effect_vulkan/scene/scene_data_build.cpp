@@ -1,7 +1,7 @@
 #include "effect_renderer/scene_data/scene_data.hpp"
-#include "effect_vulkan/constants.h"
+#include "effect_vulkan/constants.hpp"
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 effect::renderer::SceneData
 effect::renderer::SceneData::build(const SceneDataDesc& desc) {

@@ -1,7 +1,7 @@
 #include "VkBootstrap.h"
 #include "effect_common/debug/logger.hpp"
 #include "effect_vulkan/swapchain/swapchain.hpp"
-#include "effect_vulkan/util/util.h"
+#include "effect_vulkan/util/util.hpp"
 #include <cstdint>
 #include <source_location>
 #include <unistd.h>
@@ -40,8 +40,7 @@ void Swapchain::next_image(const Device& device, Frame& frame,
         if (r_next_img == vk::Result::eErrorOutOfDateKHR) {
             recreate_swapchain(device);
         } else if (r_next_img != vk::Result::eSuboptimalKHR) {
-            api::vulkan::check_result(r_next_img,
-                                      std::source_location::current(), true);
+            check_result(r_next_img, std::source_location::current(), true);
             m_current_image = next_img;
             break;
         } else {
@@ -71,8 +70,8 @@ void Swapchain::present(const Queue& queue, const Device& device) {
     if (present_result == vk::Result::eSuboptimalKHR) {
         recreate_swapchain(device);
     } else {
-        effect::api::vulkan::check_result(
-            present_result, std::source_location::current(), true);
+        vulkan::check_result(present_result, std::source_location::current(),
+                             true);
     }
 }
 

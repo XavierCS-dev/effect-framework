@@ -1,6 +1,6 @@
 #include "effect_common/debug/logger.hpp"
 #include "effect_vulkan/device/device.hpp"
-#include "effect_vulkan/util/util.h"
+#include "effect_vulkan/util/util.hpp"
 #include <vulkan/vulkan_core.h>
 
 using namespace effect::renderer::vulkan;
@@ -77,9 +77,9 @@ Device Device::build(const DeviceDesc& desc) {
     allocator_info.instance = desc.instance.instance;
     allocator_info.physicalDevice = physical_device.physical_device;
     VmaAllocator allocator;
-    api::vulkan::check_result(static_cast<vk::Result>(vmaCreateAllocator(
-                                  &allocator_info, &allocator)),
-                              std::source_location::current(), true);
+    check_result(static_cast<vk::Result>(
+                     vmaCreateAllocator(&allocator_info, &allocator)),
+                 std::source_location::current(), true);
     if (!check_blit_support(physical_device.physical_device)) {
         effect::log_err("Device doesn't support sRGB image blits needed for "
                         "runtime mipmapping",

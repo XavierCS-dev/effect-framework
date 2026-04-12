@@ -1,6 +1,6 @@
-#include "effect_vulkan/image/depth_image.h"
+#include "effect_vulkan/image/depth_image.hpp"
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 Image DepthImage::get_image_only(const Device& device, uint32_t width,
                                  uint32_t height) {

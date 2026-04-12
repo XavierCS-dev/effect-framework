@@ -1,15 +1,15 @@
-#ifndef EFFECT_VULKAN_TEXTURE_POOL_H
-#define EFFECT_VULKAN_TEXTURE_POOL_H
+#ifndef EFFECT_VULKAN_TEXTURE_POOL_HPP
+#define EFFECT_VULKAN_TEXTURE_POOL_HPP
 
 #include "effect_common/gen_vec/gen_vec.hpp"
 #include "effect_renderer/common.h"
 #include "effect_renderer/image/image_data.hpp"
-#include "effect_vulkan/descriptors/descriptor_pool.h"
-#include "effect_vulkan/descriptors/descriptor_set.h"
-#include "effect_vulkan/queue/queue.h"
-#include "effect_vulkan/texture/sampler.h"
-#include "effect_vulkan/texture/texture.h"
-#include "effect_vulkan/transfer/data_writer.h"
+#include "effect_vulkan/descriptors/descriptor_pool.hpp"
+#include "effect_vulkan/descriptors/descriptor_set.hpp"
+#include "effect_vulkan/queue/queue.hpp"
+#include "effect_vulkan/texture/sampler.hpp"
+#include "effect_vulkan/texture/texture.hpp"
+#include "effect_vulkan/transfer/data_writer.hpp"
 #include <cstdint>
 #include <effect_common/util/util_macros.hpp>
 #include <effect_renderer/image/image_data.hpp>
@@ -17,7 +17,7 @@
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
-namespace effect::api::vulkan {
+namespace effect::renderer::vulkan {
 
 struct TexturePoolDesc {
     const Device& device;
@@ -76,6 +76,6 @@ class TexturePool {
     uint32_t m_sampler_limit{};
 };
 
-} // namespace effect::api::vulkan
+} // namespace effect::renderer::vulkan
 
 #endif

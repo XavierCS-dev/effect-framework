@@ -1,7 +1,7 @@
-#include "effect_vulkan/image/depth_image.h"
+#include "effect_vulkan/image/depth_image.hpp"
 #include <utility>
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 void DepthImage::destroy(const Device& device) {
     device.device().destroySampler(m_sampler);

@@ -1,4 +1,4 @@
-#include "effect_renderer/renderer/renderer.hpp"
+/* #include "effect_renderer/renderer/renderer.hpp"
 #include "glm/ext/matrix_clip_space.hpp"
 
 using namespace effect::api::vulkan;
@@ -87,4 +87,4 @@ effect::renderer::Renderer::build(const RendererDesc& desc,
             std::move(instance),
             std::move(scene_data),
             std::move(transfer_queue)};
-}
+} */

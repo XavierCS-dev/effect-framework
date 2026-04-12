@@ -1,6 +1,6 @@
 #include "effect_common/debug/logger.hpp"
 #include "effect_vulkan/queue/queue.hpp"
-#include "effect_vulkan/util/util.h"
+#include "effect_vulkan/util/util.hpp"
 #include <functional>
 #include <source_location>
 #include <vulkan/vulkan.hpp>
@@ -63,8 +63,8 @@ void Queue::instant_submit(
     std::function<void(vk::CommandBuffer)> recording) const {
     auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
         vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
-    api::vulkan::check_result(m_instant_cmd.begin(&begin_info),
-                              std::source_location::current(), true);
+    check_result(m_instant_cmd.begin(&begin_info),
+                 std::source_location::current(), true);
     recording(m_instant_cmd);
     m_instant_cmd.end();
     device.device().waitIdle();

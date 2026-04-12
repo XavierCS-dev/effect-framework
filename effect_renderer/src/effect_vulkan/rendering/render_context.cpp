@@ -1,7 +1,7 @@
-#include "effect_vulkan/rendering/render_context.h"
+#include "effect_vulkan/rendering/render_context.hpp"
 #include "vulkan/vulkan.hpp"
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 RenderContext RenderContext::from_scene(const Device& device,
                                         renderer::SceneData& data, Frame& frame,

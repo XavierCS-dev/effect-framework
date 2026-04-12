@@ -1,12 +1,12 @@
-#ifndef EFFECT_VULKAN_DESCRIPTOR_SET_H
-#define EFFECT_VULKAN_DESCRIPTOR_SET_H
+#ifndef EFFECT_VULKAN_DESCRIPTOR_SET_HPP
+#define EFFECT_VULKAN_DESCRIPTOR_SET_HPP
 
-#include "effect_vulkan/device/device.h"
+#include "effect_vulkan/device/device.hpp"
 #include "vulkan/vulkan.hpp"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
 
-namespace effect::api::vulkan {
+namespace effect::renderer::vulkan {
 
 struct DescriptorSetDesc {
     const Device& device;
@@ -23,5 +23,5 @@ struct DescriptorSet {
     void destroy(const Device& device) { device.device().destroy(layout); }
 };
 
-} // namespace effect::api::vulkan
+} // namespace effect::renderer::vulkan
 #endif

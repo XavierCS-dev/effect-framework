@@ -1,4 +1,4 @@
-#include "effect_common/debug/debug_ui.hpp"
+/* #include "effect_common/debug/debug_ui.hpp"
 #include "effect_renderer/common.h"
 #include "effect_renderer/primitives/draw_cmd.hpp"
 #include "effect_renderer/primitives/render_node.hpp"
@@ -210,4 +210,4 @@ const Material& Renderer::get_material(EfeMaterialID id) {
 void Renderer::export_buffer_data(DebugInfo& debug_info) {
     debug_info.instance_count = 0;
     debug_info.instance_buffer_size = 0;
-}
+} */

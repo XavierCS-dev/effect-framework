@@ -1,6 +1,6 @@
-#include "effect_vulkan/descriptors/descriptor_pool.h"
+#include "effect_vulkan/descriptors/descriptor_pool.hpp"
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 DescriptorPool DescriptorPool::build(const DescriptorPoolDesc& desc) {
     uint32_t max_sets{0};

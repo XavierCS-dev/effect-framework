@@ -1,11 +1,11 @@
 #include "effect_common/debug/logger.hpp"
 #include "effect_common/util/util.hpp"
-#include "effect_vulkan/common.h"
-#include "effect_vulkan/pipeline/pipeline.h"
-#include "effect_vulkan/pipeline/push_constants.h"
-#include "effect_vulkan/util/util.h"
+#include "effect_vulkan/common.hpp"
+#include "effect_vulkan/pipeline/pipeline.hpp"
+#include "effect_vulkan/pipeline/push_constants.hpp"
+#include "effect_vulkan/util/util.hpp"
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 Pipeline build_post_process_pipeline(const PipelineDesc& desc) {
     auto layout_info =

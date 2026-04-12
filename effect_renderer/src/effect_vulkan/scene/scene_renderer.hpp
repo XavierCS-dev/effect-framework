@@ -1,10 +1,10 @@
-#ifndef EFFECT_VULKAN_SCENE_RENDERER_H
-#define EFFECT_VULKAN_SCENE_RENDERER_H
+#ifndef EFFECT_VULKAN_SCENE_RENDERER_HPP
+#define EFFECT_VULKAN_SCENE_RENDERER_HPP
 
 #include "effect_renderer/primitives/draw_cmd.hpp"
-#include "effect_vulkan/rendering/render_context.h"
+#include "effect_vulkan/rendering/render_context.hpp"
 #include <vulkan/vulkan_handles.hpp>
-namespace effect::api::vulkan {
+namespace effect::renderer::vulkan {
 
 // Will have its own queue later, therefore command buffer etc
 // Will need to wait on the transfer queue though`
@@ -21,6 +21,6 @@ class SceneRenderer {
     vk::CommandBuffer m_cmd;
 };
 
-} // namespace effect::api::vulkan
+} // namespace effect::renderer::vulkan
 
 #endif

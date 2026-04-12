@@ -1,16 +1,16 @@
-#ifndef EFFECT_VULKAN_RENDER_CONTEXT_H
-#define EFFECT_VULKAN_RENDER_CONTEXT_H
+#ifndef EFFECT_VULKAN_RENDER_CONTEXT_HPP
+#define EFFECT_VULKAN_RENDER_CONTEXT_HPP
 
 #include "effect_renderer/scene_data/scene_data.hpp"
-#include "effect_vulkan/device/device.h"
-#include "effect_vulkan/frame/frame.h"
-#include "effect_vulkan/pipeline/push_constants.h"
+#include "effect_vulkan/device/device.hpp"
+#include "effect_vulkan/frame/frame.hpp"
+#include "effect_vulkan/pipeline/push_constants.hpp"
 #include <memory>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
-namespace effect::api::vulkan {
+namespace effect::renderer::vulkan {
 
 struct RenderContext {
     vk::ImageView target_view;
@@ -31,6 +31,6 @@ struct RenderContext {
                                     vk::ImageView depth_view);
 };
 
-} // namespace effect::api::vulkan
+} // namespace effect::renderer::vulkan
 
 #endif

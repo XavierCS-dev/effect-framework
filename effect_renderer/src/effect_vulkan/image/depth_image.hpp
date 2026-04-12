@@ -1,14 +1,14 @@
-#ifndef EFFECT_VULKAN_DEPTH_IMAGE_H
-#define EFFECT_VULKAN_DEPTH_IMAGE_H
+#ifndef EFFECT_VULKAN_DEPTH_IMAGE_HPP
+#define EFFECT_VULKAN_DEPTH_IMAGE_HPP
 
-#include "effect_vulkan/device/device.h"
-#include "effect_vulkan/image/image.h"
+#include "effect_vulkan/device/device.hpp"
+#include "effect_vulkan/image/image.hpp"
 #include "vk_mem_alloc.h"
 #include <effect_common/util/util_macros.hpp>
 #include <utility>
 #include <vulkan/vulkan.hpp>
 
-namespace effect::api::vulkan {
+namespace effect::renderer::vulkan {
 
 struct DepthImageDesc {
     const Device& device;
@@ -47,6 +47,6 @@ class DepthImage {
     Image m_image;
     vk::Sampler m_sampler{};
 };
-} // namespace effect::api::vulkan
+} // namespace effect::renderer::vulkan
 
 #endif

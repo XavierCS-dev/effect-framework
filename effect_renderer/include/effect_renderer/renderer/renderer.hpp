@@ -1,7 +1,7 @@
 #ifndef EFFECT_RENDERER_RENDERER_HPP
 #define EFFECT_RENDERER_RENDERER_HPP
 
-#include "effect_renderer/primitives/draw_cmd.hpp"
+/* #include "effect_renderer/primitives/draw_cmd.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_renderer/scene_data/scene_data.hpp"
 #include "effect_vulkan/transfer/transfer_queue.h"
@@ -112,6 +112,6 @@ class Renderer {
     std::optional<const std::reference_wrapper<const DebugUI>> m_debug_ui{};
 };
 
-} // namespace effect::renderer
+} // namespace effect::renderer */
 
 #endif

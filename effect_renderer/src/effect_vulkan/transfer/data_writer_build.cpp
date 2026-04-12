@@ -1,8 +1,8 @@
-#include "effect_vulkan/buffers/buffer.h"
-#include "effect_vulkan/common.h"
-#include "effect_vulkan/transfer/data_writer.h"
+#include "effect_vulkan/buffers/buffer.hpp"
+#include "effect_vulkan/common.hpp"
+#include "effect_vulkan/transfer/data_writer.hpp"
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 DataWriter DataWriter::build(const DataWriterDesc& desc) {
     auto staging_buffer = Buffer<uint8_t>::build_managed(

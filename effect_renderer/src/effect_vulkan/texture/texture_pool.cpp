@@ -1,9 +1,9 @@
 #include "effect_renderer/common.h"
 #include "effect_renderer/image/image_data.hpp"
-#include "effect_vulkan/texture/sampler.h"
-#include "effect_vulkan/texture/texture.h"
-#include "effect_vulkan/texture/texture_pool.h"
-#include "effect_vulkan/transfer/data_writer.h"
+#include "effect_vulkan/texture/sampler.hpp"
+#include "effect_vulkan/texture/texture.hpp"
+#include "effect_vulkan/texture/texture_pool.hpp"
+#include "effect_vulkan/transfer/data_writer.hpp"
 #include <algorithm>
 #include <format>
 #include <print>
@@ -13,7 +13,7 @@
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 void TexturePool::destroy(const Device& device) {
     for (auto* sampler : m_samplers.valid()) {

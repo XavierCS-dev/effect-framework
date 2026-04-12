@@ -1,13 +1,13 @@
-#ifndef EFFECT_VULKAN_DATA_WRITER_H
-#define EFFECT_VULKAN_DATA_WRITER_H
+#ifndef EFFECT_VULKAN_DATA_WRITER_HPP
+#define EFFECT_VULKAN_DATA_WRITER_HPP
 
-#include "effect_vulkan/buffers/buffer.h"
-#include "effect_vulkan/buffers/buffer_allocator.h"
-#include "effect_vulkan/common.h"
-#include "effect_vulkan/device/device.h"
-#include "effect_vulkan/image/image.h"
-#include "effect_vulkan/queue/queue.h"
-#include "effect_vulkan/texture/texture.h"
+#include "effect_vulkan/buffers/buffer.hpp"
+#include "effect_vulkan/buffers/buffer_allocator.hpp"
+#include "effect_vulkan/common.hpp"
+#include "effect_vulkan/device/device.hpp"
+#include "effect_vulkan/image/image.hpp"
+#include "effect_vulkan/queue/queue.hpp"
+#include "effect_vulkan/texture/texture.hpp"
 #include "vulkan/vulkan.hpp"
 #include <cassert>
 #include <effect_common/debug/logger.hpp>
@@ -16,7 +16,7 @@
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
-namespace effect::api::vulkan {
+namespace effect::renderer::vulkan {
 
 struct ImageWriteInfo {
     vk::ImageLayout src_layout;
@@ -276,6 +276,6 @@ void DataWriter::write_unmanaged(const Device& device, const Queue& queue,
     write_unchecked(device, queue, data, dst, offset);
 }
 
-} // namespace effect::api::vulkan
+} // namespace effect::renderer::vulkan
 
 #endif

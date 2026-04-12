@@ -1,7 +1,7 @@
 #include "effect_renderer/primitives/render_instance_data.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_vulkan/frame/frame.hpp"
-#include "effect_vulkan/util/util.h"
+#include "effect_vulkan/util/util.hpp"
 #include <cstdint>
 #include <effect_vulkan/transfer/transfer_queue.hpp>
 #include <source_location>
@@ -14,7 +14,7 @@ void Frame::wait_and_reset(const Device& device) {
     auto semaphore_wait_info = vk::SemaphoreWaitInfo{}
                                    .setSemaphores(m_timeline_semaphore)
                                    .setValues(m_semaphore_target);
-    api::vulkan::check_result(
+    check_result(
         device.device().waitSemaphores(&semaphore_wait_info, UINT64_MAX),
         std::source_location::current(), true);
     device.device().resetCommandPool(m_pool);

@@ -1,16 +1,16 @@
-#ifndef EFFECT_VULKAN_PIPELINE_H
-#define EFFECT_VULKAN_PIPELINE_H
+#ifndef EFFECT_VULKAN_PIPELINE_HPP
+#define EFFECT_VULKAN_PIPELINE_HPP
 
 #include "effect_common/util/util_macros.hpp"
-#include "effect_vulkan/common.h"
-#include "effect_vulkan/device/device.h"
+#include "effect_vulkan/common.hpp"
+#include "effect_vulkan/device/device.hpp"
 #include "vulkan/vulkan.hpp"
 #include <utility>
 #include <vector>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
 
-namespace effect::api::vulkan {
+namespace effect::renderer::vulkan {
 
 struct PipelineDesc {
     const Device& device;
@@ -44,6 +44,6 @@ class Pipeline {
     vk::PipelineLayout m_layout;
 };
 
-} // namespace effect::api::vulkan
+} // namespace effect::renderer::vulkan
 
 #endif

@@ -3,20 +3,20 @@
 #include "effect_renderer/primitives/model_data.hpp"
 #include "effect_renderer/primitives/vertex.hpp"
 #include "effect_renderer/scene_data/scene_data.hpp"
-#include "effect_vulkan/buffers/buffer.h"
-#include "effect_vulkan/buffers/buffer_allocator.h"
-#include "effect_vulkan/queue/queue.h"
-#include "effect_vulkan/rendering/material.h"
-#include "effect_vulkan/rendering/mesh.h"
-#include "effect_vulkan/texture/sampler.h"
-#include "effect_vulkan/transfer/data_writer.h"
-#include "effect_vulkan/transfer/transfer_queue.h"
-#include "effect_vulkan/util/util.h"
+#include "effect_vulkan/buffers/buffer.hpp"
+#include "effect_vulkan/buffers/buffer_allocator.hpp"
+#include "effect_vulkan/queue/queue.hpp"
+#include "effect_vulkan/rendering/material.hpp"
+#include "effect_vulkan/rendering/mesh.hpp"
+#include "effect_vulkan/texture/sampler.hpp"
+#include "effect_vulkan/transfer/data_writer.hpp"
+#include "effect_vulkan/transfer/transfer_queue.hpp"
+#include "effect_vulkan/util/util.hpp"
 #include <effect_common/gen_vec/gen_vec.hpp>
 #include <format>
 #include <vector>
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 void effect::renderer::SceneData::insert_mesh(
     const Device& device, const Queue& queue, DataWriter& data_writer,
@@ -142,6 +142,6 @@ void effect::renderer::SceneData::remove_texture(const Device& device,
 }
 
 void effect::renderer::SceneData::resize_target_image(
-    const api::vulkan::Device& device, uint32_t width, uint32_t height) {
+    const vulkan::Device& device, uint32_t width, uint32_t height) {
     m_target_image.resize(device, width, height);
 }

@@ -3,10 +3,10 @@
 
 #include "effect_common/util/util_macros.hpp"
 #include "effect_renderer/common.hpp"
-#include "effect_vulkan/constants.h"
+#include "effect_vulkan/constants.hpp"
 #include "effect_vulkan/device/device.hpp"
-#include "effect_vulkan/frame/frame.h"
-#include "effect_vulkan/queue/queue.h"
+#include "effect_vulkan/frame/frame.hpp"
+#include "effect_vulkan/queue/queue.hpp"
 #include <array>
 #include <utility>
 #include <vulkan/vulkan_enums.hpp>

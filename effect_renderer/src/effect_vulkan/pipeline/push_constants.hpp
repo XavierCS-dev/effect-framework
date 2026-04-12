@@ -1,9 +1,9 @@
-#ifndef EFFECT_VULKAN_PUSH_CONSTANTS_H
-#define EFFECT_VULKAN_PUSH_CONSTANTS_H
+#ifndef EFFECT_VULKAN_PUSH_CONSTANTS_HPP
+#define EFFECT_VULKAN_PUSH_CONSTANTS_HPP
 
 #include "glm/ext/matrix_float4x4.hpp"
 #include <vulkan/vulkan.hpp>
-namespace effect::api::vulkan {
+namespace effect::renderer::vulkan {
 
 // Make sure this is aligned properly
 struct VertexPushConstants {
@@ -16,6 +16,6 @@ struct FragmentPushConstants {
     uint32_t texture_index;
     uint32_t sampler_index;
 };
-} // namespace effect::api::vulkan
+} // namespace effect::renderer::vulkan
 
 #endif

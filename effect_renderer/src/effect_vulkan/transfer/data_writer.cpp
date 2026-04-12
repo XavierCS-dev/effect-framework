@@ -1,16 +1,16 @@
 #include "effect_common/debug/debug.hpp"
 #include "effect_renderer/image/image_data.hpp"
-#include "effect_vulkan/buffers/buffer.h"
-#include "effect_vulkan/device/device.h"
-#include "effect_vulkan/image/image.h"
-#include "effect_vulkan/transfer/data_writer.h"
+#include "effect_vulkan/buffers/buffer.hpp"
+#include "effect_vulkan/device/device.hpp"
+#include "effect_vulkan/image/image.hpp"
+#include "effect_vulkan/transfer/data_writer.hpp"
 #include "vulkan/vulkan.hpp"
 #include <array>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 void DataWriter::destroy(const Device& device) {
     m_staging_buffer.destroy(device);

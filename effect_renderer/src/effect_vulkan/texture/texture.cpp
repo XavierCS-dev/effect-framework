@@ -1,3 +1,3 @@
-#include "effect_vulkan/texture/texture.h"
+#include "effect_vulkan/texture/texture.hpp"
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;

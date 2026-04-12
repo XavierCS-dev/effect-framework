@@ -4,10 +4,12 @@
 #include "effect_renderer/common.hpp"
 #include "effect_renderer/renderer/instance.hpp"
 #include "effect_vulkan/device/device.hpp"
+#include "effect_vulkan/frame/frame.hpp"
+#include "effect_vulkan/swapchain/swapchain.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
 #include "vulkan/vulkan.hpp"
-#include <algorithm>
 #include <cstdint>
+#include <effect_vulkan/queue/queue.hpp>
 #include <filesystem>
 #include <string_view>
 
@@ -24,8 +26,11 @@ struct Renderer2DDesc {
 
 class Renderer2D {
   public:
-    Renderer2D(Instance instance, Device device)
-        : m_instance(std::move(instance)), m_device{std::move(device)} {}
+    Renderer2D(Instance instance, Device device, Queue queue,
+               Swapchain swapchain, std::vector<Frame> frames)
+        : m_instance(std::move(instance)), m_device{std::move(device)},
+          m_queue{std::move(queue)}, m_swapchain{std::move(swapchain)},
+          m_frames{std::move(frames)} {}
 
     static Renderer2D build(Renderer2DDesc desc);
 
@@ -50,6 +55,9 @@ class Renderer2D {
   private:
     Instance m_instance;
     Device m_device;
+    Queue m_queue;
+    Swapchain m_swapchain;
+    std::vector<Frame> m_frames;
 };
 } // namespace effect::renderer::vulkan
 

@@ -1,6 +1,6 @@
-#include "effect_vulkan/descriptors/descriptor_set.h"
+#include "effect_vulkan/descriptors/descriptor_set.hpp"
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 DescriptorSet DescriptorSet::build(const DescriptorSetDesc& desc) {
     auto layout =

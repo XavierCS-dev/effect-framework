@@ -1,9 +1,9 @@
-#include "effect_vulkan/image/draw_image.h"
+#include "effect_vulkan/image/draw_image.hpp"
 #include "vk_mem_alloc.h"
 #include "vulkan/vulkan.hpp"
 #include <utility>
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 void DrawImage::destroy(const Device& device) {
     device.device().destroySampler(m_sampler);

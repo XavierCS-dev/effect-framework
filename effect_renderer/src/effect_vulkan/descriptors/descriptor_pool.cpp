@@ -1,12 +1,12 @@
-#include "effect_vulkan/descriptors/descriptor_pool.h"
-#include "effect_vulkan/descriptors/descriptor_set.h"
+#include "effect_vulkan/descriptors/descriptor_pool.hpp"
+#include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include <exception>
 #include <print>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 void DescriptorPool::destroy(const Device& device) {
     device.device().destroyDescriptorPool(m_pool);

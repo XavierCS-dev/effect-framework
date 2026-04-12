@@ -4,10 +4,10 @@
 #include "effect_renderer/primitives/render_instance_data.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_vulkan/buffers/buffer.hpp"
-#include "effect_vulkan/descriptors/descriptor_pool.h"
-#include "effect_vulkan/device/device.h"
+#include "effect_vulkan/descriptors/descriptor_pool.hpp"
+#include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/rendering/render_instance.hpp"
-#include "effect_vulkan/transfer/transfer_queue.h"
+#include "effect_vulkan/transfer/transfer_queue.hpp"
 #include <array>
 #include <cstdint>
 #include <effect_common/util/util_macros.hpp>

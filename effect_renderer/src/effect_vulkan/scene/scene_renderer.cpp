@@ -1,11 +1,11 @@
 #include "effect_renderer/primitives/draw_cmd.hpp"
-#include "effect_vulkan/pipeline/push_constants.h"
-#include "effect_vulkan/rendering/render_context.h"
-#include "effect_vulkan/scene/scene_renderer.h"
+#include "effect_vulkan/pipeline/push_constants.hpp"
+#include "effect_vulkan/rendering/render_context.hpp"
+#include "effect_vulkan/scene/scene_renderer.hpp"
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 void SceneRenderer::begin() {
 

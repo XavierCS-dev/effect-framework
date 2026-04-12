@@ -1,15 +1,15 @@
-#ifndef EFFECT_VULKAN_BUFFER_ALLOCATOR_H
-#define EFFECT_VULKAN_BUFFER_ALLOCATOR_H
+#ifndef EFFECT_VULKAN_BUFFER_ALLOCATOR_HPP
+#define EFFECT_VULKAN_BUFFER_ALLOCATOR_HPP
 
 #include "effect_common/util/util_macros.hpp"
-#include "effect_vulkan/buffers/buffer.h"
-#include "effect_vulkan/device/device.h"
+#include "effect_vulkan/buffers/buffer.hpp"
+#include "effect_vulkan/device/device.hpp"
 #include <algorithm>
 #include <cstdint>
-#include <effect_vulkan/queue/queue.h>
+#include <effect_vulkan/queue/queue.hpp>
 #include <utility>
 
-namespace effect::api::vulkan {
+namespace effect::renderer::vulkan {
 
 /// Based on elements
 struct MemoryBlock {
@@ -215,6 +215,6 @@ template <typename T> uint64_t BufferAllocator<T>::capacity_bytes() const {
     return m_capacity * sizeof(T);
 }
 
-} // namespace effect::api::vulkan
+} // namespace effect::renderer::vulkan
 
 #endif

@@ -1,22 +1,22 @@
 #include "effect_common/debug/logger.hpp"
-#include "effect_vulkan/util/util.h"
+#include "effect_vulkan/util/util.hpp"
 #include "vulkan/vulkan.hpp"
 #include <source_location>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_to_string.hpp>
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
-void effect::api::vulkan::check_result(vk::Result result,
-                                       std::source_location source,
-                                       bool fatal) {
+void effect::renderer::vulkan::check_result(vk::Result result,
+                                            std::source_location source,
+                                            bool fatal) {
     if (result != vk::Result::eSuccess) {
         effect::log_err(vk::to_string(result), source, fatal);
     }
 }
 
-vk::Filter effect::api::vulkan::get_filter(renderer::ModelFilter filter) {
+vk::Filter effect::renderer::vulkan::get_filter(renderer::ModelFilter filter) {
     switch (filter) {
     case effect::renderer::ModelFilter::eLinearMipMapNearest:
     case effect::renderer::ModelFilter::eLinearMipMapLinear:
@@ -35,7 +35,7 @@ vk::Filter effect::api::vulkan::get_filter(renderer::ModelFilter filter) {
 }
 
 vk::SamplerMipmapMode
-effect::api::vulkan::get_sampler_filter(renderer::ModelFilter filter) {
+effect::renderer::vulkan::get_sampler_filter(renderer::ModelFilter filter) {
     switch (filter) {
     case effect::renderer::ModelFilter::eLinearMipMapNearest:
     case effect::renderer::ModelFilter::eLinearMipMapLinear:

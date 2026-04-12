@@ -1,9 +1,9 @@
-#ifndef EFFECT_VULKAN_DRAW_IMAGE_H
-#define EFFECT_VULKAN_DRAW_IMAGE_H
+#ifndef EFFECT_VULKAN_DRAW_IMAGE_HPP
+#define EFFECT_VULKAN_DRAW_IMAGE_HPP
 
 #include "effect_common/util/util_macros.hpp"
-#include "effect_vulkan/device/device.h"
-#include "effect_vulkan/image/image.h"
+#include "effect_vulkan/device/device.hpp"
+#include "effect_vulkan/image/image.hpp"
 #include "vk_mem_alloc.h"
 #include <utility>
 #include <vulkan/vulkan.hpp>
@@ -11,7 +11,7 @@
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
-namespace effect::api::vulkan {
+namespace effect::renderer::vulkan {
 
 struct DrawImageDesc {
     const Device& device;
@@ -57,6 +57,6 @@ class DrawImage {
     vk::Sampler m_sampler{};
 };
 
-} // namespace effect::api::vulkan
+} // namespace effect::renderer::vulkan
 
 #endif

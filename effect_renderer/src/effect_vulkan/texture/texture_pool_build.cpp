@@ -1,6 +1,6 @@
-#include "effect_vulkan/texture/texture_pool.h"
+#include "effect_vulkan/texture/texture_pool.hpp"
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 TexturePool TexturePool::build(const TexturePoolDesc& desc) {
     auto descriptor_pool = DescriptorPool::build(DescriptorPoolDesc{

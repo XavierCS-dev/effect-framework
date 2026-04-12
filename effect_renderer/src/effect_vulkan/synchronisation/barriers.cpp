@@ -1,10 +1,10 @@
-#include "effect_vulkan/synchronisation/barriers.h"
+#include "effect_vulkan/synchronisation/barriers.hpp"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 void depth_image_undefined_to_draw(vk::CommandBuffer cmd, vk::Image image,
                                    vk::ImageSubresourceRange range,
@@ -113,7 +113,7 @@ void swapchain_draw_to_present(vk::CommandBuffer cmd, vk::Image image,
     cmd.pipelineBarrier2(dependency_info);
 }
 
-void effect::api::vulkan::insert_image_barrier(
+void effect::renderer::vulkan::insert_image_barrier(
     vk::CommandBuffer cmd, BarrierType type, vk::Image image,
     vk::ImageSubresourceRange subresource_range,
     [[maybe_unused]] vk::DependencyFlags dependency_flags) {

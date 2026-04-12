@@ -1,12 +1,12 @@
-#ifndef EFFECT_VULKAN_MESH_H
-#define EFFECT_VULKAN_MESH_H
+#ifndef EFFECT_VULKAN_MESH_HPP
+#define EFFECT_VULKAN_MESH_HPP
 
 #include "effect_renderer/common.h"
-#include "effect_vulkan/buffers/buffer_allocator.h"
+#include "effect_vulkan/buffers/buffer_allocator.hpp"
 #include <cstdint>
 #include <vector>
 #include <vulkan/vulkan.hpp>
-namespace effect::api::vulkan {
+namespace effect::renderer::vulkan {
 
 struct MeshSurface {
     uint32_t index_offset;
@@ -24,6 +24,6 @@ struct Mesh {
     MemoryBlock index_memory_info{};
 };
 
-} // namespace effect::api::vulkan
+} // namespace effect::renderer::vulkan
 
 #endif
