@@ -1,10 +1,9 @@
 #include "effect_common/debug/logger.hpp"
-#include "effect_vulkan/device/device.h"
+#include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/util/util.h"
-#include <print>
 #include <vulkan/vulkan_core.h>
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 bool check_blit_support(vk::PhysicalDevice physical_device) {
     // TODO: create fallback options in the future

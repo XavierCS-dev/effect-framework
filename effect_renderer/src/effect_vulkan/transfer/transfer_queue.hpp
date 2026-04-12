@@ -1,13 +1,13 @@
-#ifndef EFFECT_VULKAN_TRANSFER_QUEUE_H
-#define EFFECT_VULKAN_TRANSFER_QUEUE_H
+#ifndef EFFECT_VULKAN_TRANSFER_QUEUE_HPP
+#define EFFECT_VULKAN_TRANSFER_QUEUE_HPP
 
 #include "effect_common/util/util_macros.hpp"
-#include "effect_vulkan/buffers/buffer.h"
-#include "effect_vulkan/buffers/buffer_build.h"
+#include "effect_vulkan/buffers/buffer.hpp"
+#include "effect_vulkan/buffers/buffer_build.hpp"
 #include "effect_vulkan/common.h"
 #include "effect_vulkan/device/device.h"
-#include "effect_vulkan/image/image.h"
-#include "effect_vulkan/util/util.h"
+#include "effect_vulkan/image/image.hpp"
+#include "effect_vulkan/util/util.hpp"
 #include "vulkan/vulkan.hpp"
 #include <condition_variable>
 #include <cstdint>
@@ -21,7 +21,7 @@
 #include <utility>
 #include <vulkan/vulkan.hpp>
 
-namespace effect::api::vulkan {
+namespace effect::renderer::vulkan {
 
 struct Job {
     std::function<void()> job;
@@ -460,6 +460,6 @@ inline void TransferQueue::wait_idle(const Device& device) const {
                  std::source_location::current(), true);
 }
 
-} // namespace effect::api::vulkan
+} // namespace effect::renderer::vulkan
 
 #endif

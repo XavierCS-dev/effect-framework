@@ -1,5 +1,5 @@
 #include "effect_common/debug/logger.hpp"
-#include "effect_vulkan/queue/queue.h"
+#include "effect_vulkan/queue/queue.hpp"
 #include "effect_vulkan/util/util.h"
 #include <functional>
 #include <source_location>
@@ -9,7 +9,7 @@
 #include <vulkan/vulkan_structs.hpp>
 #include <vulkan/vulkan_to_string.hpp>
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 void Queue::destroy(const Device& device) {
     device.device().destroyCommandPool(m_instant_pool);

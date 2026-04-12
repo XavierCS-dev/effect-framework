@@ -1,11 +1,11 @@
-#ifndef EFFECT_VULKAN_BUFFER_BUILD_H
-#define EFFECT_VULKAN_BUFFER_BUILD_H
+#ifndef EFFECT_VULKAN_BUFFER_BUILD_HPP
+#define EFFECT_VULKAN_BUFFER_BUILD_HPP
 
 #include "effect_common/debug/logger.hpp"
-#include "effect_vulkan/buffers/buffer.h"
+#include "effect_vulkan/buffers/buffer.hpp"
 #include <vulkan/vk_enum_string_helper.h>
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 struct BufferDesc {
     const Device& device;

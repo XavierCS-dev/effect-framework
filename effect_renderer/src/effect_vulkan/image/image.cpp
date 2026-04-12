@@ -1,7 +1,7 @@
 #include "effect_common/debug/logger.hpp"
-#include "effect_vulkan/image/image.h"
+#include "effect_vulkan/image/image.hpp"
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 void Image::destroy(const Device& device) {
     if (!m_alive) {

@@ -1,6 +1,6 @@
-#include "effect_vulkan/queue/queue.h"
+#include "effect_vulkan/queue/queue.hpp"
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 Queue Queue::build(const QueueDesc& desc) {
     vk::Queue queue{};

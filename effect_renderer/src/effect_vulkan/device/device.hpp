@@ -9,7 +9,7 @@
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
-namespace effect::api::vulkan {
+namespace effect::renderer::vulkan {
 
 struct DeviceProperties {
     float max_sampler_anisotropy{1.0};
@@ -58,6 +58,6 @@ class Device {
     DeviceProperties m_properties;
 };
 
-} // namespace effect::api::vulkan
+} // namespace effect::renderer::vulkan
 
 #endif

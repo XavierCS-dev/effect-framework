@@ -7,9 +7,7 @@
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
-namespace effect::renderer {
-
-class InstanceBuilder;
+namespace effect::renderer::vulkan {
 
 struct InstanceDesc {
     std::string app_name{};
@@ -37,11 +35,10 @@ class Instance {
     void destroy();
 
   private:
-    friend InstanceBuilder;
     vk::Instance m_instance;
     vkb::Instance m_vkb_instance;
 };
 
-} // namespace effect::renderer
+} // namespace effect::renderer::vulkan
 
 #endif

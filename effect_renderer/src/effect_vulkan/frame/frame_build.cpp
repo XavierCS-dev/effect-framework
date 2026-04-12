@@ -1,12 +1,12 @@
 #include "effect_renderer/primitives/render_instance_data.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
-#include "effect_vulkan/buffers/buffer.h"
+#include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/buffers/buffer_build.h"
 #include "effect_vulkan/common.h"
-#include "effect_vulkan/frame/frame.h"
-#include "effect_vulkan/queue/queue.h"
+#include "effect_vulkan/frame/frame.hpp"
+#include "effect_vulkan/queue/queue.hpp"
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 Frame Frame::build(const FrameDesc& desc) {
     auto vk_device = desc.device.device();

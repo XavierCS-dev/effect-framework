@@ -1,12 +1,12 @@
-#ifndef EFFECT_VULKAN_FRAME_H
-#define EFFECT_VULKAN_FRAME_H
+#ifndef EFFECT_VULKAN_FRAME_HPP
+#define EFFECT_VULKAN_FRAME_HPP
 
 #include "effect_renderer/primitives/render_instance_data.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
-#include "effect_vulkan/buffers/buffer.h"
+#include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/descriptors/descriptor_pool.h"
 #include "effect_vulkan/device/device.h"
-#include "effect_vulkan/rendering/render_instance.h"
+#include "effect_vulkan/rendering/render_instance.hpp"
 #include "effect_vulkan/transfer/transfer_queue.h"
 #include <array>
 #include <cstdint>
@@ -15,7 +15,7 @@
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
 
-namespace effect::api::vulkan {
+namespace effect::renderer::vulkan {
 
 class Queue;
 class DataWriter;
@@ -94,6 +94,6 @@ class Frame {
     uint64_t m_semaphore_target{0};
 };
 
-} // namespace effect::api::vulkan
+} // namespace effect::renderer::vulkan
 
 #endif

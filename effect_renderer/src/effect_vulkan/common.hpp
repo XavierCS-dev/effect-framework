@@ -6,7 +6,7 @@
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_core.h>
 
-namespace effect::api::vulkan {
+namespace effect::renderer::vulkan {
 
 enum class BufferType {
     eVertex,
@@ -39,6 +39,6 @@ enum class PipelineType {
     eCompute,
 };
 
-} // namespace effect::api::vulkan
+} // namespace effect::renderer::vulkan
 
 #endif

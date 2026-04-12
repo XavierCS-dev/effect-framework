@@ -1,7 +1,7 @@
-#include "effect_vulkan/image/image.h"
+#include "effect_vulkan/image/image.hpp"
 #include "vulkan/vulkan.hpp"
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 Image Image::build(const ImageDesc& desc) {
     auto image_info =

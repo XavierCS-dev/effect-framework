@@ -1,15 +1,15 @@
-#ifndef EFFECT_VULKAN_QUEUE_H
-#define EFFECT_VULKAN_QUEUE_H
+#ifndef EFFECT_VULKAN_QUEUE_HPP
+#define EFFECT_VULKAN_QUEUE_HPP
 
 #include "effect_common/util/util_macros.hpp"
-#include "effect_vulkan/frame/frame.h"
-#include "effect_vulkan/transfer/transfer_queue.h"
+#include "effect_vulkan/frame/frame.hpp"
+#include "effect_vulkan/transfer/transfer_queue.hpp"
 #include <functional>
 #include <utility>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
 
-namespace effect::api::vulkan {
+namespace effect::renderer::vulkan {
 
 struct QueueDesc {
     const Device& device;
@@ -52,6 +52,6 @@ class Queue {
     vk::CommandPool m_instant_pool{};
 };
 
-} // namespace effect::api::vulkan
+} // namespace effect::renderer::vulkan
 
 #endif

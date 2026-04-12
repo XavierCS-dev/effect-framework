@@ -1,7 +1,7 @@
 #include "VkBootstrap.h"
-#include "effect_vulkan/device/device.h"
+#include "effect_vulkan/device/device.hpp"
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 void Device::destroy() {
     vmaDestroyAllocator(m_allocator);

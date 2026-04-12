@@ -1,7 +1,7 @@
 #include "effect_common/debug/logger.hpp"
 #include "effect_renderer/renderer/instance.hpp"
 
-using namespace effect::renderer;
+using namespace effect::renderer::vulkan;
 
 Instance Instance::build(const InstanceDesc& desc) {
     auto instance_builder = vkb::InstanceBuilder{}

@@ -1,10 +1,10 @@
-#ifndef EFFECT_VULKAN_SWAPCHAIN_H
-#define EFFECT_VULKAN_SWAPCHAIN_H
+#ifndef EFFECT_VULKAN_SWAPCHAIN_HPP
+#define EFFECT_VULKAN_SWAPCHAIN_HPP
 
 #include "effect_common/util/util_macros.hpp"
-#include "effect_renderer/common.h"
+#include "effect_renderer/common.hpp"
 #include "effect_vulkan/constants.h"
-#include "effect_vulkan/device/device.h"
+#include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/frame/frame.h"
 #include "effect_vulkan/queue/queue.h"
 #include <array>
@@ -13,14 +13,14 @@
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
-namespace effect::api::vulkan {
+namespace effect::renderer::vulkan {
 
 struct SwapchainDesc {
     const Device& device;
     vk::SurfaceKHR surface{};
     vk::Extent2D extent{};
     vk::Format format{};
-    EfePresentMode present_mode{};
+    PresentMode present_mode{};
 };
 
 class Swapchain {
@@ -82,6 +82,6 @@ class Swapchain {
     vk::PresentModeKHR m_present_mode;
     uint32_t m_current_image{0};
 };
-} // namespace effect::api::vulkan
+} // namespace effect::renderer::vulkan
 
 #endif

@@ -1,7 +1,7 @@
-#ifndef EFFECT_VULKAN_IMAGE_H
-#define EFFECT_VULKAN_IMAGE_H
+#ifndef EFFECT_VULKAN_IMAGE_HPP
+#define EFFECT_VULKAN_IMAGE_HPP
 
-#include "effect_vulkan/device/device.h"
+#include "effect_vulkan/device/device.hpp"
 #include "vk_mem_alloc.h"
 #include "vulkan/vulkan.hpp"
 #include <effect_common/debug/logger.hpp>
@@ -10,7 +10,7 @@
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
-namespace effect::api::vulkan {
+namespace effect::renderer::vulkan {
 
 struct ImageDesc {
     const Device& device;
@@ -63,6 +63,6 @@ class Image {
     bool m_alive{true};
 };
 
-} // namespace effect::api::vulkan
+} // namespace effect::renderer::vulkan
 
 #endif

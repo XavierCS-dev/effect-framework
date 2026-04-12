@@ -1,15 +1,14 @@
 #include "effect_renderer/primitives/render_instance_data.hpp"
 #include "effect_renderer/primitives/uniform_data.hpp"
-#include "effect_vulkan/frame/frame.h"
-#include "effect_vulkan/transfer/data_writer.h"
+#include "effect_vulkan/frame/frame.hpp"
 #include "effect_vulkan/util/util.h"
 #include <cstdint>
-#include <print>
+#include <effect_vulkan/transfer/transfer_queue.hpp>
 #include <source_location>
 #include <vulkan/vulkan_handles.hpp>
 #include <vulkan/vulkan_structs.hpp>
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 void Frame::wait_and_reset(const Device& device) {
     auto semaphore_wait_info = vk::SemaphoreWaitInfo{}

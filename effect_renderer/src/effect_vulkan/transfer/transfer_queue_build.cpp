@@ -1,11 +1,11 @@
-#include "effect_vulkan/buffers/buffer.h"
-#include "effect_vulkan/common.h"
-#include "effect_vulkan/queue/queue.h"
-#include "effect_vulkan/transfer/transfer_queue.h"
+#include "effect_vulkan/buffers/buffer.hpp"
+#include "effect_vulkan/common.hpp"
+#include "effect_vulkan/queue/queue.hpp"
+#include "effect_vulkan/transfer/transfer_queue.hpp"
 #include <memory>
 #include <utility>
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 std::unique_ptr<TransferQueue>
 TransferQueue::build(const TransferQueueDesc& desc) {

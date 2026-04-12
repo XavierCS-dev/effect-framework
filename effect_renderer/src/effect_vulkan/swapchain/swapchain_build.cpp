@@ -1,14 +1,16 @@
-#include "effect_vulkan/swapchain/swapchain.h"
+#include "effect_renderer/common.hpp"
+#include "effect_vulkan/swapchain/swapchain.hpp"
+#include "vulkan/vulkan.hpp"
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
-vk::PresentModeKHR get_present_mode(const Device& device,
-                                    vk::SurfaceKHR surface,
-                                    EfePresentMode present_mode) {
+vk::PresentModeKHR
+get_present_mode(const Device& device, vk::SurfaceKHR surface,
+                 effect::renderer::PresentMode present_mode) {
     auto available_present_modes =
         device.physical_device().getSurfacePresentModesKHR(surface);
     switch (present_mode) {
-    case EFE_PRESENT_MODE_UNLOCKED:
+    case effect::renderer::PresentMode::eMailbox:
         for (auto& mode : available_present_modes) {
             if (mode == vk::PresentModeKHR::eMailbox) {
                 return vk::PresentModeKHR::eMailbox;
@@ -17,13 +19,15 @@ vk::PresentModeKHR get_present_mode(const Device& device,
         effect::log_err("Mailbox present mode not available, using FIFO",
                         std::source_location::current(), false);
         return vk::PresentModeKHR::eFifo;
-    case EFE_PRESENT_MODE_VSYNC:
+    case effect::renderer::PresentMode::eFifo:
         for (auto& mode : available_present_modes) {
             if (mode == vk::PresentModeKHR::eFifoLatestReady) {
                 return vk::PresentModeKHR::eFifoLatestReady;
             }
         }
         return vk::PresentModeKHR::eFifo;
+    case effect::renderer::PresentMode::eUnlocked:
+        return vk::PresentModeKHR::eImmediate;
     default:
         effect::log_err(std::format("Invalid present mode: {}",
                                     static_cast<uint32_t>(present_mode)),

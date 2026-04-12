@@ -1,6 +1,6 @@
 #include "VkBootstrap.h"
 #include "effect_common/debug/logger.hpp"
-#include "effect_vulkan/swapchain/swapchain.h"
+#include "effect_vulkan/swapchain/swapchain.hpp"
 #include "effect_vulkan/util/util.h"
 #include <cstdint>
 #include <source_location>
@@ -10,7 +10,7 @@
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer::vulkan;
 
 void Swapchain::destroy(const Device& device) {
     auto vk_device = device.device();

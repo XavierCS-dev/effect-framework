@@ -1,20 +1,19 @@
-#ifndef EFFECT_VULKAN_BUFFER_H
-#define EFFECT_VULKAN_BUFFER_H
+#ifndef EFFECT_VULKAN_BUFFER_HPP
+#define EFFECT_VULKAN_BUFFER_HPP
 
 #include "effect_common/util/util_macros.hpp"
-#include "effect_vulkan/common.h"
-#include "effect_vulkan/device/device.h"
+#include "effect_vulkan/common.hpp"
+#include "effect_vulkan/device/device.hpp"
 #include "vk_mem_alloc.h"
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
-#include <cstdint>
 #include <effect_renderer/common.h>
 #include <utility>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 
-namespace effect::api::vulkan {
+namespace effect::renderer::vulkan {
 
 class DataWriter;
 template <typename T> class BufferAllocator;
@@ -87,7 +86,9 @@ template <typename T> class ManagedBuffer {
 
     UnmanagedBuffer<T>& unmanaged() { return m_buffer; }
 
-    void destroy(const Device& device) { m_buffer.destroy(device); }
+    void destroy(const renderer::vulkan::Device& device) {
+        m_buffer.destroy(device);
+    }
 
   private:
     friend DataWriter;
@@ -118,5 +119,5 @@ template <typename T> size_t UnmanagedBuffer<T>::allocation_size() {
     return m_allocation_info.size;
 }
 
-} // namespace effect::api::vulkan
+} // namespace effect::renderer::vulkan
 #endif
