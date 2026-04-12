@@ -18,7 +18,6 @@ void Renderer2D::begin_frame(uint64_t frame_number) {
                            m_frame_indices.frame_in_flight);
     auto cmd = current_frame.command_buffer();
 
-    // TODO: Fix segffault here
     auto begin_info = vk::CommandBufferBeginInfo{};
     cmd.begin(begin_info);
     insert_image_barrier(cmd, BarrierType::eSwapchainUndefinedToDraw,
@@ -45,9 +44,9 @@ void Renderer2D::begin_frame(uint64_t frame_number) {
 void Renderer2D::end_frame() {
     auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
     auto cmd = current_frame.command_buffer();
+    cmd.endRendering();
     insert_image_barrier(cmd, BarrierType::eSwapchainDrawToPresent,
                          current_frame.swapchain_image);
-    cmd.endRendering();
     cmd.end();
     m_queue.submit_temporary(current_frame);
     m_swapchain.present(m_queue, m_device);
