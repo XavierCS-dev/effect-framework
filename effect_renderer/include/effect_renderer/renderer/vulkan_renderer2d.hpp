@@ -15,6 +15,11 @@
 
 namespace effect::renderer::vulkan {
 
+struct FrameIndices {
+    uint64_t frame_number;
+    uint64_t frame_in_flight;
+};
+
 struct Renderer2DDesc {
     const char* app_name;
     bool debug;
@@ -22,15 +27,17 @@ struct Renderer2DDesc {
     uint32_t window_height;
     vk::SurfaceKHR surface;
     PresentMode present_mode;
+    Instance instance;
 };
 
 class Renderer2D {
   public:
     Renderer2D(Instance instance, Device device, Queue queue,
-               Swapchain swapchain, std::vector<Frame> frames)
+               Swapchain swapchain, std::vector<Frame> frames,
+               vk::Extent2D window_size)
         : m_instance(std::move(instance)), m_device{std::move(device)},
           m_queue{std::move(queue)}, m_swapchain{std::move(swapchain)},
-          m_frames{std::move(frames)} {}
+          m_frames{std::move(frames)}, m_window_size{window_size} {}
 
     static Renderer2D build(Renderer2DDesc desc);
 
@@ -48,9 +55,10 @@ class Renderer2D {
 
     Renderer2D& operator=(const Renderer2D) = delete;
     Renderer2D(const Renderer2D&) = delete;
-    Renderer2D& operator=(Renderer2D&&);
-    Renderer2D(Renderer2D&&);
-    ~Renderer2D();
+    Renderer2D& operator=(Renderer2D&&) = delete;
+    Renderer2D(Renderer2D&&) = delete;
+    ;
+    ~Renderer2D() = default;
 
   private:
     Instance m_instance;
@@ -58,6 +66,8 @@ class Renderer2D {
     Queue m_queue;
     Swapchain m_swapchain;
     std::vector<Frame> m_frames;
+    vk::Extent2D m_window_size;
+    FrameIndices m_frame_indices{};
 };
 } // namespace effect::renderer::vulkan
 

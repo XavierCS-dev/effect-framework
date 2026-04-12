@@ -10,8 +10,7 @@
 using namespace effect::renderer::vulkan;
 
 Renderer2D Renderer2D::build(Renderer2DDesc desc) {
-    auto instance =
-        Instance::build({.app_name = desc.app_name, .debug = desc.debug});
+    auto instance = std::move(desc.instance);
     auto device = Device::build(
         {.surface = desc.surface, .instance = instance.vkb_instance()});
 
@@ -36,6 +35,7 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
     // blitting a colour to a swapchain image..so..what do I need for that?
     // Build up from there.
 
-    return {std::move(instance), std::move(device), std::move(queue),
-            std::move(swapchain), std::move(frames)};
+    return {std::move(instance), std::move(device),
+            std::move(queue),    std::move(swapchain),
+            std::move(frames),   {desc.window_width, desc.window_height}};
 }
