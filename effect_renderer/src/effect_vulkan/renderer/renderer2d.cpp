@@ -18,7 +18,8 @@ void Renderer2D::begin_frame(uint64_t frame_number) {
                            m_frame_indices.frame_in_flight);
     auto cmd = current_frame.command_buffer();
 
-    auto begin_info = vk::CommandBufferBeginInfo{};
+    auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
+        vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
     cmd.begin(begin_info);
     insert_image_barrier(cmd, BarrierType::eSwapchainUndefinedToDraw,
                          current_frame.swapchain_image);
