@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.31...4.1)
-project(EffectEngine VERSION 0.0.3 DESCRIPTION "The Effect game framework" LANGUAGES C CXX)
+project(EffectFramework VERSION 0.0.3 DESCRIPTION "The Effect game framework" LANGUAGES C CXX)
 set(CXX_STANDARD_REQUIRED ON)
 set(CXX_STANDARD 26)
 set(C_STANDARD 23)
@@ -25,8 +25,8 @@ endif()
 # TODO: Everything beyond this point
 set(LIBS EffectRendererLib EffectCommon)
 
-add_library(EffectEngine STATIC main.cpp)
+add_library(EffectFramework STATIC main.cpp)
 
-set_target_properties(EffectEngine PROPERTIES CXX_STANDARD 26)
-set_target_properties(EffectEngine PROPERTIES EXPORT_COMPILE_COMMANDS ON)
-target_link_libraries(EffectEngine PUBLIC ${LIBS})
+set_target_properties(EffectFramework PROPERTIES CXX_STANDARD 26)
+set_target_properties(EffectFramework PROPERTIES EXPORT_COMPILE_COMMANDS ON)
+target_link_libraries(EffectFramework PUBLIC ${LIBS})
