@@ -14,14 +14,13 @@ struct PushConstants {
 ConstantBuffer<PushConstants> pconstants;
 
 [[vk::binding(0, 0)]]
-SamplerState[] samplers;
+SamplerState sampler;
 [[vk::binding(1, 0)]]
 Texture2D[] textures;
 
 [shader("fragment")]
 float4 fragMain(VertexOutput inVert) : SV_Target
 {
-    SamplerState sampler = samplers[NonUniformResourceIndex(pconstants.sampler_idx)];
     Texture2D texture = textures[NonUniformResourceIndex(pconstants.texture_idx)];
 
     return texture.Sample(sampler, inVert.uv);

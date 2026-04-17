@@ -3,6 +3,8 @@
 
 #include "effect_renderer/common.hpp"
 #include "effect_renderer/renderer/instance.hpp"
+#include "effect_vulkan/descriptors/descriptor_pool.hpp"
+#include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/frame/frame.hpp"
 #include "effect_vulkan/image/depth_image.hpp"
@@ -78,6 +80,8 @@ class Renderer2D {
     Pipeline m_pipeline;
     DrawImage m_draw_image;
     DepthImage m_depth_image;
+    DescriptorPool m_decriptor_pool;
+    DescriptorSet m_sprite_set;
 };
 } // namespace effect::renderer::vulkan
 
