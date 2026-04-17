@@ -5,9 +5,13 @@
 #include "effect_renderer/renderer/instance.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/frame/frame.hpp"
+#include "effect_vulkan/image/depth_image.hpp"
+#include "effect_vulkan/image/draw_image.hpp"
+#include "effect_vulkan/pipeline/pipeline.hpp"
 #include "effect_vulkan/swapchain/swapchain.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
 #include "vulkan/vulkan.hpp"
+#include <algorithm>
 #include <cstdint>
 #include <effect_vulkan/queue/queue.hpp>
 #include <filesystem>
@@ -34,10 +38,13 @@ class Renderer2D {
   public:
     Renderer2D(Instance instance, Device device, Queue queue,
                Swapchain swapchain, std::vector<Frame> frames,
-               vk::Extent2D window_size)
+               vk::Extent2D window_size, Pipeline pipeline,
+               DrawImage draw_image, DepthImage depth_image)
         : m_instance(std::move(instance)), m_device{std::move(device)},
           m_queue{std::move(queue)}, m_swapchain{std::move(swapchain)},
-          m_frames{std::move(frames)}, m_window_size{window_size} {}
+          m_frames{std::move(frames)}, m_window_size{window_size},
+          m_pipeline{std::move(pipeline)}, m_draw_image{std::move(draw_image)},
+          m_depth_image{std::move(depth_image)} {}
 
     static Renderer2D build(Renderer2DDesc desc);
 
@@ -66,8 +73,11 @@ class Renderer2D {
     Queue m_queue;
     Swapchain m_swapchain;
     std::vector<Frame> m_frames;
-    vk::Extent2D m_window_size;
     FrameIndices m_frame_indices{};
+    vk::Extent2D m_window_size;
+    Pipeline m_pipeline;
+    DrawImage m_draw_image;
+    DepthImage m_depth_image;
 };
 } // namespace effect::renderer::vulkan
 
