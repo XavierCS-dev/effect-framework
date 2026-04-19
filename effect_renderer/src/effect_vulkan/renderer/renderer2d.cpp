@@ -23,11 +23,16 @@ void Renderer2D::begin_frame(uint64_t frame_number) {
     cmd.begin(begin_info);
     insert_image_barrier(cmd, BarrierType::eSwapchainUndefinedToDraw,
                          current_frame.swapchain_image);
+    insert_image_barrier(cmd, BarrierType::eDrawImageUndefinedToDraw,
+                         m_draw_image.image());
+    insert_image_barrier(cmd, BarrierType::eDepthImageUndefinedToDraw,
+                         m_depth_image.image(),
+                         m_depth_image.subresource_range());
 
     auto clear_value = vk::ClearValue{}.setColor({0.51f, 0.78, 1.0, 1.0});
     auto colour_attachment_info =
         vk::RenderingAttachmentInfo{}
-            .setImageView(current_frame.swapchain_image_view)
+            .setImageView(m_draw_image.image_view())
             .setImageLayout(vk::ImageLayout::eAttachmentOptimal)
             .setLoadOp(vk::AttachmentLoadOp::eClear)
             .setStoreOp(vk::AttachmentStoreOp::eStore)
@@ -40,6 +45,47 @@ void Renderer2D::begin_frame(uint64_t frame_number) {
             .setColorAttachments(colour_attachment_info);
 
     cmd.beginRendering(rendering_info);
+}
+
+void Renderer2D::dummy_draw() {
+    auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
+    auto cmd = current_frame.command_buffer();
+    cmd.endRendering();
+    insert_image_barrier(cmd, BarrierType::eDrawImageDrawToLocalRead,
+                         m_draw_image.image(), m_draw_image.subresource_range(),
+                         vk::DependencyFlagBits::eByRegion);
+
+    auto colour_attachment_info =
+        vk::RenderingAttachmentInfo{}
+            .setImageView(current_frame.swapchain_image_view)
+            .setImageLayout(vk::ImageLayout::eAttachmentOptimal)
+            .setLoadOp(vk::AttachmentLoadOp::eDontCare)
+            .setStoreOp(vk::AttachmentStoreOp::eStore);
+
+    auto rendering_info =
+        vk::RenderingInfo{}
+            .setRenderArea({vk::Offset2D{0, 0}, m_window_size})
+            .setLayerCount(1)
+            .setColorAttachments(colour_attachment_info);
+
+    cmd.beginRendering(rendering_info);
+    cmd.bindPipeline(vk::PipelineBindPoint::eGraphics,
+                     m_post_process_pipeline.pipeline());
+    cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
+                           m_post_process_pipeline.layout(), 0,
+                           m_post_process_set.set, {});
+
+    cmd.setViewport(
+        0, vk::Viewport{}
+               .setX(0)
+               .setY(m_swapchain.extent().height)
+               .setMinDepth(0.0)
+               .setMaxDepth(1.0)
+               .setWidth(m_swapchain.extent().width)
+               .setHeight(-static_cast<int32_t>(m_swapchain.extent().height)));
+    cmd.setScissor(0, vk::Rect2D{vk::Offset2D{0, 0}, m_swapchain.extent()});
+
+    cmd.draw(3, 1, 0, 0);
 }
 
 void Renderer2D::end_frame() {

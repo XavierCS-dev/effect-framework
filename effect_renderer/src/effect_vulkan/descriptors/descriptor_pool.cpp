@@ -33,7 +33,7 @@ void DescriptorPool::write_image_descriptor_set(
                                      .setSampler(sampler);
 
     auto write = vk::WriteDescriptorSet{}
-                     .setDescriptorCount(0)
+                     .setDescriptorCount(1)
                      .setDescriptorType(descriptor_type)
                      .setDstBinding(0)
                      .setDstSet(set.set)
