@@ -57,6 +57,10 @@ class Renderer2D {
 
     static Renderer2D build(Renderer2DDesc desc);
 
+    Instance& instance() { return m_instance; };
+    vk::SurfaceKHR surface() { return m_swapchain.surface(); };
+    void idle();
+
     SpriteID load_sprite(std::filesystem::path image, std::string_view name);
     // Left-most atlas column has index 0, top-most atlas row has index 0.
     SpriteID load_sprite_from_atlas(std::filesystem::path image,
@@ -74,8 +78,7 @@ class Renderer2D {
     Renderer2D(const Renderer2D&) = delete;
     Renderer2D& operator=(Renderer2D&&) = delete;
     Renderer2D(Renderer2D&&) = delete;
-    ;
-    ~Renderer2D() = default;
+    ~Renderer2D();
 
   private:
     Instance m_instance;

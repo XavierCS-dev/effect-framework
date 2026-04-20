@@ -3,6 +3,7 @@
 
 #include "effect_common/util/util_macros.hpp"
 #include "effect_renderer/common.hpp"
+#include "effect_renderer/renderer/instance.hpp"
 #include "effect_vulkan/constants.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/frame/frame.hpp"
@@ -62,7 +63,7 @@ class Swapchain {
     Swapchain& operator=(Swapchain&&) = delete;
     ~Swapchain() = default;
 
-    void destroy(const Device& device);
+    void destroy(const Device& device, const Instance& instance);
     void present(const Queue& queue, const Device& device);
     void next_image(const Device& device, Frame& frame, uint64_t current_frame);
     void recreate_swapchain(const Device& device);

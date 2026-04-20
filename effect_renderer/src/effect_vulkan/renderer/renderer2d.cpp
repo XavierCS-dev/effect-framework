@@ -48,6 +48,8 @@ void Renderer2D::begin_frame(uint64_t frame_number) {
 }
 
 void Renderer2D::dummy_draw() {
+    // TODO: Perhaps move the post process stuff into end frame, and put the
+    // binding of the draw pipeline into begin frame?
     auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
     auto cmd = current_frame.command_buffer();
     cmd.endRendering();
@@ -97,4 +99,27 @@ void Renderer2D::end_frame() {
     cmd.end();
     m_queue.submit_temporary(current_frame);
     m_swapchain.present(m_queue, m_device);
+}
+
+void Renderer2D::idle() {
+    m_device.device().waitIdle();
+    m_queue.idle();
+}
+
+Renderer2D::~Renderer2D() {
+    m_device.device().waitIdle();
+    m_depth_image.destroy(m_device);
+    m_draw_image.destroy(m_device);
+    m_descriptor_pool.destroy(m_device);
+    m_post_process_set.destroy(m_device);
+    m_draw_set.destroy(m_device);
+    m_post_process_pipeline.destroy(m_device);
+    m_draw_pipeline.destroy(m_device);
+    for (auto& frame : m_frames) {
+        frame.destroy(m_device);
+    }
+    m_swapchain.destroy(m_device, m_instance);
+    m_queue.destroy(m_device);
+    m_device.destroy();
+    m_instance.destroy();
 }

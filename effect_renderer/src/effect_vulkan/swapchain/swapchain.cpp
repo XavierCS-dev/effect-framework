@@ -1,5 +1,6 @@
 #include "VkBootstrap.h"
 #include "effect_common/debug/logger.hpp"
+#include "effect_renderer/renderer/instance.hpp"
 #include "effect_vulkan/swapchain/swapchain.hpp"
 #include "effect_vulkan/util/util.hpp"
 #include <cstdint>
@@ -12,7 +13,7 @@
 
 using namespace effect::renderer::vulkan;
 
-void Swapchain::destroy(const Device& device) {
+void Swapchain::destroy(const Device& device, const Instance& instance) {
     auto vk_device = device.device();
     for (auto semaphore : m_render_semaphores) {
         vk_device.destroySemaphore(semaphore);
@@ -25,6 +26,7 @@ void Swapchain::destroy(const Device& device) {
         vk_device.destroyImageView(view);
     }
     vk_device.destroySwapchainKHR(m_swapchain);
+    instance.instance().destroySurfaceKHR(m_surface);
 }
 
 // Incrementing the current frame and performing modulo is the responsiblity of
