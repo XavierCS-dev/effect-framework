@@ -60,6 +60,7 @@ class Renderer2D {
     Instance& instance() { return m_instance; };
     vk::SurfaceKHR surface() { return m_swapchain.surface(); };
     void idle();
+    void resize(uint32_t width, uint32_t height);
 
     SpriteID load_sprite(std::filesystem::path image, std::string_view name);
     // Left-most atlas column has index 0, top-most atlas row has index 0.

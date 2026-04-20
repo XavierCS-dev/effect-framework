@@ -101,6 +101,19 @@ void Renderer2D::end_frame() {
     m_swapchain.present(m_queue, m_device);
 }
 
+void Renderer2D::resize(uint32_t width, uint32_t height) {
+    m_device.device().waitIdle();
+    m_window_size.width = width;
+    m_window_size.height = height;
+    m_swapchain.resize_swapchain(m_device, m_window_size);
+    m_draw_image.resize(m_device, width, height);
+    m_depth_image.resize(m_device, width, height);
+    m_descriptor_pool.write_image_descriptor_set(
+        m_device, m_post_process_set, vk::ImageLayout::eRenderingLocalRead,
+        vk::DescriptorType::eInputAttachment, m_draw_image.image_view(),
+        m_draw_image.sampler());
+}
+
 void Renderer2D::idle() {
     m_device.device().waitIdle();
     m_queue.idle();
