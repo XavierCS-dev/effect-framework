@@ -14,8 +14,15 @@ void Renderer2D::begin_frame(uint64_t frame_number) {
     m_frame_indices.frame_in_flight = frame_number % FRAMES_IN_FLIGHT;
     auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
     current_frame.wait_and_reset(m_device);
+
+    if (m_resize_needed) {
+        m_resize();
+        m_resize_needed = false;
+    }
+
     m_swapchain.next_image(m_device, current_frame,
                            m_frame_indices.frame_in_flight);
+
     auto cmd = current_frame.command_buffer();
 
     auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
@@ -102,12 +109,17 @@ void Renderer2D::end_frame() {
 }
 
 void Renderer2D::resize(uint32_t width, uint32_t height) {
+    m_resize_needed = true;
+    m_new_size.width = width;
+    m_new_size.height = height;
+}
+
+void Renderer2D::m_resize() {
     m_device.device().waitIdle();
-    m_window_size.width = width;
-    m_window_size.height = height;
+    m_window_size = m_new_size;
     m_swapchain.resize_swapchain(m_device, m_window_size);
-    m_draw_image.resize(m_device, width, height);
-    m_depth_image.resize(m_device, width, height);
+    m_draw_image.resize(m_device, m_window_size.width, m_window_size.height);
+    m_depth_image.resize(m_device, m_window_size.width, m_window_size.height);
     m_descriptor_pool.write_image_descriptor_set(
         m_device, m_post_process_set, vk::ImageLayout::eRenderingLocalRead,
         vk::DescriptorType::eInputAttachment, m_draw_image.image_view(),

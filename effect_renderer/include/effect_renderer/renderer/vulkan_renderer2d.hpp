@@ -82,6 +82,8 @@ class Renderer2D {
     ~Renderer2D();
 
   private:
+    void m_resize();
+
     Instance m_instance;
     Device m_device;
     Queue m_queue;
@@ -96,6 +98,8 @@ class Renderer2D {
     DescriptorSet m_post_process_set;
     DrawImage m_draw_image;
     DepthImage m_depth_image;
+    bool m_resize_needed{false};
+    vk::Extent2D m_new_size{};
 };
 } // namespace effect::renderer::vulkan
 
