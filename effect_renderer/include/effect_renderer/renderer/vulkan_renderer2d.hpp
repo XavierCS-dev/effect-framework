@@ -69,7 +69,7 @@ class Renderer2D {
                                     SpriteAtlasIndex atlas_index,
                                     std::string_view name);
 
-    void begin_frame(uint64_t frame_number);
+    void begin_frame();
     void draw_sprite(glm::mat4 position, SpriteID sprite);
     void dummy_draw();
     void draw_sprite_batch(std::span<glm::mat4> positions, SpriteID sprite);
@@ -89,7 +89,7 @@ class Renderer2D {
     Queue m_queue;
     Swapchain m_swapchain;
     std::vector<Frame> m_frames;
-    FrameIndices m_frame_indices{};
+    FrameIndices m_frame_indices{0, 0};
     vk::Extent2D m_window_size;
     Pipeline m_draw_pipeline;
     Pipeline m_post_process_pipeline;

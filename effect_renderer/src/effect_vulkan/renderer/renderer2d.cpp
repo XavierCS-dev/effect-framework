@@ -9,9 +9,10 @@
 
 using namespace effect::renderer::vulkan;
 
-void Renderer2D::begin_frame(uint64_t frame_number) {
-    m_frame_indices.frame_number = frame_number;
-    m_frame_indices.frame_in_flight = frame_number % FRAMES_IN_FLIGHT;
+void Renderer2D::begin_frame() {
+    m_frame_indices.frame_number += 1;
+    m_frame_indices.frame_in_flight =
+        m_frame_indices.frame_number % FRAMES_IN_FLIGHT;
     auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
     current_frame.wait_and_reset(m_device);
 
