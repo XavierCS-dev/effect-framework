@@ -77,7 +77,7 @@ EfeTextureID TexturePool::create_texture(const Device& device,
     }
 
     [[unlikely]]
-    if (img_data.channels != 4 || img_data.channel_byte_size != 1) {
+    if (img_data.channels != 4) {
         effect::log_err("Only 4 channel 1 byte textures are supported!",
                         std::source_location::current(), true);
     }

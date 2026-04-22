@@ -8,9 +8,6 @@ struct ImageData {
     int width;
     int height;
     int channels;
-    uint8_t channel_byte_size;
-    bool requires_mip_levels;
-};
+}; // namespace effect::renderer
 } // namespace effect::renderer
-
 #endif

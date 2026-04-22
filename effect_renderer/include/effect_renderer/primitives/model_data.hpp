@@ -56,9 +56,7 @@ struct ModelImage {
             ImageData{.data = reinterpret_cast<unsigned char*>(data),
                       .width = width,
                       .height = height,
-                      .channels = channel_count,
-                      .channel_byte_size = 1,
-                      .requires_mip_levels = true};
+                      .channels = channel_count};
         return {.name = "Default Image", .data = image_data};
     }
 };

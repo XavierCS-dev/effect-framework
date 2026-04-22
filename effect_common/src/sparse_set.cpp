@@ -16,7 +16,7 @@ void SparseSet::clear() {
     m_packed_size = 0;
 }
 
-std::expected<void, EffectMemoryError> SparseSet::realloc(size_t count) {
+std::expected<void, MemoryError> SparseSet::realloc(size_t count) {
     if (m_packed_array == nullptr) {
         m_packed_array = std::aligned_alloc(m_alignment, count * m_stride);
     } else {
@@ -42,7 +42,7 @@ std::expected<void, EffectMemoryError> SparseSet::realloc(size_t count) {
     return {};
 }
 
-std::expected<void, EffectMemoryError> SparseSet::reserve(size_t count) {
+std::expected<void, MemoryError> SparseSet::reserve(size_t count) {
     if (count <= m_packed_capacity) {
         return {};
     }

@@ -1,6 +1,7 @@
 #ifndef EFFECT_RENDERER_COMMON_HPP
 #define EFFECT_RENDERER_COMMON_HPP
 
+#include "effect_common/gen_vec/gen_vec.hpp"
 #include <cstdint>
 
 namespace effect::renderer {
@@ -10,7 +11,7 @@ enum class PresentMode : uint8_t {
     eUnlocked,
 };
 
-using SpriteID = uint64_t;
+using SpriteID = common::GenIndex;
 
 struct SpriteAtlasInfo {
     uint32_t sprite_width;

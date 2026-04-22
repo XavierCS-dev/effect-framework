@@ -55,6 +55,8 @@ void generate_mip_levels(const Device& device, const Queue& queue,
     });
 }
 
+// TODO: Rework texture as it was previously used for generating mip levels
+// etc...
 Texture Texture::build(const TextureDesc& desc) {
     if (desc.image == nullptr) {
         effect::log_err("Failed to create texture, missing image data",
@@ -65,21 +67,18 @@ Texture Texture::build(const TextureDesc& desc) {
         1;
     auto standard_usages = vk::ImageUsageFlagBits::eTransferDst |
                            vk::ImageUsageFlagBits ::eSampled;
-    auto image_usage =
-        desc.image->requires_mip_levels
-            ? standard_usages | vk::ImageUsageFlagBits::eTransferSrc
-            : standard_usages;
+    auto image_usage = standard_usages | vk::ImageUsageFlagBits::eTransferSrc;
 
-    auto image = Image::build(ImageDesc{
-        .device = desc.device,
-        .memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
-        .mip_levels = desc.image->requires_mip_levels ? required_mip_levels : 1,
-        .aspect_mask = vk::ImageAspectFlagBits::eColor,
-        .usages = image_usage,
-        .format = desc.format,
-        .extent = {desc.extent.width, desc.extent.height, 1}});
+    auto image = Image::build(
+        ImageDesc{.device = desc.device,
+                  .memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
+                  .mip_levels = 1,
+                  .aspect_mask = vk::ImageAspectFlagBits::eColor,
+                  .usages = image_usage,
+                  .format = desc.format,
+                  .extent = {desc.extent.width, desc.extent.height, 1}});
 
-    if (desc.image->requires_mip_levels) {
+    if (true) {
         generate_mip_levels(desc.device, desc.queue, desc.writer, image,
                             desc.image, required_mip_levels);
     } else {

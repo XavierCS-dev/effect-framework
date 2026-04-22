@@ -66,8 +66,8 @@ class SparseSet {
     }
 
     // These conditionals end up propagating to to inserts, which is bad
-    std::expected<void, EffectMemoryError> reserve(size_t count);
-    std::expected<void, EffectMemoryError> realloc(size_t count);
+    std::expected<void, MemoryError> reserve(size_t count);
+    std::expected<void, MemoryError> realloc(size_t count);
     size_t size();
     // item is assumed to be the size originally passed to sparse set
     [[nodiscard]]

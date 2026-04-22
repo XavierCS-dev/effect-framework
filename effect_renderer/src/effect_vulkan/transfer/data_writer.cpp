@@ -23,8 +23,7 @@ void DataWriter::write_image_packed(const Device& device, const Image& image,
     effect::verify(
         write_info.target_level < image.subresource_range().levelCount,
         std::source_location::current(), "Target mip level is out of range");
-    size_t data_size = img_data.width * img_data.height * img_data.channels *
-                       img_data.channel_byte_size;
+    size_t data_size = img_data.width * img_data.height * img_data.channels;
     std::vector<unsigned char> data(img_data.data, img_data.data + data_size);
 
     auto dst_block = write_bytes<unsigned char>(device, queue, data,
