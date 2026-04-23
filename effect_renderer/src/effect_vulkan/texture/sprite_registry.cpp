@@ -1,6 +1,7 @@
 #include "effect_common/debug/error.hpp"
 #include "effect_renderer/common.hpp"
 #include "effect_renderer/image/image_data.hpp"
+#include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/texture/sprite_registry.hpp"
 #include "stb_image.h"
 #include <string>
@@ -33,4 +34,8 @@ SpriteRegistry::unload_sprite(std::string sprite) {
     }
 
     return std::unexpected("Sprite does not exist");
+}
+
+void SpriteRegistry::destroy(const Device& device) {
+    m_sprite_set.destroy(device);
 }

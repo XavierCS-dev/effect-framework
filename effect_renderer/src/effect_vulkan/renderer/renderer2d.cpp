@@ -138,7 +138,7 @@ Renderer2D::~Renderer2D() {
     m_draw_image.destroy(m_device);
     m_descriptor_pool.destroy(m_device);
     m_post_process_set.destroy(m_device);
-    m_draw_set.destroy(m_device);
+    m_sprite_registry.destroy(m_device);
     m_post_process_pipeline.destroy(m_device);
     m_draw_pipeline.destroy(m_device);
     for (auto& frame : m_frames) {

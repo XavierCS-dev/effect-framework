@@ -11,6 +11,7 @@
 #include "effect_vulkan/image/draw_image.hpp"
 #include "effect_vulkan/pipeline/pipeline.hpp"
 #include "effect_vulkan/swapchain/swapchain.hpp"
+#include "effect_vulkan/texture/sprite_registry.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
@@ -42,18 +43,18 @@ class Renderer2D {
                Swapchain swapchain, std::vector<Frame> frames,
                vk::Extent2D window_size, Pipeline draw_pipeline,
                Pipeline post_process_pipeline, DescriptorPool descriptor_pool,
-               DescriptorSet draw_set, DescriptorSet post_process_set,
-               DrawImage draw_image, DepthImage depth_image)
+               DescriptorSet post_process_set, DrawImage draw_image,
+               DepthImage depth_image, SpriteRegistry sprite_registry)
         : m_instance(std::move(instance)), m_device{std::move(device)},
           m_queue{std::move(queue)}, m_swapchain{std::move(swapchain)},
           m_frames{std::move(frames)}, m_window_size{window_size},
           m_draw_pipeline{std::move(draw_pipeline)},
           m_post_process_pipeline{std::move(post_process_pipeline)},
           m_descriptor_pool{std::move(descriptor_pool)},
-          m_draw_set{std::move(draw_set)},
           m_post_process_set{std::move(post_process_set)},
           m_draw_image{std::move(draw_image)},
-          m_depth_image{std::move(depth_image)} {}
+          m_depth_image{std::move(depth_image)},
+          m_sprite_registry{std::move(sprite_registry)} {}
 
     static Renderer2D build(Renderer2DDesc desc);
 
@@ -94,10 +95,10 @@ class Renderer2D {
     Pipeline m_draw_pipeline;
     Pipeline m_post_process_pipeline;
     DescriptorPool m_descriptor_pool;
-    DescriptorSet m_draw_set;
     DescriptorSet m_post_process_set;
     DrawImage m_draw_image;
     DepthImage m_depth_image;
+    SpriteRegistry m_sprite_registry;
     bool m_resize_needed{false};
     vk::Extent2D m_new_size{};
 };

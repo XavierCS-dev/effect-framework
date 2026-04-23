@@ -11,6 +11,7 @@
 #include "effect_vulkan/pipeline/pipeline.hpp"
 #include "effect_vulkan/queue/queue.hpp"
 #include "effect_vulkan/swapchain/swapchain.hpp"
+#include "effect_vulkan/texture/sprite_registry.hpp"
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
 #include <vector>
@@ -53,24 +54,6 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
          .sizes = pool_sizes,
          .flags = vk::DescriptorPoolCreateFlagBits::eUpdateAfterBind});
 
-    std::vector<vk::DescriptorSetLayoutBinding> draw_bindings = {
-        vk::DescriptorSetLayoutBinding{}
-            .setBinding(0)
-            .setDescriptorType(vk::DescriptorType::eSampler)
-            .setDescriptorCount(1)
-            .setStageFlags(vk::ShaderStageFlagBits::eFragment),
-        vk::DescriptorSetLayoutBinding{}
-            .setBinding(1)
-            .setDescriptorType(vk::DescriptorType::eSampledImage)
-            .setDescriptorCount(15000)
-            .setStageFlags(vk::ShaderStageFlagBits::eFragment)};
-    auto draw_set = DescriptorSet::build(
-        {.device = device,
-         .layout_info = vk::DescriptorSetLayoutCreateInfo{}
-                            .setFlags(vk::DescriptorSetLayoutCreateFlagBits::
-                                          eUpdateAfterBindPool)
-                            .setBindings(draw_bindings)});
-
     std::vector<vk::DescriptorSetLayoutBinding> post_process_bindings{
         vk::DescriptorSetLayoutBinding{}
             .setBinding(0)
@@ -85,8 +68,9 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
                                           eUpdateAfterBindPool)
                             .setBindings(post_process_bindings)});
 
-    descriptor_pool.allocate_descriptor_set(device, draw_set);
     descriptor_pool.allocate_descriptor_set(device, post_process_set);
+    auto sprite_registery =
+        SpriteRegistry::build({.device = device, .pool = descriptor_pool});
 
     auto draw_pipeline = Pipeline::build(
         {.device = device,
@@ -98,7 +82,7 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
                      ShaderStage{.stage = vk::ShaderStageFlagBits::eFragment,
                                  .path = "sprite_frag.spv",
                                  .entry_point = "fragMain"}},
-         .layouts = {draw_set.layout}});
+         .layouts = {sprite_registery.sprite_set().layout}});
 
     auto post_process_pipeline = Pipeline::build(
         {.device = device,
@@ -125,17 +109,11 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
     auto depth_image =
         DepthImage::build({.device = device, .extent = draw_image.extent()});
 
-    return {std::move(instance),
-            std::move(device),
-            std::move(queue),
-            std::move(swapchain),
-            std::move(frames),
-            {desc.window_width, desc.window_height},
-            std::move(draw_pipeline),
-            std::move(post_process_pipeline),
-            std::move(descriptor_pool),
-            std::move(draw_set),
-            std::move(post_process_set),
-            std::move(draw_image),
-            std::move(depth_image)};
+    return {std::move(instance),        std::move(device),
+            std::move(queue),           std::move(swapchain),
+            std::move(frames),          {desc.window_width, desc.window_height},
+            std::move(draw_pipeline),   std::move(post_process_pipeline),
+            std::move(descriptor_pool), std::move(post_process_set),
+            std::move(draw_image),      std::move(depth_image),
+            std::move(sprite_registery)};
 }
