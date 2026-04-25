@@ -9,6 +9,7 @@
 #include "effect_vulkan/descriptors/descriptor_pool.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/device/device.hpp"
+#include "effect_vulkan/texture/sprite.hpp"
 #include <expected>
 #include <filesystem>
 #include <string>
@@ -16,10 +17,6 @@
 #include <utility>
 
 namespace effect::renderer::vulkan {
-
-struct Sprite {
-    ImageData img_data;
-};
 
 struct SpriteRegistryDesc {
     const Device& device;
@@ -39,11 +36,13 @@ class SpriteRegistry {
     ~SpriteRegistry() = default;
 
     std::expected<SpriteID, common::SpriteError>
-    load_sprite(std::filesystem::path path, std::string name);
+    load_sprite(const Device& device, std::filesystem::path path,
+                std::string name);
 
     static SpriteRegistry build(SpriteRegistryDesc desc);
 
-    std::expected<void, common::SpriteError> unload_sprite(std::string sprite);
+    std::expected<void, common::SpriteError> unload_sprite(const Device& device,
+                                                           std::string sprite);
 
     void destroy(const Device& device);
 
