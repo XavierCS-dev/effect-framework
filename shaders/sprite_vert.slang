@@ -5,12 +5,11 @@ struct VertexOutput {
 
 struct Vertex {
     float3 position;
-    float uv_x;
-    float uv_y;
 };
 
 struct EntityData {
-    float4x4 transformation;  
+    float4x4 transformation;
+    float2 uv;
 };
 
 struct SceneData {
@@ -19,10 +18,11 @@ struct SceneData {
 };
 
 struct PushConstants {
-    Vertex* vertices;
     EntityData* entity_data;
     SceneData* scene_data;
 };
+
+static Vertex[] vertices = {{0.5, 0.5, 0.0}, {-0.5, 0.5, 0.0}, {-0.5, -0.5, 0.0}, {0.5, -0.5, 0.0}};
 
 [[vk::push_constant]]
 ConstantBuffer<PushConstants> pconstants;
@@ -30,9 +30,9 @@ ConstantBuffer<PushConstants> pconstants;
 [shader("vertex")]
 VertexOutput vertMain(uint vid : SV_VulkanVertexID, uint iid: SV_VulkanInstanceID) {
     VertexOutput output;
-    Vertex vertex = pconstants.vertices[vid];
+    Vertex vertex = vertices[vid];
     EntityData entity = pconstants.entity_data[iid];
     output.sv_position = mul(pconstants.scene_data.projection, mul(pconstants.scene_data.view, mul(entity.transformation, float4(vertex.position, 1.0))));
-    output.uv = float2(vertex.uv_x, vertex.uv_y);
+    output.uv = float2(entity.uv.x, entity.uv.y);
     return output;
 }

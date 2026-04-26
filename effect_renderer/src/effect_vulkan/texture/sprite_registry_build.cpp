@@ -45,5 +45,14 @@ SpriteRegistry SpriteRegistry::build(SpriteRegistryDesc desc) {
             .setUnnormalizedCoordinates(false);
     auto sampler = desc.device.device().createSampler(sampler_info);
 
+    auto descriptor_info = vk::DescriptorImageInfo{}.setSampler(sampler);
+    auto write = vk::WriteDescriptorSet{}
+                     .setDescriptorType(vk::DescriptorType::eSampler)
+                     .setDescriptorCount(1)
+                     .setDstArrayElement(0)
+                     .setDstBinding(0)
+                     .setDstSet(sprite_set.set)
+                     .setImageInfo(descriptor_info);
+    desc.device.device().updateDescriptorSets(write, {});
     return SpriteRegistry(std::move(sprite_set), sampler);
 }
