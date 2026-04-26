@@ -1,9 +1,16 @@
+#include "effect_common/debug/error.hpp"
+#include "effect_renderer/common.hpp"
 #include "effect_renderer/renderer/vulkan_renderer2d.hpp"
 #include "effect_vulkan/constants.hpp"
 #include "effect_vulkan/synchronisation/barriers.hpp"
+#include "effect_vulkan/texture/sprite.hpp"
 #include "effect_vulkan/util/util.hpp"
 #include "vulkan/vulkan.hpp"
+#include <expected>
+#include <filesystem>
 #include <print>
+#include <string>
+#include <string_view>
 #include <vk_video/vulkan_video_codec_h264std.h>
 #include <vulkan/vulkan_core.h>
 
@@ -109,6 +116,15 @@ void Renderer2D::end_frame() {
     m_swapchain.present(m_queue, m_device);
 }
 
+std::expected<effect::renderer::SpriteID, effect::common::SpriteError>
+Renderer2D::register_sprite(std::filesystem::path path, std::string_view name) {
+    return m_sprite_registry.register_sprite(m_device, path, std::string(name));
+}
+
+void Renderer2D::load_sprite(effect::renderer::SpriteID id) {
+    m_sprite_registry.load_sprite(m_device, *m_transfer_queue, id);
+}
+
 void Renderer2D::resize(uint32_t width, uint32_t height) {
     m_resize_needed = true;
     m_new_size.width = width;
@@ -145,6 +161,7 @@ Renderer2D::~Renderer2D() {
         frame.destroy(m_device);
     }
     m_swapchain.destroy(m_device, m_instance);
+    m_transfer_queue->destroy(m_device);
     m_queue.destroy(m_device);
     m_device.destroy();
     m_instance.destroy();

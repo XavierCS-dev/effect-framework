@@ -19,6 +19,8 @@ struct SpriteDesc {
 
 class Sprite {
   public:
+    Image& image() { return m_image; }
+
     Sprite(Image image, ImageData cpu_data)
         : m_image{std::move(image)}, m_cpu_data{std::move(cpu_data)} {}
 
@@ -30,9 +32,8 @@ class Sprite {
     Sprite& operator=(Sprite&&) noexcept = default;
     ~Sprite() = default;
 
-    // load image data to the IMAGE so it can be used. Moving the Sprite or
-    // internal Image object before the following frame will cause undefined
-    // behaviour
+    // load image data to the IMAGE so it can be used. Currently this operation
+    // is blocking on the maon thread.
     void load(const Device& device, TransferQueue& queue);
 
     void destroy(const Device& device);

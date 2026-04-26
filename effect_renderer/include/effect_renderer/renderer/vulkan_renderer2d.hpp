@@ -1,6 +1,7 @@
 #ifndef EFFECT_RENDERER_VULKAN_RENDERER_2D_HPP
 #define EFFECT_RENDERER_VULKAN_RENDERER_2D_HPP
 
+#include "effect_common/debug/error.hpp"
 #include "effect_renderer/common.hpp"
 #include "effect_renderer/renderer/instance.hpp"
 #include "effect_vulkan/descriptors/descriptor_pool.hpp"
@@ -12,12 +13,15 @@
 #include "effect_vulkan/pipeline/pipeline.hpp"
 #include "effect_vulkan/swapchain/swapchain.hpp"
 #include "effect_vulkan/texture/sprite_registry.hpp"
+#include "effect_vulkan/transfer/transfer_queue.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
 #include <cstdint>
 #include <effect_vulkan/queue/queue.hpp>
+#include <expected>
 #include <filesystem>
+#include <memory>
 #include <string_view>
 
 namespace effect::renderer::vulkan {
@@ -44,7 +48,8 @@ class Renderer2D {
                vk::Extent2D window_size, Pipeline draw_pipeline,
                Pipeline post_process_pipeline, DescriptorPool descriptor_pool,
                DescriptorSet post_process_set, DrawImage draw_image,
-               DepthImage depth_image, SpriteRegistry sprite_registry)
+               DepthImage depth_image, SpriteRegistry sprite_registry,
+               std::unique_ptr<TransferQueue> transfer_queue)
         : m_instance(std::move(instance)), m_device{std::move(device)},
           m_queue{std::move(queue)}, m_swapchain{std::move(swapchain)},
           m_frames{std::move(frames)}, m_window_size{window_size},
@@ -54,7 +59,8 @@ class Renderer2D {
           m_post_process_set{std::move(post_process_set)},
           m_draw_image{std::move(draw_image)},
           m_depth_image{std::move(depth_image)},
-          m_sprite_registry{std::move(sprite_registry)} {}
+          m_sprite_registry{std::move(sprite_registry)},
+          m_transfer_queue{std::move(transfer_queue)} {}
 
     static Renderer2D build(Renderer2DDesc desc);
 
@@ -63,7 +69,10 @@ class Renderer2D {
     void idle();
     void resize(uint32_t width, uint32_t height);
 
-    SpriteID load_sprite(std::filesystem::path image, std::string_view name);
+    std::expected<SpriteID, common::SpriteError>
+    register_sprite(std::filesystem::path image, std::string_view name);
+    void load_sprite(SpriteID id);
+
     // Left-most atlas column has index 0, top-most atlas row has index 0.
     SpriteID load_sprite_from_atlas(std::filesystem::path image,
                                     SpriteAtlasInfo atlas_info,
@@ -99,6 +108,7 @@ class Renderer2D {
     DrawImage m_draw_image;
     DepthImage m_depth_image;
     SpriteRegistry m_sprite_registry;
+    std::unique_ptr<TransferQueue> m_transfer_queue;
     bool m_resize_needed{false};
     vk::Extent2D m_new_size{};
 };

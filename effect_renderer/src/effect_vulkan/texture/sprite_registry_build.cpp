@@ -1,6 +1,7 @@
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/texture/sprite_registry.hpp"
 #include "vulkan/vulkan.hpp"
+#include <vulkan/vulkan_core.h>
 
 using namespace effect::renderer::vulkan;
 
@@ -26,5 +27,23 @@ SpriteRegistry SpriteRegistry::build(SpriteRegistryDesc desc) {
 
     desc.pool.allocate_descriptor_set(desc.device, sprite_set);
 
-    return SpriteRegistry(std::move(sprite_set));
+    auto sampler_info =
+        vk::SamplerCreateInfo{}
+            .setMagFilter(vk::Filter::eNearest)
+            .setMinFilter(vk::Filter::eNearest)
+            .setMipmapMode(vk::SamplerMipmapMode::eNearest)
+            .setAddressModeU(vk::SamplerAddressMode::eClampToEdge)
+            .setAddressModeV(vk::SamplerAddressMode::eClampToEdge)
+            .setAddressModeW(vk::SamplerAddressMode::eClampToEdge)
+            .setMipLodBias(0)
+            .setAnisotropyEnable(false)
+            .setMaxAnisotropy(1.0)
+            .setCompareEnable(false)
+            .setCompareOp(vk::CompareOp::eNever)
+            .setMinLod(1.0)
+            .setMaxLod(VK_LOD_CLAMP_NONE)
+            .setUnnormalizedCoordinates(false);
+    auto sampler = desc.device.device().createSampler(sampler_info);
+
+    return SpriteRegistry(std::move(sprite_set), sampler);
 }

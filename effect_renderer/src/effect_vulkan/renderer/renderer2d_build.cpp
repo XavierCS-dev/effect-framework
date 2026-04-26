@@ -12,6 +12,7 @@
 #include "effect_vulkan/queue/queue.hpp"
 #include "effect_vulkan/swapchain/swapchain.hpp"
 #include "effect_vulkan/texture/sprite_registry.hpp"
+#include "effect_vulkan/transfer/transfer_queue.hpp"
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
 #include <vector>
@@ -69,6 +70,7 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
                             .setBindings(post_process_bindings)});
 
     descriptor_pool.allocate_descriptor_set(device, post_process_set);
+
     auto sprite_registery =
         SpriteRegistry::build({.device = device, .pool = descriptor_pool});
 
@@ -109,11 +111,21 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
     auto depth_image =
         DepthImage::build({.device = device, .extent = draw_image.extent()});
 
-    return {std::move(instance),        std::move(device),
-            std::move(queue),           std::move(swapchain),
-            std::move(frames),          {desc.window_width, desc.window_height},
-            std::move(draw_pipeline),   std::move(post_process_pipeline),
-            std::move(descriptor_pool), std::move(post_process_set),
-            std::move(draw_image),      std::move(depth_image),
-            std::move(sprite_registery)};
+    auto transfer_queue =
+        TransferQueue::build({.device = device, .queue = queue});
+
+    return {std::move(instance),
+            std::move(device),
+            std::move(queue),
+            std::move(swapchain),
+            std::move(frames),
+            {desc.window_width, desc.window_height},
+            std::move(draw_pipeline),
+            std::move(post_process_pipeline),
+            std::move(descriptor_pool),
+            std::move(post_process_set),
+            std::move(draw_image),
+            std::move(depth_image),
+            std::move(sprite_registery),
+            std::move(transfer_queue)};
 }

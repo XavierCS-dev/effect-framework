@@ -33,7 +33,8 @@ TransferQueue::build(const TransferQueueDesc& desc) {
 
     auto staging_buffer = Buffer<uint8_t>::build_unmanaged(buffer_desc);
     auto instant_buffer = Buffer<uint8_t>::build_unmanaged(buffer_desc);
-    auto instant_fence = desc.device.device().createFence(fence_info);
+    auto instant_fence =
+        desc.device.device().createFence(fence_info.setFlags({}));
     auto cmd_pool = desc.device.device().createCommandPool(pool_info);
     cmd_info.setCommandPool(cmd_pool);
     auto cmds = desc.device.device().allocateCommandBuffers(cmd_info);

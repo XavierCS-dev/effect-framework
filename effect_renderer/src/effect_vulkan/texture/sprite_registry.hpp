@@ -3,6 +3,7 @@
 
 #include "effect_common/debug/error.hpp"
 #include "effect_common/gen_vec/gen_vec.hpp"
+#include "effect_common/raii/unique.hpp"
 #include "effect_common/util/id_gen.hpp"
 #include "effect_renderer/common.hpp"
 #include "effect_renderer/image/image_data.hpp"
@@ -10,6 +11,7 @@
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/texture/sprite.hpp"
+#include "effect_vulkan/transfer/transfer_queue.hpp"
 #include <expected>
 #include <filesystem>
 #include <string>
@@ -27,8 +29,8 @@ class SpriteRegistry {
   public:
     DescriptorSet& sprite_set() { return m_sprite_set; }
 
-    explicit SpriteRegistry(DescriptorSet sprite_set)
-        : m_sprite_set{std::move(sprite_set)} {}
+    explicit SpriteRegistry(DescriptorSet sprite_set, vk::Sampler sampler)
+        : m_sprite_set{std::move(sprite_set)}, m_sampler{std::move(sampler)} {}
     SpriteRegistry(const SpriteRegistry&) = delete;
     SpriteRegistry& operator=(const SpriteRegistry&) = delete;
     SpriteRegistry(SpriteRegistry&&) = default;
@@ -36,11 +38,15 @@ class SpriteRegistry {
     ~SpriteRegistry() = default;
 
     std::expected<SpriteID, common::SpriteError>
-    load_sprite(const Device& device, std::filesystem::path path,
-                std::string name);
+    register_sprite(const Device& device, std::filesystem::path path,
+                    std::string name);
+
+    void load_sprite(const Device& device, TransferQueue& transfer_queue,
+                     SpriteID id);
 
     static SpriteRegistry build(SpriteRegistryDesc desc);
 
+    // TODO: Separate into unload and unregister
     std::expected<void, common::SpriteError> unload_sprite(const Device& device,
                                                            std::string sprite);
 
@@ -50,6 +56,7 @@ class SpriteRegistry {
     std::unordered_map<std::string, SpriteID> m_sprite_ids{};
     common::GenVec<Sprite> m_sprite_indices{};
     DescriptorSet m_sprite_set{};
+    effect::common::StackUnique<vk::Sampler> m_sampler;
 };
 
 } // namespace effect::renderer::vulkan

@@ -1,5 +1,5 @@
 #ifndef EFFECT_COMMON_UNIQUE_HPP
-#define EFFECT_COMMON_UNQIUE_HPP
+#define EFFECT_COMMON_UNIQUE_HPP
 
 #include <algorithm>
 #include <utility>
@@ -12,18 +12,18 @@ template <typename T> class StackUnique {
     StackUnique& operator=(const StackUnique&) = delete;
 
     template <typename... Args>
-    StackUnique(Args&&... args) : m_inner(std::forward(args...)) {}
+    StackUnique(Args&&... args) : m_inner(std::forward<Args...>(args...)) {}
 
     StackUnique(StackUnique&& other) : m_inner{std::move(other.m_inner)} {}
     StackUnique& operator=(StackUnique&& other) {
-        *this = std::move(other);
+        *this = std::swap(other);
         return *this;
     }
 
-    StackUnique operator*() { return m_inner; }
-    StackUnique* operator->() { return &m_inner; }
+    T& operator*() { return m_inner; }
+    T* operator->() { return &m_inner; }
 
-    ~StackUnique() = delete;
+    ~StackUnique() = default;
 
   private:
     T m_inner;

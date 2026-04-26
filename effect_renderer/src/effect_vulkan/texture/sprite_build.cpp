@@ -23,7 +23,8 @@ Sprite::build(SpriteDesc desc) {
          .memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
          .mip_levels = 1,
          .aspect_mask = vk::ImageAspectFlagBits::eColor,
-         .usages = vk::ImageUsageFlagBits::eSampled,
+         .usages = vk::ImageUsageFlagBits::eSampled |
+                   vk::ImageUsageFlagBits::eTransferDst,
          .format = vk::Format::eR8G8B8A8Srgb,
          .extent = vk::Extent3D{static_cast<uint32_t>(img_data.width),
                                 static_cast<uint32_t>(img_data.height), 1}});
