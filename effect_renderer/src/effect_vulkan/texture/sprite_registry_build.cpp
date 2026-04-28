@@ -1,3 +1,5 @@
+#include "effect_vulkan/common.hpp"
+#include "effect_vulkan/data/sprite_instance.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/texture/sprite_registry.hpp"
 #include "vulkan/vulkan.hpp"
@@ -54,5 +56,11 @@ SpriteRegistry SpriteRegistry::build(SpriteRegistryDesc desc) {
                      .setDstSet(sprite_set.set)
                      .setImageInfo(descriptor_info);
     desc.device.device().updateDescriptorSets(write, {});
-    return SpriteRegistry(std::move(sprite_set), sampler);
+
+    auto uv_buffer =
+        Buffer<SpriteUV>::build_unmanaged({.device = desc.device,
+                                           .initial_size = 10,
+                                           .type = BufferType::eGeneral});
+
+    return SpriteRegistry(std::move(sprite_set), sampler, std::move(uv_buffer));
 }

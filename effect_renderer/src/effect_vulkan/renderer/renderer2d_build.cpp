@@ -1,5 +1,6 @@
 #include "effect_renderer/renderer/instance.hpp"
 #include "effect_renderer/renderer/vulkan_renderer2d.hpp"
+#include "effect_vulkan/buffers/buffer_build.hpp"
 #include "effect_vulkan/common.hpp"
 #include "effect_vulkan/constants.hpp"
 #include "effect_vulkan/descriptors/descriptor_pool.hpp"
@@ -15,6 +16,7 @@
 #include "effect_vulkan/transfer/transfer_queue.hpp"
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
+#include <array>
 #include <vector>
 
 using namespace effect::renderer::vulkan;
@@ -114,6 +116,13 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
     auto transfer_queue =
         TransferQueue::build({.device = device, .queue = queue});
 
+    auto index_buffer = Buffer<uint32_t>::build_unmanaged(
+        {.device = device, .initial_size = 6, .type = BufferType::eIndex});
+
+    std::array<uint32_t, 6> sprite_indices = {0, 1, 2, 0, 2, 3};
+    transfer_queue->transfer<uint32_t>(device, sprite_indices, index_buffer, 0);
+    transfer_queue->wait_idle(device);
+
     return {std::move(instance),
             std::move(device),
             std::move(queue),
@@ -127,5 +136,6 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
             std::move(draw_image),
             std::move(depth_image),
             std::move(sprite_registery),
-            std::move(transfer_queue)};
+            std::move(transfer_queue),
+            std::move(index_buffer)};
 }

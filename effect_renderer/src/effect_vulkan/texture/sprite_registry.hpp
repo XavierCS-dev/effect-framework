@@ -7,11 +7,14 @@
 #include "effect_common/util/id_gen.hpp"
 #include "effect_renderer/common.hpp"
 #include "effect_renderer/image/image_data.hpp"
+#include "effect_vulkan/buffers/buffer.hpp"
+#include "effect_vulkan/data/sprite_instance.hpp"
 #include "effect_vulkan/descriptors/descriptor_pool.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/texture/sprite.hpp"
 #include "effect_vulkan/transfer/transfer_queue.hpp"
+#include <deque>
 #include <expected>
 #include <filesystem>
 #include <string>
@@ -29,8 +32,10 @@ class SpriteRegistry {
   public:
     DescriptorSet& sprite_set() { return m_sprite_set; }
 
-    explicit SpriteRegistry(DescriptorSet sprite_set, vk::Sampler sampler)
-        : m_sprite_set{std::move(sprite_set)}, m_sampler{std::move(sampler)} {}
+    explicit SpriteRegistry(DescriptorSet sprite_set, vk::Sampler sampler,
+                            UnmanagedBuffer<SpriteUV> uv_buffer)
+        : m_sprite_set{std::move(sprite_set)}, m_sampler{std::move(sampler)},
+          m_uv_buffer{std::move(uv_buffer)} {}
     SpriteRegistry(const SpriteRegistry&) = delete;
     SpriteRegistry& operator=(const SpriteRegistry&) = delete;
     SpriteRegistry(SpriteRegistry&&) = default;
@@ -57,6 +62,8 @@ class SpriteRegistry {
     common::GenVec<Sprite> m_sprite_indices{};
     DescriptorSet m_sprite_set{};
     effect::common::StackUnique<vk::Sampler> m_sampler;
+    UnmanagedBuffer<SpriteUV> m_uv_buffer;
+    std::deque<uint32_t> m_free_uv_indices{};
 };
 
 } // namespace effect::renderer::vulkan

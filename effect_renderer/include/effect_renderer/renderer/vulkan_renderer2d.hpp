@@ -4,6 +4,8 @@
 #include "effect_common/debug/error.hpp"
 #include "effect_renderer/common.hpp"
 #include "effect_renderer/renderer/instance.hpp"
+#include "effect_vulkan/buffers/buffer.hpp"
+#include "effect_vulkan/data/sprite_instance.hpp"
 #include "effect_vulkan/descriptors/descriptor_pool.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/device/device.hpp"
@@ -49,7 +51,8 @@ class Renderer2D {
                Pipeline post_process_pipeline, DescriptorPool descriptor_pool,
                DescriptorSet post_process_set, DrawImage draw_image,
                DepthImage depth_image, SpriteRegistry sprite_registry,
-               std::unique_ptr<TransferQueue> transfer_queue)
+               std::unique_ptr<TransferQueue> transfer_queue,
+               UnmanagedBuffer<uint32_t> index_buffer)
         : m_instance(std::move(instance)), m_device{std::move(device)},
           m_queue{std::move(queue)}, m_swapchain{std::move(swapchain)},
           m_frames{std::move(frames)}, m_window_size{window_size},
@@ -60,7 +63,8 @@ class Renderer2D {
           m_draw_image{std::move(draw_image)},
           m_depth_image{std::move(depth_image)},
           m_sprite_registry{std::move(sprite_registry)},
-          m_transfer_queue{std::move(transfer_queue)} {}
+          m_transfer_queue{std::move(transfer_queue)},
+          m_index_buffer{std::move(index_buffer)} {}
 
     static Renderer2D build(Renderer2DDesc desc);
 
@@ -109,6 +113,7 @@ class Renderer2D {
     DepthImage m_depth_image;
     SpriteRegistry m_sprite_registry;
     std::unique_ptr<TransferQueue> m_transfer_queue;
+    UnmanagedBuffer<uint32_t> m_index_buffer;
     bool m_resize_needed{false};
     vk::Extent2D m_new_size{};
 };

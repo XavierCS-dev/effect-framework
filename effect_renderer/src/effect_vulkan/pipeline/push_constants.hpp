@@ -16,6 +16,12 @@ struct FragmentPushConstants {
     uint32_t texture_index;
     uint32_t sampler_index;
 };
+
+struct SpritePushConstants {
+    uint32_t uv_index;
+    uint32_t sprite_index;
+};
+
 } // namespace effect::renderer::vulkan
 
 #endif

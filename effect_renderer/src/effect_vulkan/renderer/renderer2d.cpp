@@ -150,6 +150,7 @@ void Renderer2D::idle() {
 
 Renderer2D::~Renderer2D() {
     m_device.device().waitIdle();
+    m_index_buffer.destroy(m_device);
     m_depth_image.destroy(m_device);
     m_draw_image.destroy(m_device);
     m_descriptor_pool.destroy(m_device);

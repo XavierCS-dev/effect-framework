@@ -34,13 +34,14 @@ class Sprite {
 
     // load image data to the IMAGE so it can be used. Currently this operation
     // is blocking on the maon thread.
-    void load(const Device& device, TransferQueue& queue);
+    void load(const Device& device, TransferQueue& queue, uint32_t uv_index);
 
     void destroy(const Device& device);
 
   private:
     Image m_image;
     ImageData m_cpu_data;
+    uint32_t m_uv_index{0};
 };
 
 } // namespace effect::renderer::vulkan

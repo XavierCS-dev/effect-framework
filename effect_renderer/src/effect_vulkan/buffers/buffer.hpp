@@ -73,30 +73,6 @@ template <typename T> class UnmanagedBuffer {
     bool m_alive{true};
 };
 
-template <typename T> class ManagedBuffer {
-  public:
-    GETTER_REF_MUT(allocator)
-    GETTER_EMBEDDED(buffer, buffer)
-    GETTER_EMBEDDED(buffer, host_visible)
-    GETTER_EMBEDDED(buffer, alive)
-    GETTER_EMBEDDED(buffer, allocation_size)
-
-    ManagedBuffer(UnmanagedBuffer<T> buffer, BufferAllocator<T> allocator)
-        : m_buffer(std::move(buffer)), m_allocator{std::move(allocator)} {}
-
-    UnmanagedBuffer<T>& unmanaged() { return m_buffer; }
-
-    void destroy(const renderer::vulkan::Device& device) {
-        m_buffer.destroy(device);
-    }
-
-  private:
-    friend DataWriter;
-    friend BufferAllocator<T>;
-    UnmanagedBuffer<T> m_buffer;
-    BufferAllocator<T> m_allocator;
-};
-
 template <typename T> void UnmanagedBuffer<T>::destroy(const Device& device) {
     if (!m_alive) {
         return;

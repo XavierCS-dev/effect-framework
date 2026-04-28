@@ -16,13 +16,7 @@ struct BufferDesc {
 template <typename T> class Buffer {
   public:
     static UnmanagedBuffer<T> build_unmanaged(const BufferDesc& desc);
-    static ManagedBuffer<T> build_managed(const BufferDesc& desc);
 };
-
-template <typename T>
-inline ManagedBuffer<T> Buffer<T>::build_managed(const BufferDesc& desc) {
-    return {build_unmanaged(desc), BufferAllocator<T>{desc.initial_size}};
-}
 
 template <typename T>
 inline UnmanagedBuffer<T> Buffer<T>::build_unmanaged(const BufferDesc& desc) {
