@@ -43,11 +43,8 @@ class SpriteRegistry {
     ~SpriteRegistry() = default;
 
     std::expected<SpriteID, common::SpriteError>
-    register_sprite(const Device& device, std::filesystem::path path,
-                    std::string name);
-
-    void load_sprite(const Device& device, TransferQueue& transfer_queue,
-                     SpriteID id);
+    load_sprite(const Device& device, TransferQueue& transfer_queue,
+                std::filesystem::path path, std::string name);
 
     static SpriteRegistry build(SpriteRegistryDesc desc);
 
@@ -64,6 +61,7 @@ class SpriteRegistry {
     effect::common::StackUnique<vk::Sampler> m_sampler;
     UnmanagedBuffer<SpriteUV> m_uv_buffer;
     std::deque<uint32_t> m_free_uv_indices{};
+    uint32_t m_current_uv_idx{0};
 };
 
 } // namespace effect::renderer::vulkan

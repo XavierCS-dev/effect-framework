@@ -74,8 +74,7 @@ class Renderer2D {
     void resize(uint32_t width, uint32_t height);
 
     std::expected<SpriteID, common::SpriteError>
-    register_sprite(std::filesystem::path image, std::string_view name);
-    void load_sprite(SpriteID id);
+    load_sprite(std::filesystem::path image, std::string_view name);
 
     // Left-most atlas column has index 0, top-most atlas row has index 0.
     SpriteID load_sprite_from_atlas(std::filesystem::path image,

@@ -186,8 +186,6 @@ UnmanagedBuffer<T> TransferQueue::resize_buffer(const Device& device,
                     ? buffer.m_allocation_info.size
                     : length_bytes;
     copy_buffers(device, buffer, new_buffer, 0, 0, size);
-    // TODO: Really we should take ownership of the buffer in resize buffer to
-    // prevent anyone calling destroy first!
     m_schedule_job(
         {[allocator = device.allocator(), old_allocation = buffer.m_allocation,
           old_buffer = buffer.m_buffer] mutable {

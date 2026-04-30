@@ -117,12 +117,9 @@ void Renderer2D::end_frame() {
 }
 
 std::expected<effect::renderer::SpriteID, effect::common::SpriteError>
-Renderer2D::register_sprite(std::filesystem::path path, std::string_view name) {
-    return m_sprite_registry.register_sprite(m_device, path, std::string(name));
-}
-
-void Renderer2D::load_sprite(effect::renderer::SpriteID id) {
-    m_sprite_registry.load_sprite(m_device, *m_transfer_queue, id);
+Renderer2D::load_sprite(std::filesystem::path path, std::string_view name) {
+    return m_sprite_registry.load_sprite(m_device, *m_transfer_queue, path,
+                                         std::string(name));
 }
 
 void Renderer2D::resize(uint32_t width, uint32_t height) {

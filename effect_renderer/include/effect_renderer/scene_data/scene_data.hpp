@@ -1,7 +1,7 @@
 #ifndef EFFECT_RENDERER_SCENE_DATA_HPP
 #define EFFECT_RENDERER_SCENE_DATA_HPP
 
-#include "effect_common/util/util_macros.hpp"
+/* #include "effect_common/util/util_macros.hpp"
 #include "effect_renderer/common.hpp"
 #include "effect_renderer/primitives/model_data.hpp"
 #include "effect_renderer/primitives/render_instance_data.hpp"
@@ -93,6 +93,6 @@ class SceneData {
     std::unordered_map<EfeMeshID, vulkan::Mesh> m_meshes{};
 };
 
-} // namespace effect::renderer
+} // namespace effect::renderer */
 
 #endif

@@ -6,7 +6,6 @@
 #include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/descriptors/descriptor_pool.hpp"
 #include "effect_vulkan/device/device.hpp"
-#include "effect_vulkan/rendering/render_instance.hpp"
 #include "effect_vulkan/transfer/transfer_queue.hpp"
 #include <array>
 #include <cstdint>
@@ -32,7 +31,6 @@ class Frame {
     GETTER(semaphore_target)
     GETTER_REF(uniform_buffer)
     GETTER_REF(instance_buffer)
-    GETTER_REF(render_instance_blocks)
 
     Frame(vk::CommandPool pool, vk::CommandBuffer buffer,
           vk::Semaphore timeline_semaphore,
@@ -89,7 +87,6 @@ class Frame {
     UnmanagedBuffer<renderer::RenderInstanceData> m_instance_buffer;
     UnmanagedBuffer<renderer::UniformData> m_uniform_buffer;
     std::array<renderer::UniformData, 1> m_uniform_data{};
-    std::vector<RenderInstanceBlock> m_render_instance_blocks{};
     uint64_t m_instance_buffer_offset{0};
     uint64_t m_semaphore_target{0};
 };

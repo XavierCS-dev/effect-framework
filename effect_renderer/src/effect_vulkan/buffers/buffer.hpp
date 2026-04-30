@@ -56,6 +56,7 @@ template <typename T> class UnmanagedBuffer {
     ~UnmanagedBuffer() = default;
 
     size_t allocation_size();
+    size_t item_capacity();
     vk::DeviceAddress address(const Device& device) const;
     void destroy(const Device& device);
 
@@ -93,6 +94,10 @@ vk::DeviceAddress UnmanagedBuffer<T>::address(const Device& device) const {
 
 template <typename T> size_t UnmanagedBuffer<T>::allocation_size() {
     return m_allocation_info.size;
+}
+
+template <typename T> size_t UnmanagedBuffer<T>::item_capacity() {
+    return m_allocation_info.size / sizeof(T);
 }
 
 } // namespace effect::renderer::vulkan
