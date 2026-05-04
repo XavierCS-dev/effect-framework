@@ -112,7 +112,8 @@ void Renderer2D::end_frame() {
     insert_image_barrier(cmd, BarrierType::eSwapchainDrawToPresent,
                          current_frame.frame().swapchain_image);
     cmd.end();
-    m_queue.submit_temporary(current_frame.frame());
+    // TODO: Transfer queue wait idle should really happen here..
+    m_queue.submit(m_device, current_frame.frame(), m_transfer_queue.get());
     m_swapchain.present(m_queue, m_device);
 }
 

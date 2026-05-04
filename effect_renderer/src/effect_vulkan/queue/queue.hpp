@@ -40,7 +40,6 @@ class Queue {
 
     void submit(const Device& device, Frame& frame,
                 const TransferQueue* transfer_queue) const;
-    void submit_temporary(Frame& frame) const;
     void instant_submit(const Device& device,
                         std::function<void(vk::CommandBuffer)> recording) const;
     void destroy(const Device& device);
