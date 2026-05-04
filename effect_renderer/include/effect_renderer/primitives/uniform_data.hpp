@@ -9,6 +9,10 @@ struct UniformData {
     glm::mat4 view_matrix;
 };
 
+struct SpriteUniformData {
+    uint32_t __placeholder;
+};
+
 } // namespace effect::renderer
 
 #endif

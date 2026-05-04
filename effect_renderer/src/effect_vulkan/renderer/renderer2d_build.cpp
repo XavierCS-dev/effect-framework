@@ -7,6 +7,7 @@
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/frame/frame.hpp"
+#include "effect_vulkan/frame/frame2d.hpp"
 #include "effect_vulkan/image/depth_image.hpp"
 #include "effect_vulkan/image/draw_image.hpp"
 #include "effect_vulkan/pipeline/pipeline.hpp"
@@ -36,9 +37,9 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
 
     auto queue = Queue::build({.device = device});
 
-    std::vector<Frame> frames{};
+    std::vector<Frame2D> frames{};
     for (uint32_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
-        frames.emplace_back(Frame::build({.device = device, .queue = queue}));
+        frames.emplace_back(Frame2D::build({.device = device, .queue = queue}));
     }
 
     // TODO: Move sprite descriptors into sprite registry where it makes sense

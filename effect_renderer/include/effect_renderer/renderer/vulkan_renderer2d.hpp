@@ -10,6 +10,7 @@
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/frame/frame.hpp"
+#include "effect_vulkan/frame/frame2d.hpp"
 #include "effect_vulkan/image/depth_image.hpp"
 #include "effect_vulkan/image/draw_image.hpp"
 #include "effect_vulkan/pipeline/pipeline.hpp"
@@ -46,7 +47,7 @@ struct Renderer2DDesc {
 class Renderer2D {
   public:
     Renderer2D(Instance instance, Device device, Queue queue,
-               Swapchain swapchain, std::vector<Frame> frames,
+               Swapchain swapchain, std::vector<Frame2D> frames,
                vk::Extent2D window_size, Pipeline draw_pipeline,
                Pipeline post_process_pipeline, DescriptorPool descriptor_pool,
                DescriptorSet post_process_set, DrawImage draw_image,
@@ -101,7 +102,7 @@ class Renderer2D {
     Device m_device;
     Queue m_queue;
     Swapchain m_swapchain;
-    std::vector<Frame> m_frames;
+    std::vector<Frame2D> m_frames;
     FrameIndices m_frame_indices{0, 0};
     vk::Extent2D m_window_size;
     Pipeline m_draw_pipeline;

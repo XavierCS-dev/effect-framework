@@ -29,17 +29,11 @@ class Frame {
     GETTER(command_buffer)
     GETTER(timeline_semaphore)
     GETTER(semaphore_target)
-    GETTER_REF(uniform_buffer)
-    GETTER_REF(instance_buffer)
 
     Frame(vk::CommandPool pool, vk::CommandBuffer buffer,
-          vk::Semaphore timeline_semaphore,
-          UnmanagedBuffer<renderer::RenderInstanceData> instance_buffer,
-          UnmanagedBuffer<renderer::UniformData> uniform_buffer)
+          vk::Semaphore timeline_semaphore)
         : m_pool{pool}, m_command_buffer{buffer},
-          m_timeline_semaphore{timeline_semaphore},
-          m_instance_buffer{std::move(instance_buffer)},
-          m_uniform_buffer{std::move(uniform_buffer)} {}
+          m_timeline_semaphore{timeline_semaphore} {}
 
     static Frame build(const FrameDesc& desc);
 
@@ -55,10 +49,6 @@ class Frame {
           m_command_buffer{std::exchange(other.m_command_buffer, nullptr)},
           m_timeline_semaphore{
               std::exchange(other.m_timeline_semaphore, nullptr)},
-          m_instance_buffer{std::move(other.m_instance_buffer)},
-          m_uniform_buffer{std::move(other.m_uniform_buffer)},
-          m_uniform_data{std::move(other.m_uniform_data)},
-          m_instance_buffer_offset{std::move(other.m_instance_buffer_offset)},
           m_semaphore_target{other.m_semaphore_target} {}
     Frame& operator=(Frame&&) = delete;
     ~Frame() = default;
@@ -84,10 +74,6 @@ class Frame {
     vk::CommandPool m_pool{};
     vk::CommandBuffer m_command_buffer{};
     vk::Semaphore m_timeline_semaphore{};
-    UnmanagedBuffer<renderer::RenderInstanceData> m_instance_buffer;
-    UnmanagedBuffer<renderer::UniformData> m_uniform_buffer;
-    std::array<renderer::UniformData, 1> m_uniform_data{};
-    uint64_t m_instance_buffer_offset{0};
     uint64_t m_semaphore_target{0};
 };
 

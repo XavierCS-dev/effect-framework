@@ -116,5 +116,6 @@ void SpriteRegistry::destroy(const Device& device) {
     }
     m_sprite_indices.clear();
     m_sprite_set.destroy(device);
+    m_uv_buffer.destroy(device);
     device.device().destroySampler(*m_sampler);
 }

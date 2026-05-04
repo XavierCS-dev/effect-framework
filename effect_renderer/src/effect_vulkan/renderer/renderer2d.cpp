@@ -28,7 +28,7 @@ void Renderer2D::begin_frame() {
         m_resize_needed = false;
     }
 
-    m_swapchain.next_image(m_device, current_frame,
+    m_swapchain.next_image(m_device, current_frame.frame(),
                            m_frame_indices.frame_in_flight);
 
     auto cmd = current_frame.command_buffer();
@@ -37,7 +37,7 @@ void Renderer2D::begin_frame() {
         vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
     cmd.begin(begin_info);
     insert_image_barrier(cmd, BarrierType::eSwapchainUndefinedToDraw,
-                         current_frame.swapchain_image);
+                         current_frame.frame().swapchain_image);
     insert_image_barrier(cmd, BarrierType::eDrawImageUndefinedToDraw,
                          m_draw_image.image());
     insert_image_barrier(cmd, BarrierType::eDepthImageUndefinedToDraw,
@@ -74,7 +74,7 @@ void Renderer2D::dummy_draw() {
 
     auto colour_attachment_info =
         vk::RenderingAttachmentInfo{}
-            .setImageView(current_frame.swapchain_image_view)
+            .setImageView(current_frame.frame().swapchain_image_view)
             .setImageLayout(vk::ImageLayout::eAttachmentOptimal)
             .setLoadOp(vk::AttachmentLoadOp::eDontCare)
             .setStoreOp(vk::AttachmentStoreOp::eStore);
@@ -110,9 +110,9 @@ void Renderer2D::end_frame() {
     auto cmd = current_frame.command_buffer();
     cmd.endRendering();
     insert_image_barrier(cmd, BarrierType::eSwapchainDrawToPresent,
-                         current_frame.swapchain_image);
+                         current_frame.frame().swapchain_image);
     cmd.end();
-    m_queue.submit_temporary(current_frame);
+    m_queue.submit_temporary(current_frame.frame());
     m_swapchain.present(m_queue, m_device);
 }
 
