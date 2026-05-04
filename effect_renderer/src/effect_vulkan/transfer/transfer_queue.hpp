@@ -71,12 +71,12 @@ class TransferQueue {
     /// Offset is element offset
     template <typename T>
     void transfer(const Device& device, std::span<T> data,
-                  UnmanagedBuffer<T>& dst, uint64_t dst_offset);
+                  UnmanagedBuffer<T>& dst, uint64_t dst_offset_bytes);
     /// Fast transfer path for Datra that is per FiF, must NOT be used for
     /// images, vertex buffers, etc
     template <typename T>
     void transfer_copy_less(const Device& device, std::span<T> data,
-                            UnmanagedBuffer<T>& dst, uint64_t dst_offset);
+                            UnmanagedBuffer<T>& dst, uint64_t dst_offset_bytes);
 
     void transfer_image(const Device& device, std::span<uint8_t> data,
                         Image& dst, vk::ImageLayout src_layout,
@@ -196,15 +196,16 @@ UnmanagedBuffer<T> TransferQueue::resize_buffer(const Device& device,
     return new_buffer;
 }
 
+/// Dst offset is offset in bytes
 template <typename T>
 void TransferQueue::transfer_copy_less(const Device& device, std::span<T> data,
                                        UnmanagedBuffer<T>& dst,
-                                       uint64_t dst_offset) {
+                                       uint64_t dst_offset_bytes) {
     auto wait = m_semaphore_target;
     if (dst.host_visible()) {
         auto job = [allocator = device.allocator(),
                     allocation = dst.m_allocation, buffer = dst.m_buffer,
-                    data = data.data(), offset = dst_offset,
+                    data = data.data(), offset = dst_offset_bytes,
                     size = data.size_bytes()]() {
             vmaCopyMemoryToAllocation(allocator, data, allocation, offset,
                                       size);
@@ -231,7 +232,7 @@ void TransferQueue::transfer_copy_less(const Device& device, std::span<T> data,
 
         // buffer_offset is bytes, so no conversion required
         copy_buffers(device, m_staging_buffer, dst, m_staging_offset,
-                     dst_offset * sizeof(T), data.size_bytes());
+                     dst_offset_bytes, data.size_bytes());
         m_staging_offset += data.size_bytes();
         m_staging_offset = 256u * (((m_staging_offset) + 255u) / 256u);
     }
