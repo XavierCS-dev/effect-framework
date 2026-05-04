@@ -123,6 +123,7 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
     std::array<uint32_t, 6> sprite_indices = {0, 1, 2, 0, 2, 3};
     transfer_queue->transfer<uint32_t>(device, sprite_indices, index_buffer, 0);
     transfer_queue->wait_idle(device);
+    transfer_queue->init();
 
     return {std::move(instance),
             std::move(device),

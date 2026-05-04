@@ -1,5 +1,6 @@
 #include "effect_renderer/primitives/uniform_data.hpp"
 #include "frame2d.hpp"
+#include "glm/ext/matrix_float4x4.hpp"
 
 using namespace effect::renderer::vulkan;
 
@@ -21,9 +22,11 @@ void Frame2D::write_uniform(const Device& device, TransferQueue& queue,
                                                 m_uniform_buffer, 0);
 }
 
-void Frame2D::write_instance_data(const Device& device, TransferQueue& queue,
-                                  std::span<SpriteInstance> data) {
-    queue.transfer_copy_less<SpriteInstance>(device, data, m_instance_buffer,
-                                             m_instance_offset);
+size_t Frame2D::write_instance_data(const Device& device, TransferQueue& queue,
+                                    std::span<glm::mat4> data) {
+    queue.transfer_copy_less<glm::mat4>(device, data, m_instance_buffer,
+                                        m_instance_offset);
+    size_t offset = m_instance_offset;
     m_instance_offset += data.size_bytes();
+    return offset;
 }

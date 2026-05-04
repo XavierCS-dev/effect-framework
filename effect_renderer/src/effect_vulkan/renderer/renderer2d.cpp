@@ -2,13 +2,17 @@
 #include "effect_renderer/common.hpp"
 #include "effect_renderer/renderer/vulkan_renderer2d.hpp"
 #include "effect_vulkan/constants.hpp"
+#include "effect_vulkan/pipeline/push_constants.hpp"
 #include "effect_vulkan/synchronisation/barriers.hpp"
 #include "effect_vulkan/texture/sprite.hpp"
 #include "effect_vulkan/util/util.hpp"
+#include "glm/ext/matrix_float4x4.hpp"
+#include "glm/ext/matrix_transform.hpp"
 #include "vulkan/vulkan.hpp"
 #include <expected>
 #include <filesystem>
 #include <print>
+#include <span>
 #include <string>
 #include <string_view>
 #include <vk_video/vulkan_video_codec_h264std.h>
@@ -22,6 +26,7 @@ void Renderer2D::begin_frame() {
         m_frame_indices.frame_number % FRAMES_IN_FLIGHT;
     auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
     current_frame.wait_and_reset(m_device);
+    m_transfer_queue->begin_frame(m_frame_indices.frame_in_flight);
 
     if (m_resize_needed) {
         m_resize();
@@ -60,9 +65,53 @@ void Renderer2D::begin_frame() {
             .setColorAttachments(colour_attachment_info);
 
     cmd.beginRendering(rendering_info);
+    cmd.bindPipeline(vk::PipelineBindPoint::eGraphics,
+                     m_draw_pipeline.pipeline());
+    cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
+                           m_draw_pipeline.layout(), 0,
+                           m_sprite_registry.sprite_set().set, {});
+    auto vertex_push_constants = VertexPushConstants{
+        .vertex_buffer = 0,
+        .entity_buffer = current_frame.instance_buffer().address(m_device),
+        .uniform_buffer = current_frame.uniform_buffer().address(m_device)};
+    cmd.pushConstants(m_draw_pipeline.layout(),
+                      vk::ShaderStageFlagBits::eVertex, 0,
+                      sizeof(VertexPushConstants), &vertex_push_constants);
+    current_frame.write_uniform(
+        m_device, *m_transfer_queue,
+        {.projection_matrix = glm::identity<glm::mat4>(),
+         .view_matrix = glm::identity<glm::mat4>()});
+    m_transfer_queue->wait_idle(m_device);
+    cmd.setViewport(
+        0, vk::Viewport{}
+               .setX(0)
+               .setY(m_swapchain.extent().height)
+               .setMinDepth(0.0)
+               .setMaxDepth(1.0)
+               .setWidth(m_swapchain.extent().width)
+               .setHeight(-static_cast<int32_t>(m_swapchain.extent().height)));
+    cmd.setScissor(0, vk::Rect2D{vk::Offset2D{0, 0}, m_swapchain.extent()});
+    cmd.bindIndexBuffer(m_index_buffer.buffer(), 0, vk::IndexType::eUint32);
 }
 
 void Renderer2D::dummy_draw() {}
+
+void Renderer2D::draw_sprite_batch(std::span<glm::mat4> positions,
+                                   SpriteID sprite) {
+    auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
+    auto cmd = current_frame.command_buffer();
+    auto instance_offset = current_frame.write_instance_data(
+        m_device, *m_transfer_queue, positions);
+    auto& sprite_data = m_sprite_registry.sprite(sprite);
+    auto sprite_push_constants = SpritePushConstants{
+        .uv_index = sprite_data.uv_index(), .sprite_index = sprite.index};
+    cmd.pushConstants(m_draw_pipeline.layout(),
+                      vk::ShaderStageFlagBits::eFragment,
+                      sizeof(VertexPushConstants), sizeof(SpritePushConstants),
+                      &sprite_push_constants);
+
+    cmd.drawIndexed(6, positions.size(), 0, 0, instance_offset);
+}
 
 void Renderer2D::end_frame() {
     auto& current_frame = m_frames[m_frame_indices.frame_in_flight];

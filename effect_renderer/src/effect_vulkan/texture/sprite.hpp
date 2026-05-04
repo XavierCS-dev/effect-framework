@@ -20,6 +20,7 @@ struct SpriteDesc {
 class Sprite {
   public:
     Image& image() { return m_image; }
+    uint32_t uv_index() { return m_uv_index; }
 
     Sprite(Image image, ImageData cpu_data)
         : m_image{std::move(image)}, m_cpu_data{std::move(cpu_data)} {}

@@ -12,7 +12,7 @@ Image DrawImage::get_image_only(const Device& device, uint32_t width,
                   .usages = vk::ImageUsageFlagBits::eColorAttachment |
                             vk::ImageUsageFlagBits::eInputAttachment |
                             vk::ImageUsageFlagBits::eTransientAttachment,
-                  .format = vk::Format::eR8G8B8A8Srgb,
+                  .format = vk::Format::eB8G8R8A8Srgb,
                   .extent = {width, height, 1}});
 }
 

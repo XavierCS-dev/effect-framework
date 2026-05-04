@@ -10,7 +10,8 @@ struct UniformData {
 };
 
 struct SpriteUniformData {
-    uint32_t __placeholder;
+    glm::mat4 projection_matrix;
+    glm::mat4 view_matrix;
 };
 
 } // namespace effect::renderer

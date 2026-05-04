@@ -31,6 +31,7 @@ struct SpriteRegistryDesc {
 class SpriteRegistry {
   public:
     DescriptorSet& sprite_set() { return m_sprite_set; }
+    Sprite& sprite(SpriteID id) { return m_sprite_indices.get(id).value(); }
 
     explicit SpriteRegistry(DescriptorSet sprite_set, vk::Sampler sampler,
                             UnmanagedBuffer<SpriteUV> uv_buffer)
