@@ -62,11 +62,12 @@ void Renderer2D::begin_frame() {
     cmd.beginRendering(rendering_info);
 }
 
-void Renderer2D::dummy_draw() {
-    // TODO: Perhaps move the post process stuff into end frame, and put the
-    // binding of the draw pipeline into begin frame?
+void Renderer2D::dummy_draw() {}
+
+void Renderer2D::end_frame() {
     auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
     auto cmd = current_frame.command_buffer();
+
     cmd.endRendering();
     insert_image_barrier(cmd, BarrierType::eDrawImageDrawToLocalRead,
                          m_draw_image.image(), m_draw_image.subresource_range(),
@@ -103,11 +104,7 @@ void Renderer2D::dummy_draw() {
     cmd.setScissor(0, vk::Rect2D{vk::Offset2D{0, 0}, m_swapchain.extent()});
 
     cmd.draw(3, 1, 0, 0);
-}
 
-void Renderer2D::end_frame() {
-    auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
-    auto cmd = current_frame.command_buffer();
     cmd.endRendering();
     insert_image_barrier(cmd, BarrierType::eSwapchainDrawToPresent,
                          current_frame.frame().swapchain_image);
