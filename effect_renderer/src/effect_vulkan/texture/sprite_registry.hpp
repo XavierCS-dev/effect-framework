@@ -45,6 +45,7 @@ class SpriteRegistry {
     SpriteRegistry& operator=(SpriteRegistry&&) = default;
     ~SpriteRegistry() = default;
 
+    /// The sprite ID index is both the texture ID and the UV data offset
     std::expected<SpriteID, common::SpriteError>
     load_sprite(const Device& device, TransferQueue& transfer_queue,
                 std::filesystem::path path, std::string name);
