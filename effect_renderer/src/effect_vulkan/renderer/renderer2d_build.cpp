@@ -91,8 +91,12 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
          .layouts = {sprite_registery.sprite_set().layout},
          .push_constant_ranges = {
              vk::PushConstantRange{}
-                 .setOffset(sizeof(VertexPushConstants))
-                 .setSize(sizeof(SpritePushConstants))
+                 .setOffset(0)
+                 .setSize(sizeof(SpriteVertexPushConstants))
+                 .setStageFlags(vk::ShaderStageFlagBits::eVertex),
+             vk::PushConstantRange{}
+                 .setOffset(sizeof(SpriteVertexPushConstants))
+                 .setSize(sizeof(SpriteFragmentPushConstants))
                  .setStageFlags(vk::ShaderStageFlagBits::eFragment)}});
 
     auto post_process_pipeline = Pipeline::build(

@@ -111,10 +111,6 @@ Pipeline build_draw_pipeline(const PipelineDesc& desc) {
     auto layout_info =
         vk::PipelineLayoutCreateInfo{}.setSetLayouts(desc.layouts);
     std::vector<vk::PushConstantRange> push_ranges{};
-    push_ranges.push_back(vk::PushConstantRange{}
-                              .setOffset(0)
-                              .setSize(sizeof(VertexPushConstants))
-                              .setStageFlags(vk::ShaderStageFlagBits::eVertex));
     push_ranges.append_range(desc.push_constant_ranges);
     layout_info = layout_info.setPushConstantRanges(push_ranges);
 

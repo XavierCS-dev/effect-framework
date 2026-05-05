@@ -4,10 +4,10 @@ struct VertexOutput {
 };
 
 struct PushConstants {
-    [[vk::offset(24)]]
-    uint texture_idx;
-    [[vk::offset(28)]]
-    uint sampler_idx;
+    [[vk::offset(32)]]
+    uint32_t texture_idx;
+    [[vk::offset(36)]]
+    uint32_t sampler_idx;
 };
 
 [[vk::push_constant]]

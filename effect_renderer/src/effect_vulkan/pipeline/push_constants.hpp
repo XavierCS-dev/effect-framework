@@ -7,7 +7,7 @@ namespace effect::renderer::vulkan {
 
 // Make sure this is aligned properly
 struct VertexPushConstants {
-    vk::DeviceAddress vertex_buffer;
+    vk::DeviceAddress uv_buffer;
     vk::DeviceAddress entity_buffer;
     vk::DeviceAddress uniform_buffer;
 };
@@ -17,7 +17,14 @@ struct FragmentPushConstants {
     uint32_t sampler_index;
 };
 
-struct SpritePushConstants {
+struct SpriteVertexPushConstants {
+    vk::DeviceAddress uv_buffer;
+    vk::DeviceAddress entity_buffer;
+    vk::DeviceAddress uniform_buffer;
+    uint64_t uv_index;
+};
+
+struct SpriteFragmentPushConstants {
     uint32_t sampler_index{0};
     uint32_t sprite_index;
 };
