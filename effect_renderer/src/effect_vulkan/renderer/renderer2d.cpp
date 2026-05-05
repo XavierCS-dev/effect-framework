@@ -71,7 +71,7 @@ void Renderer2D::begin_frame() {
                            m_draw_pipeline.layout(), 0,
                            m_sprite_registry.sprite_set().set, {});
     auto vertex_push_constants = VertexPushConstants{
-        .vertex_buffer = 0,
+        .vertex_buffer = m_sprite_registry.uv_buffer().address(m_device),
         .entity_buffer = current_frame.instance_buffer().address(m_device),
         .uniform_buffer = current_frame.uniform_buffer().address(m_device)};
     cmd.pushConstants(m_draw_pipeline.layout(),
@@ -102,9 +102,8 @@ void Renderer2D::draw_sprite_batch(std::span<glm::mat4> positions,
     auto cmd = current_frame.command_buffer();
     auto instance_offset = current_frame.write_instance_data(
         m_device, *m_transfer_queue, positions);
-    auto& sprite_data = m_sprite_registry.sprite(sprite);
-    auto sprite_push_constants = SpritePushConstants{
-        .uv_index = sprite_data.uv_index(), .sprite_index = sprite.index};
+    auto sprite_push_constants =
+        SpritePushConstants{.sampler_index = 0, .sprite_index = sprite.index};
     cmd.pushConstants(m_draw_pipeline.layout(),
                       vk::ShaderStageFlagBits::eFragment,
                       sizeof(VertexPushConstants), sizeof(SpritePushConstants),

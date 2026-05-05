@@ -18,7 +18,7 @@ struct FragmentPushConstants {
 };
 
 struct SpritePushConstants {
-    uint32_t uv_index;
+    uint32_t sampler_index{0};
     uint32_t sprite_index;
 };
 

@@ -186,7 +186,7 @@ Pipeline build_draw_pipeline(const PipelineDesc& desc) {
                                vk::ColorComponentFlagBits::eA);
     auto colour_blend_state_info =
         vk::PipelineColorBlendStateCreateInfo{}
-            .setLogicOpEnable(true)
+            .setLogicOpEnable(false)
             .setLogicOp(vk::LogicOp::eCopy)
             .setAttachments(colour_blend_attachment_state);
     std::vector<vk::DynamicState> dynamic_states{vk::DynamicState::eViewport,

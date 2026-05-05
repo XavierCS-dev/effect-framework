@@ -17,7 +17,7 @@ struct SceneData {
 };
 
 struct PushConstants {
-    Vertex* m_vertex_data;
+    float2* m_uv_data;
     EntityData* entity_data;
     SceneData* scene_data;
 };
@@ -33,6 +33,6 @@ VertexOutput vertMain(uint vid : SV_VulkanVertexID, uint iid: SV_VulkanInstanceI
     Vertex vertex = vertices[vid];
     EntityData entity = pconstants.entity_data[iid];
     output.sv_position = mul(pconstants.scene_data.projection, mul(pconstants.scene_data.view, mul(entity.transformation, float4(vertex.position, 1.0))));
-    output.uv = float2(1.0, 1.0);
+    output.uv = pconstants.m_uv_data[vid];
     return output;
 }

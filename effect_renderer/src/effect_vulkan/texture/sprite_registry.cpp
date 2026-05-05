@@ -12,6 +12,7 @@
 #include <array>
 #include <expected>
 #include <format>
+#include <print>
 #include <string>
 #include <utility>
 
@@ -73,23 +74,28 @@ SpriteRegistry::load_sprite(const Device& device, TransferQueue& transfer_queue,
     if (img_height > img_width) {
         auto ratio = img_width / img_height;
         auto offset = (1.0 - ratio) / 2;
-        uvs.uv_tl = {offset, 1.0};
-        uvs.uv_tr = {1.0 - offset, 1.0};
-        uvs.uv_bl = {offset, 0.0};
-        uvs.uv_br = {1.0 - offset, 0.0};
+        uvs.uv_bl = {offset, 1.0};
+        uvs.uv_br = {1.0 - offset, 1.0};
+        uvs.uv_tl = {offset, 0.0};
+        uvs.uv_tr = {1.0 - offset, 0.0};
     } else {
         auto ratio = img_height / img_width;
         auto offset = (1.0 - ratio) / 2;
 
-        uvs.uv_tl = {0.0, 1.0 - offset};
-        uvs.uv_tr = {1.0, 1.0 - offset};
-        uvs.uv_bl = {0.0, offset};
-        uvs.uv_br = {1.0, offset};
+        uvs.uv_bl = {0.0, 1.0 - offset};
+        uvs.uv_br = {1.0, 1.0 - offset};
+        uvs.uv_tl = {0.0, offset};
+        uvs.uv_tr = {1.0, offset};
     }
+
+    std::println("x: {} y: {}", uvs.uv_tr.x, uvs.uv_tr.y);
+    std::println("x: {} y: {}", uvs.uv_tl.x, uvs.uv_tl.y);
+    std::println("x: {} y: {}", uvs.uv_bl.x, uvs.uv_bl.y);
+    std::println("x: {} y: {}", uvs.uv_br.x, uvs.uv_br.y);
 
     std::array<SpriteUV, 1> uv_data = {uvs};
     transfer_queue.transfer<SpriteUV>(device, uv_data, m_uv_buffer,
-                                      sprite_uv_idx);
+                                      sprite_uv_idx * sizeof(SpriteUV));
     transfer_queue.wait_idle(device);
 
     sprite.load(device, transfer_queue, sprite_uv_idx);
