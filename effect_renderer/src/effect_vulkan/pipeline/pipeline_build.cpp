@@ -115,11 +115,7 @@ Pipeline build_draw_pipeline(const PipelineDesc& desc) {
                               .setOffset(0)
                               .setSize(sizeof(VertexPushConstants))
                               .setStageFlags(vk::ShaderStageFlagBits::eVertex));
-    push_ranges.push_back(
-        vk::PushConstantRange{}
-            .setOffset(sizeof(VertexPushConstants))
-            .setSize(sizeof(FragmentPushConstants))
-            .setStageFlags(vk::ShaderStageFlagBits::eFragment));
+    push_ranges.append_range(desc.push_constant_ranges);
     layout_info = layout_info.setPushConstantRanges(push_ranges);
 
     auto pipeline_layout =

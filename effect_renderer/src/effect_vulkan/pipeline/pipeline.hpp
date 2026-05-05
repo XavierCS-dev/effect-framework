@@ -18,6 +18,7 @@ struct PipelineDesc {
     vk::Format out_attachment_format;
     std::vector<ShaderStage> shaders;
     std::vector<vk::DescriptorSetLayout> layouts;
+    std::vector<vk::PushConstantRange> push_constant_ranges{};
 };
 
 class Pipeline {

@@ -11,6 +11,7 @@
 #include "effect_vulkan/image/depth_image.hpp"
 #include "effect_vulkan/image/draw_image.hpp"
 #include "effect_vulkan/pipeline/pipeline.hpp"
+#include "effect_vulkan/pipeline/push_constants.hpp"
 #include "effect_vulkan/queue/queue.hpp"
 #include "effect_vulkan/swapchain/swapchain.hpp"
 #include "effect_vulkan/texture/sprite_registry.hpp"
@@ -87,7 +88,12 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
                      ShaderStage{.stage = vk::ShaderStageFlagBits::eFragment,
                                  .path = "sprite_frag.spv",
                                  .entry_point = "fragMain"}},
-         .layouts = {sprite_registery.sprite_set().layout}});
+         .layouts = {sprite_registery.sprite_set().layout},
+         .push_constant_ranges = {
+             vk::PushConstantRange{}
+                 .setOffset(sizeof(VertexPushConstants))
+                 .setSize(sizeof(SpritePushConstants))
+                 .setStageFlags(vk::ShaderStageFlagBits::eFragment)}});
 
     auto post_process_pipeline = Pipeline::build(
         {.device = device,
