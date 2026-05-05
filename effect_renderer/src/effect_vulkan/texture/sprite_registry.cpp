@@ -11,8 +11,6 @@
 #include "vulkan/vulkan.hpp"
 #include <array>
 #include <expected>
-#include <format>
-#include <print>
 #include <string>
 #include <utility>
 
@@ -47,22 +45,11 @@ SpriteRegistry::load_sprite(const Device& device, TransferQueue& transfer_queue,
     auto sprite_res = m_sprite_indices.get(sprite_id);
     auto& sprite = sprite_res.value().get();
 
-    // TODO: Load sprite uv data into buffer.
-    // Problem here is synchronisation, ie if the buffer is still being used
-    // somewhere.....
-    uint32_t sprite_uv_idx;
-    if (m_free_uv_indices.empty()) {
-        if (m_current_uv_idx >= m_uv_buffer.item_capacity()) {
-            device.device().waitIdle();
-            transfer_queue.resize_buffer(
-                device, m_uv_buffer, m_current_uv_idx + (m_current_uv_idx / 2));
-            transfer_queue.wait_idle(device);
-        }
-        sprite_uv_idx = m_current_uv_idx;
-        m_current_uv_idx += 1;
-    } else {
-        sprite_uv_idx = m_free_uv_indices.front();
-        m_free_uv_indices.pop_front();
+    if (sprite_id.index >= m_uv_buffer.item_capacity()) {
+        device.device().waitIdle();
+        transfer_queue.resize_buffer(device, m_uv_buffer,
+                                     sprite_id.index + (sprite_id.index / 2));
+        transfer_queue.wait_idle(device);
     }
     device.device().waitIdle();
 
@@ -88,17 +75,12 @@ SpriteRegistry::load_sprite(const Device& device, TransferQueue& transfer_queue,
         uvs.uv_tr = {1.0, offset};
     }
 
-    std::println("x: {} y: {}", uvs.uv_tr.x, uvs.uv_tr.y);
-    std::println("x: {} y: {}", uvs.uv_tl.x, uvs.uv_tl.y);
-    std::println("x: {} y: {}", uvs.uv_bl.x, uvs.uv_bl.y);
-    std::println("x: {} y: {}", uvs.uv_br.x, uvs.uv_br.y);
-
     std::array<SpriteUV, 1> uv_data = {uvs};
     transfer_queue.transfer<SpriteUV>(device, uv_data, m_uv_buffer,
-                                      sprite_uv_idx * sizeof(SpriteUV));
+                                      sprite_id.index * sizeof(SpriteUV));
     transfer_queue.wait_idle(device);
 
-    sprite.load(device, transfer_queue, sprite_uv_idx);
+    sprite.load(device, transfer_queue);
     return sprite_id;
 }
 

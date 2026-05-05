@@ -63,8 +63,6 @@ class SpriteRegistry {
     DescriptorSet m_sprite_set{};
     effect::common::StackUnique<vk::Sampler> m_sampler;
     UnmanagedBuffer<SpriteUV> m_uv_buffer;
-    std::deque<uint32_t> m_free_uv_indices{};
-    uint32_t m_current_uv_idx{0};
 };
 
 } // namespace effect::renderer::vulkan
