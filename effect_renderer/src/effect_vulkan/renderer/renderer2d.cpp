@@ -1,4 +1,5 @@
 #include "effect_common/debug/error.hpp"
+#include "effect_common/debug/logger.hpp"
 #include "effect_renderer/common.hpp"
 #include "effect_renderer/renderer/vulkan_renderer2d.hpp"
 #include "effect_vulkan/constants.hpp"
@@ -11,6 +12,7 @@
 #include "vulkan/vulkan.hpp"
 #include <expected>
 #include <filesystem>
+#include <format>
 #include <print>
 #include <span>
 #include <string>
@@ -91,6 +93,13 @@ void Renderer2D::dummy_draw() {}
 
 void Renderer2D::draw_sprite_batch(std::span<glm::mat4> positions,
                                    SpriteID sprite) {
+    if (!m_sprite_registry.contains(sprite)) {
+        effect::log_err(
+            std::format(
+                "Tried to draw sprite: idx: {}, gen: {}, that does not exist",
+                sprite.index, sprite.generation),
+            std::source_location::current(), true);
+    }
     auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
     auto cmd = current_frame.command_buffer();
     auto instance_offset = current_frame.write_instance_data(
