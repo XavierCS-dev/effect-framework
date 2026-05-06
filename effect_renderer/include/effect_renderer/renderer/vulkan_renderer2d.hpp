@@ -3,6 +3,7 @@
 
 #include "effect_common/debug/error.hpp"
 #include "effect_renderer/common.hpp"
+#include "effect_renderer/primitives/camera.hpp"
 #include "effect_renderer/renderer/instance.hpp"
 #include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/data/sprite_instance.hpp"
@@ -26,6 +27,7 @@
 #include <filesystem>
 #include <memory>
 #include <string_view>
+#include <vulkan/vulkan_core.h>
 
 namespace effect::renderer::vulkan {
 
@@ -53,7 +55,7 @@ class Renderer2D {
                DescriptorSet post_process_set, DrawImage draw_image,
                DepthImage depth_image, SpriteRegistry sprite_registry,
                std::unique_ptr<TransferQueue> transfer_queue,
-               UnmanagedBuffer<uint32_t> index_buffer)
+               UnmanagedBuffer<uint32_t> index_buffer, Camera camera)
         : m_instance(std::move(instance)), m_device{std::move(device)},
           m_queue{std::move(queue)}, m_swapchain{std::move(swapchain)},
           m_frames{std::move(frames)}, m_window_size{window_size},
@@ -65,7 +67,8 @@ class Renderer2D {
           m_depth_image{std::move(depth_image)},
           m_sprite_registry{std::move(sprite_registry)},
           m_transfer_queue{std::move(transfer_queue)},
-          m_index_buffer{std::move(index_buffer)} {}
+          m_index_buffer{std::move(index_buffer)}, m_camera{std::move(camera)} {
+    }
 
     static Renderer2D build(Renderer2DDesc desc);
 
@@ -116,6 +119,7 @@ class Renderer2D {
     UnmanagedBuffer<uint32_t> m_index_buffer;
     bool m_resize_needed{false};
     vk::Extent2D m_new_size{};
+    renderer::Camera m_camera{};
 };
 } // namespace effect::renderer::vulkan
 

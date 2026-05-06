@@ -11,6 +11,8 @@ include(FetchContent)
 add_subdirectory("effect_renderer")
 add_subdirectory("effect_common")
 
+add_compile_definitions(GLM_FORCE_DEPTH_ZERO_TO_ONE)
+
 if(NOT CMAKE_BUILD_TYPE STREQUAL Release)
   set(CMAKE_BUILD_TYPE Debug)
   message("EFFECT ENGINE: Compiling in debug mode!")

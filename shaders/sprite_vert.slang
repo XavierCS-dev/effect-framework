@@ -23,7 +23,7 @@ struct PushConstants {
     uint32_t uv_index;
 };
 
-static Vertex[] vertices = {{0.5, 0.5, 0.0}, {-0.5, 0.5, 0.0}, {-0.5, -0.5, 0.0}, {0.5, -0.5, 0.0}};
+static Vertex[] vertices = {{0.5, 0.5, 1.0}, {-0.5, 0.5, 1.0}, {-0.5, -0.5, 1.0}, {0.5, -0.5, 1.0}};
 
 [[vk::push_constant]]
 ConstantBuffer<PushConstants> pconstants;

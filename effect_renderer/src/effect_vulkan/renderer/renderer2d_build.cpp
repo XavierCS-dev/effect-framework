@@ -1,3 +1,4 @@
+#include "effect_renderer/primitives/camera.hpp"
 #include "effect_renderer/renderer/instance.hpp"
 #include "effect_renderer/renderer/vulkan_renderer2d.hpp"
 #include "effect_vulkan/buffers/buffer_build.hpp"
@@ -124,6 +125,11 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
     auto depth_image =
         DepthImage::build({.device = device, .extent = draw_image.extent()});
 
+    auto camera = Camera::build({.cam_type = CameraType::eOrthographic,
+                                 .window_width = swapchain.extent().width,
+                                 .window_height = swapchain.extent().height,
+                                 .fovy = 0.0});
+
     auto transfer_queue =
         TransferQueue::build({.device = device, .queue = queue});
 
@@ -149,5 +155,6 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
             std::move(depth_image),
             std::move(sprite_registery),
             std::move(transfer_queue),
-            std::move(index_buffer)};
+            std::move(index_buffer),
+            camera};
 }

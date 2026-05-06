@@ -7,12 +7,14 @@
 #include "effect_vulkan/synchronisation/barriers.hpp"
 #include "effect_vulkan/texture/sprite.hpp"
 #include "effect_vulkan/util/util.hpp"
+#include "glm/ext/matrix_clip_space.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
 #include "glm/ext/matrix_transform.hpp"
 #include "vulkan/vulkan.hpp"
 #include <expected>
 #include <filesystem>
 #include <format>
+#include <glm/gtc/matrix_transform.hpp>
 #include <print>
 #include <span>
 #include <string>
@@ -72,10 +74,10 @@ void Renderer2D::begin_frame() {
     cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
                            m_draw_pipeline.layout(), 0,
                            m_sprite_registry.sprite_set().set, {});
-    current_frame.write_uniform(
-        m_device, *m_transfer_queue,
-        {.projection_matrix = glm::identity<glm::mat4>(),
-         .view_matrix = glm::identity<glm::mat4>()});
+
+    current_frame.write_uniform(m_device, *m_transfer_queue,
+                                {.projection_matrix = m_camera.projection,
+                                 .view_matrix = m_camera.view});
     m_transfer_queue->wait_idle(m_device);
     cmd.setViewport(
         0, vk::Viewport{}
@@ -183,6 +185,7 @@ void Renderer2D::resize(uint32_t width, uint32_t height) {
     m_resize_needed = true;
     m_new_size.width = width;
     m_new_size.height = height;
+    m_camera.rebuild_projection(width, height);
 }
 
 void Renderer2D::m_resize() {
