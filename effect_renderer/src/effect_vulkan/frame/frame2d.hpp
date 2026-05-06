@@ -42,7 +42,7 @@ class Frame2D {
 
     void write_uniform(const Device& device, TransferQueue& queue,
                        const SpriteUniformData& data);
-    /// Returns instancce offset in bytes
+    /// Returns instancce offset in terms of elements
     size_t write_instance_data(const Device& device, TransferQueue& queue,
                                std::span<glm::mat4> data);
 

@@ -34,6 +34,6 @@ VertexOutput vertMain(uint vid : SV_VulkanVertexID, uint iid: SV_VulkanInstanceI
     Vertex vertex = vertices[vid];
     EntityData entity = pconstants.entity_data[iid];
     output.sv_position = mul(pconstants.scene_data.projection, mul(pconstants.scene_data.view, mul(entity.transformation, float4(vertex.position, 1.0))));
-    output.uv = pconstants.m_uv_data[pconstants.uv_index + vid];
+    output.uv = pconstants.m_uv_data[pconstants.uv_index * 4 + vid];
     return output;
 }

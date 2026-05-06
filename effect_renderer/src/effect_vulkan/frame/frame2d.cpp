@@ -28,5 +28,5 @@ size_t Frame2D::write_instance_data(const Device& device, TransferQueue& queue,
                                         m_instance_offset);
     size_t offset = m_instance_offset;
     m_instance_offset += data.size_bytes();
-    return offset;
+    return offset / sizeof(glm::mat4);
 }

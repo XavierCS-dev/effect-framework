@@ -61,18 +61,18 @@ SpriteRegistry::load_sprite(const Device& device, TransferQueue& transfer_queue,
     if (img_height > img_width) {
         auto ratio = img_width / img_height;
         auto offset = (1.0 - ratio) / 2;
+        uvs.uv_tr = {1.0 - offset, 0.0};
+        uvs.uv_tl = {offset, 0.0};
         uvs.uv_bl = {offset, 1.0};
         uvs.uv_br = {1.0 - offset, 1.0};
-        uvs.uv_tl = {offset, 0.0};
-        uvs.uv_tr = {1.0 - offset, 0.0};
+
     } else {
         auto ratio = img_height / img_width;
         auto offset = (1.0 - ratio) / 2;
-
+        uvs.uv_tr = {1.0, offset};
+        uvs.uv_tl = {0.0, offset};
         uvs.uv_bl = {0.0, 1.0 - offset};
         uvs.uv_br = {1.0, 1.0 - offset};
-        uvs.uv_tl = {0.0, offset};
-        uvs.uv_tr = {1.0, offset};
     }
 
     std::array<SpriteUV, 1> uv_data = {uvs};

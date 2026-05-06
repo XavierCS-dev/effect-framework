@@ -3,6 +3,7 @@
 #include "effect_renderer/common.hpp"
 #include "effect_renderer/renderer/vulkan_renderer2d.hpp"
 #include "effect_vulkan/constants.hpp"
+#include "effect_vulkan/data/sprite_instance.hpp"
 #include "effect_vulkan/pipeline/push_constants.hpp"
 #include "effect_vulkan/synchronisation/barriers.hpp"
 #include "effect_vulkan/texture/sprite.hpp"
@@ -116,7 +117,7 @@ void Renderer2D::draw_sprite_batch(std::span<glm::mat4> positions,
         sizeof(SpriteVertexPushConstants), &vertex_push_constants);
 
     auto sprite_push_constants = SpriteFragmentPushConstants{
-        .sampler_index = 0, .sprite_index = sprite.index};
+        .sprite_index = sprite.index, .sampler_index = 0};
     cmd.pushConstants(
         m_draw_pipeline.layout(), vk::ShaderStageFlagBits::eFragment,
         sizeof(SpriteVertexPushConstants), sizeof(SpriteFragmentPushConstants),
