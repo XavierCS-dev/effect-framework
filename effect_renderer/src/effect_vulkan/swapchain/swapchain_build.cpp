@@ -95,7 +95,14 @@ Swapchain Swapchain::build(const SwapchainDesc& desc) {
             desc.device.device().createSemaphore(semaphore_info);
     }
 
-    return {swapchain,   desc.format,    surface_format,    desc.surface,
-            images,      image_views,    render_semaphores, acquire_semaphores,
-            desc.extent, vk_present_mode};
+    return {swapchain,
+            static_cast<vk::Format>(vkb_swapchain.image_format),
+            surface_format,
+            desc.surface,
+            images,
+            image_views,
+            render_semaphores,
+            acquire_semaphores,
+            desc.extent,
+            vk_present_mode};
 }

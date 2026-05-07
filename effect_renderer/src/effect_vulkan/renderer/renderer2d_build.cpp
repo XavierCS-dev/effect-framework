@@ -33,7 +33,7 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
         .device = device,
         .surface = desc.surface,
         .extent = {desc.window_width, desc.window_height},
-        .format = vk::Format::eB8G8R8A8Srgb,
+        .format = vk::Format::eR8G8B8A8Srgb,
         .present_mode = desc.present_mode,
     });
 
