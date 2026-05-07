@@ -16,6 +16,8 @@ struct PipelineDesc {
     const Device& device;
     PipelineType type;
     vk::Format out_attachment_format;
+    bool enable_alpha;
+    bool enable_depth_testing;
     std::vector<ShaderStage> shaders;
     std::vector<vk::DescriptorSetLayout> layouts;
     std::vector<vk::PushConstantRange> push_constant_ranges{};

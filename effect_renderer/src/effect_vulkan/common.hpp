@@ -34,8 +34,7 @@ struct ShaderStage {
 };
 
 enum class PipelineType {
-    eDraw,
-    ePostProcess,
+    eGraphics,
     eCompute,
 };
 

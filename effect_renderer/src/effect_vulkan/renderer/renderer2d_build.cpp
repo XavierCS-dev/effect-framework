@@ -81,8 +81,10 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
 
     auto draw_pipeline = Pipeline::build(
         {.device = device,
-         .type = PipelineType::eDraw,
+         .type = PipelineType::eGraphics,
          .out_attachment_format = swapchain.format(),
+         .enable_alpha = true,
+         .enable_depth_testing = true,
          .shaders = {ShaderStage{.stage = vk::ShaderStageFlagBits::eVertex,
                                  .path = "sprite_vert.spv",
                                  .entry_point = "vertMain"},
@@ -102,8 +104,10 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
 
     auto post_process_pipeline = Pipeline::build(
         {.device = device,
-         .type = PipelineType::ePostProcess,
+         .type = PipelineType::eGraphics,
          .out_attachment_format = swapchain.format(),
+         .enable_alpha = false,
+         .enable_depth_testing = false,
          .shaders = {ShaderStage{.stage = vk::ShaderStageFlagBits::eVertex,
                                  .path = "post_process.spv",
                                  .entry_point = "vertMain"},
