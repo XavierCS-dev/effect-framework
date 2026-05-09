@@ -96,6 +96,9 @@ void Renderer2D::dummy_draw() {}
 
 void Renderer2D::draw_sprite_batch(std::span<glm::mat4> positions,
                                    SpriteID sprite) {
+    if (positions.empty()) {
+        return;
+    }
     if (!m_sprite_registry.contains(sprite)) {
         effect::log_err(
             std::format(

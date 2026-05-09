@@ -3,97 +3,91 @@
 
 #include "effect_common/debug/logger.hpp"
 #include "effect_common/gen_vec/gen_vec.hpp"
+#include <concepts>
 #include <cstddef>
 #include <expected>
 #include <format>
 #include <optional>
+#include <type_traits>
+#include <utility>
 
 #include "effect_common/debug/error.hpp"
 
 namespace effect::common {
 
-class SparseSet {
+template <typename T>
+concept SparseElement = std::movable<T>;
+
+template <SparseElement T> class SparseSet {
   public:
-    /// Item bytes should include padding of the structure!
-    SparseSet(size_t item_bytes, size_t alignment = 0)
-        : m_alignment{alignment == 0 ? alignof(std::max_align_t) : alignment},
-          m_item_bytes{item_bytes} {
-        alignment = m_alignment;
-        if ((alignment & (alignment - 1)) != 0) {
-            effect::log_err(
-                std::format("Alignment {} is not a power of 2!", alignment),
-                std::source_location::current(), true);
-        }
-        if (item_bytes == 0) {
-            effect::log_err(
-                "Tried to initialise SparseSet with item bytes size of 0",
-                std::source_location::current(), true);
-        }
-        m_stride = (item_bytes + (alignment - 1)) & -alignment;
-    }
+    SparseSet() {}
 
-    // Sort these out later
-    SparseSet(const SparseSet&) = delete;
-    SparseSet& operator=(const SparseSet&) = delete;
-    SparseSet(SparseSet&& other)
-        : m_sparse_set{std::move(other.m_sparse_set)},
-          m_reverse_map{std::move(other.m_reverse_map)},
-          m_packed_array{std::exchange(other.m_packed_array, nullptr)},
-          m_packed_size{std::exchange(other.m_packed_size, 0)},
-          m_packed_capacity{std::exchange(other.m_packed_capacity, 0)},
-          m_alignment{other.m_alignment}, m_stride{other.m_stride},
-          m_item_bytes{other.m_item_bytes} {}
-    SparseSet& operator=(SparseSet&& other) {
-        m_sparse_set = std::move(other.m_sparse_set);
-        m_reverse_map = std::move(other.m_reverse_map);
-        std::swap(m_packed_array, other.m_packed_array);
-        if (other.m_packed_array != nullptr) {
-            std::free(other.m_packed_array);
-            other.m_packed_array = nullptr;
-        }
-        m_packed_size = std::exchange(other.m_packed_size, 0);
-        m_packed_capacity = std::exchange(other.m_packed_capacity, 0);
-        m_alignment = other.m_alignment;
-        m_stride = other.m_stride;
-        m_item_bytes = other.m_item_bytes;
-        return *this;
-    }
-
-    ~SparseSet() {
-        if (m_packed_array != nullptr) {
-            std::free(m_packed_array);
-        }
-    }
-
-    // These conditionals end up propagating to to inserts, which is bad
-    std::expected<void, MemoryError> reserve(size_t count);
-    std::expected<void, MemoryError> realloc(size_t count);
-    size_t size();
-    // item is assumed to be the size originally passed to sparse set
     [[nodiscard]]
-    std::optional<GenIndex> insert(void* item);
-    [[nodiscard]]
-    std::optional<void*> get(GenIndex index);
-    void pop(GenIndex index);
+    GenIndex insert(T&& item);
+    void erase(size_t dense_index);
+    void erase(GenIndex sparse_index);
     void clear();
-
-    /// There is no bounds checking here, and it is the responsibility of the
-    /// user to cast this back to the correct type with the correct alignment.
-    /// This overload
-    // also iterates over the packed array!
-    void* operator[](size_t packed_index);
+    size_t size() { return m_dense_vec.size(); }
+    bool empty() { return m_dense_vec.empty(); }
+    std::span<T> dense() { return m_dense_vec; }
+    T* begin() { return m_dense_vec.data(); };
+    T* end() { return m_dense_vec.data() + m_dense_vec.size(); };
+    const T* begin() const { return m_dense_vec.data(); }
+    const T* end() const { return m_dense_vec.data() + m_dense_vec.size(); };
 
   private:
-    GenVec<size_t> m_sparse_set{};
-    std::vector<std::optional<GenIndex>> m_reverse_map{};
-    void* m_packed_array{nullptr};
-    size_t m_packed_size{0};
-    size_t m_packed_capacity{0};
-    size_t m_alignment{};
-    size_t m_stride{};
-    // Used when copying data
-    size_t m_item_bytes{};
+    GenVec<size_t> m_sparse_vec{};
+    std::vector<GenIndex> m_reverse_map{};
+    std::vector<T> m_dense_vec{};
 };
+
+template <SparseElement T> GenIndex SparseSet<T>::insert(T&& item) {
+    m_dense_vec.emplace_back(std::forward<T>(item));
+    auto idx = m_sparse_vec.insert(m_dense_vec.size() - 1);
+    m_reverse_map.push_back(idx);
+    return idx;
+}
+
+template <SparseElement T> void SparseSet<T>::erase(size_t dense_index) {
+    [[unlikely]]
+    if (dense_index >= m_dense_vec.size()) {
+        effect::log_err(std::format("Invalid dense index: {}", dense_index),
+                        std::source_location::current(), true);
+    } else if ((m_dense_vec.size() - 1) == dense_index) {
+        auto idx = m_reverse_map[dense_index];
+        m_sparse_vec.pop(idx);
+        m_dense_vec.pop_back();
+        m_reverse_map.pop_back();
+    } else {
+        auto idx = m_reverse_map[dense_index];
+        m_sparse_vec.pop(idx);
+        m_dense_vec[dense_index] =
+            std::move(m_dense_vec[m_dense_vec.size() - 1]);
+        auto nidx = m_reverse_map[m_dense_vec.size() - 1];
+        m_sparse_vec.get(nidx)->get() = dense_index;
+        m_reverse_map[dense_index] = nidx;
+        m_reverse_map.pop_back();
+        m_dense_vec.pop_back();
+    }
+}
+
+template <SparseElement T> void SparseSet<T>::erase(GenIndex sparse_index) {
+    if (!m_sparse_vec.contains(sparse_index)) {
+        effect::log_err(std::format("Invalid sparse index: idx: {}, gen: {}",
+                                    sparse_index.index,
+                                    sparse_index.generation),
+                        std::source_location::current(), true);
+    } else {
+        auto dense_idx = m_sparse_vec.get(sparse_index)->get();
+        erase(dense_idx);
+    }
+}
+
+template <SparseElement T> void SparseSet<T>::clear() {
+    m_sparse_vec.clear();
+    m_reverse_map.clear();
+    m_dense_vec.clear();
+}
 
 } // namespace effect::common
 
