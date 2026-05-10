@@ -1,4 +1,4 @@
-#include "effect_renderer/primitives/camera.hpp"
+#include "effect_graphics/camera/camera.hpp"
 #include "effect_renderer/renderer/instance.hpp"
 #include "effect_renderer/renderer/vulkan_renderer2d.hpp"
 #include "effect_vulkan/buffers/buffer_build.hpp"
@@ -18,7 +18,6 @@
 #include "effect_vulkan/texture/sprite_registry.hpp"
 #include "effect_vulkan/transfer/transfer_queue.hpp"
 #include "vulkan/vulkan.hpp"
-#include <algorithm>
 #include <array>
 #include <vector>
 

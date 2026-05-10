@@ -23,6 +23,11 @@ struct SpriteAtlasIndex {
     uint32_t column;
 };
 
+enum class CameraType {
+    ePerspective,
+    eOrthographic,
+};
+
 } // namespace effect::renderer
 
 #endif

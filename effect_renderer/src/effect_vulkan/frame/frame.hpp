@@ -1,13 +1,8 @@
 #ifndef EFFECT_VULKAN_FRAME_HPP
 #define EFFECT_VULKAN_FRAME_HPP
 
-#include "effect_renderer/primitives/render_instance_data.hpp"
-#include "effect_renderer/primitives/uniform_data.hpp"
-#include "effect_vulkan/buffers/buffer.hpp"
-#include "effect_vulkan/descriptors/descriptor_pool.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/transfer/transfer_queue.hpp"
-#include <array>
 #include <cstdint>
 #include <effect_common/util/util_macros.hpp>
 #include <utility>
@@ -56,12 +51,6 @@ class Frame {
     // wait on timeline semaphore then reset command pool
     void wait_and_reset(const Device& device);
     uint64_t increment_semaphore();
-
-    void write_uniform_data(const Device& device, TransferQueue& queue,
-                            const renderer::UniformData& uniform_data);
-    void write_instance_data(
-        const Device& device, TransferQueue& queue,
-        std::span<renderer::RenderInstanceData> render_instance_data);
 
     void destroy(const Device& device);
 

@@ -2,7 +2,7 @@
 #define EFFECT_RENDERER_UNIFORM_DATA_HPP
 
 #include "glm/ext/matrix_float4x4.hpp"
-namespace effect::renderer {
+namespace effect::renderer::vulkan {
 
 struct UniformData {
     glm::mat4 projection_matrix;
@@ -14,6 +14,6 @@ struct SpriteUniformData {
     glm::mat4 view_matrix;
 };
 
-} // namespace effect::renderer
+} // namespace effect::renderer::vulkan
 
 #endif

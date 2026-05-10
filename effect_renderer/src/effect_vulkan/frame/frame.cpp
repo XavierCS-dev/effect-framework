@@ -1,5 +1,4 @@
-#include "effect_renderer/primitives/render_instance_data.hpp"
-#include "effect_renderer/primitives/uniform_data.hpp"
+#include "effect_vulkan/data/uniform_data.hpp"
 #include "effect_vulkan/frame/frame.hpp"
 #include "effect_vulkan/util/util.hpp"
 #include <cstdint>

@@ -1,13 +1,9 @@
 #ifndef EFFECT_RENDERER_CAMERA_HPP
 #define EFFECT_RENDERER_CAMERA_HPP
 
+#include "effect_renderer/common.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
 namespace effect::renderer {
-
-enum class CameraType {
-    ePerspective,
-    eOrthographic,
-};
 
 struct CameraDesc {
     CameraType cam_type;

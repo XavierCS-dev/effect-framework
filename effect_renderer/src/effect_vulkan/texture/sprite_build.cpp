@@ -1,11 +1,10 @@
 #include "effect_common/debug/error.hpp"
-#include "effect_renderer/image/image_data.hpp"
+#include "effect_graphics/data/image_data.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/texture/sprite.hpp"
 #include "stb_image.h"
 #include "vulkan/vulkan.hpp"
 #include <expected>
-#include <span>
 #include <utility>
 
 using namespace effect::renderer::vulkan;

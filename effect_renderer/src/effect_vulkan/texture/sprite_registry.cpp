@@ -1,7 +1,7 @@
 #include "effect_common/debug/error.hpp"
 #include "effect_common/debug/logger.hpp"
+#include "effect_graphics/data/image_data.hpp"
 #include "effect_renderer/common.hpp"
-#include "effect_renderer/image/image_data.hpp"
 #include "effect_vulkan/data/sprite_instance.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/device/device.hpp"

@@ -1,14 +1,12 @@
 #ifndef EFFECT_VULKAN_FRAME_2D_HPP
 #define EFFECT_VULKAN_FRAME_2D_HPP
 
-#include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_vulkan/buffers/buffer.hpp"
-#include "effect_vulkan/data/sprite_instance.hpp"
+#include "effect_vulkan/data/uniform_data.hpp"
 #include "effect_vulkan/frame/frame.hpp"
 #include "effect_vulkan/transfer/transfer_queue.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
 #include "vulkan/vulkan.hpp"
-#include <algorithm>
 #include <cstdint>
 #include <vulkan/vulkan_core.h>
 namespace effect::renderer::vulkan {

@@ -1,4 +1,4 @@
-#include "effect_renderer/primitives/uniform_data.hpp"
+#include "effect_vulkan/data/uniform_data.hpp"
 #include "frame2d.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
 

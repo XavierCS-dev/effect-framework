@@ -6,7 +6,6 @@
 #include "effect_common/raii/unique.hpp"
 #include "effect_common/util/id_gen.hpp"
 #include "effect_renderer/common.hpp"
-#include "effect_renderer/image/image_data.hpp"
 #include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/data/sprite_instance.hpp"
 #include "effect_vulkan/descriptors/descriptor_pool.hpp"
@@ -15,6 +14,7 @@
 #include "effect_vulkan/texture/sprite.hpp"
 #include "effect_vulkan/transfer/transfer_queue.hpp"
 #include <deque>
+#include <effect_graphics/data/image_data.hpp>
 #include <expected>
 #include <filesystem>
 #include <string>

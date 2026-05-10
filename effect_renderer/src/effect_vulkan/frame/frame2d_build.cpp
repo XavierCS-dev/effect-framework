@@ -1,7 +1,6 @@
-#include "effect_renderer/primitives/uniform_data.hpp"
 #include "effect_vulkan/buffers/buffer_build.hpp"
 #include "effect_vulkan/common.hpp"
-#include "effect_vulkan/data/sprite_instance.hpp"
+#include "effect_vulkan/data/uniform_data.hpp"
 #include "effect_vulkan/frame/frame.hpp"
 #include "effect_vulkan/frame/frame2d.hpp"
 #include "glm/ext/matrix_float4x4.hpp"

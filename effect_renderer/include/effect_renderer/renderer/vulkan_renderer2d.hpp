@@ -2,8 +2,8 @@
 #define EFFECT_RENDERER_VULKAN_RENDERER_2D_HPP
 
 #include "effect_common/debug/error.hpp"
+#include "effect_graphics/camera/camera.hpp"
 #include "effect_renderer/common.hpp"
-#include "effect_renderer/primitives/camera.hpp"
 #include "effect_renderer/renderer/instance.hpp"
 #include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/data/sprite_instance.hpp"
