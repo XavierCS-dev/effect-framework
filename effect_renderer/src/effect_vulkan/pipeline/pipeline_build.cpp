@@ -4,6 +4,7 @@
 #include "effect_vulkan/pipeline/pipeline.hpp"
 #include "effect_vulkan/pipeline/push_constants.hpp"
 #include "effect_vulkan/util/util.hpp"
+#include "vulkan/vulkan.hpp"
 
 using namespace effect::renderer::vulkan;
 
@@ -66,8 +67,8 @@ Pipeline build_graphics_pipeline(const PipelineDesc& desc) {
     auto colour_blend_attachment_state =
         vk::PipelineColorBlendAttachmentState{}
             .setBlendEnable(true)
-            .setSrcColorBlendFactor(vk::BlendFactor::eSrcAlpha)
-            .setDstColorBlendFactor(vk::BlendFactor::eOneMinusSrcAlpha)
+            .setSrcColorBlendFactor(desc.src_colour_factor)
+            .setDstColorBlendFactor(desc.dst_colour_factor)
             .setColorBlendOp(vk::BlendOp::eAdd)
             .setSrcAlphaBlendFactor(vk::BlendFactor::eOne)
             .setDstAlphaBlendFactor(vk::BlendFactor::eZero)

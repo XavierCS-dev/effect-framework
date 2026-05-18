@@ -17,6 +17,8 @@ struct PipelineDesc {
     PipelineType type;
     vk::Format out_attachment_format;
     bool enable_alpha;
+    vk::BlendFactor src_colour_factor;
+    vk::BlendFactor dst_colour_factor;
     bool enable_depth_testing;
     std::vector<ShaderStage> shaders;
     std::vector<vk::DescriptorSetLayout> layouts;

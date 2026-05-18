@@ -1,4 +1,5 @@
 #include "effect_graphics/camera/camera.hpp"
+#include "effect_renderer/common.hpp"
 #include "effect_renderer/renderer/instance.hpp"
 #include "effect_renderer/renderer/vulkan_renderer2d.hpp"
 #include "effect_vulkan/buffers/buffer_build.hpp"
@@ -19,6 +20,8 @@
 #include "effect_vulkan/transfer/transfer_queue.hpp"
 #include "vulkan/vulkan.hpp"
 #include <array>
+#include <filesystem>
+#include <print>
 #include <vector>
 
 using namespace effect::renderer::vulkan;
@@ -75,17 +78,35 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
 
     descriptor_pool.allocate_descriptor_set(device, post_process_set);
 
-    auto sprite_registery =
-        SpriteRegistry::build({.device = device, .pool = descriptor_pool});
+    vk::BlendFactor draw_src_blend{}, draw_dst_blend{};
+    vk::Filter registry_filter{};
+
+    switch (desc.sprite_mode) {
+    case effect::renderer::SpriteMode::ePixel:
+        draw_src_blend = vk::BlendFactor::eOne;
+        draw_dst_blend = vk::BlendFactor::eOneMinusSrcAlpha;
+        registry_filter = vk::Filter::eNearest;
+        break;
+    case effect::renderer::SpriteMode::eStandard:
+        draw_src_blend = vk::BlendFactor::eSrcAlpha;
+        draw_dst_blend = vk::BlendFactor::eOneMinusSrcAlpha;
+        registry_filter = vk::Filter::eLinear;
+        break;
+    }
+
+    auto sprite_registery = SpriteRegistry::build(
+        {.device = device, .pool = descriptor_pool, .filter = registry_filter});
 
     auto draw_pipeline = Pipeline::build(
         {.device = device,
          .type = PipelineType::eGraphics,
          .out_attachment_format = swapchain.format(),
          .enable_alpha = true,
+         .src_colour_factor = draw_src_blend,
+         .dst_colour_factor = draw_dst_blend,
          .enable_depth_testing = true,
          .shaders = {ShaderStage{.stage = vk::ShaderStageFlagBits::eVertex,
-                                 .path = "sprite_vert.spv",
+                                 .path = "sprite_vert_pixel.spv",
                                  .entry_point = "vertMain"},
                      ShaderStage{.stage = vk::ShaderStageFlagBits::eFragment,
                                  .path = "sprite_frag.spv",
@@ -106,6 +127,8 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
          .type = PipelineType::eGraphics,
          .out_attachment_format = swapchain.format(),
          .enable_alpha = false,
+         .src_colour_factor = vk::BlendFactor::eSrcAlpha,
+         .dst_colour_factor = vk::BlendFactor::eOneMinusSrcAlpha,
          .enable_depth_testing = false,
          .shaders = {ShaderStage{.stage = vk::ShaderStageFlagBits::eVertex,
                                  .path = "post_process.spv",

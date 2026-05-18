@@ -4,9 +4,9 @@ struct VertexOutput {
 };
 
 struct PushConstants {
-    [[vk::offset(32)]]
+    [[vk::offset(40)]]
     uint32_t texture_idx;
-    [[vk::offset(36)]]
+    [[vk::offset(44)]]
     uint32_t sampler_idx;
 };
 
@@ -19,10 +19,9 @@ SamplerState sampler;
 Texture2D[] textures;
 
 [shader("fragment")]
-float4 fragMain(VertexOutput inVert) : SV_Target
+float4 fragMain(VertexOutput in_vert) : SV_Target
 {
     Texture2D texture = textures[NonUniformResourceIndex(pconstants.texture_idx)];
-
-    return texture.Sample(sampler, inVert.uv);
+    return texture.Sample(sampler, in_vert.uv);
 }
 

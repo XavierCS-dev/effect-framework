@@ -26,7 +26,7 @@ class Image {
   public:
     GETTER(image)
     GETTER(image_view)
-    GETTER(extent)
+    GETTER_REF(extent)
     GETTER(subresource_range)
     GETTER(format)
 

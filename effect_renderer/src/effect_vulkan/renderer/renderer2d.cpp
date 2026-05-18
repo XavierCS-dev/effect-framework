@@ -106,6 +106,8 @@ void Renderer2D::draw_sprite_batch(std::span<glm::mat4> positions,
                 sprite.index, sprite.generation),
             std::source_location::current(), true);
     }
+    auto& sprite_data = m_sprite_registry.sprite(sprite);
+    const auto& dims = sprite_data.image().extent();
     auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
     auto cmd = current_frame.command_buffer();
     auto instance_offset = current_frame.write_instance_data(
@@ -114,6 +116,8 @@ void Renderer2D::draw_sprite_batch(std::span<glm::mat4> positions,
         .uv_buffer = m_sprite_registry.uv_buffer().address(m_device),
         .entity_buffer = current_frame.instance_buffer().address(m_device),
         .uniform_buffer = current_frame.uniform_buffer().address(m_device),
+        .sprite_dims = {static_cast<float>(dims.height),
+                        static_cast<float>(dims.width)},
         .uv_index = sprite.index};
     cmd.pushConstants(
         m_draw_pipeline.layout(), vk::ShaderStageFlagBits::eVertex, 0,

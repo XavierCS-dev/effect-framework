@@ -18,8 +18,9 @@ Camera Camera::build(const CameraDesc& desc) {
             glm::perspectiveLH(desc.fovy, aspect_ratio, 10000.0f, 0.01f);
         break;
     case CameraType::eOrthographic:
-        camera.projection = glm::orthoLH<float>(-aspect_ratio, aspect_ratio,
-                                                -1.0, 1.0, 1000.0, 0.01);
+        camera.projection = glm::orthoLH<float>(
+            0, static_cast<float>(desc.window_width) / 8.0, 0,
+            static_cast<float>(desc.window_height) / 8.0, 1000.0, 0.01);
         break;
     };
     return camera;

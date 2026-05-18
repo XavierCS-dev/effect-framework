@@ -31,20 +31,21 @@ SpriteRegistry SpriteRegistry::build(SpriteRegistryDesc desc) {
 
     auto sampler_info =
         vk::SamplerCreateInfo{}
-            .setMagFilter(vk::Filter::eNearest)
-            .setMinFilter(vk::Filter::eNearest)
-            .setMipmapMode(vk::SamplerMipmapMode::eNearest)
-            .setAddressModeU(vk::SamplerAddressMode::eClampToEdge)
-            .setAddressModeV(vk::SamplerAddressMode::eClampToEdge)
-            .setAddressModeW(vk::SamplerAddressMode::eClampToEdge)
+            .setMagFilter(desc.filter)
+            .setMinFilter(desc.filter)
+            .setMipmapMode(vk::SamplerMipmapMode::eLinear)
+            .setAddressModeU(vk::SamplerAddressMode::eClampToBorder)
+            .setAddressModeV(vk::SamplerAddressMode::eClampToBorder)
+            .setAddressModeW(vk::SamplerAddressMode::eClampToBorder)
             .setMipLodBias(0)
             .setAnisotropyEnable(false)
             .setMaxAnisotropy(1.0)
             .setCompareEnable(false)
             .setCompareOp(vk::CompareOp::eNever)
-            .setMinLod(1.0)
+            .setMinLod(0.0)
             .setMaxLod(VK_LOD_CLAMP_NONE)
-            .setUnnormalizedCoordinates(false);
+            .setUnnormalizedCoordinates(false)
+            .setBorderColor({});
     auto sampler = desc.device.device().createSampler(sampler_info);
 
     auto descriptor_info = vk::DescriptorImageInfo{}.setSampler(sampler);

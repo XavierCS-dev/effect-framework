@@ -13,6 +13,7 @@
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/texture/sprite.hpp"
 #include "effect_vulkan/transfer/transfer_queue.hpp"
+#include "vulkan/vulkan.hpp"
 #include <deque>
 #include <effect_graphics/data/image_data.hpp>
 #include <expected>
@@ -26,6 +27,7 @@ namespace effect::renderer::vulkan {
 struct SpriteRegistryDesc {
     const Device& device;
     DescriptorPool& pool;
+    vk::Filter filter;
 };
 
 class SpriteRegistry {

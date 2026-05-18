@@ -28,6 +28,13 @@ enum class CameraType {
     eOrthographic,
 };
 
+enum class SpriteMode {
+    /// Renders with binlinear filter + premultiplied alpha with in shader AA
+    ePixel,
+    /// Renders with bilinear filter no AA
+    eStandard
+};
+
 } // namespace effect::renderer
 
 #endif

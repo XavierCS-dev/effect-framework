@@ -2,6 +2,7 @@
 #define EFFECT_VULKAN_PUSH_CONSTANTS_HPP
 
 #include "glm/ext/matrix_float4x4.hpp"
+#include "glm/ext/vector_float2.hpp"
 #include <vulkan/vulkan.hpp>
 namespace effect::renderer::vulkan {
 
@@ -21,6 +22,7 @@ struct SpriteVertexPushConstants {
     vk::DeviceAddress uv_buffer;
     vk::DeviceAddress entity_buffer;
     vk::DeviceAddress uniform_buffer;
+    glm::vec2 sprite_dims;
     uint64_t uv_index;
 };
 

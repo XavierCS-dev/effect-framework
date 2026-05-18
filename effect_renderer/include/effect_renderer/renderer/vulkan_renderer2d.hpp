@@ -43,6 +43,7 @@ struct Renderer2DDesc {
     uint32_t window_height;
     vk::SurfaceKHR surface;
     PresentMode present_mode;
+    SpriteMode sprite_mode;
     Instance instance;
 };
 
