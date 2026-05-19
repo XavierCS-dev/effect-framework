@@ -21,6 +21,7 @@
 #include "glm/ext/matrix_float4x4.hpp"
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
+#include <array>
 #include <cstdint>
 #include <effect_vulkan/queue/queue.hpp>
 #include <expected>
@@ -36,6 +37,17 @@ struct FrameIndices {
     uint64_t frame_in_flight;
 };
 
+struct PixelRenderingDesc {
+    /// Set sprite rendering mode to pixel art
+    bool enable{false};
+    /// Base resolution to simulate
+    uint32_t base_width{1};
+    uint32_t base_height{1};
+    /// Scales sprites relative to base resolution.
+    /// Integer scale factors are recommended
+    uint32_t scale_factor{1};
+};
+
 struct Renderer2DDesc {
     const char* app_name;
     bool debug;
@@ -43,8 +55,8 @@ struct Renderer2DDesc {
     uint32_t window_height;
     vk::SurfaceKHR surface;
     PresentMode present_mode;
-    SpriteMode sprite_mode;
     Instance instance;
+    PixelRenderingDesc pixel_rendering;
 };
 
 class Renderer2D {
@@ -56,7 +68,7 @@ class Renderer2D {
                DescriptorSet post_process_set, DrawImage draw_image,
                DepthImage depth_image, SpriteRegistry sprite_registry,
                std::unique_ptr<TransferQueue> transfer_queue,
-               UnmanagedBuffer<uint32_t> index_buffer, Camera camera)
+               UnmanagedBuffer<uint32_t> index_buffer, Camera2D camera)
         : m_instance(std::move(instance)), m_device{std::move(device)},
           m_queue{std::move(queue)}, m_swapchain{std::move(swapchain)},
           m_frames{std::move(frames)}, m_window_size{window_size},
@@ -120,7 +132,7 @@ class Renderer2D {
     UnmanagedBuffer<uint32_t> m_index_buffer;
     bool m_resize_needed{false};
     vk::Extent2D m_new_size{};
-    renderer::Camera m_camera{};
+    renderer::Camera2D m_camera{};
 };
 } // namespace effect::renderer::vulkan
 

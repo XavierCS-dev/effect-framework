@@ -80,19 +80,28 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
 
     vk::BlendFactor draw_src_blend{}, draw_dst_blend{};
     vk::Filter registry_filter{};
+    Camera2DDesc camera_desc{.cam_type = CameraType::eOrthographic,
+                             .window_width = swapchain.extent().width,
+                             .window_height = swapchain.extent().height,
+                             .fovy = 0.0,
+                             .base_width = swapchain.extent().width,
+                             .base_height = swapchain.extent().height,
+                             .scale_factor = 1};
 
-    switch (desc.sprite_mode) {
-    case effect::renderer::SpriteMode::ePixel:
+    if (desc.pixel_rendering.enable) {
         draw_src_blend = vk::BlendFactor::eOne;
         draw_dst_blend = vk::BlendFactor::eOneMinusSrcAlpha;
         registry_filter = vk::Filter::eNearest;
-        break;
-    case effect::renderer::SpriteMode::eStandard:
+        camera_desc.base_width = desc.pixel_rendering.base_width;
+        camera_desc.base_height = desc.pixel_rendering.base_height;
+        camera_desc.scale_factor = desc.pixel_rendering.scale_factor;
+    } else {
         draw_src_blend = vk::BlendFactor::eSrcAlpha;
         draw_dst_blend = vk::BlendFactor::eOneMinusSrcAlpha;
         registry_filter = vk::Filter::eLinear;
-        break;
     }
+
+    auto camera = Camera2D::build(camera_desc);
 
     auto sprite_registery = SpriteRegistry::build(
         {.device = device, .pool = descriptor_pool, .filter = registry_filter});
@@ -150,11 +159,6 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
 
     auto depth_image =
         DepthImage::build({.device = device, .extent = draw_image.extent()});
-
-    auto camera = Camera::build({.cam_type = CameraType::eOrthographic,
-                                 .window_width = swapchain.extent().width,
-                                 .window_height = swapchain.extent().height,
-                                 .fovy = 0.0});
 
     auto transfer_queue =
         TransferQueue::build({.device = device, .queue = queue});

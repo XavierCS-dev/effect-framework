@@ -22,6 +22,7 @@ Texture2D[] textures;
 float4 fragMain(VertexOutput in_vert) : SV_Target
 {
     Texture2D texture = textures[NonUniformResourceIndex(pconstants.texture_idx)];
-    return texture.Sample(sampler, in_vert.uv);
+    float4 tex = texture.Sample(sampler, in_vert.uv);
+    return tex;
 }
 
