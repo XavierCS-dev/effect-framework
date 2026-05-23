@@ -6,6 +6,20 @@
 #include <vulkan/vulkan.hpp>
 namespace effect::renderer::vulkan {
 
+struct PushConstrants {
+    struct Pixel2D {
+        struct Vertex {
+            vk::DeviceAddress entity_data;
+            vk::DeviceAddress pixel_scene_data;
+            glm::vec2 sprite_dims;
+        };
+        struct Fragment {
+            uint32_t texture_idx;
+            uint32_t sampler_idx;
+        };
+    };
+};
+
 // Make sure this is aligned properly
 struct VertexPushConstants {
     vk::DeviceAddress uv_buffer;

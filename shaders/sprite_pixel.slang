@@ -1,0 +1,63 @@
+struct VertexOutput {
+    float2 uv;
+    float4 sv_position : SV_Position;
+};
+
+struct Vertex {
+    float3 position;
+};
+
+struct EntityData {
+    float4x4 transformation;
+};
+
+struct PixelSceneData {
+    float4x4 camera_view;
+    float2 screen_dims;
+    float resolution_scale;
+    float sprite_scale;
+};
+
+struct PushConstants {
+    EntityData* entity_data;
+    PixelSceneData* scene_data;
+    float2 sprite_dims;
+    uint32_t texture_idx;
+    uint32_t sampler_idx;
+};
+
+static Vertex[] vertices = {{1.0, 1.0, 1.0}, {0.0, 1.0, 1.0}, {0.0, 0.0, 1.0}, {1.0, 0.0, 1.0}};
+static float2[] uvs = {float2(1.0, 0.0), float2(0.0, 0.0), float2(0.0, 1.0), float2(1.0, 1.0)};
+
+[[vk::push_constant]]
+ConstantBuffer<PushConstants> pconstants;
+
+[shader("vertex")]
+VertexOutput vertMain(uint vid : SV_VulkanVertexID, uint iid: SV_VulkanInstanceID) {
+    VertexOutput output;
+    Vertex vertex = vertices[vid];
+    vertex.position.xy *= pconstants.sprite_dims * pconstants.scene_data.sprite_scale;
+    EntityData entity = pconstants.entity_data[iid];
+    output.sv_position = mul(pconstants.scene_data.camera_view, mul(entity.transformation, float4(vertex.position, 1.0)))
+            * pconstants.scene_data.resolution_scale;
+    // Snap to pixel boundary
+    output.sv_position.xy = floor(output.sv_position.xy);
+    output.sv_position.xz /= pconstants.scene_data.screen_dims;
+    output.sv_position.xy -= 1.0;
+    return output;
+}
+
+[[vk::binding(0, 0)]]
+SamplerState sampler;
+[[vk::binding(1, 0)]]
+Texture2D[] textures;
+
+[shader("fragment")]
+float4 fragMain(VertexOutput in_vert) : SV_Target
+{
+    Texture2D texture = textures[NonUniformResourceIndex(pconstants.texture_idx)];
+    float4 tex = texture.Sample(sampler, in_vert.uv);
+    return tex;
+}
+
+
