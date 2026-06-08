@@ -19,32 +19,6 @@ struct PushConstrants {
         };
     };
 };
-
-// Make sure this is aligned properly
-struct VertexPushConstants {
-    vk::DeviceAddress uv_buffer;
-    vk::DeviceAddress entity_buffer;
-    vk::DeviceAddress uniform_buffer;
-};
-
-struct FragmentPushConstants {
-    uint32_t texture_index;
-    uint32_t sampler_index;
-};
-
-struct SpriteVertexPushConstants {
-    vk::DeviceAddress uv_buffer;
-    vk::DeviceAddress entity_buffer;
-    vk::DeviceAddress uniform_buffer;
-    glm::vec2 sprite_dims;
-    uint64_t uv_index;
-};
-
-struct SpriteFragmentPushConstants {
-    uint32_t sprite_index;
-    uint32_t sampler_index{0};
-};
-
 } // namespace effect::renderer::vulkan
 
 #endif
