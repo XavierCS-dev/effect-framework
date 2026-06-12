@@ -3,10 +3,11 @@
 
 #include "glm/ext/matrix_float4x4.hpp"
 #include "glm/ext/vector_float2.hpp"
+#include <cstdint>
 #include <vulkan/vulkan.hpp>
 namespace effect::renderer::vulkan {
 
-struct PushConstrants {
+struct PushConstants {
     struct Pixel2D {
         struct Vertex {
             vk::DeviceAddress entity_data;
@@ -16,6 +17,16 @@ struct PushConstrants {
         struct Fragment {
             uint32_t texture_idx;
             uint32_t sampler_idx;
+        };
+    };
+    struct Standard2D {
+        struct Vertex {
+            vk::DeviceAddress entity_data;
+            vk::DeviceAddress scene_data;
+            vk::DeviceAddress uv_data;
+        };
+        struct Fragment {
+            uint32_t texture_index;
         };
     };
 };

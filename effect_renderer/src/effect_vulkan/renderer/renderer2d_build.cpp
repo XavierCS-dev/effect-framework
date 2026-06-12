@@ -102,15 +102,15 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
         camera_desc.base_height = desc.pixel_rendering.base_height;
         camera_desc.scale_factor = desc.pixel_rendering.scale_factor;
         shader = "sprite_pixel.slang";
-        vertex_push_size = sizeof(PushConstrants::Pixel2D::Vertex);
-        fragment_push_size = sizeof(PushConstrants::Pixel2D::Fragment);
+        vertex_push_size = sizeof(PushConstants::Pixel2D::Vertex);
+        fragment_push_size = sizeof(PushConstants::Pixel2D::Fragment);
     } else {
         draw_src_blend = vk::BlendFactor::eSrcAlpha;
         draw_dst_blend = vk::BlendFactor::eOneMinusSrcAlpha;
         registry_filter = vk::Filter::eLinear;
         shader = "sprite_standard.slang";
-        TODO push sizes also find way to better structure the differences
-            between pixel and standard 2D rendering
+        vertex_push_size = sizeof(PushConstants::Standard2D::Vertex);
+        fragment_push_size = sizeof(PushConstants::Standard2D::Fragment);
     }
 
     auto camera = Camera2D::build(camera_desc);
@@ -136,11 +136,11 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
          .push_constant_ranges = {
              vk::PushConstantRange{}
                  .setOffset(0)
-                 .setSize(sizeof(PushConstrants::Pixel2D::Vertex))
+                 .setSize(vertex_push_size)
                  .setStageFlags(vk::ShaderStageFlagBits::eVertex),
              vk::PushConstantRange{}
-                 .setOffset(sizeof(PushConstrants))
-                 .setSize(sizeof(SpriteFragmentPushConstants))
+                 .setOffset(vertex_push_size)
+                 .setSize(fragment_push_size)
                  .setStageFlags(vk::ShaderStageFlagBits::eFragment)}});
 
     auto post_process_pipeline = Pipeline::build(
