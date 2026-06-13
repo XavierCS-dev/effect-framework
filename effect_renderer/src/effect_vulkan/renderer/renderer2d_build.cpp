@@ -78,69 +78,45 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
 
     descriptor_pool.allocate_descriptor_set(device, post_process_set);
 
-    vk::BlendFactor draw_src_blend{}, draw_dst_blend{};
-    vk::Filter registry_filter{};
     Camera2DDesc camera_desc{.cam_type = CameraType::eOrthographic,
                              .window_width = swapchain.extent().width,
                              .window_height = swapchain.extent().height,
                              .fovy = 0.0,
-                             .base_width = swapchain.extent().width,
-                             .base_height = swapchain.extent().height,
-                             .scale_factor = 1};
-    std::string shader{};
-    // TODO: Select between standard and pixel push constants with a variable
-    // The issue is there are now a lot of these options and its starting to get
-    // messy
-    size_t vertex_push_size{};
-    size_t fragment_push_size{};
-
-    if (desc.pixel_rendering.enable) {
-        draw_src_blend = vk::BlendFactor::eOne;
-        draw_dst_blend = vk::BlendFactor::eOneMinusSrcAlpha;
-        registry_filter = vk::Filter::eNearest;
-        camera_desc.base_width = desc.pixel_rendering.base_width;
-        camera_desc.base_height = desc.pixel_rendering.base_height;
-        camera_desc.scale_factor = desc.pixel_rendering.scale_factor;
-        shader = "sprite_pixel.slang";
-        vertex_push_size = sizeof(PushConstants::Pixel2D::Vertex);
-        fragment_push_size = sizeof(PushConstants::Pixel2D::Fragment);
-    } else {
-        draw_src_blend = vk::BlendFactor::eSrcAlpha;
-        draw_dst_blend = vk::BlendFactor::eOneMinusSrcAlpha;
-        registry_filter = vk::Filter::eLinear;
-        shader = "sprite_standard.slang";
-        vertex_push_size = sizeof(PushConstants::Standard2D::Vertex);
-        fragment_push_size = sizeof(PushConstants::Standard2D::Fragment);
-    }
+                             .base_width = desc.pixel_rendering.base_width,
+                             .base_height = desc.pixel_rendering.base_height,
+                             .scale_factor = desc.pixel_rendering.scale_factor};
 
     auto camera = Camera2D::build(camera_desc);
 
-    auto sprite_registery = SpriteRegistry::build(
-        {.device = device, .pool = descriptor_pool, .filter = registry_filter});
+    auto sprite_registery =
+        SpriteRegistry::build({.device = device,
+                               .pool = descriptor_pool,
+                               .filter = vk::Filter::eNearest});
 
     auto draw_pipeline = Pipeline::build(
         {.device = device,
          .type = PipelineType::eGraphics,
          .out_attachment_format = swapchain.format(),
          .enable_alpha = true,
-         .src_colour_factor = draw_src_blend,
-         .dst_colour_factor = draw_dst_blend,
+         .src_colour_factor = vk::BlendFactor::eOne,
+         .dst_colour_factor = vk::BlendFactor::eOneMinusSrcAlpha,
          .enable_depth_testing = true,
          .shaders = {ShaderStage{.stage = vk::ShaderStageFlagBits::eVertex,
-                                 .path = shader,
+                                 .path = "sprite_pixel.slang",
                                  .entry_point = "vertMain"},
                      ShaderStage{.stage = vk::ShaderStageFlagBits::eFragment,
-                                 .path = shader,
+                                 .path = "sprite_pixel.slang",
                                  .entry_point = "fragMain"}},
          .layouts = {sprite_registery.sprite_set().layout},
          .push_constant_ranges = {
              vk::PushConstantRange{}
                  .setOffset(0)
-                 .setSize(vertex_push_size)
+                 .setSize(sizeof(PushConstants::Pixel2D::Vertex))
                  .setStageFlags(vk::ShaderStageFlagBits::eVertex),
              vk::PushConstantRange{}
-                 .setOffset(vertex_push_size)
-                 .setSize(fragment_push_size)
+                 .setOffset(sizeof(PushConstants::Pixel2D::Vertex))
+                 .setSize(
+                     sizeof(PushConstants::PushConstants::Pixel2D::Fragment))
                  .setStageFlags(vk::ShaderStageFlagBits::eFragment)}});
 
     auto post_process_pipeline = Pipeline::build(

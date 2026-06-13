@@ -23,7 +23,6 @@ struct PushConstants {
     PixelSceneData* scene_data;
     float2 sprite_dims;
     uint32_t texture_idx;
-    uint32_t sampler_idx;
 };
 
 static Vertex[] vertices = {{1.0, 1.0, 1.0}, {0.0, 1.0, 1.0}, {0.0, 0.0, 1.0}, {1.0, 0.0, 1.0}};

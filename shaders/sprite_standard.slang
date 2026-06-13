@@ -50,5 +50,5 @@ Texture2D[] textures;
 
 [shader("fragment")]
 float4 fragMain(VertexOut vin) {
-  return textures[p_constants.texture_index].Sample(sampler, vin.uv);
+  return textures[NonUniformResourceIndex(p_constants.texture_index)].Sample(sampler, vin.uv);
 }

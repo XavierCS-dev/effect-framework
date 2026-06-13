@@ -112,23 +112,21 @@ void Renderer2D::draw_sprite_batch(std::span<glm::mat4> positions,
     auto cmd = current_frame.command_buffer();
     auto instance_offset = current_frame.write_instance_data(
         m_device, *m_transfer_queue, positions);
-    auto vertex_push_constants = SpriteVertexPushConstants{
-        .uv_buffer = m_sprite_registry.uv_buffer().address(m_device),
-        .entity_buffer = current_frame.instance_buffer().address(m_device),
-        .uniform_buffer = current_frame.uniform_buffer().address(m_device),
+    auto vertex_push_constants = PushConstants::Pixel2D::Vertex{
+        .entity_data = current_frame.instance_buffer().address(m_device),
+        .scene_data = current_frame.uniform_buffer().address(m_device),
         .sprite_dims = {static_cast<float>(dims.height),
-                        static_cast<float>(dims.width)},
-        .uv_index = sprite.index};
-    cmd.pushConstants(
-        m_draw_pipeline.layout(), vk::ShaderStageFlagBits::eVertex, 0,
-        sizeof(SpriteVertexPushConstants), &vertex_push_constants);
+                        static_cast<float>(dims.width)}};
+    cmd.pushConstants(m_draw_pipeline.layout(),
+                      vk::ShaderStageFlagBits::eVertex, 0,
+                      sizeof(vertex_push_constants), &vertex_push_constants);
 
-    auto sprite_push_constants = SpriteFragmentPushConstants{
-        .sprite_index = sprite.index, .sampler_index = 0};
+    auto fragment_push_constants =
+        PushConstants::Pixel2D::Fragment{.texture_idx = sprite.index};
     cmd.pushConstants(
         m_draw_pipeline.layout(), vk::ShaderStageFlagBits::eFragment,
-        sizeof(SpriteVertexPushConstants), sizeof(SpriteFragmentPushConstants),
-        &sprite_push_constants);
+        sizeof(vertex_push_constants), sizeof(fragment_push_constants),
+        &fragment_push_constants);
 
     cmd.drawIndexed(6, positions.size(), 0, 0, instance_offset);
 }

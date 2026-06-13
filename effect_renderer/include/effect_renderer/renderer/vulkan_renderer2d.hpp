@@ -38,8 +38,6 @@ struct FrameIndices {
 };
 
 struct PixelRenderingDesc {
-    /// Set sprite rendering mode to pixel art
-    bool enable{false};
     /// Base resolution to simulate
     uint32_t base_width{1};
     uint32_t base_height{1};

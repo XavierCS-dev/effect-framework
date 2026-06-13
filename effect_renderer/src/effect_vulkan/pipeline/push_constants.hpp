@@ -11,12 +11,11 @@ struct PushConstants {
     struct Pixel2D {
         struct Vertex {
             vk::DeviceAddress entity_data;
-            vk::DeviceAddress pixel_scene_data;
+            vk::DeviceAddress scene_data;
             glm::vec2 sprite_dims;
         };
         struct Fragment {
             uint32_t texture_idx;
-            uint32_t sampler_idx;
         };
     };
     struct Standard2D {
