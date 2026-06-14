@@ -10,8 +10,5 @@ void Camera2D::rebuild(uint32_t window_width, uint32_t window_height) {
     projection = rebuild_projection({.cam_type = cam_type,
                                      .window_width = window_width,
                                      .window_height = window_height,
-                                     .fovy = fovy,
-                                     .base_width = base_width,
-                                     .base_height = base_height,
-                                     .scale_factor = scale_factor});
+                                     .fovy = fovy});
 }

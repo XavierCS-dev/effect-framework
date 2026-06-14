@@ -81,10 +81,7 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
     Camera2DDesc camera_desc{.cam_type = CameraType::eOrthographic,
                              .window_width = swapchain.extent().width,
                              .window_height = swapchain.extent().height,
-                             .fovy = 0.0,
-                             .base_width = desc.pixel_rendering.base_width,
-                             .base_height = desc.pixel_rendering.base_height,
-                             .scale_factor = desc.pixel_rendering.scale_factor};
+                             .fovy = 0.0};
 
     auto camera = Camera2D::build(camera_desc);
 
