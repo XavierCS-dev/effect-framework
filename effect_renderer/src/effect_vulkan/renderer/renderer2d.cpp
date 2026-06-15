@@ -190,7 +190,6 @@ void Renderer2D::resize(uint32_t width, uint32_t height) {
     m_resize_needed = true;
     m_new_size.width = width;
     m_new_size.height = height;
-    m_camera.rebuild(width, height);
 }
 
 void Renderer2D::m_resize() {

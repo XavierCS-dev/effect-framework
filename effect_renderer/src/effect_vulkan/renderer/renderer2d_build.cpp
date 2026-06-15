@@ -1,5 +1,4 @@
 #include "effect_graphics/camera/camera.hpp"
-#include "effect_renderer/common.hpp"
 #include "effect_renderer/renderer/instance.hpp"
 #include "effect_renderer/renderer/vulkan_renderer2d.hpp"
 #include "effect_vulkan/buffers/buffer_build.hpp"
@@ -20,8 +19,6 @@
 #include "effect_vulkan/transfer/transfer_queue.hpp"
 #include "vulkan/vulkan.hpp"
 #include <array>
-#include <filesystem>
-#include <print>
 #include <vector>
 
 using namespace effect::renderer::vulkan;
@@ -78,12 +75,7 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
 
     descriptor_pool.allocate_descriptor_set(device, post_process_set);
 
-    Camera2DDesc camera_desc{.cam_type = CameraType::eOrthographic,
-                             .window_width = swapchain.extent().width,
-                             .window_height = swapchain.extent().height,
-                             .fovy = 0.0};
-
-    auto camera = Camera2D::build(camera_desc);
+    auto camera = Camera2D::build({});
 
     auto sprite_registery =
         SpriteRegistry::build({.device = device,
