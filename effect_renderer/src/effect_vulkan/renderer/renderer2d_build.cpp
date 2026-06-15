@@ -91,10 +91,10 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
          .dst_colour_factor = vk::BlendFactor::eOneMinusSrcAlpha,
          .enable_depth_testing = true,
          .shaders = {ShaderStage{.stage = vk::ShaderStageFlagBits::eVertex,
-                                 .path = "sprite_pixel.slang",
+                                 .path = "sprite_pixel.spv",
                                  .entry_point = "vertMain"},
                      ShaderStage{.stage = vk::ShaderStageFlagBits::eFragment,
-                                 .path = "sprite_pixel.slang",
+                                 .path = "sprite_pixel.spv",
                                  .entry_point = "fragMain"}},
          .layouts = {sprite_registery.sprite_set().layout},
          .push_constant_ranges = {
