@@ -45,39 +45,7 @@ SpriteRegistry::load_sprite(const Device& device, TransferQueue& transfer_queue,
     auto sprite_res = m_sprite_indices.get(sprite_id);
     auto& sprite = sprite_res.value().get();
 
-    if (sprite_id.index >= m_uv_buffer.item_capacity()) {
-        device.device().waitIdle();
-        transfer_queue.resize_buffer(device, m_uv_buffer,
-                                     sprite_id.index + (sprite_id.index / 2));
-        transfer_queue.wait_idle(device);
-    }
-    device.device().waitIdle();
-
-    SpriteUV uvs{};
-
-    auto img_width = static_cast<float>(sprite.image().extent().width);
-    auto img_height = static_cast<float>(sprite.image().extent().height);
-
-    if (img_height > img_width) {
-        auto ratio = img_width / img_height;
-        auto offset = (1.0 - ratio) / 2;
-        uvs.uv_tr = {1.0 - offset, 0.0};
-        uvs.uv_tl = {offset, 0.0};
-        uvs.uv_bl = {offset, 1.0};
-        uvs.uv_br = {1.0 - offset, 1.0};
-
-    } else {
-        auto ratio = img_height / img_width;
-        auto offset = (1.0 - ratio) / 2;
-        uvs.uv_tr = {1.0, offset};
-        uvs.uv_tl = {0.0, offset};
-        uvs.uv_bl = {0.0, 1.0 - offset};
-        uvs.uv_br = {1.0, 1.0 - offset};
-    }
-
-    std::array<SpriteUV, 1> uv_data = {uvs};
-    transfer_queue.transfer<SpriteUV>(device, uv_data, m_uv_buffer,
-                                      sprite_id.index * sizeof(SpriteUV));
+    // TODO: Is this needed?
     transfer_queue.wait_idle(device);
 
     sprite.load(device, transfer_queue);
@@ -104,6 +72,5 @@ void SpriteRegistry::destroy(const Device& device) {
     }
     m_sprite_indices.clear();
     m_sprite_set.destroy(device);
-    m_uv_buffer.destroy(device);
     device.device().destroySampler(*m_sampler);
 }

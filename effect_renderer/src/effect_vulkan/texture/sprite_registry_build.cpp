@@ -58,10 +58,5 @@ SpriteRegistry SpriteRegistry::build(SpriteRegistryDesc desc) {
                      .setImageInfo(descriptor_info);
     desc.device.device().updateDescriptorSets(write, {});
 
-    auto uv_buffer =
-        Buffer<SpriteUV>::build_unmanaged({.device = desc.device,
-                                           .initial_size = 10,
-                                           .type = BufferType::eGeneral});
-
-    return SpriteRegistry(std::move(sprite_set), sampler, std::move(uv_buffer));
+    return SpriteRegistry(std::move(sprite_set), sampler);
 }

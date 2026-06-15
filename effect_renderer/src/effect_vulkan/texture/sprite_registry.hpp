@@ -34,13 +34,10 @@ class SpriteRegistry {
   public:
     DescriptorSet& sprite_set() { return m_sprite_set; }
     Sprite& sprite(SpriteID id) { return m_sprite_indices.get(id).value(); }
-    UnmanagedBuffer<SpriteUV>& uv_buffer() { return m_uv_buffer; }
     bool contains(SpriteID id) { return m_sprite_indices.contains(id); }
 
-    explicit SpriteRegistry(DescriptorSet sprite_set, vk::Sampler sampler,
-                            UnmanagedBuffer<SpriteUV> uv_buffer)
-        : m_sprite_set{std::move(sprite_set)}, m_sampler{std::move(sampler)},
-          m_uv_buffer{std::move(uv_buffer)} {}
+    explicit SpriteRegistry(DescriptorSet sprite_set, vk::Sampler sampler)
+        : m_sprite_set{std::move(sprite_set)}, m_sampler{std::move(sampler)} {}
     SpriteRegistry(const SpriteRegistry&) = delete;
     SpriteRegistry& operator=(const SpriteRegistry&) = delete;
     SpriteRegistry(SpriteRegistry&&) = default;
@@ -65,7 +62,6 @@ class SpriteRegistry {
     common::GenVec<Sprite> m_sprite_indices{};
     DescriptorSet m_sprite_set{};
     effect::common::StackUnique<vk::Sampler> m_sampler;
-    UnmanagedBuffer<SpriteUV> m_uv_buffer;
 };
 
 } // namespace effect::renderer::vulkan
