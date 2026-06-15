@@ -14,10 +14,10 @@ Frame2D Frame2D::build(const Frame2DDesc& desc) {
                                             .initial_size = 1,
                                             .type = BufferType::eGeneral});
 
-    auto uniform_data = Buffer<SpriteUniformData>::build_unmanaged(
-        {.device = desc.device,
-         .initial_size = 1,
-         .type = BufferType::eGeneral});
+    auto uniform_data =
+        Buffer<UniformData>::build_unmanaged({.device = desc.device,
+                                              .initial_size = 1,
+                                              .type = BufferType::eGeneral});
 
     return {std::move(frame), std::move(instance_data),
             std::move(uniform_data)};

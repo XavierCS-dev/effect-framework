@@ -23,13 +23,11 @@ class Frame2D {
     uint64_t semaphore_target() { return m_frame.semaphore_target(); }
     Frame& frame() { return m_frame; }
     uint64_t instance_offset() { return m_instance_offset; }
-    UnmanagedBuffer<SpriteUniformData>& uniform_buffer() {
-        return m_uniform_buffer;
-    }
+    UnmanagedBuffer<UniformData>& uniform_buffer() { return m_uniform_buffer; }
     UnmanagedBuffer<glm::mat4>& instance_buffer() { return m_instance_buffer; }
 
     Frame2D(Frame frame, UnmanagedBuffer<glm::mat4> instance_buffer,
-            UnmanagedBuffer<SpriteUniformData> uniform_buffer)
+            UnmanagedBuffer<UniformData> uniform_buffer)
         : m_frame{std::move(frame)},
           m_instance_buffer{std::move(instance_buffer)},
           m_uniform_buffer{std::move(uniform_buffer)} {}
@@ -39,7 +37,7 @@ class Frame2D {
     void destroy(const Device& device);
 
     void write_uniform(const Device& device, TransferQueue& queue,
-                       const SpriteUniformData& data);
+                       const UniformData& data);
     /// Returns instancce offset in terms of elements
     size_t write_instance_data(const Device& device, TransferQueue& queue,
                                std::span<glm::mat4> data);
@@ -47,8 +45,8 @@ class Frame2D {
   private:
     Frame m_frame;
     UnmanagedBuffer<glm::mat4> m_instance_buffer;
-    UnmanagedBuffer<SpriteUniformData> m_uniform_buffer;
-    std::array<SpriteUniformData, 1> m_uniform_data{};
+    UnmanagedBuffer<UniformData> m_uniform_buffer;
+    std::array<UniformData, 1> m_uniform_data{};
     size_t m_instance_offset{0};
 };
 } // namespace effect::renderer::vulkan

@@ -77,8 +77,7 @@ void Renderer2D::begin_frame() {
                            m_sprite_registry.sprite_set().set, {});
 
     current_frame.write_uniform(m_device, *m_transfer_queue,
-                                {.projection_matrix = m_camera.projection,
-                                 .view_matrix = m_camera.view});
+                                {.view_matrix = m_camera.view});
     m_transfer_queue->wait_idle(m_device);
     cmd.setViewport(
         0, vk::Viewport{}

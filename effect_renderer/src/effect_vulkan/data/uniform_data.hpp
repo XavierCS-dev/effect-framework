@@ -5,12 +5,8 @@
 namespace effect::renderer::vulkan {
 
 struct UniformData {
-    glm::mat4 projection_matrix;
-    glm::mat4 view_matrix;
-};
-
-struct SpriteUniformData {
-    glm::mat4 projection_matrix;
+    // We don't want a projection matrix as projections aren't being used. View
+    // is wanted though to shift the world
     glm::mat4 view_matrix;
 };
 

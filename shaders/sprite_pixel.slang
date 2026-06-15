@@ -12,6 +12,7 @@ struct EntityData {
 };
 
 struct PixelSceneData {
+    // No projection needed
     float4x4 camera_view;
     float2 screen_dims;
     float resolution_scale;

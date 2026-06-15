@@ -16,10 +16,10 @@ void Frame2D::wait_and_reset(const Device& device) {
 }
 
 void Frame2D::write_uniform(const Device& device, TransferQueue& queue,
-                            const SpriteUniformData& data) {
+                            const UniformData& data) {
     m_uniform_data[0] = data;
-    queue.transfer_copy_less<SpriteUniformData>(device, m_uniform_data,
-                                                m_uniform_buffer, 0);
+    queue.transfer_copy_less<UniformData>(device, m_uniform_data,
+                                          m_uniform_buffer, 0);
 }
 
 size_t Frame2D::write_instance_data(const Device& device, TransferQueue& queue,
