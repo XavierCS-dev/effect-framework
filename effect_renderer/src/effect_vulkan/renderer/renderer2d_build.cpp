@@ -105,8 +105,7 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
                  .setStageFlags(vk::ShaderStageFlagBits::eVertex),
              vk::PushConstantRange{}
                  .setOffset(sizeof(PushConstants::Pixel2D::Vertex))
-                 .setSize(
-                     sizeof(PushConstants::PushConstants::Pixel2D::Fragment))
+                 .setSize(sizeof(PushConstants::Pixel2D::Fragment))
                  .setStageFlags(vk::ShaderStageFlagBits::eFragment)}});
 
     auto post_process_pipeline = Pipeline::build(

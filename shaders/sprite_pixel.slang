@@ -19,10 +19,14 @@ struct PixelSceneData {
     float sprite_scale;
 };
 
-struct PushConstants {
+struct PushConstantsVert {
     EntityData* entity_data;
     PixelSceneData* scene_data;
     float2 sprite_dims;
+};
+
+struct PushConstantsFrag {
+    [[vk::offset(24)]]
     uint32_t texture_idx;
 };
 
@@ -30,19 +34,19 @@ static Vertex[] vertices = {{1.0, 1.0, 1.0}, {0.0, 1.0, 1.0}, {0.0, 0.0, 1.0}, {
 static float2[] uvs = {float2(1.0, 0.0), float2(0.0, 0.0), float2(0.0, 1.0), float2(1.0, 1.0)};
 
 [[vk::push_constant]]
-ConstantBuffer<PushConstants> pconstants;
+ConstantBuffer<PushConstantsVert> pushv;
 
 [shader("vertex")]
 VertexOutput vertMain(uint vid : SV_VulkanVertexID, uint iid: SV_VulkanInstanceID) {
     VertexOutput output;
     Vertex vertex = vertices[vid];
-    vertex.position.xy *= pconstants.sprite_dims * pconstants.scene_data.sprite_scale;
-    EntityData entity = pconstants.entity_data[iid];
-    output.sv_position = mul(pconstants.scene_data.camera_view, mul(entity.transformation, float4(vertex.position, 1.0)))
-            * pconstants.scene_data.resolution_scale;
+    vertex.position.xy *= pushv.sprite_dims * pushv.scene_data.sprite_scale;
+    EntityData entity = pushv.entity_data[iid];
+    output.sv_position = mul(pushv.scene_data.camera_view, mul(entity.transformation, float4(vertex.position, 1.0)))
+            * pushv.scene_data.resolution_scale;
     // Snap to pixel boundary
     output.sv_position.xy = floor(output.sv_position.xy);
-    output.sv_position.xz /= pconstants.scene_data.screen_dims;
+    output.sv_position.xz /= pushv.scene_data.screen_dims;
     output.sv_position.xy -= 1.0;
     return output;
 }
@@ -52,10 +56,13 @@ SamplerState sampler;
 [[vk::binding(1, 0)]]
 Texture2D[] textures;
 
+[[vk::push_constant]]
+ConstantBuffer<PushConstantsFrag> pushf;
+
 [shader("fragment")]
 float4 fragMain(VertexOutput in_vert) : SV_Target
 {
-    Texture2D texture = textures[NonUniformResourceIndex(pconstants.texture_idx)];
+    Texture2D texture = textures[NonUniformResourceIndex(pushf.texture_idx)];
     float4 tex = texture.Sample(sampler, in_vert.uv);
     return tex;
 }
