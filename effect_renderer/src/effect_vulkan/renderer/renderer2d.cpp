@@ -76,8 +76,11 @@ void Renderer2D::begin_frame() {
                            m_draw_pipeline.layout(), 0,
                            m_sprite_registry.sprite_set().set, {});
 
+    // TODO: FIll in remaining uniforms
     current_frame.write_uniform(m_device, *m_transfer_queue,
-                                {.view_matrix = m_camera.view});
+                                {.view_matrix = m_camera.view,
+                                 .screen_dims = {m_swapchain.extent().width,
+                                                 m_swapchain.extent().height}});
     m_transfer_queue->wait_idle(m_device);
     cmd.setViewport(
         0, vk::Viewport{}

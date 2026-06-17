@@ -29,6 +29,14 @@ inline std::vector<uint32_t> as_bytes(std::string file_path) {
     return bytes;
 }
 
+inline float get_resolution_scale(uint32_t base_width, uint32_t base_height,
+                                  uint32_t target_width,
+                                  uint32_t target_height) {
+    float width_scale = static_cast<float>(target_width) / base_width;
+    float height_scale = static_cast<float>(target_height) / base_height;
+    return width_scale > height_scale ? height_scale : width_scale;
+}
+
 } // namespace effect::util
 
 #endif

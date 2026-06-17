@@ -38,6 +38,15 @@ enum class PipelineType {
     eCompute,
 };
 
+struct PixelScaling {
+    uint32_t base_width{};
+    uint32_t base_height{};
+    uint32_t sprite_scaling{};
+    // calculated component based on current resolution
+    float resolution_scaling{};
+    bool black_bars{};
+};
+
 } // namespace effect::renderer::vulkan
 
 #endif

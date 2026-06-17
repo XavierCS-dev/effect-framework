@@ -19,6 +19,7 @@
 #include "effect_vulkan/transfer/transfer_queue.hpp"
 #include "vulkan/vulkan.hpp"
 #include <array>
+#include <effect_common/util/util.hpp>
 #include <vector>
 
 using namespace effect::renderer::vulkan;
@@ -144,9 +145,20 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
         {.device = device, .initial_size = 6, .type = BufferType::eIndex});
 
     std::array<uint32_t, 6> sprite_indices = {0, 1, 2, 0, 2, 3};
+    transfer_queue->init();
     transfer_queue->transfer<uint32_t>(device, sprite_indices, index_buffer, 0);
     transfer_queue->wait_idle(device);
-    transfer_queue->init();
+
+    PixelScaling pixel_scaling = {
+        .base_width = desc.pixel_rendering.base_width,
+        .base_height = desc.pixel_rendering.base_height,
+        .sprite_scaling = desc.pixel_rendering.scale_factor,
+        .resolution_scaling = 1.0f,
+        .black_bars = false};
+
+    pixel_scaling.resolution_scaling = util::get_resolution_scale(
+        pixel_scaling.base_width, pixel_scaling.base_height, desc.window_width,
+        desc.window_height);
 
     return {std::move(instance),
             std::move(device),
@@ -163,5 +175,6 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
             std::move(sprite_registery),
             std::move(transfer_queue),
             std::move(index_buffer),
-            camera};
+            camera,
+            pixel_scaling};
 }
