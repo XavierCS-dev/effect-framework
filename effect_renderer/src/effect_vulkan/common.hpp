@@ -41,7 +41,7 @@ enum class PipelineType {
 struct PixelScaling {
     uint32_t base_width{};
     uint32_t base_height{};
-    uint32_t sprite_scaling{};
+    float sprite_scaling{};
     // calculated component based on current resolution
     float resolution_scaling{};
     bool black_bars{};

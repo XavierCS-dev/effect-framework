@@ -44,7 +44,7 @@ struct PixelRenderingDesc {
     uint32_t base_height{1};
     /// Scales sprites relative to base resolution.
     /// Integer scale factors are recommended
-    uint32_t scale_factor{1};
+    float scale_factor{1};
 };
 
 struct Renderer2DDesc {

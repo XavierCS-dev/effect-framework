@@ -1,5 +1,6 @@
 #include "effect_common/debug/error.hpp"
 #include "effect_common/debug/logger.hpp"
+#include "effect_common/util/util.hpp"
 #include "effect_renderer/common.hpp"
 #include "effect_renderer/renderer/vulkan_renderer2d.hpp"
 #include "effect_vulkan/constants.hpp"
@@ -77,10 +78,13 @@ void Renderer2D::begin_frame() {
                            m_sprite_registry.sprite_set().set, {});
 
     // TODO: FIll in remaining uniforms
-    current_frame.write_uniform(m_device, *m_transfer_queue,
-                                {.view_matrix = m_camera.view,
-                                 .screen_dims = {m_swapchain.extent().width,
-                                                 m_swapchain.extent().height}});
+    current_frame.write_uniform(
+        m_device, *m_transfer_queue,
+        {.view_matrix = m_camera.view,
+         .screen_dims = {m_swapchain.extent().width,
+                         m_swapchain.extent().height},
+         .resolution_scale = m_pixel_scaling.resolution_scaling,
+         .sprite_scale = m_pixel_scaling.sprite_scaling});
     m_transfer_queue->wait_idle(m_device);
     cmd.setViewport(
         0, vk::Viewport{}
@@ -193,6 +197,8 @@ void Renderer2D::resize(uint32_t width, uint32_t height) {
     m_resize_needed = true;
     m_new_size.width = width;
     m_new_size.height = height;
+    m_pixel_scaling.resolution_scaling = util::get_resolution_scale(
+        m_pixel_scaling.base_width, m_pixel_scaling.base_height, width, height);
 }
 
 void Renderer2D::m_resize() {
