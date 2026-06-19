@@ -40,14 +40,15 @@ ConstantBuffer<PushConstantsVert> pushv;
 VertexOutput vertMain(uint vid : SV_VulkanVertexID, uint iid: SV_VulkanInstanceID) {
     VertexOutput output;
     Vertex vertex = vertices[vid];
-    vertex.position.xy *= pushv.sprite_dims * pushv.scene_data.sprite_scale;
+    vertex.position.xy *= pushv.scene_data.resolution_scale * pushv.sprite_dims * pushv.scene_data.sprite_scale;
     EntityData entity = pushv.entity_data[iid];
     output.sv_position = mul(pushv.scene_data.camera_view, mul(entity.transformation, float4(vertex.position, 1.0)))
             * pushv.scene_data.resolution_scale;
     // Snap to pixel boundary
     output.sv_position.xy = floor(output.sv_position.xy);
-    output.sv_position.xz /= pushv.scene_data.screen_dims;
+    output.sv_position.xy /= pushv.scene_data.screen_dims;
     output.sv_position.xy -= 1.0;
+    output.uv = uvs[vid];
     return output;
 }
 
