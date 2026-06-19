@@ -77,7 +77,6 @@ void Renderer2D::begin_frame() {
                            m_draw_pipeline.layout(), 0,
                            m_sprite_registry.sprite_set().set, {});
 
-    // TODO: FIll in remaining uniforms
     current_frame.write_uniform(
         m_device, *m_transfer_queue,
         {.view_matrix = m_camera.view,
@@ -85,7 +84,6 @@ void Renderer2D::begin_frame() {
                          m_swapchain.extent().height},
          .resolution_scale = m_pixel_scaling.resolution_scaling,
          .sprite_scale = m_pixel_scaling.sprite_scaling});
-    m_transfer_queue->wait_idle(m_device);
     cmd.setViewport(
         0, vk::Viewport{}
                .setX(0)
