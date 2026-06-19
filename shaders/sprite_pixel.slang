@@ -44,11 +44,14 @@ VertexOutput vertMain(uint vid : SV_VulkanVertexID, uint iid: SV_VulkanInstanceI
     EntityData entity = pushv.entity_data[iid];
     output.sv_position = mul(pushv.scene_data.camera_view, mul(entity.transformation, float4(vertex.position, 1.0)))
             * pushv.scene_data.resolution_scale;
-    // Snap to pixel boundary
-    output.sv_position.xy = floor(output.sv_position.xy);
+    // Snap to pixel boundary and add 0.5 to get to pixel centre, so the correct colour is sampled
+    output.sv_position.xy = floor(output.sv_position.xy) + 0.5;
+    printf("floor is x: %f, y: %f z: %f, w: %f", output.sv_position.x, output.sv_position.y, output.sv_position.z, output.sv_position.w);
     output.sv_position.xy /= pushv.scene_data.screen_dims;
     output.sv_position.xy -= 1.0;
+    output.sv_position.zw = 1.0;
     output.uv = uvs[vid];
+    printf("output is x: %f, y: %f z: %f, w: %f", output.sv_position.x, output.sv_position.y, output.sv_position.z, output.sv_position.w);
     return output;
 }
 
