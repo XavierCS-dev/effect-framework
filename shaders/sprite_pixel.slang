@@ -46,6 +46,7 @@ VertexOutput vertMain(uint vid : SV_VulkanVertexID, uint iid: SV_VulkanInstanceI
             * pushv.scene_data.resolution_scale;
     // Snap to pixel boundary and add 0.5 to get to pixel centre, so the correct colour is sampled
     output.sv_position.xy = floor(output.sv_position.xy) + 0.5;
+    // TODO: Remove print
     printf("floor is x: %f, y: %f z: %f, w: %f", output.sv_position.x, output.sv_position.y, output.sv_position.z, output.sv_position.w);
     output.sv_position.xy /= pushv.scene_data.screen_dims;
     output.sv_position.xy -= 1.0;
