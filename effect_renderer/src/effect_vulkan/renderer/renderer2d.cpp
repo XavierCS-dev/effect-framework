@@ -197,6 +197,8 @@ void Renderer2D::resize(uint32_t width, uint32_t height) {
     m_new_size.height = height;
     m_pixel_scaling.resolution_scaling = util::get_resolution_scale(
         m_pixel_scaling.base_width, m_pixel_scaling.base_height, width, height);
+    std::println("Res: {}, Sprite: {}", m_pixel_scaling.resolution_scaling,
+                 m_pixel_scaling.sprite_scaling);
 }
 
 void Renderer2D::m_resize() {
