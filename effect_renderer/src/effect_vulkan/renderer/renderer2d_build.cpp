@@ -143,7 +143,7 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
     auto index_buffer = Buffer<uint32_t>::build_unmanaged(
         {.device = device, .initial_size = 6, .type = BufferType::eIndex});
 
-    std::array<uint32_t, 6> sprite_indices = {0, 1, 2, 0, 2, 3};
+    std::array<uint32_t, 3> sprite_indices = {0, 1, 2};
     transfer_queue->init();
     transfer_queue->transfer<uint32_t>(device, sprite_indices, index_buffer, 0);
     transfer_queue->wait_idle(device);

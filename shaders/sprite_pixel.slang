@@ -30,8 +30,8 @@ struct PushConstantsFrag {
     uint32_t texture_idx;
 };
 
-static Vertex[] vertices = {{1.0, 1.0, 1.0}, {0.0, 1.0, 1.0}, {0.0, 0.0, 1.0}, {1.0, 0.0, 1.0}};
-static float2[] uvs = {float2(1.0, 0.0), float2(0.0, 0.0), float2(0.0, 1.0), float2(1.0, 1.0)};
+static Vertex[] vertices = {{1.5, 0.5, 1.0}, {-0.5, 0.5, 1.0}, {-0.5, -1.5, 1.0}};
+static float2[] uvs = {float2(2.0, 0.0), float2(0.0, 0.0), float2(0.0, 2.0)};
 
 [[vk::push_constant]]
 ConstantBuffer<PushConstantsVert> pushv;
@@ -43,8 +43,6 @@ VertexOutput vertMain(uint vid : SV_VulkanVertexID, uint iid: SV_VulkanInstanceI
     vertex.position.xy *= pushv.scene_data.resolution_scale * pushv.sprite_dims * pushv.scene_data.sprite_scale;
     EntityData entity = pushv.entity_data[iid];
     output.sv_position = mul(pushv.scene_data.camera_view, mul(entity.transformation, float4(vertex.position, 1.0)));
-    // Snap to pixel boundary, required for pixel perfect rendering
-    output.sv_position.xy = floor(output.sv_position.xy);
     output.sv_position.xy /= pushv.scene_data.screen_dims;
     output.sv_position.xy *= 2.0;
     output.sv_position.xy -= 1.0;
@@ -65,10 +63,7 @@ ConstantBuffer<PushConstantsFrag> pushf;
 float4 fragMain(VertexOutput in_vert) : SV_Target
 {
     Texture2D texture = textures[NonUniformResourceIndex(pushf.texture_idx)];
-    float2 dims;
-    texture.GetDimensions(dims.x, dims.y);
-    float2 texel = floor(in_vert.uv * dims) + 0.5;
-    return texture.Sample(sampler, texel / dims);
+    return texture.Sample(sampler, in_vert.uv);
 }
 
 

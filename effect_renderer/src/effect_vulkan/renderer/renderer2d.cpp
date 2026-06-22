@@ -132,7 +132,7 @@ void Renderer2D::draw_sprite_batch(std::span<glm::mat4> positions,
         sizeof(vertex_push_constants), sizeof(fragment_push_constants),
         &fragment_push_constants);
 
-    cmd.drawIndexed(6, positions.size(), 0, 0, instance_offset);
+    cmd.drawIndexed(3, positions.size(), 0, 0, instance_offset);
 }
 
 void Renderer2D::end_frame() {
