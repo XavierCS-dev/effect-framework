@@ -44,15 +44,13 @@ VertexOutput vertMain(uint vid : SV_VulkanVertexID, uint iid: SV_VulkanInstanceI
     EntityData entity = pushv.entity_data[iid];
     output.sv_position = mul(pushv.scene_data.camera_view, mul(entity.transformation, float4(vertex.position, 1.0)));
     // Snap to pixel boundary and add 0.5 to get to pixel centre, so the correct colour is sampled
-    output.sv_position.xy = floor(output.sv_position.xy) + 0.5;
+    output.sv_position.xy = floor(output.sv_position.xy);
     // TODO: Remove print
-    printf("floor is x: %f, y: %f z: %f, w: %f", output.sv_position.x, output.sv_position.y, output.sv_position.z, output.sv_position.w);
     output.sv_position.xy /= pushv.scene_data.screen_dims;
     output.sv_position.xy *= 2.0;
     output.sv_position.xy -= 1.0;
     output.sv_position.zw = 1.0;
     output.uv = uvs[vid];
-    printf("output is x: %f, y: %f z: %f, w: %f", output.sv_position.x, output.sv_position.y, output.sv_position.z, output.sv_position.w);
     return output;
 }
 
@@ -68,8 +66,10 @@ ConstantBuffer<PushConstantsFrag> pushf;
 float4 fragMain(VertexOutput in_vert) : SV_Target
 {
     Texture2D texture = textures[NonUniformResourceIndex(pushf.texture_idx)];
-    float4 tex = texture.Sample(sampler, in_vert.uv);
-    return tex;
+    float2 dims;
+    texture.GetDimensions(dims.x, dims.y);
+    float2 texel = floor(in_vert.uv * dims) + 0.5;
+    return texture.Sample(sampler, texel / dims);
 }
 
 
