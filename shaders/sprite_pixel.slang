@@ -63,7 +63,11 @@ ConstantBuffer<PushConstantsFrag> pushf;
 float4 fragMain(VertexOutput in_vert) : SV_Target
 {
     Texture2D texture = textures[NonUniformResourceIndex(pushf.texture_idx)];
-    return texture.Sample(sampler, in_vert.uv);
+    float4 tex_sample = texture.Sample(sampler, in_vert.uv);
+    if (tex_sample.a < 0.1) {
+        discard;
+    }
+    return tex_sample;
 }
 
 
