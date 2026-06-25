@@ -5,13 +5,9 @@
 #include "effect_common/gen_vec/gen_vec.hpp"
 #include <concepts>
 #include <cstddef>
-#include <expected>
 #include <format>
 #include <optional>
-#include <type_traits>
 #include <utility>
-
-#include "effect_common/debug/error.hpp"
 
 namespace effect::common {
 
@@ -34,6 +30,11 @@ template <SparseElement T> class SparseSet {
     T* end() { return m_dense_vec.data() + m_dense_vec.size(); };
     const T* begin() const { return m_dense_vec.data(); }
     const T* end() const { return m_dense_vec.data() + m_dense_vec.size(); };
+
+    GenIndex sparse_idx(size_t dense_idx) { return m_reverse_map[dense_idx]; }
+    size_t dense_idx(GenIndex sparse_idx) {
+        return m_sparse_vec.get(sparse_idx).value();
+    }
 
   private:
     GenVec<size_t> m_sparse_vec{};
