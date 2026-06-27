@@ -33,7 +33,7 @@ template <SparseElement T> class SparseSet {
     const T* end() const { return m_dense_vec.data() + m_dense_vec.size(); };
 
     SparseIndex sparse_idx(size_t dense_idx) {
-        return m_reverse_map[dense_idx];
+        return m_reverse_map.at(dense_idx);
     }
     size_t dense_idx(SparseIndex sparse_idx) {
         return m_sparse_vec.get(sparse_idx).value();
