@@ -13,6 +13,7 @@ namespace effect::common {
 
 template <typename T>
 concept SparseElement = std::movable<T>;
+using SparseIndex = GenIndex;
 
 template <SparseElement T> class SparseSet {
   public:
@@ -31,18 +32,20 @@ template <SparseElement T> class SparseSet {
     const T* begin() const { return m_dense_vec.data(); }
     const T* end() const { return m_dense_vec.data() + m_dense_vec.size(); };
 
-    GenIndex sparse_idx(size_t dense_idx) { return m_reverse_map[dense_idx]; }
-    size_t dense_idx(GenIndex sparse_idx) {
+    SparseIndex sparse_idx(size_t dense_idx) {
+        return m_reverse_map[dense_idx];
+    }
+    size_t dense_idx(SparseIndex sparse_idx) {
         return m_sparse_vec.get(sparse_idx).value();
     }
 
   private:
     GenVec<size_t> m_sparse_vec{};
-    std::vector<GenIndex> m_reverse_map{};
+    std::vector<SparseIndex> m_reverse_map{};
     std::vector<T> m_dense_vec{};
 };
 
-template <SparseElement T> GenIndex SparseSet<T>::insert(T&& item) {
+template <SparseElement T> SparseIndex SparseSet<T>::insert(T&& item) {
     m_dense_vec.emplace_back(std::forward<T>(item));
     auto idx = m_sparse_vec.insert(m_dense_vec.size() - 1);
     m_reverse_map.push_back(idx);
@@ -71,7 +74,7 @@ template <SparseElement T> void SparseSet<T>::erase(size_t dense_index) {
     }
 }
 
-template <SparseElement T> void SparseSet<T>::erase(GenIndex sparse_index) {
+template <SparseElement T> void SparseSet<T>::erase(SparseIndex sparse_index) {
     if (!m_sparse_vec.contains(sparse_index)) {
         effect::log_err(std::format("Invalid sparse index: idx: {}, gen: {}",
                                     sparse_index.index,
