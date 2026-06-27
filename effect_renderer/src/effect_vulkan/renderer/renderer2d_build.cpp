@@ -24,7 +24,7 @@
 
 using namespace effect::renderer::vulkan;
 
-Renderer2D Renderer2D::build(Renderer2DDesc desc) {
+std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
     auto instance = std::move(desc.instance);
     auto device = Device::build(
         {.surface = desc.surface, .instance = instance.vkb_instance()});
@@ -159,21 +159,13 @@ Renderer2D Renderer2D::build(Renderer2DDesc desc) {
         pixel_scaling.base_width, pixel_scaling.base_height, desc.window_width,
         desc.window_height);
 
-    return {std::move(instance),
-            std::move(device),
-            std::move(queue),
-            std::move(swapchain),
-            std::move(frames),
-            {desc.window_width, desc.window_height},
-            std::move(draw_pipeline),
-            std::move(post_process_pipeline),
-            std::move(descriptor_pool),
-            std::move(post_process_set),
-            std::move(draw_image),
-            std::move(depth_image),
-            std::move(sprite_registery),
-            std::move(transfer_queue),
-            std::move(index_buffer),
-            camera,
-            pixel_scaling};
+    return std::make_unique<Renderer2D>(
+        std::move(instance), std::move(device), std::move(queue),
+        std::move(swapchain), std::move(frames),
+        vk::Extent2D{desc.window_width, desc.window_height},
+        std::move(draw_pipeline), std::move(post_process_pipeline),
+        std::move(descriptor_pool), std::move(post_process_set),
+        std::move(draw_image), std::move(depth_image),
+        std::move(sprite_registery), std::move(transfer_queue),
+        std::move(index_buffer), camera, pixel_scaling);
 }

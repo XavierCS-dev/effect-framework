@@ -35,6 +35,11 @@ enum class SpriteMode {
     eStandard
 };
 
+struct Dimensions2D {
+    uint32_t width;
+    uint32_t height;
+};
+
 } // namespace effect::renderer
 
 #endif

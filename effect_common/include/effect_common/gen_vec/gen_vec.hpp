@@ -20,7 +20,7 @@ template <typename T> struct GenEntry {
 struct GenIndex {
     uint32_t index;
     uint32_t generation;
-    GenIndex();
+    GenIndex() {}
     GenIndex(uint32_t index, uint32_t generation)
         : index{index}, generation{generation} {}
     GenIndex(const EfeGenIndex& other)

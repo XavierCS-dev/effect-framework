@@ -83,7 +83,7 @@ class Renderer2D {
           m_index_buffer{std::move(index_buffer)}, m_camera{std::move(camera)},
           m_pixel_scaling(pixel_scaling) {}
 
-    static Renderer2D build(Renderer2DDesc desc);
+    static std::unique_ptr<Renderer2D> build(Renderer2DDesc desc);
 
     Instance& instance() { return m_instance; };
     vk::SurfaceKHR surface() { return m_swapchain.surface(); };
@@ -108,12 +108,11 @@ class Renderer2D {
     Renderer2D& operator=(const Renderer2D) = delete;
     Renderer2D(const Renderer2D&) = delete;
     Renderer2D& operator=(Renderer2D&&) = delete;
-    Renderer2D(Renderer2D&&) = delete;
+    Renderer2D(Renderer2D&& other) = delete;
     ~Renderer2D();
 
   private:
     void m_resize();
-
     Instance m_instance;
     Device m_device;
     Queue m_queue;
