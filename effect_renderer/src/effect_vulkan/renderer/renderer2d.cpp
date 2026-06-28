@@ -98,9 +98,9 @@ void Renderer2D::begin_frame() {
 
 void Renderer2D::dummy_draw() {}
 
-void Renderer2D::draw_sprite_batch(std::span<glm::mat4> positions,
+void Renderer2D::draw_sprite_batch(std::span<PixelActor2D> transforms,
                                    SpriteID sprite) {
-    if (positions.empty()) {
+    if (transforms.empty()) {
         return;
     }
     if (!m_sprite_registry.contains(sprite)) {
@@ -115,7 +115,7 @@ void Renderer2D::draw_sprite_batch(std::span<glm::mat4> positions,
     auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
     auto cmd = current_frame.command_buffer();
     auto instance_offset = current_frame.write_instance_data(
-        m_device, *m_transfer_queue, positions);
+        m_device, *m_transfer_queue, transforms);
     auto vertex_push_constants = PushConstants::Pixel2D::Vertex{
         .entity_data = current_frame.instance_buffer().address(m_device),
         .scene_data = current_frame.uniform_buffer().address(m_device),
@@ -132,7 +132,7 @@ void Renderer2D::draw_sprite_batch(std::span<glm::mat4> positions,
         sizeof(vertex_push_constants), sizeof(fragment_push_constants),
         &fragment_push_constants);
 
-    cmd.drawIndexed(3, positions.size(), 0, 0, instance_offset);
+    cmd.drawIndexed(3, transforms.size(), 0, 0, instance_offset);
 }
 
 void Renderer2D::end_frame() {

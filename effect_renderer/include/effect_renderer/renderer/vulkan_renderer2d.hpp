@@ -100,9 +100,9 @@ class Renderer2D {
                                     std::string_view name);
 
     void begin_frame();
-    void draw_sprite(glm::mat4 position, SpriteID sprite);
+    void draw_sprite(PixelActor2D transform, SpriteID sprite);
     void dummy_draw();
-    void draw_sprite_batch(std::span<glm::mat4> positions, SpriteID sprite);
+    void draw_sprite_batch(std::span<PixelActor2D> transforms, SpriteID sprite);
     void end_frame();
 
     Renderer2D& operator=(const Renderer2D) = delete;
