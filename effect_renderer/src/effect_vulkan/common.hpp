@@ -1,6 +1,7 @@
 #ifndef EFFECT_VULKAN_COMMON_H
 #define EFFECT_VULKAN_COMMON_H
 
+#include "glm/ext/vector_float2.hpp"
 #include <cstdint>
 #include <string>
 #include <vulkan/vulkan.hpp>
@@ -45,6 +46,19 @@ struct PixelScaling {
     // calculated component based on current resolution
     float resolution_scaling{};
     bool black_bars{};
+};
+
+enum class ClockwiseRotation : uint16_t {
+    eNone = 0,
+    eQuarter,
+    eHalf,
+    eThreeQuarters,
+};
+
+struct PixelActor2D {
+    glm::vec2 position{};
+    glm::vec2 scale{};
+    ClockwiseRotation rotation{};
 };
 
 } // namespace effect::renderer::vulkan
