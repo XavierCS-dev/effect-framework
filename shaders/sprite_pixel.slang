@@ -8,7 +8,9 @@ struct Vertex {
 };
 
 struct EntityData {
-    float4x4 transformation;
+    float2 position;
+    float2 scale;
+    uint32_t rotation;
 };
 
 struct PixelSceneData {
@@ -42,7 +44,7 @@ VertexOutput vertMain(uint vid : SV_VulkanVertexID, uint iid: SV_VulkanInstanceI
     Vertex vertex = vertices[vid];
     vertex.position.xy *= pushv.scene_data.resolution_scale * pushv.sprite_dims * pushv.scene_data.sprite_scale;
     EntityData entity = pushv.entity_data[iid];
-    output.sv_position = mul(pushv.scene_data.camera_view, mul(entity.transformation, float4(vertex.position, 1.0)));
+    output.sv_position = mul(pushv.scene_data.camera_view, float4(vertex.position, 1.0) + float4(entity.position, 1.0, 0.0));
     output.sv_position.xy /= pushv.scene_data.screen_dims;
     output.sv_position.xy *= 2.0;
     output.sv_position.xy -= 1.0;

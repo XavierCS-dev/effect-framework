@@ -48,7 +48,7 @@ struct PixelScaling {
     bool black_bars{};
 };
 
-enum class ClockwiseRotation : uint16_t {
+enum class ClockwiseRotation : uint32_t {
     eNone = 0,
     eQuarter,
     eHalf,
