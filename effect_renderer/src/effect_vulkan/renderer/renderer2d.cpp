@@ -96,8 +96,6 @@ void Renderer2D::begin_frame() {
     cmd.bindIndexBuffer(m_index_buffer.buffer(), 0, vk::IndexType::eUint32);
 }
 
-void Renderer2D::dummy_draw() {}
-
 void Renderer2D::draw_sprite_batch(std::span<PixelActor2D> transforms,
                                    SpriteID sprite) {
     if (transforms.empty()) {

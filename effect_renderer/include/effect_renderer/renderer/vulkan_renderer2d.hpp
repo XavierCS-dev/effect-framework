@@ -101,7 +101,6 @@ class Renderer2D {
 
     void begin_frame();
     void draw_sprite(PixelActor2D transform, SpriteID sprite);
-    void dummy_draw();
     void draw_sprite_batch(std::span<PixelActor2D> transforms, SpriteID sprite);
     void end_frame();
 
