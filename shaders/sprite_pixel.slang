@@ -32,7 +32,13 @@ struct PushConstantsFrag {
     uint32_t texture_idx;
 };
 
-static Vertex[] vertices = {{1.5, 0.5, 1.0}, {-0.5, 0.5, 1.0}, {-0.5, -1.5, 1.0}};
+static Vertex[3][4] vertices = {
+    {{1.5, 0.5, 1.0}, {-0.5, 0.5, 1.0}, {-0.5, -1.5, 1.0}},
+    {{0.5, -1.5, 1.0}, {0.5, 0.5, 1.0}, {-1.5, 0.5, 1.0}},
+    {{-1.5, -0.5, 1.0}, {0.5, -0.5, 1.0}, {0.5, 1.5, 1.0}},
+    {{-0.5, 1.5, 1.0}, {-0.5, -0.5, 1.0}, {1.5, -0.5, 1.0}}
+};
+
 static float2[] uvs = {float2(2.0, 0.0), float2(0.0, 0.0), float2(0.0, 2.0)};
 
 [[vk::push_constant]]
@@ -41,9 +47,9 @@ ConstantBuffer<PushConstantsVert> pushv;
 [shader("vertex")]
 VertexOutput vertMain(uint vid : SV_VulkanVertexID, uint iid: SV_VulkanInstanceID) {
     VertexOutput output;
-    Vertex vertex = vertices[vid];
-    vertex.position.xy *= pushv.scene_data.resolution_scale * pushv.sprite_dims * pushv.scene_data.sprite_scale;
     EntityData entity = pushv.entity_data[iid];
+    Vertex vertex = vertices[entity.rotation][vid];
+    vertex.position.xy *= pushv.scene_data.resolution_scale * pushv.sprite_dims * pushv.scene_data.sprite_scale * entity.scale;
     output.sv_position = mul(pushv.scene_data.camera_view, float4(vertex.position, 1.0) + float4(entity.position, 1.0, 0.0));
     output.sv_position.xy /= pushv.scene_data.screen_dims;
     output.sv_position.xy *= 2.0;
