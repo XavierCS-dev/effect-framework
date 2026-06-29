@@ -167,5 +167,6 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
         std::move(descriptor_pool), std::move(post_process_set),
         std::move(draw_image), std::move(depth_image),
         std::move(sprite_registery), std::move(transfer_queue),
-        std::move(index_buffer), camera, pixel_scaling);
+        std::move(index_buffer), camera, pixel_scaling,
+        static_cast<double>(desc.window_width) / desc.window_height);
 }

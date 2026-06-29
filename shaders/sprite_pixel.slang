@@ -49,11 +49,9 @@ VertexOutput vertMain(uint vid : SV_VulkanVertexID, uint iid: SV_VulkanInstanceI
     VertexOutput output;
     EntityData entity = pushv.entity_data[iid];
     Vertex vertex = vertices[entity.rotation][vid];
-    vertex.position.xy *= pushv.scene_data.resolution_scale * pushv.sprite_dims * pushv.scene_data.sprite_scale * entity.scale;
+    float2 sprite_dims = pushv.sprite_dims / pushv.scene_data.screen_dims;
+    vertex.position.xy *= pushv.scene_data.resolution_scale * sprite_dims * pushv.scene_data.sprite_scale * entity.scale;
     output.sv_position = mul(pushv.scene_data.camera_view, float4(vertex.position, 1.0) + float4(entity.position, 1.0, 0.0));
-    output.sv_position.xy /= pushv.scene_data.screen_dims;
-    output.sv_position.xy *= 2.0;
-    output.sv_position.xy -= 1.0;
     output.sv_position.zw = 1.0;
     output.uv = uvs[vid];
     return output;

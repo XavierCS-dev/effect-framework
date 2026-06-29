@@ -195,6 +195,7 @@ void Renderer2D::resize(uint32_t width, uint32_t height) {
     m_new_size.height = height;
     m_pixel_scaling.resolution_scaling = util::get_resolution_scale(
         m_pixel_scaling.base_width, m_pixel_scaling.base_height, width, height);
+    m_aspect_ratio = static_cast<double>(width) / height;
 }
 
 void Renderer2D::m_resize() {

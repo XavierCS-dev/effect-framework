@@ -68,7 +68,7 @@ class Renderer2D {
                DepthImage depth_image, SpriteRegistry sprite_registry,
                std::unique_ptr<TransferQueue> transfer_queue,
                UnmanagedBuffer<uint32_t> index_buffer, Camera2D camera,
-               PixelScaling pixel_scaling)
+               PixelScaling pixel_scaling, float aspect_ratio)
         : m_instance(std::move(instance)), m_device{std::move(device)},
           m_queue{std::move(queue)}, m_swapchain{std::move(swapchain)},
           m_frames{std::move(frames)}, m_window_size{window_size},
@@ -81,7 +81,7 @@ class Renderer2D {
           m_sprite_registry{std::move(sprite_registry)},
           m_transfer_queue{std::move(transfer_queue)},
           m_index_buffer{std::move(index_buffer)}, m_camera{std::move(camera)},
-          m_pixel_scaling(pixel_scaling) {}
+          m_pixel_scaling(pixel_scaling), m_aspect_ratio{aspect_ratio} {}
 
     static std::unique_ptr<Renderer2D> build(Renderer2DDesc desc);
 
@@ -89,6 +89,7 @@ class Renderer2D {
     vk::SurfaceKHR surface() { return m_swapchain.surface(); };
     void idle();
     void resize(uint32_t width, uint32_t height);
+    float aspect_ratio() { return m_aspect_ratio; }
 
     std::expected<SpriteID, common::SpriteError>
     load_sprite(std::filesystem::path image, std::string_view name);
@@ -132,6 +133,7 @@ class Renderer2D {
     vk::Extent2D m_new_size{};
     renderer::Camera2D m_camera{};
     PixelScaling m_pixel_scaling{};
+    float m_aspect_ratio{};
 };
 } // namespace effect::renderer::vulkan
 
