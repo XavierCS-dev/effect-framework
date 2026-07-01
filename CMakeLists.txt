@@ -6,12 +6,38 @@ set(C_STANDARD 23)
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3")
 set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -O1 -pedantic")
+add_compile_definitions(GLM_FORCE_LEFT_HANDED GLM_FORCE_DEPTH_ZERO_TO_ONE)
 include(FetchContent)
+find_package(Vulkan REQUIRED)
 
-add_subdirectory("effect_renderer")
+set(SDL_X11_XTEST OFF)
+set(VKBOOTSTRAP_VER "1.4.327")
+set(VMA_VER "3.3.0")
+set(IMGUI_VER "1.90.9")
+set(GLM_VER "1.0.1")
+set(FASTGLTF_VER "0.9.0")
+set(SDL_VER "3.4.4")
+
+
+add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/vk-bootstrap-${VKBOOTSTRAP_VER}")
+add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/include")
+add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/imgui-${IMGUI_VER}")
+add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/glm-${GLM_VER}")
+add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/fastgltf-${FASTGLTF_VER}" SYSTEM)
+add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/stb")
+add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/SDL3-${SDL_VER}")
+
+set(PUBLIC_LIBS Vulkan::Vulkan vk-bootstrap VmaLib DearImGUI glm fastgltf stb SDL3::SDL3)
+
+set_source_files_properties(
+    "third_party/VulkanMemoryAllocator-${VMA_VER}/include/vk_mem_alloc.h"
+    PROPERTIES APPEND_STRING PROPERTY COMPILE_FLAGS "-w"
+)
+
+
 add_subdirectory("effect_common")
+add_subdirectory("effect_renderer")
 
-add_compile_definitions(GLM_FORCE_DEPTH_ZERO_TO_ONE)
 
 if(NOT CMAKE_BUILD_TYPE STREQUAL Release)
   set(CMAKE_BUILD_TYPE Debug)
@@ -25,7 +51,7 @@ endif()
 
 
 # TODO: Everything beyond this point
-set(LIBS EffectRendererLib EffectCommon)
+set(LIBS EffectRenderer EffectCommon)
 
 add_library(EffectFramework STATIC main.cpp)
 

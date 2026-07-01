@@ -4,7 +4,7 @@
 
 using namespace effect::renderer;
 
-Camera2D Camera2D::build(const Camera2DDesc& desc) {
+Camera2D Camera2D::build([[maybe_unused]] const Camera2DDesc& desc) {
 
     return {.view = glm::identity<glm::mat4>()};
 }
