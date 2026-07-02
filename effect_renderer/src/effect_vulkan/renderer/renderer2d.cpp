@@ -189,6 +189,15 @@ Renderer2D::load_sprite(std::filesystem::path path, std::string_view name) {
                                          std::string(name));
 }
 
+effect::renderer::Dimensions2D Renderer2D::sprite_size_pixels(SpriteID id) {
+    return m_sprite_registry.sprite_size_pixels(id);
+}
+
+effect::renderer::Size2D
+Renderer2D::sprite_size(SpriteID id, Dimensions2D window_dimensions) {
+    return m_sprite_registry.sprite_size(id, window_dimensions);
+}
+
 void Renderer2D::resize(uint32_t width, uint32_t height) {
     m_resize_needed = true;
     m_new_size.width = width;

@@ -10,6 +10,7 @@
 #include "stb_image.h"
 #include "vulkan/vulkan.hpp"
 #include <array>
+#include <cstdint>
 #include <expected>
 #include <string>
 #include <utility>
@@ -64,6 +65,26 @@ SpriteRegistry::unload_sprite(const Device& device, std::string sprite) {
     }
 
     return std::unexpected("Sprite does not exist");
+}
+
+effect::renderer::Dimensions2D SpriteRegistry::sprite_size_pixels(SpriteID id) {
+    auto& sprite = m_sprite_indices.get(id).value().get();
+    auto dims = sprite.size();
+    return Dimensions2D{.width = dims.width, .height = dims.height};
+}
+
+effect::renderer::Size2D
+SpriteRegistry::sprite_size(SpriteID id, Dimensions2D window_dimensions) {
+    auto sprite_pixels = sprite_size_pixels(id);
+    // Coordinate space is -1 to 1 and is divided by 2, therefore this needed to
+    // compensate, however lets say I change the coordinate space, this will
+    // then break!!!!!
+    sprite_pixels.width *= static_cast<uint32_t>(SCREEN_WIDTH);
+    sprite_pixels.height *= static_cast<uint32_t>(SCREEN_HEIGHT);
+    return Size2D{.width = (static_cast<float>(sprite_pixels.width)) /
+                           window_dimensions.width,
+                  .height = (static_cast<float>(sprite_pixels.height)) /
+                            window_dimensions.height};
 }
 
 void SpriteRegistry::destroy(const Device& device) {

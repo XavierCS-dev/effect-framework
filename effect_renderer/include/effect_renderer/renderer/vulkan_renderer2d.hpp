@@ -100,6 +100,9 @@ class Renderer2D {
                                     SpriteAtlasIndex atlas_index,
                                     std::string_view name);
 
+    Dimensions2D sprite_size_pixels(SpriteID id);
+    Size2D sprite_size(SpriteID id, Dimensions2D window_dimensions);
+
     void begin_frame();
     void draw_sprite(PixelActor2D transform, SpriteID sprite);
     void draw_sprite_batch(std::span<PixelActor2D> transforms, SpriteID sprite);
