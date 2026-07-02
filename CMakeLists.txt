@@ -36,6 +36,7 @@ set_source_files_properties(
 
 
 add_subdirectory("effect_common")
+add_subdirectory("effect_game")
 add_subdirectory("effect_renderer")
 
 
