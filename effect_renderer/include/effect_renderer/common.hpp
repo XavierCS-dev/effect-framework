@@ -47,8 +47,8 @@ struct Size2D {
 
 // Coordinate space width and height, currently -1 to 1 in both axis, therefore
 // it is 2
-const float SCREEN_WIDTH = 2.0;
-const float SCREEN_HEIGHT = 2.0;
+const float SCREEN_WIDTH_RELATIVE = 2.0;
+const float SCREEN_HEIGHT_RELATIVE = 2.0;
 
 } // namespace effect::renderer
 

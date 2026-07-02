@@ -79,8 +79,8 @@ SpriteRegistry::sprite_size(SpriteID id, Dimensions2D window_dimensions) {
     // Coordinate space is -1 to 1 and is divided by 2, therefore this needed to
     // compensate, however lets say I change the coordinate space, this will
     // then break!!!!!
-    sprite_pixels.width *= static_cast<uint32_t>(SCREEN_WIDTH);
-    sprite_pixels.height *= static_cast<uint32_t>(SCREEN_HEIGHT);
+    sprite_pixels.width *= static_cast<uint32_t>(SCREEN_WIDTH_RELATIVE);
+    sprite_pixels.height *= static_cast<uint32_t>(SCREEN_HEIGHT_RELATIVE);
     return Size2D{.width = (static_cast<float>(sprite_pixels.width)) /
                            window_dimensions.width,
                   .height = (static_cast<float>(sprite_pixels.height)) /
