@@ -69,7 +69,7 @@ SpriteRegistry::unload_sprite(const Device& device, std::string sprite) {
 
 effect::renderer::Dimensions2D SpriteRegistry::sprite_size_pixels(SpriteID id) {
     auto& sprite = m_sprite_indices.get(id).value().get();
-    auto dims = sprite.size();
+    auto dims = sprite.extent();
     return Dimensions2D{.width = dims.width, .height = dims.height};
 }
 

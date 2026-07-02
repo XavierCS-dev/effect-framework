@@ -36,7 +36,7 @@ class Sprite {
     // load image data to the IMAGE so it can be used. Currently this operation
     // is blocking on the maon thread.
     void load(const Device& device, TransferQueue& queue);
-    vk::Extent2D size() { return m_image.extent(); }
+    vk::Extent2D extent() { return m_image.extent(); }
 
     void destroy(const Device& device);
 
