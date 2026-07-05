@@ -1,5 +1,6 @@
 #pragma once
 
+#include "glm/ext/vector_float2.hpp"
 namespace effect::game::D2 {
 
 struct CollisionRectDesc {
@@ -7,8 +8,8 @@ struct CollisionRectDesc {
     float yorigin;
     float width;
     float height;
-    float yscale;
     float xscale;
+    float yscale;
     float xoffset;
     float yoffset;
 };
@@ -23,5 +24,6 @@ struct CollisionRect {
     static CollisionRect build(const CollisionRectDesc& desc);
     static bool intersects(const CollisionRect& first,
                            const CollisionRect& second);
+    static void transform(CollisionRect& rect, const glm::vec2& transform);
 };
 } // namespace effect::game::D2

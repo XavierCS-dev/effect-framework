@@ -37,7 +37,9 @@ class SpriteRegistry {
     bool contains(SpriteID id) { return m_sprite_indices.contains(id); }
 
     Dimensions2D sprite_size_pixels(SpriteID id);
-    Size2D sprite_size(SpriteID id, Dimensions2D window_dimensions);
+    Size2D sprite_size(SpriteID id, Size2D relative_window_dimensions,
+                       vk::Extent2D pixel_window_dimensions,
+                       float resolution_scale, float sprite_scale);
 
     explicit SpriteRegistry(DescriptorSet sprite_set, vk::Sampler sampler)
         : m_sprite_set{std::move(sprite_set)}, m_sampler{std::move(sampler)} {}

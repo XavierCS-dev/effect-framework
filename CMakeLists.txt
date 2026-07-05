@@ -52,7 +52,7 @@ endif()
 
 
 # TODO: Everything beyond this point
-set(LIBS EffectRenderer EffectCommon)
+set(LIBS EffectRenderer EffectCommon EffectGame)
 
 add_library(EffectFramework STATIC main.cpp)
 

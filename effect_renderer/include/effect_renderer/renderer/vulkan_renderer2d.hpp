@@ -101,7 +101,7 @@ class Renderer2D {
                                     std::string_view name);
 
     Dimensions2D sprite_size_pixels(SpriteID id);
-    Size2D sprite_size(SpriteID id, Dimensions2D window_dimensions);
+    Size2D sprite_size(SpriteID id);
 
     void begin_frame();
     void draw_sprite(PixelActor2D transform, SpriteID sprite);

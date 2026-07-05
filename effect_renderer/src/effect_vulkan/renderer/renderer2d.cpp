@@ -193,9 +193,11 @@ effect::renderer::Dimensions2D Renderer2D::sprite_size_pixels(SpriteID id) {
     return m_sprite_registry.sprite_size_pixels(id);
 }
 
-effect::renderer::Size2D
-Renderer2D::sprite_size(SpriteID id, Dimensions2D window_dimensions) {
-    return m_sprite_registry.sprite_size(id, window_dimensions);
+effect::renderer::Size2D Renderer2D::sprite_size(SpriteID id) {
+    return m_sprite_registry.sprite_size(
+        id, {.width = SCREEN_WIDTH_RELATIVE, .height = SCREEN_HEIGHT_RELATIVE},
+        m_draw_image.extent(), m_pixel_scaling.resolution_scaling,
+        m_pixel_scaling.sprite_scaling);
 }
 
 void Renderer2D::resize(uint32_t width, uint32_t height) {

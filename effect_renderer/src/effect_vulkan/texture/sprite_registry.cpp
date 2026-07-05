@@ -12,6 +12,7 @@
 #include <array>
 #include <cstdint>
 #include <expected>
+#include <print>
 #include <string>
 #include <utility>
 
@@ -74,17 +75,22 @@ effect::renderer::Dimensions2D SpriteRegistry::sprite_size_pixels(SpriteID id) {
 }
 
 effect::renderer::Size2D
-SpriteRegistry::sprite_size(SpriteID id, Dimensions2D window_dimensions) {
+SpriteRegistry::sprite_size(SpriteID id, Size2D relative_window_dimensions,
+                            vk::Extent2D pixel_window_dimensions,
+                            float resolution_scale, float sprite_scale) {
     auto sprite_pixels = sprite_size_pixels(id);
-    // Coordinate space is -1 to 1 and is divided by 2, therefore this needed to
-    // compensate, however lets say I change the coordinate space, this will
-    // then break!!!!!
-    sprite_pixels.width *= static_cast<uint32_t>(SCREEN_WIDTH_RELATIVE);
-    sprite_pixels.height *= static_cast<uint32_t>(SCREEN_HEIGHT_RELATIVE);
-    return Size2D{.width = (static_cast<float>(sprite_pixels.width)) /
-                           window_dimensions.width,
-                  .height = (static_cast<float>(sprite_pixels.height)) /
-                            window_dimensions.height};
+    float sprite_pixels_width = sprite_pixels.width *
+                                relative_window_dimensions.width *
+                                resolution_scale * sprite_scale;
+    float sprite_pixels_height = sprite_pixels.height *
+                                 relative_window_dimensions.height *
+                                 resolution_scale * sprite_scale;
+    std::println("{}", sprite_pixels_width);
+    std::println("{}", pixel_window_dimensions.width);
+    return Size2D{.width = (static_cast<float>(sprite_pixels_width)) /
+                           pixel_window_dimensions.width,
+                  .height = (static_cast<float>(sprite_pixels_height)) /
+                            pixel_window_dimensions.height};
 }
 
 void SpriteRegistry::destroy(const Device& device) {
