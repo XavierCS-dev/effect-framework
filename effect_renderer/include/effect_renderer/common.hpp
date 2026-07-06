@@ -3,6 +3,7 @@
 
 #include "effect_common/gen_vec/gen_vec.hpp"
 #include <cstdint>
+#include <string_view>
 
 namespace effect::renderer {
 enum class PresentMode : uint8_t {
@@ -49,6 +50,36 @@ struct Size2D {
 // it is 2
 const float SCREEN_WIDTH_RELATIVE = 2.0;
 const float SCREEN_HEIGHT_RELATIVE = 2.0;
+
+// TODO Might want to make this std::string as string view could have lifetime
+// consequences
+using BufferID = std::string_view;
+using ImageID = std::string_view;
+using PipelineID = std::string_view;
+
+struct Offset2D {
+    int32_t x;
+    int32_t y;
+};
+
+struct Extent2D {
+    int32_t width;
+    int32_t height;
+};
+
+struct Rect2D {
+    Offset2D offset;
+    Extent2D extent;
+};
+
+struct Viewport {
+    float x;
+    float y;
+    float width;
+    float height;
+    float min_depth;
+    float max_depth;
+};
 
 } // namespace effect::renderer
 

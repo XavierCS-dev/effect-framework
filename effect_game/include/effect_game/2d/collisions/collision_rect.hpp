@@ -1,4 +1,5 @@
-#pragma once
+#ifndef EFFECT_GAME_COLLISION_RECT_HPP
+#define EFFECT_GAME_COLLISION_RECT_HPP
 
 #include "glm/ext/vector_float2.hpp"
 namespace effect::game::D2 {
@@ -27,3 +28,5 @@ struct CollisionRect {
     static void transform(CollisionRect& rect, const glm::vec2& transform);
 };
 } // namespace effect::game::D2
+
+#endif
