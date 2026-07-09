@@ -2,6 +2,7 @@
 #define EFFECT_RENDERER_RENDERGRAPH_HPP
 
 #include "effect_vulkan/buffers/buffer.hpp"
+#include "effect_vulkan/data/render_data.hpp"
 #include "effect_vulkan/image/image.hpp"
 #include "effect_vulkan/pipeline/pipeline.hpp"
 #include "vulkan/vulkan.hpp"
@@ -41,7 +42,7 @@ struct RenderImageHandle {
 };
 
 struct RenderBufferHandle {
-    vk::DeviceAddress buffer_address;
+    vulkan::UnmanagedBuffer& buffer_address;
 };
 
 struct RenderIndexBufferHandle {
@@ -56,10 +57,9 @@ class RenderGraph {
   public:
     struct Context {
         vk::CommandBuffer cmd{};
-        std::unordered_map<std::string_view, RenderImageHandle> images{};
-        std::unordered_map<std::string_view, RenderBufferHandle> buffers{};
-        std::unordered_map<std::string_view, RenderIndexBufferHandle>
-            index_buffers{};
+        std::vector<RenderImageHandle> images{};
+        std::vector<RenderBufferHandle> buffers{};
+        std::vector<RenderIndexBufferHandle> index_buffers{};
         RenderPipelineHandle pipeline;
     };
 
@@ -75,7 +75,7 @@ class RenderGraph {
     void add_pipeline(const PipelineResource& pipeline);
     void add_pass(const RenderPass& pass);
 
-    void compile();
+    void compile(vulkan::RenderData& render_data);
     void execute();
 
   private:

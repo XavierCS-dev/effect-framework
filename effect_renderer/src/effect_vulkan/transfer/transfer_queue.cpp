@@ -1,12 +1,22 @@
+#include "effect_vulkan/buffers/buffer.hpp"
+#include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/transfer/transfer_queue.hpp"
+#include "vulkan/vulkan.hpp"
+#include <vulkan/vulkan_core.h>
 
 using namespace effect::renderer::vulkan;
 
 void TransferQueue::copy_buffers(const Device& device, UnmanagedBuffer& src,
-                                 UnmanagedBuffer& dst,
-                                 uint64_t src_offset_bytes,
-                                 uint64_t dst_offset_bytes,
-                                 uint64_t size_bytes) {
+                                 UnmanagedBuffer& dst, size_t src_offset_bytes,
+                                 size_t dst_offset_bytes, size_t size_bytes) {
+    copy_vk_buffers(device, src.buffer(), dst.buffer(), src_offset_bytes,
+                    dst_offset_bytes, size_bytes);
+}
+
+void TransferQueue::copy_vk_buffers(const Device& device, vk::Buffer src,
+                                    vk::Buffer dst, size_t src_offset_bytes,
+                                    size_t dst_offset_bytes,
+                                    size_t size_bytes) {
     auto semaphore_target = m_semaphore_target;
     auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
         vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
@@ -16,10 +26,9 @@ void TransferQueue::copy_buffers(const Device& device, UnmanagedBuffer& src,
                       .setSrcOffset(src_offset_bytes)
                       .setDstOffset(dst_offset_bytes)
                       .setSize(size_bytes);
-    auto buffer_copy = vk::CopyBufferInfo2{}
-                           .setSrcBuffer(src.buffer())
-                           .setDstBuffer(dst.buffer())
-                           .setRegions(region);
+    auto buffer_copy =
+        vk::CopyBufferInfo2{}.setSrcBuffer(src).setDstBuffer(dst).setRegions(
+            region);
     cmd.copyBuffer2(buffer_copy);
     cmd.end();
 
@@ -45,20 +54,19 @@ void TransferQueue::copy_buffers(const Device& device, UnmanagedBuffer& src,
     // in setting the signal semaphore value
 }
 
-UnmanagedBuffer TransferQueue::resize_buffer(const Device& device,
-                                             UnmanagedBuffer& buffer,
-                                             uint64_t length) {
+void TransferQueue::resize_buffer(const Device& device, UnmanagedBuffer& buffer,
+                                  size_t length) {
+
+    buffer.m_buffer_info.buffer_info.size = length * buffer.item_size();
     auto new_buffer =
-        UnmanagedBuffer::build(BufferDesc{.device = device,
-                                          .name = buffer.name(),
-                                          .initial_size = length,
-                                          .type = buffer.m_buffer_type,
-                                          .item_size = buffer.item_size()});
+        allocate_vk_buffer(device, buffer.name(), buffer.m_buffer_type,
+                           buffer.m_buffer_info, buffer.item_size());
+
     auto length_bytes = length * buffer.item_size();
     auto size = length_bytes >= buffer.m_allocation_info.size
                     ? buffer.m_allocation_info.size
                     : length_bytes;
-    copy_buffers(device, buffer, new_buffer, 0, 0, size);
+    copy_vk_buffers(device, buffer.buffer(), new_buffer.buffer, 0, 0, size);
     m_schedule_job(
         {[allocator = device.allocator(), old_allocation = buffer.m_allocation,
           old_buffer = buffer.m_buffer] mutable {
@@ -66,7 +74,9 @@ UnmanagedBuffer TransferQueue::resize_buffer(const Device& device,
          },
          m_semaphore_target});
     m_next_target();
-    return new_buffer;
+    buffer.m_allocation = new_buffer.allocation;
+    buffer.m_allocation_info = new_buffer.allocation_info;
+    buffer.m_buffer = new_buffer.buffer;
 }
 
 void TransferQueue::transfer_copy_less(const Device& device,
@@ -87,8 +97,8 @@ void TransferQueue::transfer_copy_less(const Device& device,
     } else {
         if (m_staging_buffer.m_allocation_info.size <
             data.size_bytes() + m_staging_offset) {
-            m_staging_buffer = resize_buffer(
-                device, m_staging_buffer, m_staging_offset + data.size_bytes());
+            resize_buffer(device, m_staging_buffer,
+                          m_staging_offset + data.size_bytes());
         }
         auto job = [allocator = device.allocator(),
                     allocation = m_staging_buffer.m_allocation,

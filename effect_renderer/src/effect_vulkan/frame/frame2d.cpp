@@ -27,8 +27,8 @@ size_t Frame2D::write_instance_data(const Device& device, TransferQueue& queue,
                                     std::span<PixelActor2D> data) {
     size_t required_size = m_instance_offset + data.size_bytes();
     if (m_instance_buffer.allocation_size() < required_size) {
-        m_instance_buffer = queue.resize_buffer(
-            device, m_instance_buffer, required_size + (required_size / 2));
+        queue.resize_buffer(device, m_instance_buffer,
+                            required_size + (required_size / 2));
     }
     queue.transfer_copy_less(device, std::as_bytes(data), m_instance_buffer,
                              m_instance_offset);

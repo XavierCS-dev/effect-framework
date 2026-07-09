@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <utility>
 #include <vulkan/vulkan.hpp>
+#include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_enums.hpp>
 #include <vulkan/vulkan_handles.hpp>
 
@@ -24,6 +25,24 @@ struct BufferDesc {
     size_t item_size{};
 };
 
+struct BufferAllocationInfo {
+    VkBufferCreateInfo buffer_info{};
+    VmaAllocationCreateInfo allocation_info{};
+};
+
+struct BufferAllocation {
+    vk::Buffer buffer{};
+    VmaAllocation allocation{};
+    VmaAllocationInfo allocation_info{};
+    bool host_visible{};
+};
+
+BufferAllocation allocate_vk_buffer(const Device& device,
+                                    std::string_view buffer_name,
+                                    BufferType buffer_type,
+                                    const BufferAllocationInfo& allocation_info,
+                                    size_t item_size);
+
 class UnmanagedBuffer {
   public:
     vk::Buffer buffer() { return m_buffer; }
@@ -31,13 +50,16 @@ class UnmanagedBuffer {
     bool alive() { return m_alive; }
     size_t item_size() { return m_item_size; }
     std::string_view name() { return m_name; }
+    BufferAllocationInfo buffer_info() { return m_buffer_info; }
 
     UnmanagedBuffer(std::string name, vk::Buffer buffer,
                     VmaAllocation allocation, VmaAllocationInfo allocation_info,
-                    BufferType buffer_type, bool host_visible, size_t item_size)
+                    BufferType buffer_type, BufferAllocationInfo buffer_info,
+                    bool host_visible, size_t item_size)
         : m_name{std::move(name)}, m_buffer{buffer}, m_allocation{allocation},
           m_allocation_info{allocation_info}, m_buffer_type{buffer_type},
-          m_host_visible{host_visible}, m_item_size{item_size} {}
+          m_buffer_info{std::move(buffer_info)}, m_host_visible{host_visible},
+          m_item_size{item_size} {}
 
     UnmanagedBuffer(const UnmanagedBuffer&) = delete;
     UnmanagedBuffer& operator=(const UnmanagedBuffer&) = delete;
@@ -48,6 +70,7 @@ class UnmanagedBuffer {
           m_allocation_info{std::exchange(other.m_allocation_info, {})},
           m_allocation_create_info{std::move(other.m_allocation_create_info)},
           m_buffer_type{other.m_buffer_type},
+          m_buffer_info{std::exchange(other.m_buffer_info, {})},
           m_host_visible{other.m_host_visible},
           m_item_size{std::exchange(other.m_item_size, 0)},
           m_alive{std::exchange(other.m_alive, false)} {}
@@ -58,6 +81,7 @@ class UnmanagedBuffer {
         std::swap(m_allocation_info, other.m_allocation_info);
         std::swap(m_allocation_create_info, other.m_allocation_create_info);
         std::swap(m_buffer_type, other.m_buffer_type);
+        std::swap(m_buffer_info, other.m_buffer_info);
         std::swap(m_host_visible, other.m_host_visible);
         std::swap(m_item_size, other.m_item_size);
         std::swap(m_alive, other.m_alive);
@@ -82,6 +106,7 @@ class UnmanagedBuffer {
     VmaAllocationInfo m_allocation_info{};
     VmaAllocationCreateInfo m_allocation_create_info{};
     BufferType m_buffer_type{};
+    BufferAllocationInfo m_buffer_info{};
     bool m_host_visible{};
     size_t m_item_size{};
     bool m_alive{true};

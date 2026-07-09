@@ -80,11 +80,15 @@ class TransferQueue {
                         vk::ImageLayout dst_layout);
 
     void copy_buffers(const Device& device, UnmanagedBuffer& src,
-                      UnmanagedBuffer& dst, uint64_t src_offset_bytes,
-                      uint64_t dst_offset_bytes, uint64_t size_bytes);
+                      UnmanagedBuffer& dst, size_t src_offset_bytes,
+                      size_t dst_offset_bytes, size_t size_bytes);
 
-    UnmanagedBuffer resize_buffer(const Device& device, UnmanagedBuffer& buffer,
-                                  uint64_t length);
+    void copy_vk_buffers(const Device& device, vk::Buffer src, vk::Buffer dst,
+                         size_t src_offset_bytes, size_t dst_offset_bytes,
+                         size_t size_bytes);
+
+    void resize_buffer(const Device& device, UnmanagedBuffer& buffer,
+                       size_t length);
 
     void wait_idle(const Device& device) const;
 
