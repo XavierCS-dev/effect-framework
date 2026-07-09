@@ -1,26 +1,11 @@
-#ifndef EFFECT_VULKAN_BUFFER_BUILD_HPP
-#define EFFECT_VULKAN_BUFFER_BUILD_HPP
-
 #include "effect_common/debug/logger.hpp"
 #include "effect_vulkan/buffers/buffer.hpp"
 #include <vulkan/vk_enum_string_helper.h>
 
 using namespace effect::renderer::vulkan;
 
-struct BufferDesc {
-    const Device& device;
-    size_t initial_size{};
-    BufferType type{};
-    size_t item_size{};
-};
-
-class Buffer {
-  public:
-    static UnmanagedBuffer build_unmanaged(const BufferDesc& desc);
-};
-
-inline UnmanagedBuffer Buffer::build_unmanaged(const BufferDesc& desc) {
-    // 16 byte align, may not be correct for all allocations..more research
+UnmanagedBuffer UnmanagedBuffer::build(const BufferDesc& desc) {
+    // 256 byte align, may not be correct for all allocations..more research
     // needed
     auto initial_size_bytes =
         256u * ((desc.initial_size * desc.item_size + 255u) / 256u);
@@ -57,9 +42,10 @@ inline UnmanagedBuffer Buffer::build_unmanaged(const BufferDesc& desc) {
         break;
     [[unlikely]]
     default:
-        effect::log_err(std::format("Invalid buffer type received! Got: {}",
-                                    static_cast<int>(desc.type)),
-                        std::source_location::current(), true);
+        effect::log_err(
+            std::format("({}), Invalid buffer type received! Got: {}",
+                        desc.name, static_cast<int>(desc.type)),
+            std::source_location::current(), true);
     }
 
     allocation_create_info.usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
@@ -89,9 +75,10 @@ inline UnmanagedBuffer Buffer::build_unmanaged(const BufferDesc& desc) {
     if (allocation == nullptr) {
         host_visible = false;
         if (desc.type == BufferType::eStaging) {
-            effect::log_err(std::format("Failed to allocate staging buffer! {}",
-                                        string_VkResult(alloc_res)),
-                            std::source_location::current(), true);
+            effect::log_err(
+                std::format("({}) Failed to allocate staging buffer! {}",
+                            desc.name, string_VkResult(alloc_res)),
+                std::source_location::current(), true);
         }
         allocation_create_info.flags ^=
             VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT;
@@ -100,13 +87,12 @@ inline UnmanagedBuffer Buffer::build_unmanaged(const BufferDesc& desc) {
                                     &allocation, &allocation_info);
     }
     if (allocation == nullptr) {
-        effect::log_err(std::format("Failed to allocate buffer! {}",
-                                    string_VkResult(alloc_res)),
+        effect::log_err(std::format("({}) Failed to allocate buffer! {}",
+                                    desc.name, string_VkResult(alloc_res)),
                         std::source_location::current(), true);
     }
 
-    return {buffer,    allocation,   allocation_info,
-            desc.type, host_visible, desc.item_size};
+    return UnmanagedBuffer{desc.name.data(), buffer,    allocation,
+                           allocation_info,  desc.type, host_visible,
+                           desc.item_size};
 }
-
-#endif

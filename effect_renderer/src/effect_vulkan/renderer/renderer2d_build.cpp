@@ -1,7 +1,6 @@
 #include "effect_graphics/camera/camera.hpp"
 #include "effect_renderer/renderer/instance.hpp"
 #include "effect_renderer/renderer/vulkan_renderer2d.hpp"
-#include "effect_vulkan/buffers/buffer_build.hpp"
 #include "effect_vulkan/common.hpp"
 #include "effect_vulkan/constants.hpp"
 #include "effect_vulkan/descriptors/descriptor_pool.hpp"
@@ -141,8 +140,12 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
     auto transfer_queue =
         TransferQueue::build({.device = device, .queue = queue});
 
-    auto index_buffer = Buffer::build_unmanaged(
-        {.device = device, .initial_size = 6, .type = BufferType::eIndex});
+    auto index_buffer =
+        UnmanagedBuffer::build({.device = device,
+                                .name = "Renderer2D_IndexBuffer",
+                                .initial_size = 6,
+                                .type = BufferType::eIndex,
+                                .item_size = sizeof(uint32_t)});
 
     std::array<uint32_t, 3> sprite_indices = {0, 1, 2};
     transfer_queue->init();

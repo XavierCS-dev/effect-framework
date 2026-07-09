@@ -29,12 +29,14 @@ TransferQueue::build(const TransferQueueDesc& desc) {
                         .setCommandBufferCount(10);
 
     auto buffer_desc = BufferDesc{.device = desc.device,
+                                  .name = "TransferQueue_StagingBuffer",
                                   .initial_size = 10000000,
                                   .type = BufferType::eStaging,
                                   .item_size = sizeof(std::byte)};
 
-    auto staging_buffer = Buffer::build_unmanaged(buffer_desc);
-    auto instant_buffer = Buffer::build_unmanaged(buffer_desc);
+    auto staging_buffer = UnmanagedBuffer::build(buffer_desc);
+    buffer_desc.name = "TransferQueue_InstantBuffer";
+    auto instant_buffer = UnmanagedBuffer::build(buffer_desc);
     auto instant_fence =
         desc.device.device().createFence(fence_info.setFlags({}));
     auto cmd_pool = desc.device.device().createCommandPool(pool_info);
