@@ -85,8 +85,6 @@ SpriteRegistry::sprite_size(SpriteID id, Size2D relative_window_dimensions,
     float sprite_pixels_height = sprite_pixels.height *
                                  relative_window_dimensions.height *
                                  resolution_scale * sprite_scale;
-    std::println("{}", sprite_pixels_width);
-    std::println("{}", pixel_window_dimensions.width);
     return Size2D{.width = (static_cast<float>(sprite_pixels_width)) /
                            pixel_window_dimensions.width,
                   .height = (static_cast<float>(sprite_pixels_height)) /
