@@ -20,6 +20,7 @@
 #include "vulkan/vulkan.hpp"
 #include <array>
 #include <effect_common/util/util.hpp>
+#include <span>
 #include <vector>
 
 using namespace effect::renderer::vulkan;
@@ -140,12 +141,13 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
     auto transfer_queue =
         TransferQueue::build({.device = device, .queue = queue});
 
-    auto index_buffer = Buffer<uint32_t>::build_unmanaged(
+    auto index_buffer = Buffer::build_unmanaged(
         {.device = device, .initial_size = 6, .type = BufferType::eIndex});
 
     std::array<uint32_t, 3> sprite_indices = {0, 1, 2};
     transfer_queue->init();
-    transfer_queue->transfer<uint32_t>(device, sprite_indices, index_buffer, 0);
+    transfer_queue->transfer(device, std::as_bytes(std::span(sprite_indices)),
+                             index_buffer, 0);
     transfer_queue->wait_idle(device);
 
     PixelScaling pixel_scaling = {

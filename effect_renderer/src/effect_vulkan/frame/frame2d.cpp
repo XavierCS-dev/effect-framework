@@ -19,8 +19,8 @@ void Frame2D::wait_and_reset(const Device& device) {
 void Frame2D::write_uniform(const Device& device, TransferQueue& queue,
                             const UniformData& data) {
     m_uniform_data[0] = data;
-    queue.transfer_copy_less<UniformData>(device, m_uniform_data,
-                                          m_uniform_buffer, 0);
+    queue.transfer_copy_less(device, std::as_bytes(std::span(m_uniform_data)),
+                             m_uniform_buffer, 0);
 }
 
 size_t Frame2D::write_instance_data(const Device& device, TransferQueue& queue,
@@ -30,8 +30,8 @@ size_t Frame2D::write_instance_data(const Device& device, TransferQueue& queue,
         m_instance_buffer = queue.resize_buffer(
             device, m_instance_buffer, required_size + (required_size / 2));
     }
-    queue.transfer_copy_less<PixelActor2D>(device, data, m_instance_buffer,
-                                           m_instance_offset);
+    queue.transfer_copy_less(device, std::as_bytes(data), m_instance_buffer,
+                             m_instance_offset);
     size_t offset = m_instance_offset;
     m_instance_offset += data.size_bytes();
     return offset / sizeof(PixelActor2D);

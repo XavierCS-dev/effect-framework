@@ -67,7 +67,7 @@ class Renderer2D {
                DescriptorSet post_process_set, DrawImage draw_image,
                DepthImage depth_image, SpriteRegistry sprite_registry,
                std::unique_ptr<TransferQueue> transfer_queue,
-               UnmanagedBuffer<uint32_t> index_buffer, Camera2D camera,
+               UnmanagedBuffer index_buffer, Camera2D camera,
                PixelScaling pixel_scaling, float aspect_ratio)
         : m_instance(std::move(instance)), m_device{std::move(device)},
           m_queue{std::move(queue)}, m_swapchain{std::move(swapchain)},
@@ -131,7 +131,7 @@ class Renderer2D {
     DepthImage m_depth_image;
     SpriteRegistry m_sprite_registry;
     std::unique_ptr<TransferQueue> m_transfer_queue;
-    UnmanagedBuffer<uint32_t> m_index_buffer;
+    UnmanagedBuffer m_index_buffer;
     bool m_resize_needed{false};
     vk::Extent2D m_new_size{};
     renderer::Camera2D m_camera{};

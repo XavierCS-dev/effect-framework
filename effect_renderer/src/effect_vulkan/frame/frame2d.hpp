@@ -24,13 +24,11 @@ class Frame2D {
     uint64_t semaphore_target() { return m_frame.semaphore_target(); }
     Frame& frame() { return m_frame; }
     uint64_t instance_offset() { return m_instance_offset; }
-    UnmanagedBuffer<UniformData>& uniform_buffer() { return m_uniform_buffer; }
-    UnmanagedBuffer<PixelActor2D>& instance_buffer() {
-        return m_instance_buffer;
-    }
+    UnmanagedBuffer& uniform_buffer() { return m_uniform_buffer; }
+    UnmanagedBuffer& instance_buffer() { return m_instance_buffer; }
 
-    Frame2D(Frame frame, UnmanagedBuffer<PixelActor2D> instance_buffer,
-            UnmanagedBuffer<UniformData> uniform_buffer)
+    Frame2D(Frame frame, UnmanagedBuffer instance_buffer,
+            UnmanagedBuffer uniform_buffer)
         : m_frame{std::move(frame)},
           m_instance_buffer{std::move(instance_buffer)},
           m_uniform_buffer{std::move(uniform_buffer)} {}
@@ -47,8 +45,8 @@ class Frame2D {
 
   private:
     Frame m_frame;
-    UnmanagedBuffer<PixelActor2D> m_instance_buffer;
-    UnmanagedBuffer<UniformData> m_uniform_buffer;
+    UnmanagedBuffer m_instance_buffer;
+    UnmanagedBuffer m_uniform_buffer;
     std::array<UniformData, 1> m_uniform_data{};
     size_t m_instance_offset{0};
 };

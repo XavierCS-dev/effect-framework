@@ -2,6 +2,7 @@
 #include "effect_vulkan/common.hpp"
 #include "effect_vulkan/queue/queue.hpp"
 #include "effect_vulkan/transfer/transfer_queue.hpp"
+#include <cstddef>
 #include <memory>
 #include <utility>
 
@@ -29,10 +30,11 @@ TransferQueue::build(const TransferQueueDesc& desc) {
 
     auto buffer_desc = BufferDesc{.device = desc.device,
                                   .initial_size = 10000000,
-                                  .type = BufferType::eStaging};
+                                  .type = BufferType::eStaging,
+                                  .item_size = sizeof(std::byte)};
 
-    auto staging_buffer = Buffer<uint8_t>::build_unmanaged(buffer_desc);
-    auto instant_buffer = Buffer<uint8_t>::build_unmanaged(buffer_desc);
+    auto staging_buffer = Buffer::build_unmanaged(buffer_desc);
+    auto instant_buffer = Buffer::build_unmanaged(buffer_desc);
     auto instant_fence =
         desc.device.device().createFence(fence_info.setFlags({}));
     auto cmd_pool = desc.device.device().createCommandPool(pool_info);

@@ -48,9 +48,9 @@ class TransferQueue {
 
     TransferQueue(vk::Device device, vk::Queue queue,
                   vk::Semaphore timeline_semaphore,
-                  UnmanagedBuffer<uint8_t> staging_buffer,
-                  UnmanagedBuffer<uint8_t> instant_buffer,
-                  vk::Fence instant_fence, vk::CommandPool cmd_pool,
+                  UnmanagedBuffer staging_buffer,
+                  UnmanagedBuffer instant_buffer, vk::Fence instant_fence,
+                  vk::CommandPool cmd_pool,
                   std::vector<vk::CommandBuffer> cmd_buffers)
         : m_device{device}, m_queue{queue},
           m_timeline_semaphore{timeline_semaphore},
@@ -68,30 +68,24 @@ class TransferQueue {
     TransferQueue& operator=(TransferQueue&&) = delete;
     ~TransferQueue() = default;
 
-    /// Offset is element offset
-    template <typename T>
-    void transfer(const Device& device, std::span<T> data,
-                  UnmanagedBuffer<T>& dst, uint64_t dst_offset_bytes);
+    void transfer(const Device& device, std::span<const std::byte> data,
+                  UnmanagedBuffer& dst, uint64_t dst_offset_bytes);
     /// Fast transfer path for Datra that is per FiF, must NOT be used for
     /// images, vertex buffers, etc
-    template <typename T>
-    void transfer_copy_less(const Device& device, std::span<T> data,
-                            UnmanagedBuffer<T>& dst, uint64_t dst_offset_bytes);
+    void transfer_copy_less(const Device& device,
+                            std::span<const std::byte> data,
+                            UnmanagedBuffer& dst, uint64_t dst_offset_bytes);
 
-    void transfer_image(const Device& device, std::span<uint8_t> data,
+    void transfer_image(const Device& device, std::span<const std::byte> data,
                         Image& dst, vk::ImageLayout src_layout,
                         vk::ImageLayout dst_layout);
 
-    /// Offset is element offset
-    template <typename T, typename U>
-    void copy_buffers(const Device& device, UnmanagedBuffer<T>& src,
-                      UnmanagedBuffer<U>& dst, uint64_t src_offset_bytes,
+    void copy_buffers(const Device& device, UnmanagedBuffer& src,
+                      UnmanagedBuffer& dst, uint64_t src_offset_bytes,
                       uint64_t dst_offset_bytes, uint64_t size_bytes);
 
-    template <typename T>
-    UnmanagedBuffer<T> resize_buffer(const Device& device,
-                                     UnmanagedBuffer<T>& buffer,
-                                     uint64_t length);
+    UnmanagedBuffer resize_buffer(const Device& device, UnmanagedBuffer& buffer,
+                                  uint64_t length);
 
     void wait_idle(const Device& device) const;
 
@@ -114,9 +108,9 @@ class TransferQueue {
     vk::Device m_device{nullptr};
     vk::Queue m_queue{nullptr};
     vk::Semaphore m_timeline_semaphore{nullptr};
-    UnmanagedBuffer<uint8_t> m_staging_buffer;
+    UnmanagedBuffer m_staging_buffer;
     uint64_t m_staging_offset{0};
-    UnmanagedBuffer<uint8_t> m_instant_buffer;
+    UnmanagedBuffer m_instant_buffer;
     vk::Fence m_instant_fence;
     uint64_t m_instant_offset{0};
     vk::CommandPool m_cmd_pool;
@@ -129,9 +123,8 @@ class TransferQueue {
     std::unique_ptr<WorkerData> m_worker_data{};
 };
 
-template <typename T, typename U>
-void TransferQueue::copy_buffers(const Device& device, UnmanagedBuffer<T>& src,
-                                 UnmanagedBuffer<U>& dst,
+void TransferQueue::copy_buffers(const Device& device, UnmanagedBuffer& src,
+                                 UnmanagedBuffer& dst,
                                  uint64_t src_offset_bytes,
                                  uint64_t dst_offset_bytes,
                                  uint64_t size_bytes) {
@@ -173,15 +166,15 @@ void TransferQueue::copy_buffers(const Device& device, UnmanagedBuffer<T>& src,
     // in setting the signal semaphore value
 }
 
-template <typename T>
-UnmanagedBuffer<T> TransferQueue::resize_buffer(const Device& device,
-                                                UnmanagedBuffer<T>& buffer,
-                                                uint64_t length) {
+UnmanagedBuffer TransferQueue::resize_buffer(const Device& device,
+                                             UnmanagedBuffer& buffer,
+                                             uint64_t length) {
     auto new_buffer =
-        Buffer<T>::build_unmanaged(BufferDesc{.device = device,
-                                              .initial_size = length,
-                                              .type = buffer.m_buffer_type});
-    auto length_bytes = length * sizeof(T);
+        Buffer::build_unmanaged(BufferDesc{.device = device,
+                                           .initial_size = length,
+                                           .type = buffer.m_buffer_type,
+                                           .item_size = buffer.item_size()});
+    auto length_bytes = length * buffer.item_size();
     auto size = length_bytes >= buffer.m_allocation_info.size
                     ? buffer.m_allocation_info.size
                     : length_bytes;
@@ -196,10 +189,9 @@ UnmanagedBuffer<T> TransferQueue::resize_buffer(const Device& device,
     return new_buffer;
 }
 
-/// Dst offset is offset in bytes
-template <typename T>
-void TransferQueue::transfer_copy_less(const Device& device, std::span<T> data,
-                                       UnmanagedBuffer<T>& dst,
+void TransferQueue::transfer_copy_less(const Device& device,
+                                       std::span<const std::byte> data,
+                                       UnmanagedBuffer& dst,
                                        uint64_t dst_offset_bytes) {
     auto wait = m_semaphore_target;
     if (dst.host_visible()) {
@@ -238,9 +230,9 @@ void TransferQueue::transfer_copy_less(const Device& device, std::span<T> data,
     }
 }
 
-template <typename T>
-void TransferQueue::transfer(const Device& device, std::span<T> data,
-                             UnmanagedBuffer<T>& dst, uint64_t dst_offset) {
+void TransferQueue::transfer(const Device& device,
+                             std::span<const std::byte> data,
+                             UnmanagedBuffer& dst, uint64_t dst_offset) {
 
     if (dst.host_visible()) {
         // Unfortunate, but necessary for data that is not per FiF. Per FiF
@@ -321,7 +313,8 @@ inline vk::CommandBuffer TransferQueue::m_get_cmd(const Device& device) {
 }
 
 inline void TransferQueue::transfer_image(const Device& device,
-                                          std::span<uint8_t> data, Image& dst,
+                                          std::span<const std::byte> data,
+                                          Image& dst,
                                           vk::ImageLayout src_layout,
                                           vk::ImageLayout dst_layout) {
     auto instant_staging_size_needed = data.size_bytes() + m_instant_offset;
@@ -418,10 +411,11 @@ inline void TransferQueue::destroy(const Device& device) {
 inline void TransferQueue::m_resize_instant_buffer(const Device& device,
                                                    uint64_t size_needed) {
     if (m_instant_buffer.m_allocation_info.size < size_needed) {
-        auto new_staging_buffer = Buffer<uint8_t>::build_unmanaged(
+        auto new_staging_buffer = Buffer::build_unmanaged(
             BufferDesc{.device = device,
                        .initial_size = size_needed + (size_needed / 2),
-                       .type = BufferType::eStaging});
+                       .type = BufferType::eStaging,
+                       .item_size = sizeof(std::byte)});
         auto cmd = m_get_cmd(device);
         auto buffer_copy =
             vk::BufferCopy2{}.setSrcOffset(0).setDstOffset(0).setSize(

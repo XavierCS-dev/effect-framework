@@ -11,7 +11,7 @@
 
 namespace effect::renderer::vulkan {
 
-/// Based on elements
+/* /// Based on elements
 struct MemoryBlock {
     uint64_t offset;
     uint64_t length;
@@ -213,7 +213,7 @@ MemoryBlock BufferAllocator<T>::grow_block(const Device& device,
 
 template <typename T> uint64_t BufferAllocator<T>::capacity_bytes() const {
     return m_capacity * sizeof(T);
-}
+} */
 
 } // namespace effect::renderer::vulkan
 

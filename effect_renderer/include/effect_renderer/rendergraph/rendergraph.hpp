@@ -45,7 +45,7 @@ struct RenderBufferHandle {
 };
 
 struct RenderIndexBufferHandle {
-    vulkan::UnmanagedBuffer<uint32_t>& buffer;
+    vulkan::UnmanagedBuffer& buffer;
 };
 
 struct RenderPipelineHandle {

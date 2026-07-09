@@ -11,19 +11,19 @@ struct BufferDesc {
     const Device& device;
     size_t initial_size{};
     BufferType type{};
+    size_t item_size{};
 };
 
-template <typename T> class Buffer {
+class Buffer {
   public:
-    static UnmanagedBuffer<T> build_unmanaged(const BufferDesc& desc);
+    static UnmanagedBuffer build_unmanaged(const BufferDesc& desc);
 };
 
-template <typename T>
-inline UnmanagedBuffer<T> Buffer<T>::build_unmanaged(const BufferDesc& desc) {
+inline UnmanagedBuffer Buffer::build_unmanaged(const BufferDesc& desc) {
     // 16 byte align, may not be correct for all allocations..more research
     // needed
     auto initial_size_bytes =
-        256u * (((desc.initial_size * sizeof(T)) + 255u) / 256u);
+        256u * ((desc.initial_size * desc.item_size + 255u) / 256u);
     vk::BufferUsageFlags buffer_usages{};
     VmaAllocationCreateInfo allocation_create_info{};
     switch (desc.type) {
@@ -105,7 +105,8 @@ inline UnmanagedBuffer<T> Buffer<T>::build_unmanaged(const BufferDesc& desc) {
                         std::source_location::current(), true);
     }
 
-    return {buffer, allocation, allocation_info, desc.type, host_visible};
+    return {buffer,    allocation,   allocation_info,
+            desc.type, host_visible, desc.item_size};
 }
 
 #endif
