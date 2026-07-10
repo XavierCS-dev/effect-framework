@@ -10,8 +10,5 @@ void DepthImage::destroy(const Device& device) {
 
 void DepthImage::resize(const Device& device, uint32_t width, uint32_t height) {
 
-    m_image.destroy(device);
-    auto new_image = DepthImage::get_image_only(device, width, height);
-
-    std::swap(m_image, new_image);
+    m_image.resize(device, {width, height, 1});
 }

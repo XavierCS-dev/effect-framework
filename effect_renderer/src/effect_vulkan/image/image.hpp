@@ -8,6 +8,7 @@
 #include <effect_common/util/util_macros.hpp>
 #include <utility>
 #include <vulkan/vulkan.hpp>
+#include <vulkan/vulkan_core.h>
 #include <vulkan/vulkan_structs.hpp>
 
 namespace effect::renderer::vulkan {
@@ -22,6 +23,12 @@ struct ImageDesc {
     vk::Extent3D extent{};
 };
 
+struct ImageInfo {
+    VkImageCreateInfo create_info{};
+    VmaAllocationCreateInfo allocation_info{};
+    vk::ImageViewCreateInfo view_info{};
+};
+
 class Image {
   public:
     GETTER(image)
@@ -32,10 +39,10 @@ class Image {
 
     Image(vk::Image image, vk::ImageView image_view, VmaAllocation allocation,
           vk::Extent2D extent, vk::ImageSubresourceRange subresource_range,
-          vk::Format format)
+          vk::Format format, ImageInfo image_info)
         : m_image{image}, m_image_view{image_view}, m_allocation{allocation},
           m_extent{extent}, m_subresource_range{subresource_range},
-          m_format{format} {}
+          m_format{format}, m_image_info{image_info} {}
 
     static Image build(const ImageDesc& desc);
 
@@ -47,10 +54,12 @@ class Image {
           m_allocation{std::exchange(other.m_allocation, nullptr)},
           m_extent{other.m_extent},
           m_subresource_range(other.m_subresource_range),
-          m_format{other.m_format} {}
+          m_format{other.m_format},
+          m_image_info{std::move(other.m_image_info)} {}
     Image& operator=(Image&& other) noexcept;
     ~Image() = default;
 
+    void resize(const Device& device, vk::Extent3D new_size);
     void destroy(const Device& device);
 
   private:
@@ -60,6 +69,7 @@ class Image {
     vk::Extent2D m_extent{};
     vk::ImageSubresourceRange m_subresource_range{};
     vk::Format m_format{};
+    ImageInfo m_image_info{};
     bool m_alive{true};
 };
 

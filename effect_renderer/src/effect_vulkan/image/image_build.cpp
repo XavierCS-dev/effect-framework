@@ -54,5 +54,8 @@ Image Image::build(const ImageDesc& desc) {
             allocation,
             {desc.extent.width, desc.extent.height},
             subresource_range,
-            desc.format};
+            desc.format,
+            {.create_info = image_create_info,
+             .allocation_info = allocation_create_info,
+             .view_info = image_view_info}};
 }
