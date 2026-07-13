@@ -108,7 +108,7 @@ UnmanagedBuffer UnmanagedBuffer::build(const BufferDesc& desc) {
     auto buffer_allocation = allocate_vk_buffer(
         desc.device, desc.name, desc.type, buffer_alloc_info, desc.item_size);
 
-    return UnmanagedBuffer{desc.name.data(),
+    return UnmanagedBuffer{std::string(desc.name),
                            buffer_allocation.buffer,
                            buffer_allocation.allocation,
                            buffer_allocation.allocation_info,

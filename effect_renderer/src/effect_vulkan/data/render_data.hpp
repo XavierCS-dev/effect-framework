@@ -9,9 +9,10 @@
 namespace effect::renderer::vulkan {
 
 struct RenderData {
-    std::unordered_map<std::string_view, Pipeline> pipelines{};
-    std::unordered_map<std::string_view, Image> images{};
-    std::unordered_map<std::string_view, UnmanagedBuffer> buffers{};
+    std::unordered_map<std::string, Pipeline> pipelines{};
+    std::unordered_map<std::string, Image> images{};
+    std::unordered_map<std::string, UnmanagedBuffer> buffers{};
+    std::unordered_map<std::string, vk::Sampler> samplers{};
 };
 
 } // namespace effect::renderer::vulkan
