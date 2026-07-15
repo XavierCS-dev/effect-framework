@@ -7,6 +7,7 @@
 #include "effect_vulkan/pipeline/pipeline.hpp"
 #include "vulkan/vulkan.hpp"
 #include <functional>
+#include <string>
 #include <string_view>
 #include <unordered_map>
 #include <unordered_set>
@@ -21,34 +22,24 @@ namespace effect::renderer {
 // "visible_entities" via gpu culling then a pass may rely on visible_entities,
 // which is the same underlying buffer as entities, just in a particular state
 
-enum class RenderResourceUsage {
-    eReadOnly,
-    eReadAndWrite,
+enum class RenderResourceAccess {
+    eRead,
+    eWrite,
+    eReadWrite,
 };
 
-enum class RenderResourceType { eBuffer, eImage, eSampler, ePipeline };
-
-// User responsible for putting in the push constants
-struct BufferResource {
-    std::string_view name;
+enum class RenderResourceBinding {
+    eVertexBuffer,
+    eIndexBuffer,
+    eStorageBuffer,
+    eColourAttachment,
+    eDepthImage,
+    eSampledImage,
+    eSampler,
 };
 
-// Shader stage should be handled by descriptors if necessary
-/// Distinct from textures, this includes draw or swapchain image, swapchain
-/// image has a built in ID.
-struct ImageResource {
-    std::string_view name;
-    vk::ImageLayout desired_layout;
-};
-
-struct PipelineResource {
-    std::string_view name{};
-};
-
-struct SamplerResource {
-    std::string_view name{};
-};
-
+// TODO: Consider the fact that handles may go stale..eg reallocation!
+// also don't store barriers in handles, store elsewhere
 struct RenderImageHandle {
     vulkan::Image& image;
     vk::DependencyInfo barrier;
@@ -73,32 +64,29 @@ class RenderGraph {
 
     struct RenderPassInput {
         std::string_view name{};
-        RenderResourceType resource_type{};
-        RenderResourceUsage usage;
+        RenderResourceBinding resource_binding{};
+        RenderResourceAccess usage;
     };
 
     struct RenderPassOutput {
         std::string_view name{};
-        RenderResourceType resource_type{};
+        RenderResourceBinding resource_binding{};
     };
 
     struct RenderPass {
         std::string_view name{};
+        std::string_view pipeline{};
         std::vector<RenderPassInput> inputs{};
         std::vector<RenderPassOutput> outputs{};
         std::function<void(RenderGraph::Context&)> func{};
     };
 
     struct Node {
-        std::unordered_set<std::string_view> inputs{};
-        std::unordered_set<std::string_view> outputs{};
+        std::string_view name{};
         std::unordered_set<std::string_view> dependencies{};
     };
 
-    void add_image(const ImageResource& image);
-    void add_buffer(const BufferResource& buffer);
-    void add_pipeline(const PipelineResource& pipeline);
-    void add_sampler(const SamplerResource& sampler);
+    void add_resource(std::string_view resource);
     void add_pass(const RenderPass& pass);
 
     void compile(vulkan::RenderData& render_data);
@@ -110,11 +98,9 @@ class RenderGraph {
         std::function<void(RenderGraph::Context&)> func{};
     };
 
-    std::unordered_map<std::string, BufferResource> m_buffer_resources{};
-    std::unordered_map<std::string, ImageResource> m_image_resources{};
-    std::unordered_map<std::string, PipelineResource> m_pipeline_resources{};
-    std::unordered_map<std::string, SamplerResource> m_sampler_resources{};
-    std::vector<RenderPass> m_passes{};
+    std::unordered_set<std::string> m_resources{};
+    std::unordered_map<std::string, RenderPass> m_passes{};
+    std::unordered_map<std::string, std::string> m_resource_producers{};
     std::vector<Job> m_jobs{};
     vk::Semaphore m_timeline_sempahore{};
     uint64_t m_semaphore_counter{};

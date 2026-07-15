@@ -1,7 +1,10 @@
+#include "effect_common/debug/logger.hpp"
 #include "effect_renderer/rendergraph/rendergraph.hpp"
 #include "effect_vulkan/data/render_data.hpp"
 #include <algorithm>
+#include <format>
 #include <print>
+#include <stack>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -9,69 +12,48 @@
 
 using namespace effect::renderer;
 
-void RenderGraph::add_image(const ImageResource& image) {
-    m_image_resources.insert({std::string(image.name), image});
+void RenderGraph::add_resource(std::string_view resource) {
+    if (auto [_, inserted] = m_resources.insert(std::string(resource));
+        !inserted) {
+        effect::log_err(std::format("{} resource already exists!", resource),
+                        std::source_location::current(), true);
+    }
 }
 
-void RenderGraph::add_buffer(const BufferResource& buffer) {
-    m_buffer_resources.insert({std::string(buffer.name), buffer});
+void RenderGraph::add_pass(const RenderPass& pass) {
+    if (auto [_, inserted] = m_passes.insert({std::string(pass.name), pass});
+        !inserted) {
+        effect::log_err(std::format("{} pass already exists!", pass.name),
+                        std::source_location::current(), true);
+    } else {
+        for (auto& output : pass.outputs) {
+            if (auto [_, inserted] = m_resource_producers.insert(
+                    {std::string(output.name), std::string(pass.name)});
+                !inserted) {
+                effect::log_err(
+                    std::format("{} resource already output by another pass!",
+                                output.name),
+                    std::source_location::current(), true);
+            }
+        }
+    }
 }
-
-void RenderGraph::add_pipeline(const PipelineResource& pipeline) {
-    m_pipeline_resources.insert({std::string(pipeline.name), pipeline});
-}
-
-void RenderGraph::add_sampler(const SamplerResource& sampler) {
-    m_sampler_resources.insert({std::string(sampler.name), sampler});
-}
-
-void RenderGraph::add_pass(const RenderPass& pass) { m_passes.push_back(pass); }
 
 void RenderGraph::compile(vulkan::RenderData& render_data) {
 
     // TODO: Optimise by reducing copies of strings etc
     auto& _ = render_data;
 
-    std::unordered_map<std::string_view, Node> nodes{};
-    nodes.reserve(m_passes.size());
-
-    std::unordered_set<std::string_view> inputs{};
-    std::unordered_set<std::string_view> outputs{};
-    for (auto& pass : m_passes) {
-        for (auto& input : pass.inputs) {
-            inputs.insert(input.name);
-        }
-        for (auto& output : pass.outputs) {
-            outputs.insert(output.name);
-        }
-        nodes.insert(
-            {pass.name,
-             {.inputs = inputs, .outputs = outputs, .dependencies = {}}});
-        inputs.clear();
-        outputs.clear();
-    }
-
-    // This could probably be sped up with dynamic programming techniques /
-    // memoisation
-    for (auto& [key, node] : nodes) {
-        for (auto& [sub_key, sub_node] : nodes) {
-            for (auto& input : node.inputs) {
-                if (sub_node.outputs.contains(input)) {
-                    node.dependencies.insert(sub_key);
-                    break;
-                }
-            }
-        }
-    }
-
-    // TODO: Flatten graph with traversal algorithm
-
-    for (auto& [key, node] : nodes) {
-        std::println("Node: {}", key);
-        for (auto& dep : node.dependencies) {
-            std::println("Dependency: {}", dep);
-        }
-    }
+    // TODO: Steps
+    // NOTE: The key is to minimise copies and number of nested loops. But we
+    // also want this to be convenient...
+    // STEP 0: Validate that all resources have been declared (catch typos)
+    //
+    // STEP 1: Create graph based on input /
+    // output dependencies
+    //
+    // Step 2:
+    // Flatten graph based on the dependencies
 
     // First, must assemble a directed acylical graph based on resource
     // dependencies (inputs and outputs). Next, traverse the draph (with cycle
