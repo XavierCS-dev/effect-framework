@@ -44,36 +44,80 @@ void RenderGraph::compile(vulkan::RenderData& render_data) {
     // TODO: Optimise by reducing copies of strings etc
     auto& _ = render_data;
 
-    // TODO: Steps
-    // NOTE: The key is to minimise copies and number of nested loops. But we
-    // also want this to be convenient...
-    // STEP 0: Validate that all resources have been declared (catch typos)
-    //
-    // STEP 1: Create graph based on input /
-    // output dependencies
-    //
-    // Step 2:
-    // Flatten graph based on the dependencies
+    for (auto& [key, pass] : m_passes) {
+        for (auto& output : pass.outputs) {
+            if (!m_resources.contains(std::string(output.name))) {
+                effect::log_err(
+                    std::format("{} pass: {} output was not "
+                                "declared with RenderGraph.add_resource!",
+                                pass.name, output.name),
+                    std::source_location::current(), true);
+            }
+        }
+        for (auto& input : pass.inputs) {
+            if (!m_resources.contains(std::string(input.name))) {
+                effect::log_err(
+                    std::format("{} pass: {} input was not "
+                                "declared with RenderGraph.add_resource!",
+                                pass.name, input.name),
+                    std::source_location::current(), true);
+            }
+        }
+    }
 
-    // First, must assemble a directed acylical graph based on resource
-    // dependencies (inputs and outputs). Next, traverse the draph (with cycle
-    // detection to get final order)
-    //
-    // Problem, what happens if two passes depend on the same resource? This is
-    // an issue because one pass may transform the resource to have a different
-    // name, how do we know that transfer is occuring? You could say if the
-    // resource in the output is not in the output, the resource must have been
-    // transformed. But what if there are two inputs and one has been
-    // transformed but the other hasn't, how do we know which one was
-    // transformed? Read/write specifications!
-    //
-    // Pipelines and samplers are assumped to be always read only, therefore
-    // they don't need to be considered
-    //
-    // Another thing, when creating a renderpass, user specifies inputs and
-    // outputs only via their name, this is problematic as it tells us nothing
-    // about the type which we need to know, therefore, resource type enum is
-    // needed
-    //
-    // Samplers will be bound for the user
+    std::unordered_map<std::string_view, Node> nodes{};
+    for (auto& [key, pass] : m_passes) {
+        if (pass.outputs.empty()) {
+            continue;
+        }
+        auto node = Node{};
+        node.name = key;
+        node.dependencies = {};
+        for (auto& input : pass.inputs) {
+            // If the same pass appears twice for dependent inputs, thats fine,
+            // only the first one will be inserted
+            node.dependencies.insert(
+                m_resource_producers[std::string(input.name)]);
+        }
+        nodes.insert({node.name, node});
+    }
+
+    // storing strings for now just to test order is correct
+    std::vector<std::string_view> ordered_jobs{};
+
+    std::unordered_set<std::string_view> node_stack{};
+    std::unordered_set<std::string_view> resolved_nodes{};
+
+    std::function<void(Node&)> resolver = [&](Node& node) {
+        if (node_stack.contains(node.name)) {
+            effect::log_err(std::format("Render graph, Cyclic dependency "
+                                        "detected when trying to resolve {}",
+                                        node.name),
+                            std::source_location::current(), true);
+        }
+        if (resolved_nodes.contains(node.name)) {
+            return;
+        }
+
+        node_stack.insert(node.name);
+
+        for (auto& dep : node.dependencies) {
+            if (nodes.contains(dep)) {
+                resolver(nodes[dep]);
+            }
+        }
+        resolved_nodes.insert(node.name);
+        ordered_jobs.push_back(node.name);
+        node_stack.erase(node.name);
+    };
+
+    for (auto& [key, node] : nodes) {
+        resolver(node);
+    }
+
+    std::println("Order:");
+    for (auto& job : ordered_jobs) {
+        std::println("{}", job);
+    }
+    std::println("{}", ordered_jobs.size());
 }

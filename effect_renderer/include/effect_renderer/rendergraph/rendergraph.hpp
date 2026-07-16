@@ -42,15 +42,10 @@ enum class RenderResourceBinding {
 // also don't store barriers in handles, store elsewhere
 struct RenderImageHandle {
     vulkan::Image& image;
-    vk::DependencyInfo barrier;
 };
 
 struct RenderBufferHandle {
     vulkan::UnmanagedBuffer& buffer;
-};
-
-struct RenderPipelineHandle {
-    vulkan::Pipeline& pipeline;
 };
 
 class RenderGraph {
@@ -59,7 +54,6 @@ class RenderGraph {
         vk::CommandBuffer cmd{};
         std::vector<RenderImageHandle> images{};
         std::vector<RenderBufferHandle> buffers{};
-        RenderPipelineHandle pipeline;
     };
 
     struct RenderPassInput {
@@ -96,6 +90,7 @@ class RenderGraph {
     struct Job {
         Context context;
         std::function<void(RenderGraph::Context&)> func{};
+        vulkan::Pipeline& pipeline;
     };
 
     std::unordered_set<std::string> m_resources{};
