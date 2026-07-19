@@ -37,22 +37,26 @@ void Renderer2D::begin_frame() {
                            m_frame_indices.frame_in_flight);
 
     auto cmd = current_frame.command_buffer();
+    auto& draw_image = m_render_data.images.at("DrawImage");
+    auto& depth_image = m_render_data.images.at("DepthImage");
+    auto& draw_pipeline = m_render_data.pipelines.at("DrawPipeline");
+    auto& index_buffer = m_render_data.buffers.at("IndexBuffer");
 
     auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
         vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
     cmd.begin(begin_info);
+
     insert_image_barrier(cmd, BarrierType::eSwapchainUndefinedToDraw,
                          current_frame.frame().swapchain_image);
     insert_image_barrier(cmd, BarrierType::eDrawImageUndefinedToDraw,
-                         m_draw_image.image());
+                         draw_image.image());
     insert_image_barrier(cmd, BarrierType::eDepthImageUndefinedToDraw,
-                         m_depth_image.image(),
-                         m_depth_image.subresource_range());
+                         depth_image.image(), depth_image.subresource_range());
 
     auto clear_value = vk::ClearValue{}.setColor({0.51f, 0.78, 1.0, 1.0});
     auto colour_attachment_info =
         vk::RenderingAttachmentInfo{}
-            .setImageView(m_draw_image.image_view())
+            .setImageView(draw_image.image_view())
             .setImageLayout(vk::ImageLayout::eAttachmentOptimal)
             .setLoadOp(vk::AttachmentLoadOp::eClear)
             .setStoreOp(vk::AttachmentStoreOp::eStore)
@@ -66,9 +70,9 @@ void Renderer2D::begin_frame() {
 
     cmd.beginRendering(rendering_info);
     cmd.bindPipeline(vk::PipelineBindPoint::eGraphics,
-                     m_draw_pipeline.pipeline());
+                     draw_pipeline.pipeline());
     cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
-                           m_draw_pipeline.layout(), 0,
+                           draw_pipeline.layout(), 0,
                            m_sprite_registry.sprite_set().set, {});
 
     current_frame.write_uniform(
@@ -87,7 +91,7 @@ void Renderer2D::begin_frame() {
                .setWidth(m_swapchain.extent().width)
                .setHeight(-static_cast<int32_t>(m_swapchain.extent().height)));
     cmd.setScissor(0, vk::Rect2D{vk::Offset2D{0, 0}, m_swapchain.extent()});
-    cmd.bindIndexBuffer(m_index_buffer.buffer(), 0, vk::IndexType::eUint32);
+    cmd.bindIndexBuffer(index_buffer.buffer(), 0, vk::IndexType::eUint32);
 }
 
 void Renderer2D::draw_sprite_batch(std::span<PixelActor2D> transforms,
@@ -102,6 +106,7 @@ void Renderer2D::draw_sprite_batch(std::span<PixelActor2D> transforms,
                 sprite.index, sprite.generation),
             std::source_location::current(), true);
     }
+    auto& draw_pipeline = m_render_data.pipelines.at("DrawPipeline");
     auto& sprite_data = m_sprite_registry.sprite(sprite);
     const auto& dims = sprite_data.image().extent();
     auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
@@ -113,14 +118,13 @@ void Renderer2D::draw_sprite_batch(std::span<PixelActor2D> transforms,
         .scene_data = current_frame.uniform_buffer().address(m_device),
         .sprite_dims = {static_cast<float>(dims.height),
                         static_cast<float>(dims.width)}};
-    cmd.pushConstants(m_draw_pipeline.layout(),
-                      vk::ShaderStageFlagBits::eVertex, 0,
-                      sizeof(vertex_push_constants), &vertex_push_constants);
+    cmd.pushConstants(draw_pipeline.layout(), vk::ShaderStageFlagBits::eVertex,
+                      0, sizeof(vertex_push_constants), &vertex_push_constants);
 
     auto fragment_push_constants =
         PushConstants::Pixel2D::Fragment{.texture_idx = sprite.index};
     cmd.pushConstants(
-        m_draw_pipeline.layout(), vk::ShaderStageFlagBits::eFragment,
+        draw_pipeline.layout(), vk::ShaderStageFlagBits::eFragment,
         sizeof(vertex_push_constants), sizeof(fragment_push_constants),
         &fragment_push_constants);
 
@@ -132,8 +136,14 @@ void Renderer2D::end_frame() {
     auto cmd = current_frame.command_buffer();
 
     cmd.endRendering();
+
+    auto& draw_image = m_render_data.images.at("DrawImage");
+    auto& post_process_pipeline =
+        m_render_data.pipelines.at("PostProcessPipeline");
+    auto& post_process_set = m_render_data.descriptor_sets.at("PostProcessSet");
+
     insert_image_barrier(cmd, BarrierType::eDrawImageDrawToLocalRead,
-                         m_draw_image.image(), m_draw_image.subresource_range(),
+                         draw_image.image(), draw_image.subresource_range(),
                          vk::DependencyFlagBits::eByRegion);
 
     auto colour_attachment_info =
@@ -151,10 +161,10 @@ void Renderer2D::end_frame() {
 
     cmd.beginRendering(rendering_info);
     cmd.bindPipeline(vk::PipelineBindPoint::eGraphics,
-                     m_post_process_pipeline.pipeline());
+                     post_process_pipeline.pipeline());
     cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
-                           m_post_process_pipeline.layout(), 0,
-                           m_post_process_set.set, {});
+                           post_process_pipeline.layout(), 0,
+                           post_process_set.set, {});
 
     cmd.setViewport(
         0, vk::Viewport{}
@@ -188,9 +198,10 @@ effect::renderer::Dimensions2D Renderer2D::sprite_size_pixels(SpriteID id) {
 }
 
 effect::renderer::Size2D Renderer2D::sprite_size(SpriteID id) {
+    auto& draw_image = m_render_data.images.at("DrawImage");
     return m_sprite_registry.sprite_size(
         id, {.width = SCREEN_WIDTH_RELATIVE, .height = SCREEN_HEIGHT_RELATIVE},
-        m_draw_image.extent(), m_pixel_scaling.resolution_scaling,
+        draw_image.extent(), m_pixel_scaling.resolution_scaling,
         m_pixel_scaling.sprite_scaling);
 }
 
@@ -204,17 +215,21 @@ void Renderer2D::resize(uint32_t width, uint32_t height) {
 }
 
 void Renderer2D::m_resize() {
+    auto& draw_image = m_render_data.images.at("DrawImage");
+    auto& depth_image = m_render_data.images.at("DepthImage");
+    auto& post_process_set = m_render_data.descriptor_sets.at("PostProcessSet");
+    auto& draw_image_sampler = m_render_data.samplers.at("DrawImageSampler");
+
     m_device.device().waitIdle();
     m_window_size = m_new_size;
     m_swapchain.resize_swapchain(m_device, m_window_size);
-    m_draw_image.resize(m_device,
-                        {m_window_size.width, m_window_size.height, 1});
-    m_depth_image.resize(m_device,
-                         {m_window_size.width, m_window_size.height, 1});
+    draw_image.resize(m_device, {m_window_size.width, m_window_size.height, 1});
+    depth_image.resize(m_device,
+                       {m_window_size.width, m_window_size.height, 1});
     m_descriptor_pool.write_image_descriptor_set(
-        m_device, m_post_process_set, vk::ImageLayout::eRenderingLocalRead,
-        vk::DescriptorType::eInputAttachment, m_draw_image.image_view(),
-        m_draw_image_sampler);
+        m_device, post_process_set, vk::ImageLayout::eRenderingLocalRead,
+        vk::DescriptorType::eInputAttachment, draw_image.image_view(),
+        draw_image_sampler);
 }
 
 void Renderer2D::idle() {
@@ -224,16 +239,23 @@ void Renderer2D::idle() {
 
 Renderer2D::~Renderer2D() {
     m_device.device().waitIdle();
-    m_index_buffer.destroy(m_device);
-    m_depth_image.destroy(m_device);
-    m_device.device().destroySampler(m_depth_image_sampler);
-    m_draw_image.destroy(m_device);
-    m_device.device().destroySampler(m_draw_image_sampler);
+    for (auto& [key, buffer] : m_render_data.buffers) {
+        buffer.destroy(m_device);
+    }
+    for (auto& [key, image] : m_render_data.images) {
+        image.destroy(m_device);
+    }
+    for (auto& [key, sampler] : m_render_data.samplers) {
+        m_device.device().destroySampler(sampler);
+    }
+    for (auto& [key, set] : m_render_data.descriptor_sets) {
+        set.destroy(m_device);
+    }
+    for (auto& [key, pipeline] : m_render_data.pipelines) {
+        pipeline.destroy(m_device);
+    }
     m_descriptor_pool.destroy(m_device);
-    m_post_process_set.destroy(m_device);
     m_sprite_registry.destroy(m_device);
-    m_post_process_pipeline.destroy(m_device);
-    m_draw_pipeline.destroy(m_device);
     for (auto& frame : m_frames) {
         frame.destroy(m_device);
     }

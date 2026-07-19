@@ -2,6 +2,7 @@
 #define EFFECT_VULKAN_RENDER_DATA_HPP
 
 #include "effect_vulkan/buffers/buffer.hpp"
+#include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/image/image.hpp"
 #include "effect_vulkan/pipeline/pipeline.hpp"
 #include <string_view>
@@ -13,6 +14,7 @@ struct RenderData {
     std::unordered_map<std::string, Image> images{};
     std::unordered_map<std::string, UnmanagedBuffer> buffers{};
     std::unordered_map<std::string, vk::Sampler> samplers{};
+    std::unordered_map<std::string, DescriptorSet> descriptor_sets{};
 };
 
 } // namespace effect::renderer::vulkan

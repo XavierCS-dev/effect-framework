@@ -7,6 +7,7 @@
 #include "effect_renderer/renderer/instance.hpp"
 #include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/common.hpp"
+#include "effect_vulkan/data/render_data.hpp"
 #include "effect_vulkan/descriptors/descriptor_pool.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/device/device.hpp"
@@ -56,29 +57,19 @@ class Renderer2D {
   public:
     Renderer2D(Instance instance, Device device, Queue queue,
                Swapchain swapchain, std::vector<Frame2D> frames,
-               vk::Extent2D window_size, Pipeline draw_pipeline,
-               Pipeline post_process_pipeline, DescriptorPool descriptor_pool,
-               DescriptorSet post_process_set, Image draw_image,
-               vk::Sampler draw_image_sampler, Image depth_image,
-               vk::Sampler depth_image_sampler, SpriteRegistry sprite_registry,
-               std::unique_ptr<TransferQueue> transfer_queue,
-               UnmanagedBuffer index_buffer, Camera2D camera,
+               vk::Extent2D window_size, DescriptorPool descriptor_pool,
+               SpriteRegistry sprite_registry, RenderData render_data,
+               std::unique_ptr<TransferQueue> transfer_queue, Camera2D camera,
                PixelScaling pixel_scaling, float aspect_ratio)
         : m_instance(std::move(instance)), m_device{std::move(device)},
           m_queue{std::move(queue)}, m_swapchain{std::move(swapchain)},
           m_frames{std::move(frames)}, m_window_size{window_size},
-          m_draw_pipeline{std::move(draw_pipeline)},
-          m_post_process_pipeline{std::move(post_process_pipeline)},
           m_descriptor_pool{std::move(descriptor_pool)},
-          m_post_process_set{std::move(post_process_set)},
-          m_draw_image{std::move(draw_image)},
-          m_draw_image_sampler{std::move(draw_image_sampler)},
-          m_depth_image{std::move(depth_image)},
-          m_depth_image_sampler{std::move(depth_image_sampler)},
           m_sprite_registry{std::move(sprite_registry)},
+          m_render_data{std::move(render_data)},
           m_transfer_queue{std::move(transfer_queue)},
-          m_index_buffer{std::move(index_buffer)}, m_camera{std::move(camera)},
-          m_pixel_scaling(pixel_scaling), m_aspect_ratio{aspect_ratio} {}
+          m_camera{std::move(camera)}, m_pixel_scaling(pixel_scaling),
+          m_aspect_ratio{aspect_ratio} {}
 
     static std::unique_ptr<Renderer2D> build(Renderer2DDesc desc);
 
@@ -120,17 +111,10 @@ class Renderer2D {
     std::vector<Frame2D> m_frames;
     FrameIndices m_frame_indices{0, 0};
     vk::Extent2D m_window_size;
-    Pipeline m_draw_pipeline;
-    Pipeline m_post_process_pipeline;
     DescriptorPool m_descriptor_pool;
-    DescriptorSet m_post_process_set;
-    Image m_draw_image;
-    vk::Sampler m_draw_image_sampler;
-    Image m_depth_image;
-    vk::Sampler m_depth_image_sampler;
     SpriteRegistry m_sprite_registry;
+    RenderData m_render_data;
     std::unique_ptr<TransferQueue> m_transfer_queue;
-    UnmanagedBuffer m_index_buffer;
     bool m_resize_needed{false};
     vk::Extent2D m_new_size{};
     renderer::Camera2D m_camera{};

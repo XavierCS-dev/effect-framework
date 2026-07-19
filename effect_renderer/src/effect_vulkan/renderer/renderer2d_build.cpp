@@ -3,6 +3,7 @@
 #include "effect_renderer/renderer/vulkan_renderer2d.hpp"
 #include "effect_vulkan/common.hpp"
 #include "effect_vulkan/constants.hpp"
+#include "effect_vulkan/data/render_data.hpp"
 #include "effect_vulkan/descriptors/descriptor_pool.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/device/device.hpp"
@@ -17,6 +18,7 @@
 #include "effect_vulkan/texture/sprite_registry.hpp"
 #include "effect_vulkan/transfer/transfer_queue.hpp"
 #include "vulkan/vulkan.hpp"
+#include <algorithm>
 #include <array>
 #include <effect_common/util/util.hpp>
 #include <span>
@@ -167,15 +169,27 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
         pixel_scaling.base_width, pixel_scaling.base_height, desc.window_width,
         desc.window_height);
 
+    RenderData render_data{};
+    render_data.buffers.insert({"IndexBuffer", std::move(index_buffer)});
+    render_data.pipelines.insert(
+        {"PostProcessPipeline", std::move(post_process_pipeline)});
+    render_data.pipelines.insert({"DrawPipeline", std::move(draw_pipeline)});
+    render_data.descriptor_sets.insert(
+        {"PostProcessSet", std::move(post_process_set)});
+    render_data.images.insert({"DrawImage", std::move(draw_image)});
+    render_data.images.insert({"DepthImage", std::move(depth_image)});
+    render_data.samplers.insert(
+        {"DrawImageSampler", std::move(draw_image_sampler)});
+    render_data.samplers.insert(
+        {"DepthImageSampler", std::move(depth_image_sampler)});
+
     return std::make_unique<Renderer2D>(
         std::move(instance), std::move(device), std::move(queue),
         std::move(swapchain), std::move(frames),
         vk::Extent2D{desc.window_width, desc.window_height},
-        std::move(draw_pipeline), std::move(post_process_pipeline),
-        std::move(descriptor_pool), std::move(post_process_set),
-        std::move(draw_image), draw_image_sampler, std::move(depth_image),
-        depth_image_sampler, std::move(sprite_registery),
-        std::move(transfer_queue), std::move(index_buffer), camera,
+
+        std::move(descriptor_pool), std::move(sprite_registery),
+        std::move(render_data), std::move(transfer_queue), camera,
         pixel_scaling,
         static_cast<double>(desc.window_width) / desc.window_height);
 }
