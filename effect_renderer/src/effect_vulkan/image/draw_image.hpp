@@ -17,44 +17,17 @@ struct DrawImageDesc {
     const Device& device;
     vk::Extent2D extent{};
     vk::Format format{};
+};
+
+struct DrawImageSamplerDesc {
+    const Device& device;
     vk::Filter filter{};
 };
 
 class DrawImage {
   public:
-    GETTER_REF(sampler)
-    GETTER_EMBEDDED(image, image)
-    GETTER_EMBEDDED(image, image_view)
-    GETTER_EMBEDDED(image, extent)
-    GETTER_EMBEDDED(image, subresource_range)
-    GETTER_EMBEDDED(image, format)
-
-    DrawImage(Image image, vk::Sampler sampler)
-        : m_image{std::move(image)}, m_sampler{sampler} {}
-
-    static DrawImage build(const DrawImageDesc& desc);
-    static Image get_image_only(const Device& device, uint32_t width,
-                                uint32_t height);
-
-    DrawImage(const DrawImage&) = delete;
-    DrawImage& operator=(const DrawImage&) = delete;
-    DrawImage(DrawImage&& other) noexcept
-        : m_image{std::move(other.m_image)},
-          m_sampler{std::exchange(other.m_sampler, nullptr)} {}
-    ~DrawImage() = default;
-
-    void resize(const Device& device, uint32_t width, uint32_t height);
-
-    void destroy(const Device& device);
-
-  private:
-    DrawImage& operator=(DrawImage&& other) {
-        std::swap(m_image, other.m_image);
-        std::swap(m_sampler, other.m_sampler);
-        return *this;
-    }
-    Image m_image;
-    vk::Sampler m_sampler{};
+    static Image build_image(const DrawImageDesc& desc);
+    static vk::Sampler build_sampler(const DrawImageSamplerDesc& desc);
 };
 
 } // namespace effect::renderer::vulkan

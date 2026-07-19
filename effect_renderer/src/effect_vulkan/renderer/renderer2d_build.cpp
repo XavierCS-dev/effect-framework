@@ -124,18 +124,21 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
                                  .entry_point = "fragMain"}},
          .layouts = {post_process_set.layout}});
 
-    auto draw_image = DrawImage::build({.device = device,
-                                        .extent = swapchain.extent(),
-                                        .format = swapchain.format(),
-                                        .filter = vk::Filter::eLinear});
+    auto draw_image = DrawImage::build_image({.device = device,
+                                              .extent = swapchain.extent(),
+                                              .format = swapchain.format()});
+    auto draw_image_sampler = DrawImage::build_sampler(
+        {.device = device, .filter = vk::Filter::eLinear});
 
     descriptor_pool.write_image_descriptor_set(
         device, post_process_set, vk::ImageLayout::eRenderingLocalRead,
         vk::DescriptorType::eInputAttachment, draw_image.image_view(),
-        draw_image.sampler());
+        draw_image_sampler);
 
-    auto depth_image =
-        DepthImage::build({.device = device, .extent = draw_image.extent()});
+    auto depth_image = DepthImage::build_image(
+        {.device = device, .extent = draw_image.extent()});
+
+    auto depth_image_sampler = DepthImage::build_sampler({.device = device});
 
     auto transfer_queue =
         TransferQueue::build({.device = device, .queue = queue});
@@ -170,8 +173,9 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
         vk::Extent2D{desc.window_width, desc.window_height},
         std::move(draw_pipeline), std::move(post_process_pipeline),
         std::move(descriptor_pool), std::move(post_process_set),
-        std::move(draw_image), std::move(depth_image),
-        std::move(sprite_registery), std::move(transfer_queue),
-        std::move(index_buffer), camera, pixel_scaling,
+        std::move(draw_image), draw_image_sampler, std::move(depth_image),
+        depth_image_sampler, std::move(sprite_registery),
+        std::move(transfer_queue), std::move(index_buffer), camera,
+        pixel_scaling,
         static_cast<double>(desc.window_width) / desc.window_height);
 }

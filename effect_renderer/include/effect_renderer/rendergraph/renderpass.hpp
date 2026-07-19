@@ -29,7 +29,6 @@ enum class RenderAttachmentUsage { eLocalRead, eRenderTarget };
 enum class ShaderStage : uint32_t {
     eVertex = 1,
     eFragment = 1 << 1,
-    eCompute = 1 << 2,
 };
 
 enum class RenderPassType {
@@ -73,32 +72,34 @@ struct RenderJob {
     vulkan::Pipeline& pipeline;
 };
 
-class RenderPass {
+// TODO: Split into Graphics and compute pass instead of using pass type, as
+// some options don't make sense for a compute pass
+class GraphicsPass {
   public:
-    RenderPass(std::string_view name, RenderPassType pass_type)
-        : m_name{std::string(name)}, m_pass_type{pass_type} {}
+    std::string_view name() const { return m_name; }
+
+    GraphicsPass(std::string_view name) : m_name{std::string(name)} {}
 
     // TODO: Customise parameters as makes sense for each resource, think in
     // terms of what I will do with the resources, not all the possible random
     // combinations a user should / shouldn't be able to do. Make bad state
     // impossible to represent
-    RenderPass& add_storage_buffer(std::string_view resource, ShaderStage stage,
-                                   ShaderAccess access);
-    RenderPass& add_vertex_buffer(std::string_view resource);
-    RenderPass& add_index_buffer(std::string_view resource);
+    GraphicsPass& add_storage_buffer(std::string_view resource,
+                                     ShaderStage stage, ShaderAccess access);
+    GraphicsPass& add_vertex_buffer(std::string_view resource);
+    GraphicsPass& add_index_buffer(std::string_view resource);
 
     // Access doesn't really make sense for colour and depth attachment, maybe
     // attachment usage should be created?
-    RenderPass& add_colour_attachment(std::string_view resource,
-                                      RenderAttachmentUsage usage);
-    RenderPass& add_depth_attachment(std::string_view resource,
-                                     RenderAttachmentUsage usage);
+    GraphicsPass& add_colour_attachment(std::string_view resource,
+                                        RenderAttachmentUsage usage);
+    GraphicsPass& add_depth_attachment(std::string_view resource,
+                                       RenderAttachmentUsage usage);
 
-    RenderPass& set_callback(std::function<void(RenderContext&)> callback);
+    GraphicsPass& set_callback(std::function<void(RenderContext&)> callback);
 
   private:
     std::string m_name{};
-    RenderPassType m_pass_type{};
     std::unordered_map<std::string, ResourceUsage> m_usages{};
     std::function<void(RenderContext&)> m_callback{};
 };

@@ -1,24 +1,21 @@
+#include "effect_common/debug/logger.hpp"
 #include "effect_vulkan/image/depth_image.hpp"
 
 using namespace effect::renderer::vulkan;
 
-Image DepthImage::get_image_only(const Device& device, uint32_t width,
-                                 uint32_t height) {
+Image DepthImage::build_image(const DepthImageDesc& desc) {
     return Image::build(
-        ImageDesc{.device = device,
+        ImageDesc{.device = desc.device,
                   .memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
                   .mip_levels = 1,
                   .aspect_mask = vk::ImageAspectFlagBits::eDepth,
                   .usages = vk::ImageUsageFlagBits::eDepthStencilAttachment |
                             vk::ImageUsageFlagBits::eInputAttachment,
                   .format = vk::Format::eD32Sfloat,
-                  .extent = {width, height, 1}});
+                  .extent = {desc.extent.width, desc.extent.height, 1}});
 }
 
-DepthImage DepthImage::build(const DepthImageDesc& desc) {
-    auto image =
-        get_image_only(desc.device, desc.extent.width, desc.extent.height);
-
+vk::Sampler DepthImage::build_sampler(const DepthImageSamplerDesc& desc) {
     auto sampler_info =
         vk::SamplerCreateInfo{}
             .setMagFilter(vk::Filter::eNearest)
@@ -37,5 +34,10 @@ DepthImage DepthImage::build(const DepthImageDesc& desc) {
             .setBorderColor(vk::BorderColor::eFloatOpaqueBlack)
             .setUnnormalizedCoordinates(false);
     auto sampler = desc.device.device().createSampler(sampler_info);
-    return {std::move(image), sampler};
+    if (sampler == nullptr) {
+        effect::log_err("Failed to create depth image sampler",
+                        std::source_location::current(), true);
+    }
+
+    return sampler;
 }

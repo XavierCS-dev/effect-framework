@@ -20,8 +20,14 @@ void RenderGraph::add_resource(std::string_view resource) {
     }
 }
 
-void RenderGraph::add_pass(const RenderPass& pass) { auto& _ = pass; }
+void RenderGraph::add_pass(const GraphicsPass& pass) {
+    m_graphics_passes.push_back(pass);
+}
 
 void RenderGraph::compile(vulkan::RenderData& render_data) {
     auto& _ = render_data;
+
+    // TODO: how do I represent the fact that some jobs can execute out of
+    // order? The only thing I can think of is just simply just submitting
+    // everything and letting GPU barriers do the job
 }

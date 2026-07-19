@@ -4,20 +4,14 @@
 #include "effect_renderer/common.hpp"
 #include "effect_renderer/renderer/vulkan_renderer2d.hpp"
 #include "effect_vulkan/constants.hpp"
-#include "effect_vulkan/data/sprite_instance.hpp"
 #include "effect_vulkan/pipeline/push_constants.hpp"
 #include "effect_vulkan/synchronisation/barriers.hpp"
 #include "effect_vulkan/texture/sprite.hpp"
-#include "effect_vulkan/util/util.hpp"
-#include "glm/ext/matrix_clip_space.hpp"
-#include "glm/ext/matrix_float4x4.hpp"
-#include "glm/ext/matrix_transform.hpp"
 #include "vulkan/vulkan.hpp"
 #include <expected>
 #include <filesystem>
 #include <format>
 #include <glm/gtc/matrix_transform.hpp>
-#include <print>
 #include <span>
 #include <string>
 #include <string_view>
@@ -213,12 +207,14 @@ void Renderer2D::m_resize() {
     m_device.device().waitIdle();
     m_window_size = m_new_size;
     m_swapchain.resize_swapchain(m_device, m_window_size);
-    m_draw_image.resize(m_device, m_window_size.width, m_window_size.height);
-    m_depth_image.resize(m_device, m_window_size.width, m_window_size.height);
+    m_draw_image.resize(m_device,
+                        {m_window_size.width, m_window_size.height, 1});
+    m_depth_image.resize(m_device,
+                         {m_window_size.width, m_window_size.height, 1});
     m_descriptor_pool.write_image_descriptor_set(
         m_device, m_post_process_set, vk::ImageLayout::eRenderingLocalRead,
         vk::DescriptorType::eInputAttachment, m_draw_image.image_view(),
-        m_draw_image.sampler());
+        m_draw_image_sampler);
 }
 
 void Renderer2D::idle() {
@@ -230,7 +226,9 @@ Renderer2D::~Renderer2D() {
     m_device.device().waitIdle();
     m_index_buffer.destroy(m_device);
     m_depth_image.destroy(m_device);
+    m_device.device().destroySampler(m_depth_image_sampler);
     m_draw_image.destroy(m_device);
+    m_device.device().destroySampler(m_draw_image_sampler);
     m_descriptor_pool.destroy(m_device);
     m_post_process_set.destroy(m_device);
     m_sprite_registry.destroy(m_device);
