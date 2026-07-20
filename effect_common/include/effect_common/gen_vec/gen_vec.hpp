@@ -54,6 +54,13 @@ template <typename T> class GenVec {
     void clear();
     bool contains(GenIndex index) const;
 
+    GenEntry<T>* begin() { return m_entries.data(); }
+    GenEntry<T>* end() { return m_entries.data() + m_entries.size(); }
+    const GenEntry<T>* begin() const { return m_entries.data(); }
+    const GenEntry<T>* end() const {
+        return m_entries.data() + m_entries.size();
+    }
+
   private:
     std::vector<GenEntry<T>> m_entries{};
     std::deque<GenIndex> m_free_indices{};
