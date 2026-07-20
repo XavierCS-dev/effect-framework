@@ -53,6 +53,8 @@ template <typename T> class GenVecIter {
     size_t m_pos{0};
 };
 
+static_assert(std::forward_iterator<GenVecIter<uint32_t>>);
+
 template <typename T>
 GenVecIter<T>::GenVecIter(std::vector<GenEntry<T>>& entries, bool end) {
     m_base_entries = &entries;
@@ -71,8 +73,6 @@ GenVecIter<T>::GenVecIter(std::vector<GenEntry<T>>& entries, bool end) {
         m_current = &m_good_entries[0];
     }
 }
-
-static_assert(std::forward_iterator<GenVecIter<uint32_t>>);
 
 template <typename T> GenVecIter<T>::operator bool() const {
     if (m_pos >= m_good_entries.size()) {
