@@ -239,21 +239,7 @@ void Renderer2D::idle() {
 
 Renderer2D::~Renderer2D() {
     m_device.device().waitIdle();
-    for (auto& [key, buffer] : m_render_data.buffers) {
-        buffer.destroy(m_device);
-    }
-    for (auto& [key, image] : m_render_data.images) {
-        image.destroy(m_device);
-    }
-    for (auto& [key, sampler] : m_render_data.samplers) {
-        m_device.device().destroySampler(sampler);
-    }
-    for (auto& [key, set] : m_render_data.descriptor_sets) {
-        set.destroy(m_device);
-    }
-    for (auto& [key, pipeline] : m_render_data.pipelines) {
-        pipeline.destroy(m_device);
-    }
+    m_render_data.destroy(m_device);
     m_descriptor_pool.destroy(m_device);
     m_sprite_registry.destroy(m_device);
     for (auto& frame : m_frames) {
