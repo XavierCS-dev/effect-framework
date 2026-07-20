@@ -1,11 +1,14 @@
 #ifndef EFFECT_COMMON_GEN_VEC_HPP
 #define EFFECT_COMMON_GEN_VEC_HPP
 
+#include "VkBootstrap.h"
 #include "effect_common/common.h"
 #include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <deque>
 #include <functional>
+#include <iterator>
 #include <optional>
 #include <utility>
 #include <vector>
@@ -13,7 +16,7 @@
 namespace effect::common {
 
 template <typename T> struct GenEntry {
-    T entry;
+    std::optional<T> entry;
     uint32_t generation;
 };
 
@@ -30,8 +33,84 @@ struct GenIndex {
     }
 };
 
+template <typename T> class GenVecIter {
+  public:
+    using difference_type = std::ptrdiff_t;
+    using value_type = T;
+    GenVecIter(std::vector<GenEntry<T>>& entries, bool end);
+    GenVecIter() = default;
+
+    operator bool() const;
+    GenVecIter<T>& operator++();
+    GenVecIter<T> operator++(int);
+    T& operator*() const;
+    bool operator==(const GenVecIter<T>& other) const;
+
+  private:
+    std::vector<T*> m_good_entries{};
+    std::vector<GenEntry<T>>* m_base_entries{nullptr};
+    T** m_current{nullptr};
+    size_t m_pos{0};
+};
+
+template <typename T>
+GenVecIter<T>::GenVecIter(std::vector<GenEntry<T>>& entries, bool end) {
+    m_base_entries = &entries;
+    for (auto& entry : entries) {
+        if (entry.entry) {
+            m_good_entries.push_back(&*entry.entry);
+        }
+    }
+    if (m_good_entries.empty()) {
+        return;
+    }
+    if (end) {
+        m_pos = m_good_entries.size();
+        m_current = &m_good_entries[m_good_entries.size() - 1] + 1;
+    } else {
+        m_current = &m_good_entries[0];
+    }
+}
+
+static_assert(std::forward_iterator<GenVecIter<uint32_t>>);
+
+template <typename T> GenVecIter<T>::operator bool() const {
+    if (m_pos >= m_good_entries.size()) {
+        return false;
+    } else {
+        return true;
+    }
+}
+
+template <typename T> GenVecIter<T>& GenVecIter<T>::operator++() {
+    // End is one beyond the last element, so we allow iteratation to one beyond
+    // the last element
+    if (m_pos < m_good_entries.size()) {
+        m_pos++;
+        m_current++;
+    }
+    return *this;
+}
+
+template <typename T> GenVecIter<T> GenVecIter<T>::operator++(int) {
+    auto temp = *this;
+    ++*this;
+    return temp;
+}
+
+template <typename T> T& GenVecIter<T>::operator*() const {
+    return **m_current;
+}
+
+template <typename T>
+bool GenVecIter<T>::operator==(const GenVecIter<T>& other) const {
+    return m_pos == other.m_pos && m_base_entries == other.m_base_entries;
+}
+
 template <typename T> class GenVec {
   public:
+    using iterator = GenVecIter<T>;
+
     GenVec() {}
 
     GenVec(GenVec&& other)
@@ -50,16 +129,11 @@ template <typename T> class GenVec {
     void reserve(uint32_t count);
     [[nodiscard]] std::optional<std::reference_wrapper<T>> get(GenIndex index);
     std::optional<T> pop(GenIndex index);
-    std::vector<GenEntry<T>*> valid();
     void clear();
     bool contains(GenIndex index) const;
 
-    GenEntry<T>* begin() { return m_entries.data(); }
-    GenEntry<T>* end() { return m_entries.data() + m_entries.size(); }
-    const GenEntry<T>* begin() const { return m_entries.data(); }
-    const GenEntry<T>* end() const {
-        return m_entries.data() + m_entries.size();
-    }
+    iterator begin() { return GenVecIter<T>(m_entries, false); }
+    iterator end() { return GenVecIter<T>(m_entries, true); }
 
   private:
     std::vector<GenEntry<T>> m_entries{};
@@ -77,8 +151,10 @@ std::optional<std::reference_wrapper<T>> GenVec<T>::get(GenIndex index) {
         return std::nullopt;
     }
     auto& entry = m_entries[index.index];
-    if (entry.generation == index.generation) {
-        return entry.entry;
+    if (auto& val = entry.entry) {
+        if (entry.generation == index.generation) {
+            return *val;
+        }
     }
     return std::nullopt;
 }
@@ -102,10 +178,14 @@ template <typename T> std::optional<T> GenVec<T>::pop(GenIndex index) {
         return std::nullopt;
     }
     auto& entry = m_entries[index.index];
-    if (entry.generation == index.generation) {
-        m_free_indices.push_back(index);
-        ++entry.generation;
-        return std::optional(std::move(entry.entry));
+    if (auto& val = entry.entry) {
+        if (entry.generation == index.generation) {
+            m_free_indices.push_back(index);
+            ++entry.generation;
+            auto inner = std::move(*val);
+            entry.entry = std::nullopt;
+            return inner;
+        }
     }
     return std::nullopt;
 }
@@ -115,7 +195,7 @@ template <typename T> bool GenVec<T>::contains(GenIndex index) const {
         return false;
     }
     auto& entry = m_entries[index.index];
-    if (entry.generation == index.generation) {
+    if (entry.generation == index.generation && entry.entry) {
         return true;
     }
     return false;
@@ -123,23 +203,6 @@ template <typename T> bool GenVec<T>::contains(GenIndex index) const {
 
 template <typename T> void GenVec<T>::reserve(uint32_t count) {
     m_entries.reserve(count);
-}
-
-template <typename T> std::vector<GenEntry<T>*> GenVec<T>::valid() {
-    std::vector<GenEntry<T>*> valid_entries{};
-    for (uint32_t i = 0; i < m_entries.size(); ++i) {
-        bool valid = true;
-        for (auto& free_index : m_free_indices) {
-            if (i == free_index.index) {
-                valid = false;
-                break;
-            }
-        }
-        if (valid) {
-            valid_entries.push_back(&m_entries[i]);
-        }
-    }
-    return valid_entries;
 }
 
 } // namespace effect::common

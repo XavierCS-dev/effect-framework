@@ -1,18 +1,12 @@
 #include "effect_common/debug/error.hpp"
-#include "effect_common/debug/logger.hpp"
-#include "effect_graphics/data/image_data.hpp"
 #include "effect_renderer/common.hpp"
-#include "effect_vulkan/data/sprite_instance.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/texture/sprite_registry.hpp"
 #include "effect_vulkan/transfer/transfer_queue.hpp"
 #include "stb_image.h"
 #include "vulkan/vulkan.hpp"
-#include <array>
-#include <cstdint>
 #include <expected>
-#include <print>
 #include <string>
 #include <utility>
 
@@ -92,8 +86,8 @@ SpriteRegistry::sprite_size(SpriteID id, Size2D relative_window_dimensions,
 }
 
 void SpriteRegistry::destroy(const Device& device) {
-    for (auto entry : m_sprite_indices.valid()) {
-        entry->entry.destroy(device);
+    for (auto& entry : m_sprite_indices) {
+        entry.destroy(device);
     }
     m_sprite_indices.clear();
     m_sprite_set.destroy(device);
