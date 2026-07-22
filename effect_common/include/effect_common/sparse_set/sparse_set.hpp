@@ -67,7 +67,7 @@ template <SparseElement T> void SparseSet<T>::erase(size_t dense_index) {
         m_sparse_vec.pop(idx);
         m_dense_vec[dense_index] = std::move(m_dense_vec.back());
         auto nidx = m_reverse_map.back();
-        m_sparse_vec.get(nidx)->get() = dense_index;
+        *m_sparse_vec.get(nidx) = dense_index;
         m_reverse_map[dense_index] = nidx;
         m_reverse_map.pop_back();
         m_dense_vec.pop_back();
@@ -81,7 +81,7 @@ template <SparseElement T> void SparseSet<T>::erase(SparseIndex sparse_index) {
                                     sparse_index.generation),
                         std::source_location::current(), true);
     } else {
-        auto dense_idx = m_sparse_vec.get(sparse_index)->get();
+        auto dense_idx = *m_sparse_vec.get(sparse_index);
         erase(dense_idx);
     }
 }

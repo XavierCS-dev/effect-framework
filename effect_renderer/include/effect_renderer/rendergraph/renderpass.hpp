@@ -47,13 +47,6 @@ struct RenderBufferHandle {
     vulkan::UnmanagedBuffer& buffer;
 };
 
-// Each time a render pass is added, and it happens to write to this resource,
-// that is considered a new version. So render pass order matters
-struct RenderResource {
-    std::string id{};
-    uint32_t version{};
-};
-
 struct ResourceUsage {
     ShaderUsage usage{};
     ShaderStage stage{};

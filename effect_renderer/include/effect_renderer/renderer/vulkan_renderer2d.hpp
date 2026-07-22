@@ -2,6 +2,7 @@
 #define EFFECT_RENDERER_VULKAN_RENDERER_2D_HPP
 
 #include "effect_common/debug/error.hpp"
+#include "effect_common/gen_vec/gen_vec.hpp"
 #include "effect_graphics/camera/camera.hpp"
 #include "effect_renderer/common.hpp"
 #include "effect_renderer/renderer/instance.hpp"
@@ -53,6 +54,18 @@ struct Renderer2DDesc {
     PixelRenderingDesc pixel_rendering;
 };
 
+// TODO Temporary while not using rendergraph
+struct ResourceIDs {
+    common::GenIndex draw_pipeline{};
+    common::GenIndex post_process_pipeline{};
+    common::GenIndex draw_image{};
+    common::GenIndex depth_image{};
+    common::GenIndex index_buffer{};
+    common::GenIndex post_process_set{};
+    common::GenIndex draw_image_sampler{};
+    common::GenIndex depth_image_sampler{};
+};
+
 class Renderer2D {
   public:
     Renderer2D(Instance instance, Device device, Queue queue,
@@ -60,7 +73,8 @@ class Renderer2D {
                vk::Extent2D window_size, DescriptorPool descriptor_pool,
                SpriteRegistry sprite_registry, RenderData render_data,
                std::unique_ptr<TransferQueue> transfer_queue, Camera2D camera,
-               PixelScaling pixel_scaling, float aspect_ratio)
+               PixelScaling pixel_scaling, float aspect_ratio,
+               ResourceIDs resource_ids)
         : m_instance(std::move(instance)), m_device{std::move(device)},
           m_queue{std::move(queue)}, m_swapchain{std::move(swapchain)},
           m_frames{std::move(frames)}, m_window_size{window_size},
@@ -69,7 +83,8 @@ class Renderer2D {
           m_render_data{std::move(render_data)},
           m_transfer_queue{std::move(transfer_queue)},
           m_camera{std::move(camera)}, m_pixel_scaling(pixel_scaling),
-          m_aspect_ratio{aspect_ratio} {}
+          m_aspect_ratio{aspect_ratio},
+          m_resource_ids{std::move(resource_ids)} {}
 
     static std::unique_ptr<Renderer2D> build(Renderer2DDesc desc);
 
@@ -120,6 +135,7 @@ class Renderer2D {
     renderer::Camera2D m_camera{};
     PixelScaling m_pixel_scaling{};
     float m_aspect_ratio{};
+    ResourceIDs m_resource_ids{};
 };
 } // namespace effect::renderer::vulkan
 

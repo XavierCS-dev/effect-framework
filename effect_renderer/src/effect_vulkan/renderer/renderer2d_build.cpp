@@ -20,6 +20,7 @@
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
 #include <array>
+#include <bits/utility.h>
 #include <effect_common/util/util.hpp>
 #include <span>
 #include <vector>
@@ -170,18 +171,19 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
         desc.window_height);
 
     RenderData render_data{};
-    render_data.buffers.insert({"IndexBuffer", std::move(index_buffer)});
-    render_data.pipelines.insert(
-        {"PostProcessPipeline", std::move(post_process_pipeline)});
-    render_data.pipelines.insert({"DrawPipeline", std::move(draw_pipeline)});
-    render_data.descriptor_sets.insert(
-        {"PostProcessSet", std::move(post_process_set)});
-    render_data.images.insert({"DrawImage", std::move(draw_image)});
-    render_data.images.insert({"DepthImage", std::move(depth_image)});
-    render_data.samplers.insert(
-        {"DrawImageSampler", std::move(draw_image_sampler)});
-    render_data.samplers.insert(
-        {"DepthImageSampler", std::move(depth_image_sampler)});
+    ResourceIDs ids{};
+    ids.index_buffer = render_data.buffers.insert(std::move(index_buffer));
+    ids.post_process_pipeline =
+        render_data.pipelines.insert(std::move(post_process_pipeline));
+    ids.draw_pipeline = render_data.pipelines.insert(std::move(draw_pipeline));
+    ids.post_process_set =
+        render_data.descriptor_sets.insert(std::move(post_process_set));
+    ids.draw_image = render_data.images.insert(std::move(draw_image));
+    ids.depth_image = render_data.images.insert(std::move(depth_image));
+    ids.draw_image_sampler =
+        render_data.samplers.insert(std::move(draw_image_sampler));
+    ids.depth_image_sampler =
+        render_data.samplers.insert(std::move(depth_image_sampler));
 
     return std::make_unique<Renderer2D>(
         std::move(instance), std::move(device), std::move(queue),
@@ -191,5 +193,5 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
         std::move(descriptor_pool), std::move(sprite_registery),
         std::move(render_data), std::move(transfer_queue), camera,
         pixel_scaling,
-        static_cast<double>(desc.window_width) / desc.window_height);
+        static_cast<double>(desc.window_width) / desc.window_height, ids);
 }

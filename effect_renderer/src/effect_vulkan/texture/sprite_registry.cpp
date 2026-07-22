@@ -21,7 +21,7 @@ SpriteRegistry::load_sprite(const Device& device, TransferQueue& transfer_queue,
         return std::unexpected(new_sprite.error());
     }
     auto sprite_id = m_sprite_indices.insert(std::move(new_sprite.value()));
-    auto& sprite_ref = m_sprite_indices.get(sprite_id).value().get();
+    auto& sprite_ref = m_sprite_indices.get(sprite_id).value();
     auto descriptor_img_info =
         vk::DescriptorImageInfo{}
             .setImageLayout(vk::ImageLayout::eShaderReadOnlyOptimal)
@@ -39,7 +39,7 @@ SpriteRegistry::load_sprite(const Device& device, TransferQueue& transfer_queue,
     m_sprite_ids.insert({name, sprite_id});
 
     auto sprite_res = m_sprite_indices.get(sprite_id);
-    auto& sprite = sprite_res.value().get();
+    auto& sprite = sprite_res.value();
 
     // TODO: Is this needed?
     transfer_queue.wait_idle(device);
@@ -52,7 +52,7 @@ std::expected<void, effect::common::SpriteError>
 SpriteRegistry::unload_sprite(const Device& device, std::string sprite) {
     if (m_sprite_ids.contains(sprite)) {
         auto& sprite_id = m_sprite_ids.at(sprite);
-        auto& sprite_data = m_sprite_indices.get(sprite_id).value().get();
+        auto& sprite_data = m_sprite_indices.get(sprite_id).value();
         sprite_data.destroy(device);
         m_sprite_indices.pop(sprite_id);
         m_sprite_ids.erase(sprite);
@@ -63,7 +63,7 @@ SpriteRegistry::unload_sprite(const Device& device, std::string sprite) {
 }
 
 effect::renderer::Dimensions2D SpriteRegistry::sprite_size_pixels(SpriteID id) {
-    auto& sprite = m_sprite_indices.get(id).value().get();
+    auto& sprite = m_sprite_indices.get(id).value();
     auto dims = sprite.extent();
     return Dimensions2D{.width = dims.width, .height = dims.height};
 }

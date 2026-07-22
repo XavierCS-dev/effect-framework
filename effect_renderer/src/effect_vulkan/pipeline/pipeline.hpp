@@ -39,6 +39,7 @@ class Pipeline {
     Pipeline(Pipeline&& other) noexcept
         : m_pipeline{std::exchange(other.m_pipeline, nullptr)},
           m_layout{std::exchange(other.m_layout, nullptr)} {}
+
     Pipeline& operator=(Pipeline&&) = delete;
     ~Pipeline() = default;
 

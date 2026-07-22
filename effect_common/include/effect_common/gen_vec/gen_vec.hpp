@@ -127,7 +127,7 @@ template <typename T> class GenVec {
     [[nodiscard]]
     GenIndex insert(T value);
     void reserve(uint32_t count);
-    [[nodiscard]] std::optional<std::reference_wrapper<T>> get(GenIndex index);
+    [[nodiscard]] std::optional<T&> get(GenIndex index);
     std::optional<T> pop(GenIndex index);
     void clear();
     bool contains(GenIndex index) const;
@@ -145,8 +145,7 @@ template <typename T> void GenVec<T>::clear() {
     m_free_indices.clear();
 }
 
-template <typename T>
-std::optional<std::reference_wrapper<T>> GenVec<T>::get(GenIndex index) {
+template <typename T> std::optional<T&> GenVec<T>::get(GenIndex index) {
     if (index.index >= m_entries.size()) {
         return std::nullopt;
     }
@@ -165,8 +164,8 @@ template <typename T> GenIndex GenVec<T>::insert(T value) {
         // 32 bits should be enough where stale IDs don't become an issue
         auto index = m_free_indices.front();
         m_free_indices.pop_front();
-        GenEntry<T> temp{std::move(value), index.generation};
-        std::swap(m_entries[index.index], temp);
+        m_entries[index.index].entry.emplace(std::move(value));
+        m_entries[index.index].generation = index.generation;
         return index;
     }
     m_entries.emplace_back(std::move(value), 0);

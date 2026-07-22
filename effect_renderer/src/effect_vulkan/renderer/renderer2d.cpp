@@ -38,10 +38,12 @@ void Renderer2D::begin_frame() {
                            m_frame_indices.frame_in_flight);
 
     auto cmd = current_frame.command_buffer();
-    auto& draw_image = m_render_data.images.at("DrawImage");
-    auto& depth_image = m_render_data.images.at("DepthImage");
-    auto& draw_pipeline = m_render_data.pipelines.at("DrawPipeline");
-    auto& index_buffer = m_render_data.buffers.at("IndexBuffer");
+    auto& draw_image = *m_render_data.images.get(m_resource_ids.draw_image);
+    auto& depth_image = *m_render_data.images.get(m_resource_ids.depth_image);
+    auto& draw_pipeline =
+        *m_render_data.pipelines.get(m_resource_ids.draw_pipeline);
+    auto& index_buffer =
+        *m_render_data.buffers.get(m_resource_ids.index_buffer);
 
     auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
         vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
@@ -107,7 +109,8 @@ void Renderer2D::draw_sprite_batch(std::span<PixelActor2D> transforms,
                 sprite.index, sprite.generation),
             std::source_location::current(), true);
     }
-    auto& draw_pipeline = m_render_data.pipelines.at("DrawPipeline");
+    auto& draw_pipeline =
+        *m_render_data.pipelines.get(m_resource_ids.draw_pipeline);
     auto& sprite_data = m_sprite_registry.sprite(sprite);
     const auto& dims = sprite_data.image().extent();
     auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
@@ -138,10 +141,11 @@ void Renderer2D::end_frame() {
 
     cmd.endRendering();
 
-    auto& draw_image = m_render_data.images.at("DrawImage");
+    auto& draw_image = *m_render_data.images.get(m_resource_ids.draw_image);
     auto& post_process_pipeline =
-        m_render_data.pipelines.at("PostProcessPipeline");
-    auto& post_process_set = m_render_data.descriptor_sets.at("PostProcessSet");
+        *m_render_data.pipelines.get(m_resource_ids.post_process_pipeline);
+    auto& post_process_set =
+        *m_render_data.descriptor_sets.get(m_resource_ids.post_process_set);
 
     insert_image_barrier(cmd, BarrierType::eDrawImageDrawToLocalRead,
                          draw_image.image(), draw_image.subresource_range(),
@@ -199,7 +203,7 @@ effect::renderer::Dimensions2D Renderer2D::sprite_size_pixels(SpriteID id) {
 }
 
 effect::renderer::Size2D Renderer2D::sprite_size(SpriteID id) {
-    auto& draw_image = m_render_data.images.at("DrawImage");
+    auto& draw_image = *m_render_data.images.get(m_resource_ids.draw_image);
     return m_sprite_registry.sprite_size(
         id, {.width = SCREEN_WIDTH_RELATIVE, .height = SCREEN_HEIGHT_RELATIVE},
         draw_image.extent(), m_pixel_scaling.resolution_scaling,
@@ -216,10 +220,12 @@ void Renderer2D::resize(uint32_t width, uint32_t height) {
 }
 
 void Renderer2D::m_resize() {
-    auto& draw_image = m_render_data.images.at("DrawImage");
-    auto& depth_image = m_render_data.images.at("DepthImage");
-    auto& post_process_set = m_render_data.descriptor_sets.at("PostProcessSet");
-    auto& draw_image_sampler = m_render_data.samplers.at("DrawImageSampler");
+    auto& draw_image = *m_render_data.images.get(m_resource_ids.draw_image);
+    auto& depth_image = *m_render_data.images.get(m_resource_ids.depth_image);
+    auto& post_process_set =
+        *m_render_data.descriptor_sets.get(m_resource_ids.post_process_set);
+    auto& draw_image_sampler =
+        *m_render_data.samplers.get(m_resource_ids.post_process_set);
 
     m_device.device().waitIdle();
     m_window_size = m_new_size;
