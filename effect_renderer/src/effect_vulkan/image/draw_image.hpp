@@ -14,6 +14,7 @@
 namespace effect::renderer::vulkan {
 
 struct DrawImageDesc {
+    std::string name{};
     vk::Extent2D extent{};
     vk::Format format{};
 };

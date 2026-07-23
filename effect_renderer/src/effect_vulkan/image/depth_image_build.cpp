@@ -8,7 +8,8 @@ Image DepthImage::build_image(const Device& device,
                               const DepthImageDesc& desc) {
     return Image::build(
         device,
-        ImageDesc{.memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
+        ImageDesc{.name = desc.name,
+                  .memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
                   .mip_levels = 1,
                   .aspect_mask = vk::ImageAspectFlagBits::eDepth,
                   .usages = vk::ImageUsageFlagBits::eDepthStencilAttachment |

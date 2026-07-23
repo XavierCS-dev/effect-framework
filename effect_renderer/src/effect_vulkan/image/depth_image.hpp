@@ -12,6 +12,7 @@
 namespace effect::renderer::vulkan {
 
 struct DepthImageDesc {
+    std::string name{};
     vk::Extent2D extent{};
 };
 

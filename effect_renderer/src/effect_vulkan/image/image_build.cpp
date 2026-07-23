@@ -50,7 +50,8 @@ Image Image::build(const Device& device, const ImageDesc& desc) {
                                .setComponents(vk::ComponentSwizzle::eIdentity)
                                .setSubresourceRange(subresource_range);
     auto view = device.device().createImageView(image_view_info);
-    return {image,
+    return {desc.name,
+            image,
             view,
             allocation,
             {desc.extent.width, desc.extent.height},

@@ -28,6 +28,7 @@ Image& Image::operator=(Image&& other) noexcept {
                         std::source_location::current(), true);
     }
     other.m_alive = false;
+    m_name = other.m_name;
     m_image = other.m_image;
     m_image_view = other.m_image_view;
     m_allocation = other.m_allocation;
