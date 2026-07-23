@@ -149,18 +149,18 @@ void TransferQueue::transfer(const Device& device,
 
 void TransferQueue::m_schedule_job(Job job) {
     {
-        std::lock_guard<std::mutex> lock{m_worker_data->mutex};
+        std::lock_guard<std::mutex> lock{m_worker_data.mutex};
         m_jobs.push_back(job);
     }
-    m_worker_data->cv.notify_one();
+    m_worker_data.cv.notify_one();
 }
 
 void TransferQueue::m_run_worker(std::stop_token stop_token) {
     while (!stop_token.stop_requested()) {
         Job job;
         {
-            std::unique_lock<std::mutex> lock{m_worker_data->mutex};
-            m_worker_data->cv.wait(lock, [&] {
+            std::unique_lock<std::mutex> lock{m_worker_data.mutex};
+            m_worker_data.cv.wait(lock, [&] {
                 return stop_token.stop_requested() || !m_jobs.empty();
             });
             if (stop_token.stop_requested()) {
@@ -284,10 +284,10 @@ void TransferQueue::begin_frame(uint64_t flight_index) {
 }
 
 void TransferQueue::destroy(const Device& device) {
-    m_worker_data->worker.request_stop();
-    m_worker_data->cv.notify_all();
-    if (m_worker_data->worker.joinable()) {
-        m_worker_data->worker.join();
+    m_worker_data.worker.request_stop();
+    m_worker_data.cv.notify_all();
+    if (m_worker_data.worker.joinable()) {
+        m_worker_data.worker.join();
     }
     m_instant_buffer.destroy(device);
     m_staging_buffer.destroy(device);

@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.5...4.3)
 project(EffectFramework VERSION 0.0.3 DESCRIPTION "The Effect game framework" LANGUAGES C CXX)
 set(CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 set(CXX_STANDARD 26)
 set(C_STANDARD 23)
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)

@@ -57,7 +57,17 @@ class TransferQueue {
           m_instant_buffer{std::move(instant_buffer)},
           m_instant_fence{instant_fence}, m_cmd_pool{cmd_pool},
           m_free_cmds{std::move(cmd_buffers)},
-          m_worker_data{std::make_unique<WorkerData>()} {}
+          m_worker_data{WorkerData{.cv = {},
+                                   .mutex = {},
+                                   .worker = std::jthread(std::bind_front(
+                                       &TransferQueue::m_run_worker, this))}} {}
+
+    // Initialising the thread in the constructor should be okay in theory as
+    // long as it is constructed inside a unique ptr with make unique
+    /* void init() {
+        m_worker_data.worker =
+            std::jthread(std::bind_front(&TransferQueue::m_run_worker, this));
+    } */
 
     static std::unique_ptr<TransferQueue> build(const TransferQueueDesc& desc);
 
@@ -96,11 +106,6 @@ class TransferQueue {
     /// reset instance staging buffer offset too
     void begin_frame(uint64_t flight_index);
     void destroy(const Device& device);
-    void init() {
-        // This becomes invalid upon move
-        m_worker_data->worker =
-            std::jthread(&TransferQueue::m_run_worker, this);
-    }
 
   private:
     void m_schedule_job(Job job);
@@ -123,7 +128,7 @@ class TransferQueue {
     uint64_t m_semaphore_target{0};
     std::deque<Job> m_jobs{};
     uint64_t m_flight_index{0};
-    std::unique_ptr<WorkerData> m_worker_data{};
+    WorkerData m_worker_data{};
 };
 
 } // namespace effect::renderer::vulkan

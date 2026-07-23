@@ -154,7 +154,7 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
                                 .item_size = sizeof(uint32_t)});
 
     std::array<uint32_t, 3> sprite_indices = {0, 1, 2};
-    transfer_queue->init();
+    /* transfer_queue->init(); */
     transfer_queue->transfer(device, std::as_bytes(std::span(sprite_indices)),
                              index_buffer, 0);
     transfer_queue->wait_idle(device);
