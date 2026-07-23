@@ -27,12 +27,6 @@ enum class ShaderStage : uint32_t {
     eFragment = 1 << 1,
 };
 
-enum class RenderPassType {
-    eGraphics,
-    eCompute,
-    eTransfer,
-};
-
 enum class ResourceLifetime {
     eTransient,
     ePersistant,

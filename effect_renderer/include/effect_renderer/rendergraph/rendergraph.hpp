@@ -1,8 +1,11 @@
 #ifndef EFFECT_RENDERER_RENDERGRAPH_HPP
 #define EFFECT_RENDERER_RENDERGRAPH_HPP
 
+#include "effect_renderer/rendergraph/render_resource.hpp"
 #include "effect_renderer/rendergraph/renderpass.hpp"
 #include "effect_vulkan/data/render_data.hpp"
+#include "effect_vulkan/image/image.hpp"
+#include "effect_vulkan/pipeline/pipeline.hpp"
 #include "vulkan/vulkan.hpp"
 #include <string>
 #include <string_view>
@@ -15,7 +18,10 @@ namespace effect::renderer {
 
 class RenderGraph {
   public:
-    void create_image();
+    void create_image(const vulkan::ImageDesc& desc, ResourceLifetime lifetime);
+    void create_buffer(const vulkan::BufferDesc& desc,
+                       ResourceLifetime lifetime);
+    void create_pipeline(const vulkan::PipelineDesc& desc);
     void add_pass(const GraphicsPass& pass);
 
     void compile(vulkan::RenderData& render_data);

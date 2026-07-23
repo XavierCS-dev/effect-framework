@@ -52,6 +52,8 @@ class GraphicsPass {
     GraphicsPass& add_depth_attachment(std::string_view resource,
                                        RenderAttachmentUsage usage);
 
+    GraphicsPass& add_swapchain_image(RenderAttachmentUsage usage);
+
     GraphicsPass& set_callback(std::function<void(RenderContext&)> callback);
 
     void add_pipeline(std::string_view pipeline);
