@@ -14,7 +14,6 @@ target_include_directories(EffectCommon PUBLIC include)
 target_link_libraries(EffectCommon PUBLIC ${PUBLIC_LIBS} PRIVATE Vulkan::Vulkan)
 
 if (NOT CMAKE_BUILD_TYPE STREQUAL Release)
-  target_compile_options(EffectCommon PRIVATE -Wall -Wextra -Werror -Wfatal-errors -Wswitch-enum)
-  target_link_options(EffectCommon PRIVATE -Wall -Wextra -Werror -Wfatal-errors -Wswitch-enum)
+  target_compile_options(EffectCommon PRIVATE -Wall -Wextra -Werror -Wfatal-errors -Wswitch-enum -O1 -g)
 endif()
 

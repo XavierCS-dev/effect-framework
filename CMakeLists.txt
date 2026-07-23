@@ -5,8 +5,6 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CXX_STANDARD 26)
 set(C_STANDARD 23)
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
-set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3")
-set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -O1 -pedantic")
 add_compile_definitions(GLM_FORCE_LEFT_HANDED GLM_FORCE_DEPTH_ZERO_TO_ONE)
 include(FetchContent)
 find_package(Vulkan REQUIRED)
@@ -20,13 +18,13 @@ set(FASTGLTF_VER "0.9.0")
 set(SDL_VER "3.4.4")
 
 
-add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/vk-bootstrap-${VKBOOTSTRAP_VER}")
-add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/include")
-add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/imgui-${IMGUI_VER}")
-add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/glm-${GLM_VER}")
+add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/vk-bootstrap-${VKBOOTSTRAP_VER}" SYSTEM)
+add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/include" SYSTEM)
+add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/imgui-${IMGUI_VER}" SYSTEM)
+add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/glm-${GLM_VER}" SYSTEN)
 add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/fastgltf-${FASTGLTF_VER}" SYSTEM)
-add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/stb")
-add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/SDL3-${SDL_VER}")
+add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/stb" SYSTEM)
+add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/SDL3-${SDL_VER}" SYSTEM)
 
 set(PUBLIC_LIBS Vulkan::Vulkan vk-bootstrap VmaLib DearImGUI glm fastgltf stb SDL3::SDL3)
 
@@ -41,9 +39,15 @@ add_subdirectory("effect_game")
 add_subdirectory("effect_renderer")
 
 
+set(LIBS EffectRenderer EffectCommon EffectGame)
+
+add_library(EffectFramework STATIC main.cpp)
+
+
 if(NOT CMAKE_BUILD_TYPE STREQUAL Release)
   set(CMAKE_BUILD_TYPE Debug)
   message("EFFECT ENGINE: Compiling in debug mode!")
+
 else()
   add_compile_definitions(NDEBUG)
   message("EFFECT_ENGINE: Compiling in release mode!")
@@ -53,9 +57,6 @@ endif()
 
 
 # TODO: Everything beyond this point
-set(LIBS EffectRenderer EffectCommon EffectGame)
-
-add_library(EffectFramework STATIC main.cpp)
 
 set_target_properties(EffectFramework PROPERTIES CXX_STANDARD 26)
 set_target_properties(EffectFramework PROPERTIES EXPORT_COMPILE_COMMANDS ON)

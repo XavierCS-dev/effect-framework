@@ -14,8 +14,7 @@ target_include_directories(EffectGame PUBLIC include)
 target_link_libraries(EffectGame PUBLIC ${PUBLIC_LIBS})
 
 if (NOT CMAKE_BUILD_TYPE STREQUAL Release)
-  target_compile_options(EffectGame PRIVATE -Wall -Wextra -Werror -Wfatal-errors -Wswitch-enum)
-  target_link_options(EffectGame PRIVATE -Wall -Wextra -Werror -Wfatal-errors -Wswitch-enum)
+  target_compile_options(EffectGame PRIVATE -Wall -Wextra -Werror -Wfatal-errors -Wswitch-enum -O1 -g)
 endif()
 
 

@@ -15,7 +15,6 @@ target_link_libraries(EffectRenderer PUBLIC ${PUBLIC_LIBS} EffectCommon)
 
 
 if (NOT CMAKE_BUILD_TYPE STREQUAL Release)
-  target_compile_options(EffectRenderer PRIVATE -Wall -Wextra -Werror -Wfatal-errors -Wswitch-enum)
-  target_link_options(EffectRenderer PRIVATE -Wall -Wextra -Werror -Wfatal-errors -Wswitch-enum)
+  target_compile_options(EffectRenderer PRIVATE -Wall -Wextra -Werror -Wfatal-errors -Wswitch-enum -O1 -g)
 endif()
 
