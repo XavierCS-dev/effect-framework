@@ -12,18 +12,16 @@
 namespace effect::renderer::vulkan {
 
 struct DepthImageDesc {
-    const Device& device;
     vk::Extent2D extent{};
 };
 
-struct DepthImageSamplerDesc {
-    const Device& device;
-};
+struct DepthImageSamplerDesc {};
 
 class DepthImage {
   public:
-    static Image build_image(const DepthImageDesc& desc);
-    static vk::Sampler build_sampler(const DepthImageSamplerDesc& desc);
+    static Image build_image(const Device& device, const DepthImageDesc& desc);
+    static vk::Sampler build_sampler(const Device& device,
+                                     const DepthImageSamplerDesc& desc);
 };
 } // namespace effect::renderer::vulkan
 

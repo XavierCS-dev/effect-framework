@@ -14,7 +14,6 @@
 namespace effect::renderer::vulkan {
 
 struct ImageDesc {
-    const Device& device;
     VmaMemoryUsage memory_usage{};
     uint32_t mip_levels{};
     vk::ImageAspectFlagBits aspect_mask{};
@@ -44,7 +43,7 @@ class Image {
           m_extent{extent}, m_subresource_range{subresource_range},
           m_format{format}, m_image_info{image_info} {}
 
-    static Image build(const ImageDesc& desc);
+    static Image build(const Device& device, const ImageDesc& desc);
 
     Image(const Image&) = delete;
     Image& operator=(const Image&) = delete;

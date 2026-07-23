@@ -1,9 +1,10 @@
+#include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/image/image.hpp"
 #include "vulkan/vulkan.hpp"
 
 using namespace effect::renderer::vulkan;
 
-Image Image::build(const ImageDesc& desc) {
+Image Image::build(const Device& device, const ImageDesc& desc) {
     auto image_info =
         vk::ImageCreateInfo{}
             .setImageType(vk::ImageType::e2D)
@@ -29,7 +30,7 @@ Image Image::build(const ImageDesc& desc) {
     VmaAllocation allocation;
     auto image_create_info = static_cast<VkImageCreateInfo>(image_info);
     // probably don't need alloc info for this
-    vmaCreateImage(desc.device.allocator(), &image_create_info,
+    vmaCreateImage(device.allocator(), &image_create_info,
                    &allocation_create_info, &image, &allocation, nullptr);
     if (allocation == nullptr) {
         effect::log_err("Failed to allocate image!",
@@ -48,7 +49,7 @@ Image Image::build(const ImageDesc& desc) {
                                .setFormat(desc.format)
                                .setComponents(vk::ComponentSwizzle::eIdentity)
                                .setSubresourceRange(subresource_range);
-    auto view = desc.device.device().createImageView(image_view_info);
+    auto view = device.device().createImageView(image_view_info);
     return {image,
             view,
             allocation,

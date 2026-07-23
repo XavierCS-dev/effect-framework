@@ -1,12 +1,13 @@
 #include "effect_common/debug/logger.hpp"
+#include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/image/draw_image.hpp"
 
 using namespace effect::renderer::vulkan;
 
-Image DrawImage::build_image(const DrawImageDesc& desc) {
+Image DrawImage::build_image(const Device& device, const DrawImageDesc& desc) {
     return Image::build(
-        ImageDesc{.device = desc.device,
-                  .memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
+        device,
+        ImageDesc{.memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
                   .mip_levels = 1,
                   .aspect_mask = vk::ImageAspectFlagBits::eColor,
                   .usages = vk::ImageUsageFlagBits::eColorAttachment |
@@ -16,7 +17,8 @@ Image DrawImage::build_image(const DrawImageDesc& desc) {
                   .extent = {desc.extent.width, desc.extent.height, 1}});
 }
 
-vk::Sampler DrawImage::build_sampler(const DrawImageSamplerDesc& desc) {
+vk::Sampler DrawImage::build_sampler(const Device& device,
+                                     const DrawImageSamplerDesc& desc) {
     auto sampler_info =
         vk::SamplerCreateInfo{} // What to do when more fragments than texels
             .setMagFilter(desc.filter)
@@ -36,7 +38,7 @@ vk::Sampler DrawImage::build_sampler(const DrawImageSamplerDesc& desc) {
             .setMaxLod(0)
             .setBorderColor(vk::BorderColor::eFloatOpaqueBlack)
             .setUnnormalizedCoordinates(false);
-    auto sampler = desc.device.device().createSampler(sampler_info);
+    auto sampler = device.device().createSampler(sampler_info);
     if (sampler == nullptr) {
         effect::log_err("Unable to create draw image sampler",
                         std::source_location::current(), true);

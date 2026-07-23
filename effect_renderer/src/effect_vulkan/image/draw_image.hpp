@@ -14,20 +14,19 @@
 namespace effect::renderer::vulkan {
 
 struct DrawImageDesc {
-    const Device& device;
     vk::Extent2D extent{};
     vk::Format format{};
 };
 
 struct DrawImageSamplerDesc {
-    const Device& device;
     vk::Filter filter{};
 };
 
 class DrawImage {
   public:
-    static Image build_image(const DrawImageDesc& desc);
-    static vk::Sampler build_sampler(const DrawImageSamplerDesc& desc);
+    static Image build_image(const Device& device, const DrawImageDesc& desc);
+    static vk::Sampler build_sampler(const Device& device,
+                                     const DrawImageSamplerDesc& desc);
 };
 
 } // namespace effect::renderer::vulkan

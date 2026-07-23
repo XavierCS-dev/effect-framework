@@ -13,7 +13,6 @@
 namespace effect::renderer::vulkan {
 
 struct PipelineDesc {
-    const Device& device;
     PipelineType type;
     vk::Format out_attachment_format;
     bool enable_alpha;
@@ -32,7 +31,7 @@ class Pipeline {
     Pipeline(vk::Pipeline pipeline, vk::PipelineLayout layout)
         : m_pipeline{pipeline}, m_layout{layout} {}
 
-    static Pipeline build(const PipelineDesc& desc);
+    static Pipeline build(const Device& device, const PipelineDesc& desc);
 
     Pipeline(const Pipeline&) = delete;
     Pipeline& operator=(const Pipeline&) = delete;

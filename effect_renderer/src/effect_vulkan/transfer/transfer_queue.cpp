@@ -300,11 +300,10 @@ void TransferQueue::m_resize_instant_buffer(const Device& device,
                                             uint64_t size_needed) {
     if (m_instant_buffer.m_allocation_info.size < size_needed) {
         auto new_staging_buffer = UnmanagedBuffer::build(
-            BufferDesc{.device = device,
-                       .name = "TransferQueue_InstantBuffer",
-                       .initial_size = size_needed + (size_needed / 2),
-                       .type = BufferType::eStaging,
-                       .item_size = sizeof(std::byte)});
+            device, BufferDesc{.name = "TransferQueue_InstantBuffer",
+                               .initial_size = size_needed + (size_needed / 2),
+                               .type = BufferType::eStaging,
+                               .item_size = sizeof(std::byte)});
         auto cmd = m_get_cmd(device);
         auto buffer_copy =
             vk::BufferCopy2{}.setSrcOffset(0).setDstOffset(0).setSize(

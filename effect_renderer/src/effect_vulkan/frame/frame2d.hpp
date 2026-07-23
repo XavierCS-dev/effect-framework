@@ -12,11 +12,6 @@
 #include <vulkan/vulkan_core.h>
 namespace effect::renderer::vulkan {
 
-struct Frame2DDesc {
-    const Device& device;
-    const Queue& queue;
-};
-
 class Frame2D {
   public:
     vk::CommandBuffer command_buffer() { return m_frame.command_buffer(); }
@@ -33,7 +28,7 @@ class Frame2D {
           m_instance_buffer{std::move(instance_buffer)},
           m_uniform_buffer{std::move(uniform_buffer)} {}
 
-    static Frame2D build(const Frame2DDesc& desc);
+    static Frame2D build(const Device& device, const Queue& queue);
     void wait_and_reset(const Device& device);
     void destroy(const Device& device);
 

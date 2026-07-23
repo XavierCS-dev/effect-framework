@@ -1,6 +1,7 @@
 #include "effect_common/debug/logger.hpp"
 #include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/common.hpp"
+#include "effect_vulkan/device/device.hpp"
 #include "vulkan/vulkan.hpp"
 #include <string_view>
 #include <vulkan/vk_enum_string_helper.h>
@@ -50,7 +51,8 @@ BufferAllocation effect::renderer::vulkan::allocate_vk_buffer(
     return allocation;
 }
 
-UnmanagedBuffer UnmanagedBuffer::build(const BufferDesc& desc) {
+UnmanagedBuffer UnmanagedBuffer::build(const Device& device,
+                                       const BufferDesc& desc) {
     vk::BufferUsageFlags buffer_usages{};
     VmaAllocationCreateInfo allocation_create_info{};
     switch (desc.type) {
@@ -106,7 +108,7 @@ UnmanagedBuffer UnmanagedBuffer::build(const BufferDesc& desc) {
     BufferAllocationInfo buffer_alloc_info{
         .buffer_info = create_info, .allocation_info = allocation_create_info};
     auto buffer_allocation = allocate_vk_buffer(
-        desc.device, desc.name, desc.type, buffer_alloc_info, desc.item_size);
+        device, desc.name, desc.type, buffer_alloc_info, desc.item_size);
 
     return UnmanagedBuffer{std::string(desc.name),
                            buffer_allocation.buffer,

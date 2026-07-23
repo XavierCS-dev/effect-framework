@@ -12,7 +12,6 @@
 namespace effect::renderer::vulkan {
 
 struct DescriptorPoolDesc {
-    const Device& device;
     std::vector<vk::DescriptorPoolSize> sizes{};
     vk::DescriptorPoolCreateFlags flags{};
 };
@@ -23,7 +22,8 @@ class DescriptorPool {
   public:
     DescriptorPool(vk::DescriptorPool pool) : m_pool{pool} {}
 
-    static DescriptorPool build(const DescriptorPoolDesc& desc);
+    static DescriptorPool build(const Device& device,
+                                const DescriptorPoolDesc& desc);
 
     DescriptorPool(const DescriptorPool&) = delete;
     DescriptorPool& operator=(const DescriptorPool&) = delete;

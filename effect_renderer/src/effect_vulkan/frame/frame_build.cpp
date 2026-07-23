@@ -3,10 +3,10 @@
 
 using namespace effect::renderer::vulkan;
 
-Frame Frame::build(const FrameDesc& desc) {
-    auto vk_device = desc.device.device();
-    auto pool_info = vk::CommandPoolCreateInfo{}.setQueueFamilyIndex(
-        desc.queue.queue_family());
+Frame Frame::build(const Device& device, const Queue& queue) {
+    auto vk_device = device.device();
+    auto pool_info =
+        vk::CommandPoolCreateInfo{}.setQueueFamilyIndex(queue.queue_family());
     auto pool = vk_device.createCommandPool(pool_info);
     auto cmd_info = vk::CommandBufferAllocateInfo{}
                         .setCommandBufferCount(1)

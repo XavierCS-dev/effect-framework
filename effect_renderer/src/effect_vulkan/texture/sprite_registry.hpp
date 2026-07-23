@@ -25,7 +25,6 @@
 namespace effect::renderer::vulkan {
 
 struct SpriteRegistryDesc {
-    const Device& device;
     DescriptorPool& pool;
     vk::Filter filter;
 };
@@ -36,11 +35,6 @@ class SpriteRegistry {
     Sprite& sprite(SpriteID id) { return m_sprite_indices.get(id).value(); }
     bool contains(SpriteID id) { return m_sprite_indices.contains(id); }
 
-    Dimensions2D sprite_size_pixels(SpriteID id);
-    Size2D sprite_size(SpriteID id, Size2D relative_window_dimensions,
-                       vk::Extent2D pixel_window_dimensions,
-                       float resolution_scale, float sprite_scale);
-
     explicit SpriteRegistry(DescriptorSet sprite_set, vk::Sampler sampler)
         : m_sprite_set{std::move(sprite_set)}, m_sampler{std::move(sampler)} {}
     SpriteRegistry(const SpriteRegistry&) = delete;
@@ -49,16 +43,21 @@ class SpriteRegistry {
     SpriteRegistry& operator=(SpriteRegistry&&) = default;
     ~SpriteRegistry() = default;
 
+    static SpriteRegistry build(const Device& device, SpriteRegistryDesc desc);
+
     /// The sprite ID index is both the texture ID and the UV data offset
     std::expected<SpriteID, common::SpriteError>
     load_sprite(const Device& device, TransferQueue& transfer_queue,
                 std::filesystem::path path, std::string name);
 
-    static SpriteRegistry build(SpriteRegistryDesc desc);
-
     // TODO: Separate into unload and unregister
     std::expected<void, common::SpriteError> unload_sprite(const Device& device,
                                                            std::string sprite);
+
+    Dimensions2D sprite_size_pixels(SpriteID id);
+    Size2D sprite_size(SpriteID id, Size2D relative_window_dimensions,
+                       vk::Extent2D pixel_window_dimensions,
+                       float resolution_scale, float sprite_scale);
 
     void destroy(const Device& device);
 

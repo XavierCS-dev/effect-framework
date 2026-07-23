@@ -9,7 +9,6 @@
 namespace effect::renderer::vulkan {
 
 struct DescriptorSetDesc {
-    const Device& device;
     vk::DescriptorSetLayoutCreateInfo layout_info{};
 };
 
@@ -18,7 +17,8 @@ struct DescriptorSet {
     vk::DescriptorSetLayout layout{};
     uint32_t slot{};
 
-    static DescriptorSet build(const DescriptorSetDesc& desc);
+    static DescriptorSet build(const Device& device,
+                               const DescriptorSetDesc& desc);
 
     void destroy(const Device& device) { device.device().destroy(layout); }
 };

@@ -1,62 +1,25 @@
 #ifndef EFFECT_RENDERER_RENDERPASS_HPP
 #define EFFECT_RENDERER_RENDERPASS_HPP
 
+#include "effect_common/gen_vec/gen_vec.hpp"
+#include "effect_renderer/rendergraph/render_resource.hpp"
 #include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/image/image.hpp"
 #include "effect_vulkan/pipeline/pipeline.hpp"
 #include <cstdint>
 #include <functional>
+#include <string>
 #include <string_view>
 #include <unordered_map>
+
 namespace effect::renderer {
-enum class ShaderAccess {
-    eRead,
-    eWrite,
-    eReadWrite,
-};
-
-enum class ShaderUsage {
-    eVertexBuffer,
-    eIndexBuffer,
-    eStorageBuffer,
-    eColourAttachment,
-    eDepthAttachment,
-    eSampledImage,
-};
-
-enum class RenderAttachmentUsage { eLocalRead, eRenderTarget };
-
-enum class ShaderStage : uint32_t {
-    eVertex = 1,
-    eFragment = 1 << 1,
-};
-
-enum class RenderPassType {
-    eGraphics,
-    eCompute,
-    eTransfer,
-};
-
-// TODO: Consider the fact that handles may go stale..eg reallocation!
-// also don't store barriers in handles, store elsewhere
-struct RenderImageHandle {
-    vulkan::Image& image;
-};
-
-struct RenderBufferHandle {
-    vulkan::UnmanagedBuffer& buffer;
-};
-
-struct ResourceUsage {
-    ShaderUsage usage{};
-    ShaderStage stage{};
-    ShaderAccess access{};
-};
 
 struct RenderContext {
-    vk::CommandBuffer cmd{};
-    std::vector<RenderImageHandle> images{};
-    std::vector<RenderBufferHandle> buffers{};
+    vulkan::Image get(ImageResourceHandle handle);
+    vulkan::UnmanagedBuffer get(BufferResourceHandle handle);
+
+    common::GenVec<vulkan::UnmanagedBuffer> buffers{};
+    common::GenVec<vulkan::Image> images{};
 };
 
 struct RenderJob {
@@ -91,9 +54,12 @@ class GraphicsPass {
 
     GraphicsPass& set_callback(std::function<void(RenderContext&)> callback);
 
+    void add_pipeline(std::string_view pipeline);
+
   private:
     std::string m_name{};
     std::unordered_map<std::string, ResourceUsage> m_usages{};
+    std::string m_pipeline{};
     std::function<void(RenderContext&)> m_callback{};
 };
 

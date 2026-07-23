@@ -18,7 +18,6 @@ class DataWriter;
 class TransferQueue;
 
 struct BufferDesc {
-    const Device& device;
     std::string_view name;
     size_t initial_size{};
     BufferType type{};
@@ -89,7 +88,7 @@ class UnmanagedBuffer {
     }
     ~UnmanagedBuffer() = default;
 
-    static UnmanagedBuffer build(const BufferDesc& desc);
+    static UnmanagedBuffer build(const Device& device, const BufferDesc& desc);
 
     size_t allocation_size();
     size_t item_capacity();

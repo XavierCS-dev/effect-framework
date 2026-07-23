@@ -40,11 +40,11 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
         .present_mode = desc.present_mode,
     });
 
-    auto queue = Queue::build({.device = device});
+    auto queue = Queue::build(device);
 
     std::vector<Frame2D> frames{};
     for (uint32_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
-        frames.emplace_back(Frame2D::build({.device = device, .queue = queue}));
+        frames.emplace_back(Frame2D::build(device, queue));
     }
 
     // TODO: Move sprite descriptors into sprite registry where it makes sense
@@ -59,9 +59,8 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
             .setType(vk::DescriptorType::eInputAttachment)
             .setDescriptorCount(1)};
     auto descriptor_pool = DescriptorPool::build(
-        {.device = device,
-         .sizes = pool_sizes,
-         .flags = vk::DescriptorPoolCreateFlagBits::eUpdateAfterBind});
+        device, {.sizes = pool_sizes,
+                 .flags = vk::DescriptorPoolCreateFlagBits::eUpdateAfterBind});
 
     std::vector<vk::DescriptorSetLayoutBinding> post_process_bindings{
         vk::DescriptorSetLayoutBinding{}
@@ -71,8 +70,8 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
             .setStageFlags(vk::ShaderStageFlagBits::eFragment)};
 
     auto post_process_set = DescriptorSet::build(
-        {.device = device,
-         .layout_info = vk::DescriptorSetLayoutCreateInfo{}
+        device,
+        {.layout_info = vk::DescriptorSetLayoutCreateInfo{}
                             .setFlags(vk::DescriptorSetLayoutCreateFlagBits::
                                           eUpdateAfterBindPool)
                             .setBindings(post_process_bindings)});
@@ -81,14 +80,12 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
 
     auto camera = Camera2D::build({});
 
-    auto sprite_registery =
-        SpriteRegistry::build({.device = device,
-                               .pool = descriptor_pool,
-                               .filter = vk::Filter::eNearest});
+    auto sprite_registery = SpriteRegistry::build(
+        device, {.pool = descriptor_pool, .filter = vk::Filter::eNearest});
 
     auto draw_pipeline = Pipeline::build(
-        {.device = device,
-         .type = PipelineType::eGraphics,
+        device,
+        {.type = PipelineType::eGraphics,
          .out_attachment_format = swapchain.format(),
          .enable_alpha = true,
          .src_colour_factor = vk::BlendFactor::eOne,
@@ -112,8 +109,8 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
                  .setStageFlags(vk::ShaderStageFlagBits::eFragment)}});
 
     auto post_process_pipeline = Pipeline::build(
-        {.device = device,
-         .type = PipelineType::eGraphics,
+        device,
+        {.type = PipelineType::eGraphics,
          .out_attachment_format = swapchain.format(),
          .enable_alpha = false,
          .src_colour_factor = vk::BlendFactor::eSrcAlpha,
@@ -127,31 +124,28 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
                                  .entry_point = "fragMain"}},
          .layouts = {post_process_set.layout}});
 
-    auto draw_image = DrawImage::build_image({.device = device,
-                                              .extent = swapchain.extent(),
-                                              .format = swapchain.format()});
-    auto draw_image_sampler = DrawImage::build_sampler(
-        {.device = device, .filter = vk::Filter::eLinear});
+    auto draw_image = DrawImage::build_image(
+        device, {.extent = swapchain.extent(), .format = swapchain.format()});
+    auto draw_image_sampler =
+        DrawImage::build_sampler(device, {.filter = vk::Filter::eLinear});
 
     descriptor_pool.write_image_descriptor_set(
         device, post_process_set, vk::ImageLayout::eRenderingLocalRead,
         vk::DescriptorType::eInputAttachment, draw_image.image_view(),
         draw_image_sampler);
 
-    auto depth_image = DepthImage::build_image(
-        {.device = device, .extent = draw_image.extent()});
+    auto depth_image =
+        DepthImage::build_image(device, {.extent = draw_image.extent()});
 
-    auto depth_image_sampler = DepthImage::build_sampler({.device = device});
+    auto depth_image_sampler = DepthImage::build_sampler(device, {});
 
-    auto transfer_queue =
-        TransferQueue::build({.device = device, .queue = queue});
+    auto transfer_queue = TransferQueue::build(device, queue);
 
     auto index_buffer =
-        UnmanagedBuffer::build({.device = device,
-                                .name = "Renderer2D_IndexBuffer",
-                                .initial_size = 6,
-                                .type = BufferType::eIndex,
-                                .item_size = sizeof(uint32_t)});
+        UnmanagedBuffer::build(device, {.name = "Renderer2D_IndexBuffer",
+                                        .initial_size = 6,
+                                        .type = BufferType::eIndex,
+                                        .item_size = sizeof(uint32_t)});
 
     std::array<uint32_t, 3> sprite_indices = {0, 1, 2};
     /* transfer_queue->init(); */

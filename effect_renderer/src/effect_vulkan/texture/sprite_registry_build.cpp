@@ -7,7 +7,8 @@
 
 using namespace effect::renderer::vulkan;
 
-SpriteRegistry SpriteRegistry::build(SpriteRegistryDesc desc) {
+SpriteRegistry SpriteRegistry::build(const Device& device,
+                                     SpriteRegistryDesc desc) {
     auto descriptor_bindings = {
         vk::DescriptorSetLayoutBinding{}
             .setBinding(0)
@@ -24,10 +25,10 @@ SpriteRegistry SpriteRegistry::build(SpriteRegistryDesc desc) {
             .setFlags(
                 vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool)
             .setBindings(descriptor_bindings);
-    auto sprite_set = DescriptorSet::build(
-        {.device = desc.device, .layout_info = layout_info});
+    auto sprite_set =
+        DescriptorSet::build(device, {.layout_info = layout_info});
 
-    desc.pool.allocate_descriptor_set(desc.device, sprite_set);
+    desc.pool.allocate_descriptor_set(device, sprite_set);
 
     auto sampler_info =
         vk::SamplerCreateInfo{}
@@ -46,7 +47,7 @@ SpriteRegistry SpriteRegistry::build(SpriteRegistryDesc desc) {
             .setMaxLod(VK_LOD_CLAMP_NONE)
             .setUnnormalizedCoordinates(false)
             .setBorderColor({});
-    auto sampler = desc.device.device().createSampler(sampler_info);
+    auto sampler = device.device().createSampler(sampler_info);
 
     auto descriptor_info = vk::DescriptorImageInfo{}.setSampler(sampler);
     auto write = vk::WriteDescriptorSet{}
@@ -56,7 +57,7 @@ SpriteRegistry SpriteRegistry::build(SpriteRegistryDesc desc) {
                      .setDstBinding(0)
                      .setDstSet(sprite_set.set)
                      .setImageInfo(descriptor_info);
-    desc.device.device().updateDescriptorSets(write, {});
+    device.device().updateDescriptorSets(write, {});
 
     return SpriteRegistry(std::move(sprite_set), sampler);
 }

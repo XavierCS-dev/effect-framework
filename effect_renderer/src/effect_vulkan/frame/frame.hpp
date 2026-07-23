@@ -14,11 +14,6 @@ namespace effect::renderer::vulkan {
 class Queue;
 class DataWriter;
 
-struct FrameDesc {
-    const Device& device;
-    const Queue& queue;
-};
-
 class Frame {
   public:
     GETTER(command_buffer)
@@ -30,7 +25,7 @@ class Frame {
         : m_pool{pool}, m_command_buffer{buffer},
           m_timeline_semaphore{timeline_semaphore} {}
 
-    static Frame build(const FrameDesc& desc);
+    static Frame build(const Device& device, const Queue& queue);
 
     Frame(const Frame&) = delete;
     Frame& operator=(const Frame&) = delete;

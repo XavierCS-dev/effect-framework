@@ -35,11 +35,6 @@ struct WorkerData {
 
 class Queue;
 
-struct TransferQueueDesc {
-    const Device& device;
-    Queue& queue;
-};
-
 class TransferQueue {
   public:
     GETTER(timeline_semaphore)
@@ -69,7 +64,8 @@ class TransferQueue {
             std::jthread(std::bind_front(&TransferQueue::m_run_worker, this));
     } */
 
-    static std::unique_ptr<TransferQueue> build(const TransferQueueDesc& desc);
+    static std::unique_ptr<TransferQueue> build(const Device& device,
+                                                const Queue& queue);
 
     TransferQueue(const TransferQueue&) = delete;
     TransferQueue& operator=(const TransferQueue&) = delete;

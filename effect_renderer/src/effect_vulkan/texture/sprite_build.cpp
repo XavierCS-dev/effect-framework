@@ -10,7 +10,7 @@
 using namespace effect::renderer::vulkan;
 
 std::expected<Sprite, effect::common::SpriteError>
-Sprite::build(SpriteDesc desc) {
+Sprite::build(const Device& device, SpriteDesc desc) {
     ImageData img_data{};
     img_data.data = stbi_load(desc.path.c_str(), &img_data.width,
                               &img_data.height, &img_data.channels, 4);
@@ -18,8 +18,8 @@ Sprite::build(SpriteDesc desc) {
         return std::unexpected("Failed to load image file");
     }
     auto image = Image::build(
-        {.device = desc.device,
-         .memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
+        device,
+        {.memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
          .mip_levels = 1,
          .aspect_mask = vk::ImageAspectFlagBits::eColor,
          .usages = vk::ImageUsageFlagBits::eSampled |

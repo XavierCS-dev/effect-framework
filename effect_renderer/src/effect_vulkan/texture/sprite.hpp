@@ -14,7 +14,6 @@
 namespace effect::renderer::vulkan {
 
 struct SpriteDesc {
-    const Device& device;
     std::filesystem::path path;
 };
 
@@ -25,7 +24,8 @@ class Sprite {
     Sprite(Image image, ImageData cpu_data)
         : m_image{std::move(image)}, m_cpu_data{std::move(cpu_data)} {}
 
-    static std::expected<Sprite, common::SpriteError> build(SpriteDesc desc);
+    static std::expected<Sprite, common::SpriteError>
+    build(const Device& device, SpriteDesc desc);
 
     Sprite(const Sprite&) = delete;
     Sprite& operator=(const Sprite&) = delete;

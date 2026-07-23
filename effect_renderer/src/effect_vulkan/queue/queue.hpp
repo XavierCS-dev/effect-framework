@@ -11,10 +11,6 @@
 
 namespace effect::renderer::vulkan {
 
-struct QueueDesc {
-    const Device& device;
-};
-
 class Queue {
   public:
     GETTER(queue)
@@ -26,7 +22,7 @@ class Queue {
         : m_queue{queue}, m_queue_family{queue_family}, m_instant_cmd{cmd},
           m_instant_pool{pool} {}
 
-    static Queue build(const QueueDesc& desc);
+    static Queue build(const Device& device);
 
     Queue(const Queue&) = delete;
     Queue& operator=(const Queue&) = delete;

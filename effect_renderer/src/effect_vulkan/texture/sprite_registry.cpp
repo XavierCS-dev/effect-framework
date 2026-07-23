@@ -16,7 +16,7 @@ std::expected<effect::renderer::SpriteID, effect::common::SpriteError>
 SpriteRegistry::load_sprite(const Device& device, TransferQueue& transfer_queue,
                             std::filesystem::path path, std::string name) {
 
-    auto new_sprite = Sprite::build({.device = device, .path = path});
+    auto new_sprite = Sprite::build(device, {.path = path});
     if (!new_sprite) {
         return std::unexpected(new_sprite.error());
     }

@@ -5,21 +5,19 @@
 
 using namespace effect::renderer::vulkan;
 
-Frame2D Frame2D::build(const Frame2DDesc& desc) {
-    auto frame = Frame::build({.device = desc.device, .queue = desc.queue});
+Frame2D Frame2D::build(const Device& device, const Queue& queue) {
+    auto frame = Frame::build(device, queue);
     auto instance_data =
-        UnmanagedBuffer::build({.device = desc.device,
-                                .name = "Frame2D_InstanceData",
-                                .initial_size = 1,
-                                .type = BufferType::eGeneral,
-                                .item_size = sizeof(PixelActor2D)});
+        UnmanagedBuffer::build(device, {.name = "Frame2D_InstanceData",
+                                        .initial_size = 1,
+                                        .type = BufferType::eGeneral,
+                                        .item_size = sizeof(PixelActor2D)});
 
     auto uniform_data =
-        UnmanagedBuffer::build({.device = desc.device,
-                                .name = "Frame2D_UniformData",
-                                .initial_size = 1,
-                                .type = BufferType::eGeneral,
-                                .item_size = sizeof(UniformData)});
+        UnmanagedBuffer::build(device, {.name = "Frame2D_UniformData",
+                                        .initial_size = 1,
+                                        .type = BufferType::eGeneral,
+                                        .item_size = sizeof(UniformData)});
 
     return {std::move(frame), std::move(instance_data),
             std::move(uniform_data)};

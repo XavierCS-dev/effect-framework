@@ -1,12 +1,13 @@
+#include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/queue/queue.hpp"
 
 using namespace effect::renderer::vulkan;
 
-Queue Queue::build(const QueueDesc& desc) {
+Queue Queue::build(const Device& device) {
     vk::Queue queue{};
     uint32_t queue_family{};
     bool found_queue{false};
-    auto queue_families = desc.device.vkb_device().queue_families;
+    auto queue_families = device.vkb_device().queue_families;
     VkQueueFlags desired_flags = VK_QUEUE_GRAPHICS_BIT | VK_QUEUE_COMPUTE_BIT;
     for (size_t i = 0; i < queue_families.size(); ++i) {
         auto& properties = queue_families[i];
@@ -22,16 +23,16 @@ Queue Queue::build(const QueueDesc& desc) {
                         std::source_location::current(), true);
     }
 
-    queue = desc.device.device().getQueue(queue_family, 0);
+    queue = device.device().getQueue(queue_family, 0);
 
     auto pool_info =
         vk::CommandPoolCreateInfo{}.setQueueFamilyIndex(queue_family);
-    auto pool = desc.device.device().createCommandPool(pool_info);
+    auto pool = device.device().createCommandPool(pool_info);
     auto cmd_info = vk::CommandBufferAllocateInfo{}
                         .setCommandBufferCount(1)
                         .setCommandPool(pool)
                         .setLevel(vk::CommandBufferLevel::ePrimary);
-    auto cmd = desc.device.device().allocateCommandBuffers(cmd_info)[0];
+    auto cmd = device.device().allocateCommandBuffers(cmd_info)[0];
 
     return Queue{queue, queue_family, cmd, pool};
 }

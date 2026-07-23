@@ -2,9 +2,9 @@
 
 using namespace effect::renderer::vulkan;
 
-DescriptorSet DescriptorSet::build(const DescriptorSetDesc& desc) {
-    auto layout =
-        desc.device.device().createDescriptorSetLayout(desc.layout_info);
+DescriptorSet DescriptorSet::build(const Device& device,
+                                   const DescriptorSetDesc& desc) {
+    auto layout = device.device().createDescriptorSetLayout(desc.layout_info);
     return DescriptorSet{
         .set = nullptr,
         .layout = layout,

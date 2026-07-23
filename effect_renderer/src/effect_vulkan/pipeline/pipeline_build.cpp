@@ -1,6 +1,7 @@
 #include "effect_common/debug/logger.hpp"
 #include "effect_common/util/util.hpp"
 #include "effect_vulkan/common.hpp"
+#include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/pipeline/pipeline.hpp"
 #include "effect_vulkan/pipeline/push_constants.hpp"
 #include "effect_vulkan/util/util.hpp"
@@ -8,22 +9,22 @@
 
 using namespace effect::renderer::vulkan;
 
-Pipeline build_graphics_pipeline(const PipelineDesc& desc) {
+Pipeline build_graphics_pipeline(const Device& device,
+                                 const PipelineDesc& desc) {
     auto layout_info =
         vk::PipelineLayoutCreateInfo{}.setSetLayouts(desc.layouts);
     std::vector<vk::PushConstantRange> push_ranges{};
     push_ranges.append_range(desc.push_constant_ranges);
     layout_info = layout_info.setPushConstantRanges(push_ranges);
 
-    auto pipeline_layout =
-        desc.device.device().createPipelineLayout(layout_info);
+    auto pipeline_layout = device.device().createPipelineLayout(layout_info);
 
     std::vector<vk::PipelineShaderStageCreateInfo> shader_stage_infos{};
     std::vector<vk::ShaderModule> modules{};
     for (auto& shader_stage : desc.shaders) {
         auto shader_data = effect::util::as_bytes(shader_stage.path);
         auto module_info = vk::ShaderModuleCreateInfo{}.setCode(shader_data);
-        auto module = desc.device.device().createShaderModule(module_info);
+        auto module = device.device().createShaderModule(module_info);
         modules.emplace_back(module);
         auto shader_info = vk::PipelineShaderStageCreateInfo{}
                                .setModule(module)
@@ -108,20 +109,20 @@ Pipeline build_graphics_pipeline(const PipelineDesc& desc) {
                              .setPNext(&pipeline_rendering_info);
 
     auto [res, pipelines] =
-        desc.device.device().createGraphicsPipelines(nullptr, pipeline_info);
+        device.device().createGraphicsPipelines(nullptr, pipeline_info);
     check_result(res, std::source_location::current(), true);
 
     for (auto module : modules) {
-        desc.device.device().destroyShaderModule(module);
+        device.device().destroyShaderModule(module);
     }
 
     return Pipeline{pipelines.back(), pipeline_layout};
 }
 
-Pipeline Pipeline::build(const PipelineDesc& desc) {
+Pipeline Pipeline::build(const Device& device, const PipelineDesc& desc) {
     switch (desc.type) {
     case PipelineType::eGraphics:
-        return build_graphics_pipeline(desc);
+        return build_graphics_pipeline(device, desc);
     case PipelineType::eCompute:
         effect::log_err("Compute pipelines not yet supported",
                         std::source_location::current(), true);
