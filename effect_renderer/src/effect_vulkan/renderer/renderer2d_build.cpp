@@ -166,19 +166,17 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
 
     GPUResources gpu_resources{*device};
     ResourceIDs ids{};
-    ids.index_buffer = gpu_resources.buffers.insert(std::move(index_buffer));
+    ids.index_buffer = gpu_resources.insert(std::move(index_buffer));
     ids.post_process_pipeline =
-        gpu_resources.pipelines.insert(std::move(post_process_pipeline));
-    ids.draw_pipeline =
-        gpu_resources.pipelines.insert(std::move(draw_pipeline));
-    ids.post_process_set =
-        gpu_resources.descriptor_sets.insert(std::move(post_process_set));
-    ids.draw_image = gpu_resources.images.insert(std::move(draw_image));
-    ids.depth_image = gpu_resources.images.insert(std::move(depth_image));
+        gpu_resources.insert(std::move(post_process_pipeline));
+    ids.draw_pipeline = gpu_resources.insert(std::move(draw_pipeline));
+    ids.post_process_set = gpu_resources.insert(std::move(post_process_set));
+    ids.draw_image = gpu_resources.insert(std::move(draw_image));
+    ids.depth_image = gpu_resources.insert(std::move(depth_image));
     ids.draw_image_sampler =
-        gpu_resources.samplers.insert(std::move(draw_image_sampler));
+        gpu_resources.insert(std::move(draw_image_sampler));
     ids.depth_image_sampler =
-        gpu_resources.samplers.insert(std::move(depth_image_sampler));
+        gpu_resources.insert(std::move(depth_image_sampler));
 
     return std::make_unique<Renderer2D>(
         std::move(instance), std::move(device), std::move(queue),

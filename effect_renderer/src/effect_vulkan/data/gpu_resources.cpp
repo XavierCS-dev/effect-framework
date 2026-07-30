@@ -4,19 +4,19 @@
 using namespace effect::renderer::vulkan;
 
 void GPUResources::destroy(const Device& device) {
-    for (auto& buffer : buffers) {
+    for (auto& buffer : m_buffers) {
         buffer.destroy(device);
     }
-    for (auto& image : images) {
+    for (auto& image : m_images) {
         image.destroy(device);
     }
-    for (auto& sampler : samplers) {
+    for (auto& sampler : m_samplers) {
         device.device().destroySampler(sampler);
     }
-    for (auto& set : descriptor_sets) {
+    for (auto& set : m_descriptor_sets) {
         set.destroy(device);
     }
-    for (auto& pipeline : pipelines) {
+    for (auto& pipeline : m_pipelines) {
         pipeline.destroy(device);
     }
 }

@@ -56,14 +56,14 @@ struct Renderer2DDesc {
 
 // TODO Temporary while not using rendergraph
 struct ResourceIDs {
-    common::GenIndex draw_pipeline{};
-    common::GenIndex post_process_pipeline{};
-    common::GenIndex draw_image{};
-    common::GenIndex depth_image{};
-    common::GenIndex index_buffer{};
-    common::GenIndex post_process_set{};
-    common::GenIndex draw_image_sampler{};
-    common::GenIndex depth_image_sampler{};
+    PipelineHandle draw_pipeline{};
+    PipelineHandle post_process_pipeline{};
+    ImageHandle draw_image{};
+    ImageHandle depth_image{};
+    BufferHandle index_buffer{};
+    DescriptorSetHandle post_process_set{};
+    SamplerHandle draw_image_sampler{};
+    SamplerHandle depth_image_sampler{};
 };
 
 class Renderer2D {

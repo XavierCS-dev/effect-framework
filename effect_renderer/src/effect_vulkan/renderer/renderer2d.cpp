@@ -38,12 +38,10 @@ void Renderer2D::begin_frame() {
                            m_frame_indices.frame_in_flight);
 
     auto cmd = current_frame.command_buffer();
-    auto& draw_image = *m_gpu_resources.images.get(m_resource_ids.draw_image);
-    auto& depth_image = *m_gpu_resources.images.get(m_resource_ids.depth_image);
-    auto& draw_pipeline =
-        *m_gpu_resources.pipelines.get(m_resource_ids.draw_pipeline);
-    auto& index_buffer =
-        *m_gpu_resources.buffers.get(m_resource_ids.index_buffer);
+    auto& draw_image = *m_gpu_resources.get(m_resource_ids.draw_image);
+    auto& depth_image = *m_gpu_resources.get(m_resource_ids.depth_image);
+    auto& draw_pipeline = *m_gpu_resources.get(m_resource_ids.draw_pipeline);
+    auto& index_buffer = *m_gpu_resources.get(m_resource_ids.index_buffer);
 
     auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
         vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
@@ -109,8 +107,7 @@ void Renderer2D::draw_sprite_batch(std::span<PixelActor2D> transforms,
                 sprite.index, sprite.generation),
             std::source_location::current(), true);
     }
-    auto& draw_pipeline =
-        *m_gpu_resources.pipelines.get(m_resource_ids.draw_pipeline);
+    auto& draw_pipeline = *m_gpu_resources.get(m_resource_ids.draw_pipeline);
     auto& sprite_data = m_sprite_registry.sprite(sprite);
     const auto& dims = sprite_data.extent();
     auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
@@ -141,11 +138,11 @@ void Renderer2D::end_frame() {
 
     cmd.endRendering();
 
-    auto& draw_image = *m_gpu_resources.images.get(m_resource_ids.draw_image);
+    auto& draw_image = *m_gpu_resources.get(m_resource_ids.draw_image);
     auto& post_process_pipeline =
-        *m_gpu_resources.pipelines.get(m_resource_ids.post_process_pipeline);
+        *m_gpu_resources.get(m_resource_ids.post_process_pipeline);
     auto& post_process_set =
-        *m_gpu_resources.descriptor_sets.get(m_resource_ids.post_process_set);
+        *m_gpu_resources.get(m_resource_ids.post_process_set);
 
     insert_image_barrier(cmd, BarrierType::eDrawImageDrawToLocalRead,
                          draw_image.image(), draw_image.subresource_range(),
@@ -203,7 +200,7 @@ effect::renderer::Dimensions2D Renderer2D::sprite_size_pixels(SpriteID id) {
 }
 
 effect::renderer::Size2D Renderer2D::sprite_size(SpriteID id) {
-    auto& draw_image = *m_gpu_resources.images.get(m_resource_ids.draw_image);
+    auto& draw_image = *m_gpu_resources.get(m_resource_ids.draw_image);
     return m_sprite_registry.sprite_size(
         id, {.width = SCREEN_WIDTH_RELATIVE, .height = SCREEN_HEIGHT_RELATIVE},
         draw_image.extent(), m_pixel_scaling.resolution_scaling,
@@ -220,12 +217,12 @@ void Renderer2D::resize(uint32_t width, uint32_t height) {
 }
 
 void Renderer2D::m_resize() {
-    auto& draw_image = *m_gpu_resources.images.get(m_resource_ids.draw_image);
-    auto& depth_image = *m_gpu_resources.images.get(m_resource_ids.depth_image);
+    auto& draw_image = *m_gpu_resources.get(m_resource_ids.draw_image);
+    auto& depth_image = *m_gpu_resources.get(m_resource_ids.depth_image);
     auto& post_process_set =
-        *m_gpu_resources.descriptor_sets.get(m_resource_ids.post_process_set);
+        *m_gpu_resources.get(m_resource_ids.post_process_set);
     auto& draw_image_sampler =
-        *m_gpu_resources.samplers.get(m_resource_ids.post_process_set);
+        *m_gpu_resources.get(m_resource_ids.draw_image_sampler);
 
     m_device->device().waitIdle();
     m_window_size = m_new_size;
