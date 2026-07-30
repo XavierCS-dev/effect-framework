@@ -14,9 +14,10 @@ using namespace effect::renderer::vulkan;
 
 std::expected<effect::renderer::SpriteID, effect::common::SpriteError>
 SpriteRegistry::load_sprite(const Device& device, TransferQueue& transfer_queue,
+                            GPUResources& gpu_resources,
                             std::filesystem::path path, std::string name) {
 
-    auto new_sprite = Sprite::build(device, {.path = path});
+    auto new_sprite = Sprite::build(device, gpu_resources, {.path = path});
     if (!new_sprite) {
         return std::unexpected(new_sprite.error());
     }
@@ -25,7 +26,8 @@ SpriteRegistry::load_sprite(const Device& device, TransferQueue& transfer_queue,
     auto descriptor_img_info =
         vk::DescriptorImageInfo{}
             .setImageLayout(vk::ImageLayout::eShaderReadOnlyOptimal)
-            .setImageView(sprite_ref.image().image_view())
+            .setImageView(
+                gpu_resources.get(sprite_ref.image()).value().image_view())
             .setSampler(*m_sampler);
     auto write_descriptor_set =
         vk::WriteDescriptorSet{}
@@ -44,16 +46,16 @@ SpriteRegistry::load_sprite(const Device& device, TransferQueue& transfer_queue,
     // TODO: Is this needed?
     transfer_queue.wait_idle(device);
 
-    sprite.load(device, transfer_queue);
+    sprite.load(device, gpu_resources, transfer_queue);
     return sprite_id;
 }
 
 std::expected<void, effect::common::SpriteError>
-SpriteRegistry::unload_sprite(const Device& device, std::string sprite) {
+SpriteRegistry::unload_sprite(std::string sprite) {
     if (m_sprite_ids.contains(sprite)) {
         auto& sprite_id = m_sprite_ids.at(sprite);
         auto& sprite_data = m_sprite_indices.get(sprite_id).value();
-        sprite_data.destroy(device);
+        sprite_data.destroy();
         m_sprite_indices.pop(sprite_id);
         m_sprite_ids.erase(sprite);
         return {};
@@ -87,7 +89,7 @@ SpriteRegistry::sprite_size(SpriteID id, Size2D relative_window_dimensions,
 
 void SpriteRegistry::destroy(const Device& device) {
     for (auto& entry : m_sprite_indices) {
-        entry.destroy(device);
+        entry.destroy();
     }
     m_sprite_indices.clear();
     m_sprite_set.destroy(device);

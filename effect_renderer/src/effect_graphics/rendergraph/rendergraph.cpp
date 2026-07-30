@@ -1,6 +1,6 @@
 #include "effect_common/debug/logger.hpp"
 #include "effect_renderer/rendergraph/rendergraph.hpp"
-#include "effect_vulkan/data/render_data.hpp"
+#include "effect_vulkan/data/gpu_resources.hpp"
 #include <algorithm>
 #include <format>
 #include <print>
@@ -16,8 +16,8 @@ void RenderGraph::add_pass(const GraphicsPass& pass) {
     m_graphics_passes.push_back(pass);
 }
 
-void RenderGraph::compile(vulkan::RenderData& render_data) {
-    auto& _ = render_data;
+void RenderGraph::compile(vulkan::GPUResources& gpu_resources) {
+    auto& _ = gpu_resources;
 
     // TODO: how do I represent the fact that some jobs can execute out of
     // order? The only thing I can think of is just simply just submitting

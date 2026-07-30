@@ -48,11 +48,11 @@ class SpriteRegistry {
     /// The sprite ID index is both the texture ID and the UV data offset
     std::expected<SpriteID, common::SpriteError>
     load_sprite(const Device& device, TransferQueue& transfer_queue,
-                std::filesystem::path path, std::string name);
+                GPUResources& gpu_resources, std::filesystem::path path,
+                std::string name);
 
     // TODO: Separate into unload and unregister
-    std::expected<void, common::SpriteError> unload_sprite(const Device& device,
-                                                           std::string sprite);
+    std::expected<void, common::SpriteError> unload_sprite(std::string sprite);
 
     Dimensions2D sprite_size_pixels(SpriteID id);
     Size2D sprite_size(SpriteID id, Size2D relative_window_dimensions,

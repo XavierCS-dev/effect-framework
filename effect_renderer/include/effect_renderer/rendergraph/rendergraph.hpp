@@ -3,7 +3,7 @@
 
 #include "effect_renderer/rendergraph/render_resource.hpp"
 #include "effect_renderer/rendergraph/renderpass.hpp"
-#include "effect_vulkan/data/render_data.hpp"
+#include "effect_vulkan/data/gpu_resources.hpp"
 #include "effect_vulkan/image/image.hpp"
 #include "effect_vulkan/pipeline/pipeline.hpp"
 #include "vulkan/vulkan.hpp"
@@ -24,7 +24,7 @@ class RenderGraph {
     void create_pipeline(const vulkan::PipelineDesc& desc);
     void add_pass(const GraphicsPass& pass);
 
-    void compile(vulkan::RenderData& render_data);
+    void compile(vulkan::GPUResources& gpu_resources);
     void execute();
 
   private:

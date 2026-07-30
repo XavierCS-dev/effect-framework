@@ -2,6 +2,7 @@
 #define EFFECT_RENDERER_RENDERPASS_HPP
 
 #include "effect_common/gen_vec/gen_vec.hpp"
+#include "effect_renderer/common.hpp"
 #include "effect_renderer/rendergraph/render_resource.hpp"
 #include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/image/image.hpp"
@@ -15,11 +16,11 @@
 namespace effect::renderer {
 
 struct RenderContext {
-    vulkan::Image get(ImageResourceHandle handle);
-    vulkan::UnmanagedBuffer get(BufferResourceHandle handle);
+    vulkan::Image get(ImageHandle handle);
+    vulkan::UnmanagedBuffer get(BufferHandle handle);
 
-    common::GenVec<vulkan::UnmanagedBuffer> buffers{};
-    common::GenVec<vulkan::Image> images{};
+    common::GenVec<vulkan::UnmanagedBuffer>& buffers;
+    common::GenVec<vulkan::Image>& images;
 };
 
 struct RenderJob {
@@ -56,7 +57,7 @@ class GraphicsPass {
 
     GraphicsPass& set_callback(std::function<void(RenderContext&)> callback);
 
-    void add_pipeline(std::string_view pipeline);
+    void set_pipeline(std::string_view pipeline);
 
   private:
     std::string m_name{};

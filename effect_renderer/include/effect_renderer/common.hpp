@@ -81,6 +81,26 @@ struct Viewport {
     float max_depth;
 };
 
+struct ImageHandle {
+    common::GenIndex idx{};
+};
+
+struct BufferHandle {
+    common::GenIndex idx{};
+};
+
+struct PipelineHandle {
+    common::GenIndex idx{};
+};
+
+struct SamplerHandle {
+    common::GenIndex idx{};
+};
+
+struct DescriptorSetHandle {
+    common::GenIndex idx{};
+};
+
 } // namespace effect::renderer
 
 #endif

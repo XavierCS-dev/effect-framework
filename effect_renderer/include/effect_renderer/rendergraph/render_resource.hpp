@@ -32,14 +32,6 @@ enum class ResourceLifetime {
     ePersistant,
 };
 
-struct ImageResourceHandle {
-    common::GenIndex idx{};
-};
-
-struct BufferResourceHandle {
-    common::GenIndex idx{};
-};
-
 struct ResourceUsage {
     ShaderUsage usage{};
     ShaderStage stage{};

@@ -6,11 +6,13 @@
 #include "vulkan/vulkan.hpp"
 #include <expected>
 #include <utility>
+#include <vulkan/vulkan_core.h>
 
 using namespace effect::renderer::vulkan;
 
 std::expected<Sprite, effect::common::SpriteError>
-Sprite::build(const Device& device, SpriteDesc desc) {
+Sprite::build(const Device& device, GPUResources& gpu_resources,
+              SpriteDesc desc) {
     ImageData img_data{};
     img_data.data = stbi_load(desc.path.c_str(), &img_data.width,
                               &img_data.height, &img_data.channels, 4);
@@ -27,6 +29,9 @@ Sprite::build(const Device& device, SpriteDesc desc) {
          .format = vk::Format::eR8G8B8A8Srgb,
          .extent = vk::Extent3D{static_cast<uint32_t>(img_data.width),
                                 static_cast<uint32_t>(img_data.height), 1}});
+    auto handle = gpu_resources.insert(std::move(image));
 
-    return Sprite{std::move(image), std::move(img_data)};
+    return Sprite{handle, std::move(img_data),
+                  vk::Extent2D{static_cast<uint32_t>(img_data.width),
+                               static_cast<uint32_t>(img_data.height)}};
 }

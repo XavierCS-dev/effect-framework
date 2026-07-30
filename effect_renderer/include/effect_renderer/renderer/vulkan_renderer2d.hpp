@@ -8,7 +8,7 @@
 #include "effect_renderer/renderer/instance.hpp"
 #include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/common.hpp"
-#include "effect_vulkan/data/render_data.hpp"
+#include "effect_vulkan/data/gpu_resources.hpp"
 #include "effect_vulkan/descriptors/descriptor_pool.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/device/device.hpp"
@@ -71,7 +71,7 @@ class Renderer2D {
     Renderer2D(Instance instance, Device device, Queue queue,
                Swapchain swapchain, std::vector<Frame2D> frames,
                vk::Extent2D window_size, DescriptorPool descriptor_pool,
-               SpriteRegistry sprite_registry, RenderData render_data,
+               SpriteRegistry sprite_registry, GPUResources gpu_resources,
                std::unique_ptr<TransferQueue> transfer_queue, Camera2D camera,
                PixelScaling pixel_scaling, float aspect_ratio,
                ResourceIDs resource_ids)
@@ -80,7 +80,7 @@ class Renderer2D {
           m_frames{std::move(frames)}, m_window_size{window_size},
           m_descriptor_pool{std::move(descriptor_pool)},
           m_sprite_registry{std::move(sprite_registry)},
-          m_render_data{std::move(render_data)},
+          m_gpu_resources{std::move(gpu_resources)},
           m_transfer_queue{std::move(transfer_queue)},
           m_camera{std::move(camera)}, m_pixel_scaling(pixel_scaling),
           m_aspect_ratio{aspect_ratio},
@@ -128,7 +128,7 @@ class Renderer2D {
     vk::Extent2D m_window_size;
     DescriptorPool m_descriptor_pool;
     SpriteRegistry m_sprite_registry;
-    RenderData m_render_data;
+    GPUResources m_gpu_resources;
     std::unique_ptr<TransferQueue> m_transfer_queue;
     bool m_resize_needed{false};
     vk::Extent2D m_new_size{};

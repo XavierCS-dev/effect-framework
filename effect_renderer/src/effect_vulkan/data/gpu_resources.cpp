@@ -1,9 +1,9 @@
-#include "effect_vulkan/data/render_data.hpp"
+#include "effect_vulkan/data/gpu_resources.hpp"
 #include "effect_vulkan/device/device.hpp"
 
 using namespace effect::renderer::vulkan;
 
-void RenderData::destroy(const Device& device) {
+void GPUResources::destroy(const Device& device) {
     for (auto& buffer : buffers) {
         buffer.destroy(device);
     }

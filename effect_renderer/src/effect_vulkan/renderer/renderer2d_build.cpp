@@ -3,7 +3,7 @@
 #include "effect_renderer/renderer/vulkan_renderer2d.hpp"
 #include "effect_vulkan/common.hpp"
 #include "effect_vulkan/constants.hpp"
-#include "effect_vulkan/data/render_data.hpp"
+#include "effect_vulkan/data/gpu_resources.hpp"
 #include "effect_vulkan/descriptors/descriptor_pool.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/device/device.hpp"
@@ -164,20 +164,21 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
         pixel_scaling.base_width, pixel_scaling.base_height, desc.window_width,
         desc.window_height);
 
-    RenderData render_data{};
+    GPUResources gpu_resources{};
     ResourceIDs ids{};
-    ids.index_buffer = render_data.buffers.insert(std::move(index_buffer));
+    ids.index_buffer = gpu_resources.buffers.insert(std::move(index_buffer));
     ids.post_process_pipeline =
-        render_data.pipelines.insert(std::move(post_process_pipeline));
-    ids.draw_pipeline = render_data.pipelines.insert(std::move(draw_pipeline));
+        gpu_resources.pipelines.insert(std::move(post_process_pipeline));
+    ids.draw_pipeline =
+        gpu_resources.pipelines.insert(std::move(draw_pipeline));
     ids.post_process_set =
-        render_data.descriptor_sets.insert(std::move(post_process_set));
-    ids.draw_image = render_data.images.insert(std::move(draw_image));
-    ids.depth_image = render_data.images.insert(std::move(depth_image));
+        gpu_resources.descriptor_sets.insert(std::move(post_process_set));
+    ids.draw_image = gpu_resources.images.insert(std::move(draw_image));
+    ids.depth_image = gpu_resources.images.insert(std::move(depth_image));
     ids.draw_image_sampler =
-        render_data.samplers.insert(std::move(draw_image_sampler));
+        gpu_resources.samplers.insert(std::move(draw_image_sampler));
     ids.depth_image_sampler =
-        render_data.samplers.insert(std::move(depth_image_sampler));
+        gpu_resources.samplers.insert(std::move(depth_image_sampler));
 
     return std::make_unique<Renderer2D>(
         std::move(instance), std::move(device), std::move(queue),
@@ -185,7 +186,7 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
         vk::Extent2D{desc.window_width, desc.window_height},
 
         std::move(descriptor_pool), std::move(sprite_registery),
-        std::move(render_data), std::move(transfer_queue), camera,
+        std::move(gpu_resources), std::move(transfer_queue), camera,
         pixel_scaling,
         static_cast<double>(desc.window_width) / desc.window_height, ids);
 }
