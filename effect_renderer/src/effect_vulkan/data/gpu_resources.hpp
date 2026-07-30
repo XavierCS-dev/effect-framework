@@ -8,6 +8,7 @@
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/image/image.hpp"
 #include "effect_vulkan/pipeline/pipeline.hpp"
+#include "effect_vulkan/texture/sampler.hpp"
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
 
@@ -17,12 +18,21 @@ struct ResourceID {
     common::GenIndex index{};
 };
 
-struct GPUResources {
+class GPUResources {
+  public:
+    explicit GPUResources(const Device& device) : m_device(device) {}
+
     common::GenVec<Pipeline> pipelines{};
     common::GenVec<Image> images{};
     common::GenVec<UnmanagedBuffer> buffers{};
     common::GenVec<vk::Sampler> samplers{};
     common::GenVec<DescriptorSet> descriptor_sets{};
+
+    PipelineHandle create_pipeline(const PipelineDesc& desc);
+    ImageHandle create_image(const ImageDesc& desc);
+    BufferHandle create_buffer(const BufferDesc& desc);
+    SamplerHandle create_sampler(const SamplerDesc& desc);
+    DescriptorSetHandle create_descriptor_set(const DescriptorSetDesc& desc);
 
     std::optional<Pipeline&> get(const PipelineHandle& handle) {
         return pipelines.get(handle.idx);
@@ -58,6 +68,9 @@ struct GPUResources {
     }
 
     void destroy(const Device& device);
+
+  private:
+    const Device& m_device;
 };
 
 } // namespace effect::renderer::vulkan

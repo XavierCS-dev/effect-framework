@@ -26,7 +26,7 @@ void Renderer2D::begin_frame() {
     m_frame_indices.frame_in_flight =
         m_frame_indices.frame_number % FRAMES_IN_FLIGHT;
     auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
-    current_frame.wait_and_reset(m_device);
+    current_frame.wait_and_reset(*m_device);
     m_transfer_queue->begin_frame(m_frame_indices.frame_in_flight);
 
     if (m_resize_needed) {
@@ -34,7 +34,7 @@ void Renderer2D::begin_frame() {
         m_resize_needed = false;
     }
 
-    m_swapchain.next_image(m_device, current_frame.frame(),
+    m_swapchain.next_image(*m_device, current_frame.frame(),
                            m_frame_indices.frame_in_flight);
 
     auto cmd = current_frame.command_buffer();
@@ -79,7 +79,7 @@ void Renderer2D::begin_frame() {
                            m_sprite_registry.sprite_set().set, {});
 
     current_frame.write_uniform(
-        m_device, *m_transfer_queue,
+        *m_device, *m_transfer_queue,
         {.view_matrix = m_camera.view,
          .screen_dims = {m_swapchain.extent().width,
                          m_swapchain.extent().height},
@@ -116,10 +116,10 @@ void Renderer2D::draw_sprite_batch(std::span<PixelActor2D> transforms,
     auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
     auto cmd = current_frame.command_buffer();
     auto instance_offset = current_frame.write_instance_data(
-        m_device, *m_transfer_queue, transforms);
+        *m_device, *m_transfer_queue, transforms);
     auto vertex_push_constants = PushConstants::Pixel2D::Vertex{
-        .entity_data = current_frame.instance_buffer().address(m_device),
-        .scene_data = current_frame.uniform_buffer().address(m_device),
+        .entity_data = current_frame.instance_buffer().address(*m_device),
+        .scene_data = current_frame.uniform_buffer().address(*m_device),
         .sprite_dims = {static_cast<float>(dims.height),
                         static_cast<float>(dims.width)}};
     cmd.pushConstants(draw_pipeline.layout(), vk::ShaderStageFlagBits::eVertex,
@@ -188,14 +188,14 @@ void Renderer2D::end_frame() {
                          current_frame.frame().swapchain_image);
     cmd.end();
     // TODO: Transfer queue wait idle should really happen here..
-    m_queue.submit(m_device, current_frame.frame(), m_transfer_queue.get());
-    m_swapchain.present(m_queue, m_device);
+    m_queue.submit(*m_device, current_frame.frame(), m_transfer_queue.get());
+    m_swapchain.present(m_queue, *m_device);
 }
 
 std::expected<effect::renderer::SpriteID, effect::common::SpriteError>
 Renderer2D::load_sprite(std::filesystem::path path, std::string_view name) {
     return m_sprite_registry.load_sprite(
-        m_device, *m_transfer_queue, m_gpu_resources, path, std::string(name));
+        *m_device, *m_transfer_queue, m_gpu_resources, path, std::string(name));
 }
 
 effect::renderer::Dimensions2D Renderer2D::sprite_size_pixels(SpriteID id) {
@@ -227,34 +227,35 @@ void Renderer2D::m_resize() {
     auto& draw_image_sampler =
         *m_gpu_resources.samplers.get(m_resource_ids.post_process_set);
 
-    m_device.device().waitIdle();
+    m_device->device().waitIdle();
     m_window_size = m_new_size;
-    m_swapchain.resize_swapchain(m_device, m_window_size);
-    draw_image.resize(m_device, {m_window_size.width, m_window_size.height, 1});
-    depth_image.resize(m_device,
+    m_swapchain.resize_swapchain(*m_device, m_window_size);
+    draw_image.resize(*m_device,
+                      {m_window_size.width, m_window_size.height, 1});
+    depth_image.resize(*m_device,
                        {m_window_size.width, m_window_size.height, 1});
     m_descriptor_pool.write_image_descriptor_set(
-        m_device, post_process_set, vk::ImageLayout::eRenderingLocalRead,
+        *m_device, post_process_set, vk::ImageLayout::eRenderingLocalRead,
         vk::DescriptorType::eInputAttachment, draw_image.image_view(),
         draw_image_sampler);
 }
 
 void Renderer2D::idle() {
-    m_device.device().waitIdle();
+    m_device->device().waitIdle();
     m_queue.idle();
 }
 
 Renderer2D::~Renderer2D() {
-    m_device.device().waitIdle();
-    m_gpu_resources.destroy(m_device);
-    m_descriptor_pool.destroy(m_device);
-    m_sprite_registry.destroy(m_device);
+    m_device->device().waitIdle();
+    m_gpu_resources.destroy(*m_device);
+    m_descriptor_pool.destroy(*m_device);
+    m_sprite_registry.destroy(*m_device);
     for (auto& frame : m_frames) {
-        frame.destroy(m_device);
+        frame.destroy(*m_device);
     }
-    m_swapchain.destroy(m_device, m_instance);
-    m_transfer_queue->destroy(m_device);
-    m_queue.destroy(m_device);
-    m_device.destroy();
+    m_swapchain.destroy(*m_device, m_instance);
+    m_transfer_queue->destroy(*m_device);
+    m_queue.destroy(*m_device);
+    m_device->destroy();
     m_instance.destroy();
 }

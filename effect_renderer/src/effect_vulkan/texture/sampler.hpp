@@ -6,7 +6,7 @@
 #include <vulkan/vulkan_enums.hpp>
 
 namespace effect::renderer::vulkan {
-struct SamplerInfo {
+struct SamplerDesc {
     vk::Filter min_filter{};
     vk::Filter mag_filter{};
     vk::SamplerMipmapMode mip_filter{};

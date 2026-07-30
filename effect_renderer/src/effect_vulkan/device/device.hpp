@@ -4,6 +4,7 @@
 #include "effect_common/util/util_macros.hpp"
 #include "vma.h"
 #include <VkBootstrap.h>
+#include <memory>
 #include <utility>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
@@ -35,16 +36,11 @@ class Device {
           m_vkb_device{vkb_device}, m_allocator{allocator},
           m_properties{properties} {}
 
-    static Device build(const DeviceDesc& desc);
+    static std::unique_ptr<Device> build(const DeviceDesc& desc);
 
     Device(const Device&) = delete;
     Device& operator=(const Device&) = delete;
-    Device(Device&& other) noexcept
-        : m_device{std::exchange(other.m_device, nullptr)},
-          m_physical_device{std::exchange(other.m_physical_device, nullptr)},
-          m_vkb_device{std::exchange(other.m_vkb_device, {})},
-          m_allocator{std::exchange(other.m_allocator, nullptr)},
-          m_properties{std::exchange(other.m_properties, {})} {}
+    Device(Device&& other) = delete;
     Device& operator=(Device&&) = delete;
     ~Device() = default;
 

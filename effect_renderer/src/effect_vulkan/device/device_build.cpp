@@ -1,6 +1,7 @@
 #include "effect_common/debug/logger.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/util/util.hpp"
+#include <memory>
 #include <vulkan/vulkan_core.h>
 
 using namespace effect::renderer::vulkan;
@@ -21,7 +22,7 @@ bool check_blit_support(vk::PhysicalDevice physical_device) {
     return true;
 }
 
-Device Device::build(const DeviceDesc& desc) {
+std::unique_ptr<Device> Device::build(const DeviceDesc& desc) {
     vkb::PhysicalDeviceSelector selector{desc.instance};
     auto features =
         vk::PhysicalDeviceFeatures{}.setLogicOp(true).setSamplerAnisotropy(
@@ -90,6 +91,7 @@ Device Device::build(const DeviceDesc& desc) {
     properties.max_sampler_anisotropy =
         device.physical_device.properties.limits.maxSamplerAnisotropy;
 
-    return Device{device.device, physical_device.physical_device, device,
-                  allocator, properties};
+    return std::make_unique<Device>(device.device,
+                                    physical_device.physical_device, device,
+                                    allocator, properties);
 }

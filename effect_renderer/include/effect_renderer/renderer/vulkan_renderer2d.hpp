@@ -68,7 +68,7 @@ struct ResourceIDs {
 
 class Renderer2D {
   public:
-    Renderer2D(Instance instance, Device device, Queue queue,
+    Renderer2D(Instance instance, std::unique_ptr<Device> device, Queue queue,
                Swapchain swapchain, std::vector<Frame2D> frames,
                vk::Extent2D window_size, DescriptorPool descriptor_pool,
                SpriteRegistry sprite_registry, GPUResources gpu_resources,
@@ -120,7 +120,7 @@ class Renderer2D {
   private:
     void m_resize();
     Instance m_instance;
-    Device m_device;
+    std::unique_ptr<Device> m_device;
     Queue m_queue;
     Swapchain m_swapchain;
     std::vector<Frame2D> m_frames;
