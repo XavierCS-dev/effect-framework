@@ -47,6 +47,9 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
         frames.emplace_back(Frame2D::build(*device, queue));
     }
 
+    GPUResources gpu_resources{*device};
+    ResourceIDs ids{};
+
     // TODO: Move sprite descriptors into sprite registry where it makes sense
     std::vector<vk::DescriptorPoolSize> pool_sizes = {
         vk::DescriptorPoolSize{}
@@ -58,6 +61,7 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
         vk::DescriptorPoolSize{}
             .setType(vk::DescriptorType::eInputAttachment)
             .setDescriptorCount(1)};
+
     auto descriptor_pool = DescriptorPool::build(
         *device, {.sizes = pool_sizes,
                   .flags = vk::DescriptorPoolCreateFlagBits::eUpdateAfterBind});
@@ -69,13 +73,13 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
             .setDescriptorCount(1)
             .setStageFlags(vk::ShaderStageFlagBits::eFragment)};
 
-    auto post_process_set = DescriptorSet::build(
-        *device,
+    ids.post_process_set = gpu_resources.create_descriptor_set(
         {.layout_info = vk::DescriptorSetLayoutCreateInfo{}
                             .setFlags(vk::DescriptorSetLayoutCreateFlagBits::
                                           eUpdateAfterBindPool)
                             .setBindings(post_process_bindings)});
 
+    auto& post_process_set = *gpu_resources.get(ids.post_process_set);
     descriptor_pool.allocate_descriptor_set(*device, post_process_set);
 
     auto camera = Camera2D::build({});
@@ -83,8 +87,7 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
     auto sprite_registery = SpriteRegistry::build(
         *device, {.pool = descriptor_pool, .filter = vk::Filter::eNearest});
 
-    auto draw_pipeline = Pipeline::build(
-        *device,
+    ids.draw_pipeline = gpu_resources.create_pipeline(
         {.type = PipelineType::eGraphics,
          .out_attachment_format = swapchain.format(),
          .enable_alpha = true,
@@ -108,8 +111,7 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
                  .setSize(sizeof(PushConstants::Pixel2D::Fragment))
                  .setStageFlags(vk::ShaderStageFlagBits::eFragment)}});
 
-    auto post_process_pipeline = Pipeline::build(
-        *device,
+    ids.post_process_pipeline = gpu_resources.create_pipeline(
         {.type = PipelineType::eGraphics,
          .out_attachment_format = swapchain.format(),
          .enable_alpha = false,
@@ -124,31 +126,56 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
                                  .entry_point = "fragMain"}},
          .layouts = {post_process_set.layout}});
 
-    auto draw_image = DrawImage::build_image(
-        *device, {.extent = swapchain.extent(), .format = swapchain.format()});
-    auto draw_image_sampler =
-        DrawImage::build_sampler(*device, {.filter = vk::Filter::eLinear});
+    ids.draw_image = gpu_resources.create_image(
+        {.name = "Draw Image",
+         .memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
+         .mip_levels = 1,
+         .aspect_mask = vk::ImageAspectFlagBits::eColor,
+         .usages = vk::ImageUsageFlagBits::eColorAttachment |
+                   vk::ImageUsageFlagBits::eInputAttachment |
+                   vk::ImageUsageFlagBits::eTransientAttachment,
+         .format = swapchain.format(),
+         .extent = {swapchain.extent().width, swapchain.extent().height, 1}});
+    auto& draw_image = *gpu_resources.get(ids.draw_image);
+    ids.draw_image_sampler = gpu_resources.create_sampler(
+        SamplerDesc{.min_filter = vk::Filter::eLinear,
+                    .mag_filter = vk::Filter::eLinear,
+                    .mip_filter = vk::SamplerMipmapMode::eNearest}
+
+    );
+    auto& draw_image_sampler = *gpu_resources.get(ids.draw_image_sampler);
 
     descriptor_pool.write_image_descriptor_set(
         *device, post_process_set, vk::ImageLayout::eRenderingLocalRead,
         vk::DescriptorType::eInputAttachment, draw_image.image_view(),
         draw_image_sampler.sampler());
 
-    auto depth_image =
-        DepthImage::build_image(*device, {.extent = draw_image.extent()});
+    ids.depth_image = gpu_resources.create_image(
+        {.name = "Depth Image",
+         .memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
+         .mip_levels = 1,
+         .aspect_mask = vk::ImageAspectFlagBits::eDepth,
+         .usages = vk::ImageUsageFlagBits::eDepthStencilAttachment |
+                   vk::ImageUsageFlagBits::eInputAttachment,
+         .format = vk::Format::eD32Sfloat,
+         .extent = {swapchain.extent().width, swapchain.extent().height, 1}});
 
-    auto depth_image_sampler = DepthImage::build_sampler(*device, {});
+    ids.depth_image_sampler = gpu_resources.create_sampler(
+        {.min_filter = vk::Filter::eNearest,
+         .mag_filter = vk::Filter::eNearest,
+         .mip_filter = vk::SamplerMipmapMode::eNearest});
 
     auto transfer_queue = TransferQueue::build(*device, queue);
 
-    auto index_buffer =
-        UnmanagedBuffer::build(*device, {.name = "Renderer2D_IndexBuffer",
-                                         .initial_size = 6,
-                                         .type = BufferType::eIndex,
-                                         .item_size = sizeof(uint32_t)});
+    ids.index_buffer =
+        gpu_resources.create_buffer({.name = "Renderer2D_IndexBuffer",
+                                     .initial_size = 6,
+                                     .type = BufferType::eIndex,
+                                     .item_size = sizeof(uint32_t)});
+
+    auto& index_buffer = *gpu_resources.get(ids.index_buffer);
 
     std::array<uint32_t, 3> sprite_indices = {0, 1, 2};
-    /* transfer_queue->init(); */
     transfer_queue->transfer(*device, std::as_bytes(std::span(sprite_indices)),
                              index_buffer, 0);
     transfer_queue->wait_idle(*device);
@@ -163,20 +190,6 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
     pixel_scaling.resolution_scaling = util::get_resolution_scale(
         pixel_scaling.base_width, pixel_scaling.base_height, desc.window_width,
         desc.window_height);
-
-    GPUResources gpu_resources{*device};
-    ResourceIDs ids{};
-    ids.index_buffer = gpu_resources.insert(std::move(index_buffer));
-    ids.post_process_pipeline =
-        gpu_resources.insert(std::move(post_process_pipeline));
-    ids.draw_pipeline = gpu_resources.insert(std::move(draw_pipeline));
-    ids.post_process_set = gpu_resources.insert(std::move(post_process_set));
-    ids.draw_image = gpu_resources.insert(std::move(draw_image));
-    ids.depth_image = gpu_resources.insert(std::move(depth_image));
-    ids.draw_image_sampler =
-        gpu_resources.insert(std::move(draw_image_sampler));
-    ids.depth_image_sampler =
-        gpu_resources.insert(std::move(depth_image_sampler));
 
     return std::make_unique<Renderer2D>(
         std::move(instance), std::move(device), std::move(queue),

@@ -27,7 +27,7 @@ class Sprite {
           m_extent(extent) {}
 
     static std::expected<Sprite, common::SpriteError>
-    build(const Device& device, GPUResources& gpu_resources, SpriteDesc desc);
+    build(GPUResources& gpu_resources, SpriteDesc desc);
 
     Sprite(const Sprite&) = delete;
     Sprite& operator=(const Sprite&) = delete;

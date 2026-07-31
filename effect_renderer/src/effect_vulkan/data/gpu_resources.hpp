@@ -44,23 +44,6 @@ class GPUResources {
         return m_descriptor_sets.get(handle.idx);
     }
 
-    PipelineHandle insert(effect::renderer::vulkan::Pipeline pipeline) {
-        return {m_pipelines.insert(std::move(pipeline))};
-    }
-    ImageHandle insert(effect::renderer::vulkan::Image image) {
-        return {m_images.insert(std::move(image))};
-    }
-
-    BufferHandle insert(effect::renderer::vulkan::UnmanagedBuffer buffer) {
-        return {m_buffers.insert(std::move(buffer))};
-    }
-    SamplerHandle insert(Sampler sampler) {
-        return {m_samplers.insert(std::move(sampler))};
-    }
-    DescriptorSetHandle insert(effect::renderer::vulkan::DescriptorSet set) {
-        return {m_descriptor_sets.insert(std::move(set))};
-    }
-
     void destroy(const Device& device);
 
   private:

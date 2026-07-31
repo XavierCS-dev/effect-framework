@@ -17,7 +17,7 @@ SpriteRegistry::load_sprite(const Device& device, TransferQueue& transfer_queue,
                             GPUResources& gpu_resources,
                             std::filesystem::path path, std::string name) {
 
-    auto new_sprite = Sprite::build(device, gpu_resources, {.path = path});
+    auto new_sprite = Sprite::build(gpu_resources, {.path = path});
     if (!new_sprite) {
         return std::unexpected(new_sprite.error());
     }
