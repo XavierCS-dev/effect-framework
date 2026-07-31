@@ -132,7 +132,7 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
     descriptor_pool.write_image_descriptor_set(
         *device, post_process_set, vk::ImageLayout::eRenderingLocalRead,
         vk::DescriptorType::eInputAttachment, draw_image.image_view(),
-        draw_image_sampler);
+        draw_image_sampler.sampler());
 
     auto depth_image =
         DepthImage::build_image(*device, {.extent = draw_image.extent()});

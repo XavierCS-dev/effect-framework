@@ -4,6 +4,7 @@
 #include "effect_common/util/util_macros.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/image/image.hpp"
+#include "effect_vulkan/texture/sampler.hpp"
 #include "vk_mem_alloc.h"
 #include <utility>
 #include <vulkan/vulkan.hpp>
@@ -26,8 +27,8 @@ struct DrawImageSamplerDesc {
 class DrawImage {
   public:
     static Image build_image(const Device& device, const DrawImageDesc& desc);
-    static vk::Sampler build_sampler(const Device& device,
-                                     const DrawImageSamplerDesc& desc);
+    static Sampler build_sampler(const Device& device,
+                                 const DrawImageSamplerDesc& desc);
 };
 
 } // namespace effect::renderer::vulkan

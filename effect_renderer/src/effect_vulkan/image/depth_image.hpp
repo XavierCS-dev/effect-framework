@@ -3,6 +3,7 @@
 
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/image/image.hpp"
+#include "effect_vulkan/texture/sampler.hpp"
 #include "vk_mem_alloc.h"
 #include "vulkan/vulkan.hpp"
 #include <effect_common/util/util_macros.hpp>
@@ -21,8 +22,8 @@ struct DepthImageSamplerDesc {};
 class DepthImage {
   public:
     static Image build_image(const Device& device, const DepthImageDesc& desc);
-    static vk::Sampler build_sampler(const Device& device,
-                                     const DepthImageSamplerDesc& desc);
+    static Sampler build_sampler(const Device& device,
+                                 const DepthImageSamplerDesc& desc);
 };
 } // namespace effect::renderer::vulkan
 

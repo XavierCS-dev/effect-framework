@@ -234,7 +234,7 @@ void Renderer2D::m_resize() {
     m_descriptor_pool.write_image_descriptor_set(
         *m_device, post_process_set, vk::ImageLayout::eRenderingLocalRead,
         vk::DescriptorType::eInputAttachment, draw_image.image_view(),
-        draw_image_sampler);
+        draw_image_sampler.sampler());
 }
 
 void Renderer2D::idle() {

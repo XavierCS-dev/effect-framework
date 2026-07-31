@@ -37,7 +37,7 @@ class GPUResources {
     std::optional<UnmanagedBuffer&> get(const BufferHandle& handle) {
         return m_buffers.get(handle.idx);
     }
-    std::optional<vk::Sampler&> get(const SamplerHandle& handle) {
+    std::optional<Sampler&> get(const SamplerHandle& handle) {
         return m_samplers.get(handle.idx);
     }
     std::optional<DescriptorSet&> get(DescriptorSetHandle& handle) {
@@ -54,7 +54,7 @@ class GPUResources {
     BufferHandle insert(effect::renderer::vulkan::UnmanagedBuffer buffer) {
         return {m_buffers.insert(std::move(buffer))};
     }
-    SamplerHandle insert(vk::Sampler sampler) {
+    SamplerHandle insert(Sampler sampler) {
         return {m_samplers.insert(std::move(sampler))};
     }
     DescriptorSetHandle insert(effect::renderer::vulkan::DescriptorSet set) {
@@ -68,7 +68,7 @@ class GPUResources {
     common::GenVec<Pipeline> m_pipelines{};
     common::GenVec<Image> m_images{};
     common::GenVec<UnmanagedBuffer> m_buffers{};
-    common::GenVec<vk::Sampler> m_samplers{};
+    common::GenVec<Sampler> m_samplers{};
     common::GenVec<DescriptorSet> m_descriptor_sets{};
 };
 
