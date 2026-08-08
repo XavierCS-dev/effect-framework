@@ -54,27 +54,27 @@ GPUResources::create_descriptor_set(const DescriptorSetDesc& desc) {
 }
 
 void GPUResources::destroy_pipeline(const PipelineHandle& handle) {
-    auto& pipeline = m_pipelines.get(handle.idx).value();
+    auto pipeline = m_pipelines.pop(handle.idx).value();
     pipeline.destroy(m_device);
 }
 
 void GPUResources::destroy_image(const ImageHandle& handle) {
 
-    auto& image = m_images.get(handle.idx).value();
+    auto image = m_images.pop(handle.idx).value();
     image.destroy(m_device);
 }
 
 void GPUResources::destroy_buffer(const BufferHandle& handle) {
-    auto& buffer = m_buffers.get(handle.idx).value();
+    auto buffer = m_buffers.pop(handle.idx).value();
     buffer.destroy(m_device);
 }
 
 void GPUResources::destroy_sampler(const SamplerHandle& handle) {
-    auto& sampler = m_samplers.get(handle.idx).value();
+    auto sampler = m_samplers.pop(handle.idx).value();
     sampler.destroy(m_device);
 }
 
 void GPUResources::destroy_descriptor_set(const DescriptorSetHandle& handle) {
-    auto& descriptor_set = m_descriptor_sets.get(handle.idx).value();
+    auto descriptor_set = m_descriptor_sets.pop(handle.idx).value();
     descriptor_set.destroy(m_device);
 }
