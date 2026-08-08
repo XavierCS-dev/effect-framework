@@ -44,6 +44,12 @@ class GPUResources {
         return m_descriptor_sets.get(handle.idx);
     }
 
+    void destroy_pipeline(const PipelineHandle& handle);
+    void destroy_image(const ImageHandle& handle);
+    void destroy_buffer(const BufferHandle& handle);
+    void destroy_sampler(const SamplerHandle& handle);
+    void destroy_descriptor_set(const DescriptorSetHandle& handle);
+
     void destroy(const Device& device);
 
   private:
