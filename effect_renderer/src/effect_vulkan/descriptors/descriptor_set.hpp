@@ -8,6 +8,8 @@
 
 namespace effect::renderer::vulkan {
 
+class GPUResources;
+
 struct DescriptorSetDesc {
     vk::DescriptorSetLayoutCreateInfo layout_info{};
 };
@@ -20,6 +22,7 @@ struct DescriptorSet {
     static DescriptorSet build(const Device& device,
                                const DescriptorSetDesc& desc);
 
+    friend GPUResources;
     void destroy(const Device& device) { device.device().destroy(layout); }
 };
 

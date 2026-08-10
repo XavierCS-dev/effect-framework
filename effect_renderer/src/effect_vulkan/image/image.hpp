@@ -13,6 +13,8 @@
 
 namespace effect::renderer::vulkan {
 
+class GPUResources;
+
 struct ImageDesc {
     std::string name{};
     VmaMemoryUsage memory_usage{};
@@ -67,6 +69,7 @@ class Image {
     void destroy(const Device& device);
 
   private:
+    friend GPUResources;
     std::string m_name{};
     vk::Image m_image{};
     vk::ImageView m_image_view{};

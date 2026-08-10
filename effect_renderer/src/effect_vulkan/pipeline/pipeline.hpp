@@ -12,6 +12,8 @@
 
 namespace effect::renderer::vulkan {
 
+class GPUResources;
+
 struct PipelineDesc {
     PipelineType type;
     vk::Format out_attachment_format;
@@ -44,6 +46,7 @@ class Pipeline {
     ~Pipeline() = default;
 
   private:
+    friend GPUResources;
     vk::Pipeline m_pipeline;
     vk::PipelineLayout m_layout;
 };

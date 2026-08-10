@@ -16,6 +16,7 @@ namespace effect::renderer::vulkan {
 
 class DataWriter;
 class TransferQueue;
+class GPUResources;
 
 struct BufferDesc {
     std::string_view name;
@@ -99,6 +100,7 @@ class UnmanagedBuffer {
     // needed for realloc_no_copy
     friend DataWriter;
     friend TransferQueue;
+    friend GPUResources;
     std::string m_name{};
     vk::Buffer m_buffer{};
     VmaAllocation m_allocation{};

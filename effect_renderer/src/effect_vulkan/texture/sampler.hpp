@@ -8,6 +8,8 @@
 
 namespace effect::renderer::vulkan {
 
+class GPUResources;
+
 struct SamplerDesc {
     vk::Filter min_filter{};
     vk::Filter mag_filter{};
@@ -25,6 +27,7 @@ class Sampler {
     void destroy(const Device& device);
 
   private:
+    friend GPUResources;
     vk::Sampler m_sampler;
 };
 
