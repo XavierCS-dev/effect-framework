@@ -31,18 +31,17 @@ class Pipeline {
     Pipeline(vk::Pipeline pipeline, vk::PipelineLayout layout)
         : m_pipeline{pipeline}, m_layout{layout} {}
 
-    static Pipeline build(const Device& device, const PipelineDesc& desc);
-
     Pipeline(const Pipeline&) = delete;
     Pipeline& operator=(const Pipeline&) = delete;
     Pipeline(Pipeline&& other) noexcept
         : m_pipeline{std::exchange(other.m_pipeline, nullptr)},
           m_layout{std::exchange(other.m_layout, nullptr)} {}
 
+    static Pipeline build(const Device& device, const PipelineDesc& desc);
+    void destroy(const Device& device);
+
     Pipeline& operator=(Pipeline&&) = delete;
     ~Pipeline() = default;
-
-    void destroy(const Device& device);
 
   private:
     vk::Pipeline m_pipeline;
