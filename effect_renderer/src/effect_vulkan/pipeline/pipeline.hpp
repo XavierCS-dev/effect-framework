@@ -39,9 +39,6 @@ class Pipeline {
         : m_pipeline{std::exchange(other.m_pipeline, nullptr)},
           m_layout{std::exchange(other.m_layout, nullptr)} {}
 
-    static Pipeline build(const Device& device, const PipelineDesc& desc);
-    void destroy(const Device& device);
-
     Pipeline& operator=(Pipeline&&) = delete;
     ~Pipeline() = default;
 

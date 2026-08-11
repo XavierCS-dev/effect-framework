@@ -89,12 +89,9 @@ class UnmanagedBuffer {
     }
     ~UnmanagedBuffer() = default;
 
-    static UnmanagedBuffer build(const Device& device, const BufferDesc& desc);
-
     size_t allocation_size();
     size_t item_capacity();
     vk::DeviceAddress address(const Device& device) const;
-    void destroy(const Device& device);
 
   private:
     // needed for realloc_no_copy

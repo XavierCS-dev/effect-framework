@@ -52,7 +52,7 @@ class GPUResources {
     void destroy_sampler(const SamplerHandle& handle);
     void destroy_descriptor_set(const DescriptorSetHandle& handle);
 
-    void destroy(const Device& device);
+    void destroy();
 
   private:
     static Pipeline m_create_pipeline(const Device& device,

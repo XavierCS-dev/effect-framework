@@ -49,8 +49,6 @@ class Image {
           m_subresource_range{subresource_range}, m_format{format},
           m_image_info{image_info} {}
 
-    static Image build(const Device& device, const ImageDesc& desc);
-
     Image(const Image&) = delete;
     Image& operator=(const Image&) = delete;
     Image(Image&& other) noexcept
@@ -66,7 +64,6 @@ class Image {
     ~Image() = default;
 
     void resize(const Device& device, vk::Extent3D new_size);
-    void destroy(const Device& device);
 
   private:
     friend GPUResources;

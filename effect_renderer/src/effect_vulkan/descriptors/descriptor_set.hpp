@@ -19,11 +19,7 @@ struct DescriptorSet {
     vk::DescriptorSetLayout layout{};
     uint32_t slot{};
 
-    static DescriptorSet build(const Device& device,
-                               const DescriptorSetDesc& desc);
-
     friend GPUResources;
-    void destroy(const Device& device) { device.device().destroy(layout); }
 };
 
 } // namespace effect::renderer::vulkan

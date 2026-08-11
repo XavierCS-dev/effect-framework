@@ -8,16 +8,6 @@
 
 using namespace effect::renderer::vulkan;
 
-void Image::destroy(const Device& device) {
-    if (!m_alive) {
-        effect::log_err("Attempted double free of texture!",
-                        std::source_location::current(), true);
-    }
-    m_alive = false;
-    device.device().destroyImageView(m_image_view);
-    vmaDestroyImage(device.allocator(), m_image, m_allocation);
-}
-
 Image& Image::operator=(Image&& other) noexcept {
     if (!other.m_alive) {
         effect::log_err("Tried to move dead image into a new one!",

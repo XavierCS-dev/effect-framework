@@ -22,10 +22,6 @@ class Sampler {
 
     explicit Sampler(vk::Sampler sampler) : m_sampler(sampler) {}
 
-    static Sampler build(const Device& device, const SamplerDesc& desc);
-
-    void destroy(const Device& device);
-
   private:
     friend GPUResources;
     vk::Sampler m_sampler;
