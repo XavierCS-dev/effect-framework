@@ -14,6 +14,7 @@ struct SamplerDesc {
     vk::Filter min_filter{};
     vk::Filter mag_filter{};
     vk::SamplerMipmapMode mip_filter{};
+    vk::BorderColor border_colour{};
 };
 
 class Sampler {

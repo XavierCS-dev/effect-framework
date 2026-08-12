@@ -38,7 +38,8 @@ SpriteRegistry SpriteRegistry::build(const Device& device,
     auto sampler = gpu_resources.create_sampler(
         {.min_filter = desc.filter,
          .mag_filter = desc.filter,
-         .mip_filter = vk::SamplerMipmapMode::eLinear});
+         .mip_filter = vk::SamplerMipmapMode::eLinear,
+         .border_colour = {}});
     auto& sampler_val = *gpu_resources.get(sampler);
 
     auto descriptor_info =

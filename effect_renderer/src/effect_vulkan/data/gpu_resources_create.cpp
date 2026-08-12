@@ -313,7 +313,7 @@ Sampler GPUResources::m_create_sampler(const Device& device,
             .setCompareOp(vk::CompareOp::eNever)
             .setMinLod(0)
             .setMaxLod(0)
-            .setBorderColor(vk::BorderColor::eFloatOpaqueBlack)
+            .setBorderColor(desc.border_colour)
             .setUnnormalizedCoordinates(false);
     auto sampler = device.device().createSampler(sampler_info);
     if (sampler == nullptr) {

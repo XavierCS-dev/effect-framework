@@ -146,7 +146,8 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
     ids.draw_image_sampler = gpu_resources.create_sampler(
         SamplerDesc{.min_filter = vk::Filter::eLinear,
                     .mag_filter = vk::Filter::eLinear,
-                    .mip_filter = vk::SamplerMipmapMode::eNearest}
+                    .mip_filter = vk::SamplerMipmapMode::eNearest,
+                    .border_colour = vk::BorderColor::eFloatOpaqueBlack}
 
     );
     auto& draw_image_sampler = *gpu_resources.get(ids.draw_image_sampler);
@@ -170,7 +171,8 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
     ids.depth_image_sampler = gpu_resources.create_sampler(
         {.min_filter = vk::Filter::eNearest,
          .mag_filter = vk::Filter::eNearest,
-         .mip_filter = vk::SamplerMipmapMode::eNearest});
+         .mip_filter = vk::SamplerMipmapMode::eNearest,
+         .border_colour = vk::BorderColor::eFloatOpaqueBlack});
 
     auto transfer_queue = TransferQueue::build(*device, queue);
 
