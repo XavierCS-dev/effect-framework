@@ -1,5 +1,6 @@
 #include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/common.hpp"
+#include "effect_vulkan/data/gpu_resources.hpp"
 #include "effect_vulkan/queue/queue.hpp"
 #include "effect_vulkan/transfer/transfer_queue.hpp"
 #include <cstddef>
@@ -33,9 +34,9 @@ std::unique_ptr<TransferQueue> TransferQueue::build(const Device& device,
                                   .type = BufferType::eStaging,
                                   .item_size = sizeof(std::byte)};
 
-    auto staging_buffer = UnmanagedBuffer::build(device, buffer_desc);
+    auto staging_buffer = GPUResources::m_create_buffer(device, buffer_desc);
     buffer_desc.name = "TransferQueue_InstantBuffer";
-    auto instant_buffer = UnmanagedBuffer::build(device, buffer_desc);
+    auto instant_buffer = GPUResources::m_create_buffer(device, buffer_desc);
     auto instant_fence = device.device().createFence(fence_info.setFlags({}));
     auto cmd_pool = device.device().createCommandPool(pool_info);
     cmd_info.setCommandPool(cmd_pool);

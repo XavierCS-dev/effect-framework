@@ -72,12 +72,12 @@ void Renderer2D::begin_frame() {
     cmd.beginRendering(rendering_info);
     cmd.bindPipeline(vk::PipelineBindPoint::eGraphics,
                      draw_pipeline.pipeline());
+    auto& sprite_set = *m_gpu_resources.get(m_sprite_registry.sprite_set());
     cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
-                           draw_pipeline.layout(), 0,
-                           m_sprite_registry.sprite_set().set, {});
+                           draw_pipeline.layout(), 0, sprite_set.set, {});
 
     current_frame.write_uniform(
-        *m_device, *m_transfer_queue,
+        *m_device, *m_transfer_queue, m_gpu_resources,
         {.view_matrix = m_camera.view,
          .screen_dims = {m_swapchain.extent().width,
                          m_swapchain.extent().height},
@@ -112,11 +112,14 @@ void Renderer2D::draw_sprite_batch(std::span<PixelActor2D> transforms,
     const auto& dims = sprite_data.extent();
     auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
     auto cmd = current_frame.command_buffer();
+    auto& instance_buffer =
+        *m_gpu_resources.get(current_frame.instance_buffer());
+    auto& uniform_buffer = *m_gpu_resources.get(current_frame.uniform_buffer());
     auto instance_offset = current_frame.write_instance_data(
-        *m_device, *m_transfer_queue, transforms);
+        *m_device, *m_transfer_queue, m_gpu_resources, transforms);
     auto vertex_push_constants = PushConstants::Pixel2D::Vertex{
-        .entity_data = current_frame.instance_buffer().address(*m_device),
-        .scene_data = current_frame.uniform_buffer().address(*m_device),
+        .entity_data = instance_buffer.address(*m_device),
+        .scene_data = uniform_buffer.address(*m_device),
         .sprite_dims = {static_cast<float>(dims.height),
                         static_cast<float>(dims.width)}};
     cmd.pushConstants(draw_pipeline.layout(), vk::ShaderStageFlagBits::eVertex,
@@ -244,11 +247,11 @@ void Renderer2D::idle() {
 
 Renderer2D::~Renderer2D() {
     m_device->device().waitIdle();
-    m_gpu_resources.destroy(*m_device);
     m_descriptor_pool.destroy(*m_device);
-    m_sprite_registry.destroy(*m_device);
+    m_sprite_registry.destroy(m_gpu_resources);
+    m_gpu_resources.destroy();
     for (auto& frame : m_frames) {
-        frame.destroy(*m_device);
+        frame.destroy(*m_device, m_gpu_resources);
     }
     m_swapchain.destroy(*m_device, m_instance);
     m_transfer_queue->destroy(*m_device);

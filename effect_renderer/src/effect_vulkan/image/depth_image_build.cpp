@@ -6,7 +6,7 @@
 
 using namespace effect::renderer::vulkan;
 
-Image DepthImage::build_image(const Device& device,
+/* Image DepthImage::build_image(const Device& device,
                               const DepthImageDesc& desc) {
     return Image::build(
         device,
@@ -27,4 +27,4 @@ DepthImage::build_sampler(const Device& device,
                           {.min_filter = vk::Filter::eNearest,
                            .mag_filter = vk::Filter::eNearest,
                            .mip_filter = vk::SamplerMipmapMode::eNearest});
-}
+} */

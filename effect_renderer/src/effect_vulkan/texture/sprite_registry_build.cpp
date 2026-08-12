@@ -1,4 +1,5 @@
 #include "effect_vulkan/common.hpp"
+#include "effect_vulkan/data/gpu_resources.hpp"
 #include "effect_vulkan/data/sprite_instance.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/texture/sprite_registry.hpp"
@@ -8,6 +9,7 @@
 using namespace effect::renderer::vulkan;
 
 SpriteRegistry SpriteRegistry::build(const Device& device,
+                                     GPUResources& gpu_resources,
                                      SpriteRegistryDesc desc) {
     auto descriptor_bindings = {
         vk::DescriptorSetLayoutBinding{}
@@ -25,39 +27,30 @@ SpriteRegistry SpriteRegistry::build(const Device& device,
             .setFlags(
                 vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool)
             .setBindings(descriptor_bindings);
+
     auto sprite_set =
-        DescriptorSet::build(device, {.layout_info = layout_info});
+        gpu_resources.create_descriptor_set({.layout_info = layout_info});
 
-    desc.pool.allocate_descriptor_set(device, sprite_set);
+    auto& desc_set = *gpu_resources.get(sprite_set);
 
-    auto sampler_info =
-        vk::SamplerCreateInfo{}
-            .setMagFilter(desc.filter)
-            .setMinFilter(desc.filter)
-            .setMipmapMode(vk::SamplerMipmapMode::eLinear)
-            .setAddressModeU(vk::SamplerAddressMode::eClampToBorder)
-            .setAddressModeV(vk::SamplerAddressMode::eClampToBorder)
-            .setAddressModeW(vk::SamplerAddressMode::eClampToBorder)
-            .setMipLodBias(0)
-            .setAnisotropyEnable(false)
-            .setMaxAnisotropy(1.0)
-            .setCompareEnable(false)
-            .setCompareOp(vk::CompareOp::eNever)
-            .setMinLod(0.0)
-            .setMaxLod(VK_LOD_CLAMP_NONE)
-            .setUnnormalizedCoordinates(false)
-            .setBorderColor({});
-    auto sampler = device.device().createSampler(sampler_info);
+    desc.pool.allocate_descriptor_set(device, desc_set);
 
-    auto descriptor_info = vk::DescriptorImageInfo{}.setSampler(sampler);
+    auto sampler = gpu_resources.create_sampler(
+        {.min_filter = desc.filter,
+         .mag_filter = desc.filter,
+         .mip_filter = vk::SamplerMipmapMode::eLinear});
+    auto& sampler_val = *gpu_resources.get(sampler);
+
+    auto descriptor_info =
+        vk::DescriptorImageInfo{}.setSampler(sampler_val.sampler());
     auto write = vk::WriteDescriptorSet{}
                      .setDescriptorType(vk::DescriptorType::eSampler)
                      .setDescriptorCount(1)
                      .setDstArrayElement(0)
                      .setDstBinding(0)
-                     .setDstSet(sprite_set.set)
+                     .setDstSet(desc_set.set)
                      .setImageInfo(descriptor_info);
     device.device().updateDescriptorSets(write, {});
 
-    return SpriteRegistry(std::move(sprite_set), sampler);
+    return SpriteRegistry(sprite_set, sampler);
 }

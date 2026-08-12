@@ -190,7 +190,7 @@ template <typename T> std::optional<T> GenVec<T>::pop(GenIndex index) {
 }
 
 template <typename T> bool GenVec<T>::contains(GenIndex index) const {
-    if (index.index > m_entries.size()) {
+    if (index.index >= m_entries.size()) {
         return false;
     }
     auto& entry = m_entries[index.index];

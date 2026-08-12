@@ -1,5 +1,6 @@
 #include "effect_common/debug/error.hpp"
 #include "effect_renderer/common.hpp"
+#include "effect_vulkan/data/gpu_resources.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/texture/sprite_registry.hpp"
@@ -23,12 +24,14 @@ SpriteRegistry::load_sprite(const Device& device, TransferQueue& transfer_queue,
     }
     auto sprite_id = m_sprite_indices.insert(std::move(new_sprite.value()));
     auto& sprite_ref = m_sprite_indices.get(sprite_id).value();
+    auto& sprite_set = gpu_resources.get(m_sprite_set).value();
+    auto& sampler = gpu_resources.get(m_sampler).value();
     auto descriptor_img_info =
         vk::DescriptorImageInfo{}
             .setImageLayout(vk::ImageLayout::eShaderReadOnlyOptimal)
             .setImageView(
                 gpu_resources.get(sprite_ref.image()).value().image_view())
-            .setSampler(*m_sampler);
+            .setSampler(sampler.sampler());
     auto write_descriptor_set =
         vk::WriteDescriptorSet{}
             .setDescriptorType(vk::DescriptorType::eSampledImage)
@@ -36,7 +39,7 @@ SpriteRegistry::load_sprite(const Device& device, TransferQueue& transfer_queue,
             .setDescriptorCount(1)
             .setDstBinding(1)
             .setDstArrayElement(sprite_id.index)
-            .setDstSet(m_sprite_set.set);
+            .setDstSet(sprite_set.set);
     device.device().updateDescriptorSets(write_descriptor_set, {});
     m_sprite_ids.insert({name, sprite_id});
 
@@ -87,11 +90,11 @@ SpriteRegistry::sprite_size(SpriteID id, Size2D relative_window_dimensions,
                             pixel_window_dimensions.height};
 }
 
-void SpriteRegistry::destroy(const Device& device) {
+void SpriteRegistry::destroy(GPUResources& gpu_resources) {
     for (auto& entry : m_sprite_indices) {
         entry.destroy();
     }
     m_sprite_indices.clear();
-    m_sprite_set.destroy(device);
-    device.device().destroySampler(*m_sampler);
+    gpu_resources.destroy_descriptor_set(m_sprite_set);
+    gpu_resources.destroy_sampler(m_sampler);
 }

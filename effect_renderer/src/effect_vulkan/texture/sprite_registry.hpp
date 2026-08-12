@@ -31,11 +31,12 @@ struct SpriteRegistryDesc {
 
 class SpriteRegistry {
   public:
-    DescriptorSet& sprite_set() { return m_sprite_set; }
+    DescriptorSetHandle& sprite_set() { return m_sprite_set; }
     Sprite& sprite(SpriteID id) { return m_sprite_indices.get(id).value(); }
     bool contains(SpriteID id) { return m_sprite_indices.contains(id); }
 
-    explicit SpriteRegistry(DescriptorSet sprite_set, vk::Sampler sampler)
+    explicit SpriteRegistry(DescriptorSetHandle sprite_set,
+                            SamplerHandle sampler)
         : m_sprite_set{std::move(sprite_set)}, m_sampler{std::move(sampler)} {}
     SpriteRegistry(const SpriteRegistry&) = delete;
     SpriteRegistry& operator=(const SpriteRegistry&) = delete;
@@ -43,7 +44,9 @@ class SpriteRegistry {
     SpriteRegistry& operator=(SpriteRegistry&&) = default;
     ~SpriteRegistry() = default;
 
-    static SpriteRegistry build(const Device& device, SpriteRegistryDesc desc);
+    static SpriteRegistry build(const Device& device,
+                                GPUResources& gpu_resources,
+                                SpriteRegistryDesc desc);
 
     /// The sprite ID index is both the texture ID and the UV data offset
     std::expected<SpriteID, common::SpriteError>
@@ -59,13 +62,13 @@ class SpriteRegistry {
                        vk::Extent2D pixel_window_dimensions,
                        float resolution_scale, float sprite_scale);
 
-    void destroy(const Device& device);
+    void destroy(GPUResources& gpu_resources);
 
   private:
     std::unordered_map<std::string, SpriteID> m_sprite_ids{};
     common::GenVec<Sprite> m_sprite_indices{};
-    DescriptorSet m_sprite_set{};
-    effect::common::StackUnique<vk::Sampler> m_sampler;
+    DescriptorSetHandle m_sprite_set{};
+    SamplerHandle m_sampler{};
 };
 
 } // namespace effect::renderer::vulkan

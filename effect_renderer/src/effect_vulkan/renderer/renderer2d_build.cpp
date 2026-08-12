@@ -22,7 +22,9 @@
 #include <array>
 #include <bits/utility.h>
 #include <effect_common/util/util.hpp>
+#include <print>
 #include <span>
+#include <unistd.h>
 #include <vector>
 
 using namespace effect::renderer::vulkan;
@@ -42,13 +44,13 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
 
     auto queue = Queue::build(*device);
 
-    std::vector<Frame2D> frames{};
-    for (uint32_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
-        frames.emplace_back(Frame2D::build(*device, queue));
-    }
-
     GPUResources gpu_resources{*device};
     ResourceIDs ids{};
+
+    std::vector<Frame2D> frames{};
+    for (uint32_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
+        frames.emplace_back(Frame2D::build(*device, queue, gpu_resources));
+    }
 
     // TODO: Move sprite descriptors into sprite registry where it makes sense
     std::vector<vk::DescriptorPoolSize> pool_sizes = {
@@ -79,13 +81,17 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
                                           eUpdateAfterBindPool)
                             .setBindings(post_process_bindings)});
 
-    auto& post_process_set = *gpu_resources.get(ids.post_process_set);
-    descriptor_pool.allocate_descriptor_set(*device, post_process_set);
+    descriptor_pool.allocate_descriptor_set(
+        *device, *gpu_resources.get(ids.post_process_set));
 
     auto camera = Camera2D::build({});
 
     auto sprite_registery = SpriteRegistry::build(
-        *device, {.pool = descriptor_pool, .filter = vk::Filter::eNearest});
+        *device, gpu_resources,
+        {.pool = descriptor_pool, .filter = vk::Filter::eNearest});
+
+    auto& sprite_registry_set =
+        *gpu_resources.get(sprite_registery.sprite_set());
 
     ids.draw_pipeline = gpu_resources.create_pipeline(
         {.type = PipelineType::eGraphics,
@@ -100,7 +106,7 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
                      ShaderStage{.stage = vk::ShaderStageFlagBits::eFragment,
                                  .path = "sprite_pixel.spv",
                                  .entry_point = "fragMain"}},
-         .layouts = {sprite_registery.sprite_set().layout},
+         .layouts = {sprite_registry_set.layout},
          .push_constant_ranges = {
              vk::PushConstantRange{}
                  .setOffset(0)
@@ -124,7 +130,7 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
                      ShaderStage{.stage = vk::ShaderStageFlagBits::eFragment,
                                  .path = "post_process.spv",
                                  .entry_point = "fragMain"}},
-         .layouts = {post_process_set.layout}});
+         .layouts = {gpu_resources.get(ids.post_process_set).value().layout}});
 
     ids.draw_image = gpu_resources.create_image(
         {.name = "Draw Image",
@@ -146,7 +152,8 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
     auto& draw_image_sampler = *gpu_resources.get(ids.draw_image_sampler);
 
     descriptor_pool.write_image_descriptor_set(
-        *device, post_process_set, vk::ImageLayout::eRenderingLocalRead,
+        *device, *gpu_resources.get(ids.post_process_set),
+        vk::ImageLayout::eRenderingLocalRead,
         vk::DescriptorType::eInputAttachment, draw_image.image_view(),
         draw_image_sampler.sampler());
 

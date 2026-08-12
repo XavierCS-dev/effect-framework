@@ -15,6 +15,7 @@
 namespace effect::renderer::vulkan {
 
 class RenderGraph;
+class TransferQueue;
 
 struct ResourceID {
     common::GenIndex index{};
@@ -42,7 +43,7 @@ class GPUResources {
     std::optional<Sampler&> get(const SamplerHandle& handle) {
         return m_samplers.get(handle.idx);
     }
-    std::optional<DescriptorSet&> get(DescriptorSetHandle& handle) {
+    std::optional<DescriptorSet&> get(const DescriptorSetHandle& handle) {
         return m_descriptor_sets.get(handle.idx);
     }
 
@@ -73,6 +74,7 @@ class GPUResources {
                                          DescriptorSet& set);
 
     friend RenderGraph;
+    friend TransferQueue;
     const Device& m_device;
     common::GenVec<Pipeline> m_pipelines{};
     common::GenVec<Image> m_images{};

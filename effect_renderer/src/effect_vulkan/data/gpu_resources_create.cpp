@@ -3,6 +3,7 @@
 #include "effect_vulkan/common.hpp"
 #include "effect_vulkan/data/gpu_resources.hpp"
 #include "effect_vulkan/util/util.hpp"
+#include <print>
 #include <vulkan/vk_enum_string_helper.h>
 
 using namespace effect::renderer::vulkan;
