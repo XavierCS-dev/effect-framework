@@ -59,9 +59,9 @@ void TransferQueue::resize_buffer(const Device& device, UnmanagedBuffer& buffer,
                                   size_t length) {
 
     buffer.m_buffer_info.buffer_info.size = length * buffer.item_size();
-    auto new_buffer =
-        allocate_vk_buffer(device, buffer.name(), buffer.m_buffer_type,
-                           buffer.m_buffer_info, buffer.item_size());
+    auto new_buffer = allocate_vk_buffer(
+        device.allocator(), buffer.name(), buffer.m_buffer_type,
+        buffer.m_buffer_info, buffer.item_size());
 
     auto length_bytes = length * buffer.item_size();
     auto size = length_bytes >= buffer.m_allocation_info.size
@@ -290,8 +290,8 @@ void TransferQueue::destroy(const Device& device) {
     if (m_worker_data.worker.joinable()) {
         m_worker_data.worker.join();
     }
-    GPUResources::m_destroy_buffer(device, m_instant_buffer);
-    GPUResources::m_destroy_buffer(device, m_staging_buffer);
+    device.destroy_buffer(m_instant_buffer);
+    device.destroy_buffer(m_staging_buffer);
     device.device().destroyFence(m_instant_fence);
     device.device().destroyCommandPool(m_cmd_pool);
     device.device().destroySemaphore(m_timeline_semaphore);
@@ -300,11 +300,11 @@ void TransferQueue::destroy(const Device& device) {
 void TransferQueue::m_resize_instant_buffer(const Device& device,
                                             uint64_t size_needed) {
     if (m_instant_buffer.m_allocation_info.size < size_needed) {
-        auto new_staging_buffer = GPUResources::m_create_buffer(
-            device, BufferDesc{.name = "TransferQueue_InstantBuffer",
-                               .initial_size = size_needed + (size_needed / 2),
-                               .type = BufferType::eStaging,
-                               .item_size = sizeof(std::byte)});
+        auto new_staging_buffer = device.create_buffer(
+            BufferDesc{.name = "TransferQueue_InstantBuffer",
+                       .initial_size = size_needed + (size_needed / 2),
+                       .type = BufferType::eStaging,
+                       .item_size = sizeof(std::byte)});
         auto cmd = m_get_cmd(device);
         auto buffer_copy =
             vk::BufferCopy2{}.setSrcOffset(0).setDstOffset(0).setSize(
@@ -329,7 +329,7 @@ void TransferQueue::m_resize_instant_buffer(const Device& device,
             device.device().waitForFences(m_instant_fence, true, UINT64_MAX),
             std::source_location::current(), true);
         device.device().resetFences(m_instant_fence);
-        GPUResources::m_destroy_buffer(device, m_instant_buffer);
+        device.destroy_buffer(m_instant_buffer);
         m_instant_buffer = std::move(new_staging_buffer);
     }
 }

@@ -2,6 +2,11 @@
 #define EFFECT_VULKAN_DEVICE_H
 
 #include "effect_common/util/util_macros.hpp"
+#include "effect_vulkan/buffers/buffer.hpp"
+#include "effect_vulkan/descriptors/descriptor_set.hpp"
+#include "effect_vulkan/image/image.hpp"
+#include "effect_vulkan/pipeline/pipeline.hpp"
+#include "effect_vulkan/texture/sampler.hpp"
 #include "vma.h"
 #include <VkBootstrap.h>
 #include <memory>
@@ -44,19 +49,19 @@ class Device {
     Device& operator=(Device&&) = delete;
     ~Device() = default;
 
-    Pipeline create_pipeline(const PipelineDesc& desc);
-    Image create_image(const ImageDesc& desc);
-    UnmanagedBuffer create_buffer(const BufferDesc& desc);
-    Sampler create_sampler(const SamplerDesc& desc);
-    DescriptorSet create_descriptor_set(const DescriptorSetDesc& desc);
+    Pipeline create_pipeline(const PipelineDesc& desc) const;
+    Image create_image(const ImageDesc& desc) const;
+    UnmanagedBuffer create_buffer(const BufferDesc& desc) const;
+    Sampler create_sampler(const SamplerDesc& desc) const;
+    DescriptorSet create_descriptor_set(const DescriptorSetDesc& desc) const;
 
-    void destroy_pipeline(Pipeline& pipeline);
-    void destroy_image(Image& image);
-    void destroy_buffer(UnmanagedBuffer& buffer);
-    void destroy_sampler(Sampler& sampler);
-    void destroy_descriptor_set(DescriptorSet& set);
+    void destroy_pipeline(Pipeline& pipeline) const;
+    void destroy_image(Image& image) const;
+    void destroy_buffer(UnmanagedBuffer& buffer) const;
+    void destroy_sampler(Sampler& sampler) const;
+    void destroy_descriptor_set(DescriptorSet& set) const;
 
-    vk::DeviceAddress get_buffer_address(const Buffer& buffer);
+    vk::DeviceAddress get_buffer_address(const UnmanagedBuffer& buffer) const;
 
     void destroy();
 

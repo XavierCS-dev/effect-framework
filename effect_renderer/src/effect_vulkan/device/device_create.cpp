@@ -1,7 +1,12 @@
 #include "effect_common/debug/logger.hpp"
 #include "effect_common/util/util.hpp"
+#include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/common.hpp"
-#include "effect_vulkan/data/gpu_resources.hpp"
+#include "effect_vulkan/descriptors/descriptor_set.hpp"
+#include "effect_vulkan/device/device.hpp"
+#include "effect_vulkan/image/image.hpp"
+#include "effect_vulkan/pipeline/pipeline.hpp"
+#include "effect_vulkan/texture/sampler.hpp"
 #include "effect_vulkan/util/util.hpp"
 #include <print>
 #include <vulkan/vk_enum_string_helper.h>
@@ -9,8 +14,7 @@
 using namespace effect::renderer::vulkan;
 using namespace effect::renderer;
 
-Pipeline GPUResources::m_create_pipeline(const Device& device,
-                                         const PipelineDesc& desc) {
+Pipeline Device::create_pipeline(const PipelineDesc& desc) const {
     if (desc.type != PipelineType::eGraphics) {
         effect::log_err("Pipeline type unsupported",
                         std::source_location::current(), true);
@@ -22,14 +26,14 @@ Pipeline GPUResources::m_create_pipeline(const Device& device,
     push_ranges.append_range(desc.push_constant_ranges);
     layout_info = layout_info.setPushConstantRanges(push_ranges);
 
-    auto pipeline_layout = device.device().createPipelineLayout(layout_info);
+    auto pipeline_layout = m_device.createPipelineLayout(layout_info);
 
     std::vector<vk::PipelineShaderStageCreateInfo> shader_stage_infos{};
     std::vector<vk::ShaderModule> modules{};
     for (auto& shader_stage : desc.shaders) {
         auto shader_data = effect::util::as_bytes(shader_stage.path);
         auto module_info = vk::ShaderModuleCreateInfo{}.setCode(shader_data);
-        auto module = device.device().createShaderModule(module_info);
+        auto module = m_device.createShaderModule(module_info);
         modules.emplace_back(module);
         auto shader_info = vk::PipelineShaderStageCreateInfo{}
                                .setModule(module)
@@ -114,18 +118,17 @@ Pipeline GPUResources::m_create_pipeline(const Device& device,
                              .setPNext(&pipeline_rendering_info);
 
     auto [res, pipelines] =
-        device.device().createGraphicsPipelines(nullptr, pipeline_info);
+        m_device.createGraphicsPipelines(nullptr, pipeline_info);
     check_result(res, std::source_location::current(), true);
 
     for (auto module : modules) {
-        device.device().destroyShaderModule(module);
+        m_device.destroyShaderModule(module);
     }
 
     return Pipeline{pipelines.back(), pipeline_layout};
 }
 
-Image GPUResources::m_create_image(const Device& device,
-                                   const ImageDesc& desc) {
+Image Device::create_image(const ImageDesc& desc) const {
     auto image_info =
         vk::ImageCreateInfo{}
             .setImageType(vk::ImageType::e2D)
@@ -151,8 +154,8 @@ Image GPUResources::m_create_image(const Device& device,
     VmaAllocation allocation;
     auto image_create_info = static_cast<VkImageCreateInfo>(image_info);
     // probably don't need alloc info for this
-    vmaCreateImage(device.allocator(), &image_create_info,
-                   &allocation_create_info, &image, &allocation, nullptr);
+    vmaCreateImage(m_allocator, &image_create_info, &allocation_create_info,
+                   &image, &allocation, nullptr);
     if (allocation == nullptr) {
         effect::log_err("Failed to allocate image!",
                         std::source_location::current(), true);
@@ -170,7 +173,7 @@ Image GPUResources::m_create_image(const Device& device,
                                .setFormat(desc.format)
                                .setComponents(vk::ComponentSwizzle::eIdentity)
                                .setSubresourceRange(subresource_range);
-    auto view = device.device().createImageView(image_view_info);
+    auto view = m_device.createImageView(image_view_info);
     return {desc.name,
             image,
             view,
@@ -183,50 +186,7 @@ Image GPUResources::m_create_image(const Device& device,
              .view_info = image_view_info}};
 }
 
-BufferAllocation effect::renderer::vulkan::allocate_vk_buffer(
-    const Device& device, std::string_view buffer_name, BufferType buffer_type,
-    const BufferAllocationInfo& allocation_info, size_t item_size) {
-
-    auto info = allocation_info;
-    info.buffer_info.size =
-        256u * ((info.buffer_info.size * item_size + 255u) / 256u);
-
-    BufferAllocation allocation{};
-    VkBuffer buffer{};
-    auto alloc_res = vmaCreateBuffer(
-        device.allocator(), &info.buffer_info, &info.allocation_info, &buffer,
-        &allocation.allocation, &allocation.allocation_info);
-
-    allocation.host_visible = true;
-
-    // Don't know if it is slower to check carefully before hand or fail the
-    // allocations and continue
-    if (allocation.allocation == nullptr) {
-        allocation.host_visible = false;
-        if (buffer_type == BufferType::eStaging) {
-            effect::log_err(
-                std::format("({}) Failed to allocate staging buffer! {}",
-                            buffer_name, string_VkResult(alloc_res)),
-                std::source_location::current(), true);
-        }
-        info.allocation_info.flags ^=
-            VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT;
-        alloc_res = vmaCreateBuffer(
-            device.allocator(), &info.buffer_info, &info.allocation_info,
-            &buffer, &allocation.allocation, &allocation.allocation_info);
-    }
-    if (allocation.allocation == nullptr) {
-        effect::log_err(std::format("({}) Failed to allocate buffer! {}",
-                                    buffer_name, string_VkResult(alloc_res)),
-                        std::source_location::current(), true);
-    }
-
-    allocation.buffer = static_cast<vk::Buffer>(buffer);
-    return allocation;
-}
-
-UnmanagedBuffer GPUResources::m_create_buffer(const Device& device,
-                                              const BufferDesc& desc) {
+UnmanagedBuffer Device::create_buffer(const BufferDesc& desc) const {
     vk::BufferUsageFlags buffer_usages{};
     VmaAllocationCreateInfo allocation_create_info{};
     switch (desc.type) {
@@ -282,7 +242,7 @@ UnmanagedBuffer GPUResources::m_create_buffer(const Device& device,
     BufferAllocationInfo buffer_alloc_info{
         .buffer_info = create_info, .allocation_info = allocation_create_info};
     auto buffer_allocation = allocate_vk_buffer(
-        device, desc.name, desc.type, buffer_alloc_info, desc.item_size);
+        m_allocator, desc.name, desc.type, buffer_alloc_info, desc.item_size);
 
     return UnmanagedBuffer{std::string(desc.name),
                            buffer_allocation.buffer,
@@ -294,8 +254,7 @@ UnmanagedBuffer GPUResources::m_create_buffer(const Device& device,
                            desc.item_size};
 }
 
-Sampler GPUResources::m_create_sampler(const Device& device,
-                                       const SamplerDesc& desc) {
+Sampler Device::create_sampler(const SamplerDesc& desc) const {
     auto sampler_info =
         vk::SamplerCreateInfo{} // What to do when more fragments than texels
             .setMagFilter(desc.mag_filter)
@@ -315,7 +274,7 @@ Sampler GPUResources::m_create_sampler(const Device& device,
             .setMaxLod(0)
             .setBorderColor(desc.border_colour)
             .setUnnormalizedCoordinates(false);
-    auto sampler = device.device().createSampler(sampler_info);
+    auto sampler = m_device.createSampler(sampler_info);
     if (sampler == nullptr) {
         effect::log_err("Unable to create sampler",
                         std::source_location::current(), true);
@@ -325,9 +284,8 @@ Sampler GPUResources::m_create_sampler(const Device& device,
 }
 
 DescriptorSet
-GPUResources::m_create_descriptor_set(const Device& device,
-                                      const DescriptorSetDesc& desc) {
-    auto layout = device.device().createDescriptorSetLayout(desc.layout_info);
+Device::create_descriptor_set(const DescriptorSetDesc& desc) const {
+    auto layout = m_device.createDescriptorSetLayout(desc.layout_info);
     return DescriptorSet{
         .set = nullptr,
         .layout = layout,

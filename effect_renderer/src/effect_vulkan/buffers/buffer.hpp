@@ -37,7 +37,7 @@ struct BufferAllocation {
     bool host_visible{};
 };
 
-BufferAllocation allocate_vk_buffer(const Device& device,
+BufferAllocation allocate_vk_buffer(const VmaAllocator& allocator,
                                     std::string_view buffer_name,
                                     BufferType buffer_type,
                                     const BufferAllocationInfo& allocation_info,
@@ -45,7 +45,7 @@ BufferAllocation allocate_vk_buffer(const Device& device,
 
 class UnmanagedBuffer {
   public:
-    vk::Buffer buffer() { return m_buffer; }
+    vk::Buffer buffer() const { return m_buffer; }
     bool host_visible() { return m_host_visible; }
     bool alive() { return m_alive; }
     size_t item_size() { return m_item_size; }
@@ -91,7 +91,6 @@ class UnmanagedBuffer {
 
     size_t allocation_size();
     size_t item_capacity();
-    vk::DeviceAddress address(const Device& device) const;
 
   private:
     // needed for realloc_no_copy

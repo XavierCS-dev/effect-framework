@@ -56,23 +56,6 @@ class GPUResources {
     void destroy();
 
   private:
-    static Pipeline m_create_pipeline(const Device& device,
-                                      const PipelineDesc& desc);
-    static Image m_create_image(const Device& device, const ImageDesc& desc);
-    static UnmanagedBuffer m_create_buffer(const Device& device,
-                                           const BufferDesc& desc);
-    static Sampler m_create_sampler(const Device& device,
-                                    const SamplerDesc& desc);
-    static DescriptorSet m_create_descriptor_set(const Device& device,
-                                                 const DescriptorSetDesc& desc);
-
-    static void m_destroy_pipeline(const Device& device, Pipeline& pipeline);
-    static void m_destroy_image(const Device& device, Image& image);
-    static void m_destroy_buffer(const Device& device, UnmanagedBuffer& buffer);
-    static void m_destroy_sampler(const Device& device, Sampler& sampler);
-    static void m_destroy_descriptor_set(const Device& device,
-                                         DescriptorSet& set);
-
     friend RenderGraph;
     friend TransferQueue;
     const Device& m_device;

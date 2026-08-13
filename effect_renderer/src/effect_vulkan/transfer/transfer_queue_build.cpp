@@ -34,9 +34,9 @@ std::unique_ptr<TransferQueue> TransferQueue::build(const Device& device,
                                   .type = BufferType::eStaging,
                                   .item_size = sizeof(std::byte)};
 
-    auto staging_buffer = GPUResources::m_create_buffer(device, buffer_desc);
+    auto staging_buffer = device.create_buffer(buffer_desc);
     buffer_desc.name = "TransferQueue_InstantBuffer";
-    auto instant_buffer = GPUResources::m_create_buffer(device, buffer_desc);
+    auto instant_buffer = device.create_buffer(buffer_desc);
     auto instant_fence = device.device().createFence(fence_info.setFlags({}));
     auto cmd_pool = device.device().createCommandPool(pool_info);
     cmd_info.setCommandPool(cmd_pool);

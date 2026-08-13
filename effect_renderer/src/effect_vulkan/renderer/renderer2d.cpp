@@ -118,8 +118,8 @@ void Renderer2D::draw_sprite_batch(std::span<PixelActor2D> transforms,
     auto instance_offset = current_frame.write_instance_data(
         *m_device, *m_transfer_queue, m_gpu_resources, transforms);
     auto vertex_push_constants = PushConstants::Pixel2D::Vertex{
-        .entity_data = instance_buffer.address(*m_device),
-        .scene_data = uniform_buffer.address(*m_device),
+        .entity_data = m_device->get_buffer_address(instance_buffer),
+        .scene_data = m_device->get_buffer_address(uniform_buffer),
         .sprite_dims = {static_cast<float>(dims.height),
                         static_cast<float>(dims.width)}};
     cmd.pushConstants(draw_pipeline.layout(), vk::ShaderStageFlagBits::eVertex,
