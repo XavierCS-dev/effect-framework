@@ -1,7 +1,6 @@
 #ifndef EFFECT_VULKAN_SAMPLER_HPP
 #define EFFECT_VULKAN_SAMPLER_HPP
 
-#include "effect_vulkan/device/device.hpp"
 #include "vulkan/vulkan.hpp"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_enums.hpp>
@@ -9,6 +8,7 @@
 namespace effect::renderer::vulkan {
 
 class GPUResources;
+class Device;
 
 struct SamplerDesc {
     vk::Filter min_filter{};
@@ -25,6 +25,7 @@ class Sampler {
 
   private:
     friend GPUResources;
+    friend Device;
     vk::Sampler m_sampler;
 };
 

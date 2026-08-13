@@ -3,7 +3,6 @@
 
 #include "effect_common/util/util_macros.hpp"
 #include "effect_vulkan/common.hpp"
-#include "effect_vulkan/device/device.hpp"
 #include "vulkan/vulkan.hpp"
 #include <utility>
 #include <vector>
@@ -13,6 +12,7 @@
 namespace effect::renderer::vulkan {
 
 class GPUResources;
+class Device;
 
 struct PipelineDesc {
     PipelineType type;
@@ -44,6 +44,7 @@ class Pipeline {
 
   private:
     friend GPUResources;
+    friend Device;
     vk::Pipeline m_pipeline;
     vk::PipelineLayout m_layout;
 };

@@ -1,7 +1,6 @@
 #ifndef EFFECT_VULKAN_IMAGE_HPP
 #define EFFECT_VULKAN_IMAGE_HPP
 
-#include "effect_vulkan/device/device.hpp"
 #include "vk_mem_alloc.h"
 #include "vulkan/vulkan.hpp"
 #include <effect_common/debug/logger.hpp>
@@ -14,6 +13,7 @@
 namespace effect::renderer::vulkan {
 
 class GPUResources;
+class Device;
 
 struct ImageDesc {
     std::string name{};
@@ -67,6 +67,7 @@ class Image {
 
   private:
     friend GPUResources;
+    friend Device;
     std::string m_name{};
     vk::Image m_image{};
     vk::ImageView m_image_view{};

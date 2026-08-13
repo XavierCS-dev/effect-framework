@@ -1,7 +1,6 @@
 #ifndef EFFECT_VULKAN_DESCRIPTOR_SET_HPP
 #define EFFECT_VULKAN_DESCRIPTOR_SET_HPP
 
-#include "effect_vulkan/device/device.hpp"
 #include "vulkan/vulkan.hpp"
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
@@ -9,6 +8,7 @@
 namespace effect::renderer::vulkan {
 
 class GPUResources;
+class Device;
 
 struct DescriptorSetDesc {
     vk::DescriptorSetLayoutCreateInfo layout_info{};
@@ -20,6 +20,7 @@ struct DescriptorSet {
     uint32_t slot{};
 
     friend GPUResources;
+    friend Device;
 };
 
 } // namespace effect::renderer::vulkan

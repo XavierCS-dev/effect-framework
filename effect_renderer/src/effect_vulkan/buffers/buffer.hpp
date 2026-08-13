@@ -2,7 +2,6 @@
 #define EFFECT_VULKAN_BUFFER_HPP
 
 #include "effect_vulkan/common.hpp"
-#include "effect_vulkan/device/device.hpp"
 #include "vk_mem_alloc.h"
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
@@ -17,6 +16,7 @@ namespace effect::renderer::vulkan {
 class DataWriter;
 class TransferQueue;
 class GPUResources;
+class Device;
 
 struct BufferDesc {
     std::string_view name;
@@ -98,6 +98,7 @@ class UnmanagedBuffer {
     friend DataWriter;
     friend TransferQueue;
     friend GPUResources;
+    friend Device;
     std::string m_name{};
     vk::Buffer m_buffer{};
     VmaAllocation m_allocation{};

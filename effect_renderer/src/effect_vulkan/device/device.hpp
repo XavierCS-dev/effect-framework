@@ -44,6 +44,20 @@ class Device {
     Device& operator=(Device&&) = delete;
     ~Device() = default;
 
+    Pipeline create_pipeline(const PipelineDesc& desc);
+    Image create_image(const ImageDesc& desc);
+    UnmanagedBuffer create_buffer(const BufferDesc& desc);
+    Sampler create_sampler(const SamplerDesc& desc);
+    DescriptorSet create_descriptor_set(const DescriptorSetDesc& desc);
+
+    void destroy_pipeline(Pipeline& pipeline);
+    void destroy_image(Image& image);
+    void destroy_buffer(UnmanagedBuffer& buffer);
+    void destroy_sampler(Sampler& sampler);
+    void destroy_descriptor_set(DescriptorSet& set);
+
+    vk::DeviceAddress get_buffer_address(const Buffer& buffer);
+
     void destroy();
 
   private:
