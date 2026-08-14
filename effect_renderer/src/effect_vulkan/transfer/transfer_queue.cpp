@@ -60,8 +60,10 @@ void TransferQueue::resize_buffer(const Device& device, UnmanagedBuffer& buffer,
 
     buffer.buffer_info.buffer_info.size = length * buffer.item_size;
     auto new_buffer =
-        allocate_vk_buffer(device.allocator(), buffer.name, buffer.buffer_type,
-                           buffer.buffer_info, buffer.item_size);
+        device.create_buffer({.name = buffer.name,
+                              .initial_size = length * buffer.item_size,
+                              .type = buffer.buffer_type,
+                              .item_size = buffer.item_size});
 
     auto length_bytes = length * buffer.item_size;
     auto size = length_bytes >= buffer.allocation_info.size
@@ -75,9 +77,7 @@ void TransferQueue::resize_buffer(const Device& device, UnmanagedBuffer& buffer,
          },
          m_semaphore_target});
     m_next_target();
-    buffer.allocation = new_buffer.allocation;
-    buffer.allocation_info = new_buffer.allocation_info;
-    buffer.buffer = new_buffer.buffer;
+    buffer = new_buffer;
 }
 
 void TransferQueue::transfer_copy_less(const Device& device,

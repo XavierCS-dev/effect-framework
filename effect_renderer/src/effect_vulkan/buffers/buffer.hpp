@@ -37,12 +37,6 @@ struct BufferAllocation {
     bool host_visible{};
 };
 
-BufferAllocation allocate_vk_buffer(const VmaAllocator& allocator,
-                                    std::string_view buffer_name,
-                                    BufferType buffer_type,
-                                    const BufferAllocationInfo& allocation_info,
-                                    size_t item_size);
-
 struct UnmanagedBuffer {
     std::string name{};
     vk::Buffer buffer{nullptr};
