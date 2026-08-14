@@ -18,9 +18,6 @@ struct DescriptorSet {
     vk::DescriptorSet set{nullptr};
     vk::DescriptorSetLayout layout{};
     uint32_t slot{};
-
-    friend GPUResources;
-    friend Device;
 };
 
 } // namespace effect::renderer::vulkan

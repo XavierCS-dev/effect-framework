@@ -125,7 +125,7 @@ Pipeline Device::create_pipeline(const PipelineDesc& desc) const {
         m_device.destroyShaderModule(module);
     }
 
-    return Pipeline{pipelines.back(), pipeline_layout};
+    return Pipeline{.pipeline = pipelines.back(), .layout = pipeline_layout};
 }
 
 Image Device::create_image(const ImageDesc& desc) const {
@@ -174,16 +174,16 @@ Image Device::create_image(const ImageDesc& desc) const {
                                .setComponents(vk::ComponentSwizzle::eIdentity)
                                .setSubresourceRange(subresource_range);
     auto view = m_device.createImageView(image_view_info);
-    return {desc.name,
-            image,
-            view,
-            allocation,
-            {desc.extent.width, desc.extent.height},
-            subresource_range,
-            desc.format,
-            {.create_info = image_create_info,
-             .allocation_info = allocation_create_info,
-             .view_info = image_view_info}};
+    return {.name = desc.name,
+            .image = image,
+            .image_view = view,
+            .allocation = allocation,
+            .extent = {desc.extent.width, desc.extent.height},
+            .subresource_range = subresource_range,
+            .format = desc.format,
+            .image_info = {.create_info = image_create_info,
+                           .allocation_info = allocation_create_info,
+                           .view_info = image_view_info}};
 }
 
 UnmanagedBuffer Device::create_buffer(const BufferDesc& desc) const {
@@ -244,14 +244,14 @@ UnmanagedBuffer Device::create_buffer(const BufferDesc& desc) const {
     auto buffer_allocation = allocate_vk_buffer(
         m_allocator, desc.name, desc.type, buffer_alloc_info, desc.item_size);
 
-    return UnmanagedBuffer{std::string(desc.name),
-                           buffer_allocation.buffer,
-                           buffer_allocation.allocation,
-                           buffer_allocation.allocation_info,
-                           desc.type,
-                           buffer_alloc_info,
-                           buffer_allocation.host_visible,
-                           desc.item_size};
+    return UnmanagedBuffer{.name = std::string(desc.name),
+                           .buffer = buffer_allocation.buffer,
+                           .allocation = buffer_allocation.allocation,
+                           .allocation_info = buffer_allocation.allocation_info,
+                           .buffer_type = desc.type,
+                           .buffer_info = buffer_alloc_info,
+                           .host_visible = buffer_allocation.host_visible,
+                           .item_size = desc.item_size};
 }
 
 Sampler Device::create_sampler(const SamplerDesc& desc) const {
@@ -280,7 +280,7 @@ Sampler Device::create_sampler(const SamplerDesc& desc) const {
                         std::source_location::current(), true);
     }
 
-    return Sampler{sampler};
+    return Sampler{.sampler = sampler};
 }
 
 DescriptorSet

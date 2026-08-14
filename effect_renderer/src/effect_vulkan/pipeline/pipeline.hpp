@@ -26,27 +26,9 @@ struct PipelineDesc {
     std::vector<vk::PushConstantRange> push_constant_ranges{};
 };
 
-class Pipeline {
-  public:
-    GETTER(pipeline)
-    GETTER(layout)
-    Pipeline(vk::Pipeline pipeline, vk::PipelineLayout layout)
-        : m_pipeline{pipeline}, m_layout{layout} {}
-
-    Pipeline(const Pipeline&) = delete;
-    Pipeline& operator=(const Pipeline&) = delete;
-    Pipeline(Pipeline&& other) noexcept
-        : m_pipeline{std::exchange(other.m_pipeline, nullptr)},
-          m_layout{std::exchange(other.m_layout, nullptr)} {}
-
-    Pipeline& operator=(Pipeline&&) = delete;
-    ~Pipeline() = default;
-
-  private:
-    friend GPUResources;
-    friend Device;
-    vk::Pipeline m_pipeline;
-    vk::PipelineLayout m_layout;
+struct Pipeline {
+    vk::Pipeline pipeline{nullptr};
+    vk::PipelineLayout layout{nullptr};
 };
 
 } // namespace effect::renderer::vulkan

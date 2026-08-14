@@ -31,7 +31,7 @@ size_t Frame2D::write_instance_data(const Device& device, TransferQueue& queue,
                                     std::span<PixelActor2D> data) {
     auto& instance_buffer = *gpu_resources.get(m_instance_buffer);
     size_t required_size = m_instance_offset + data.size_bytes();
-    if (instance_buffer.allocation_size() < required_size) {
+    if (instance_buffer.allocation_info.size < required_size) {
         queue.resize_buffer(device, instance_buffer,
                             required_size + (required_size / 2));
     }

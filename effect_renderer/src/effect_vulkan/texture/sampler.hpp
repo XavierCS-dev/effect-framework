@@ -17,16 +17,8 @@ struct SamplerDesc {
     vk::BorderColor border_colour{};
 };
 
-class Sampler {
-  public:
-    vk::Sampler sampler() { return m_sampler; }
-
-    explicit Sampler(vk::Sampler sampler) : m_sampler(sampler) {}
-
-  private:
-    friend GPUResources;
-    friend Device;
-    vk::Sampler m_sampler;
+struct Sampler {
+    vk::Sampler sampler;
 };
 
 } // namespace effect::renderer::vulkan

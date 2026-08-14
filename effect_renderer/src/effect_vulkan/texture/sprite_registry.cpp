@@ -30,8 +30,8 @@ SpriteRegistry::load_sprite(const Device& device, TransferQueue& transfer_queue,
         vk::DescriptorImageInfo{}
             .setImageLayout(vk::ImageLayout::eShaderReadOnlyOptimal)
             .setImageView(
-                gpu_resources.get(sprite_ref.image()).value().image_view())
-            .setSampler(sampler.sampler());
+                gpu_resources.get(sprite_ref.image()).value().image_view)
+            .setSampler(sampler.sampler);
     auto write_descriptor_set =
         vk::WriteDescriptorSet{}
             .setDescriptorType(vk::DescriptorType::eSampledImage)

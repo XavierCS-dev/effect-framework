@@ -4,12 +4,6 @@
 
 using namespace effect::renderer::vulkan;
 
-size_t UnmanagedBuffer::allocation_size() { return m_allocation_info.size; }
-
-size_t UnmanagedBuffer::item_capacity() {
-    return m_allocation_info.size / m_item_size;
-}
-
 BufferAllocation effect::renderer::vulkan::allocate_vk_buffer(
     const VmaAllocator& allocator, std::string_view buffer_name,
     BufferType buffer_type, const BufferAllocationInfo& allocation_info,

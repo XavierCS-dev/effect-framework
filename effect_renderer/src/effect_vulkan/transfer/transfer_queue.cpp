@@ -10,7 +10,7 @@ using namespace effect::renderer::vulkan;
 void TransferQueue::copy_buffers(const Device& device, UnmanagedBuffer& src,
                                  UnmanagedBuffer& dst, size_t src_offset_bytes,
                                  size_t dst_offset_bytes, size_t size_bytes) {
-    copy_vk_buffers(device, src.buffer(), dst.buffer(), src_offset_bytes,
+    copy_vk_buffers(device, src.buffer, dst.buffer, src_offset_bytes,
                     dst_offset_bytes, size_bytes);
 }
 
@@ -58,26 +58,26 @@ void TransferQueue::copy_vk_buffers(const Device& device, vk::Buffer src,
 void TransferQueue::resize_buffer(const Device& device, UnmanagedBuffer& buffer,
                                   size_t length) {
 
-    buffer.m_buffer_info.buffer_info.size = length * buffer.item_size();
-    auto new_buffer = allocate_vk_buffer(
-        device.allocator(), buffer.name(), buffer.m_buffer_type,
-        buffer.m_buffer_info, buffer.item_size());
+    buffer.buffer_info.buffer_info.size = length * buffer.item_size;
+    auto new_buffer =
+        allocate_vk_buffer(device.allocator(), buffer.name, buffer.buffer_type,
+                           buffer.buffer_info, buffer.item_size);
 
-    auto length_bytes = length * buffer.item_size();
-    auto size = length_bytes >= buffer.m_allocation_info.size
-                    ? buffer.m_allocation_info.size
+    auto length_bytes = length * buffer.item_size;
+    auto size = length_bytes >= buffer.allocation_info.size
+                    ? buffer.allocation_info.size
                     : length_bytes;
-    copy_vk_buffers(device, buffer.buffer(), new_buffer.buffer, 0, 0, size);
+    copy_vk_buffers(device, buffer.buffer, new_buffer.buffer, 0, 0, size);
     m_schedule_job(
-        {[allocator = device.allocator(), old_allocation = buffer.m_allocation,
-          old_buffer = buffer.m_buffer] mutable {
+        {[allocator = device.allocator(), old_allocation = buffer.allocation,
+          old_buffer = buffer.buffer] mutable {
              vmaDestroyBuffer(allocator, old_buffer, old_allocation);
          },
          m_semaphore_target});
     m_next_target();
-    buffer.m_allocation = new_buffer.allocation;
-    buffer.m_allocation_info = new_buffer.allocation_info;
-    buffer.m_buffer = new_buffer.buffer;
+    buffer.allocation = new_buffer.allocation;
+    buffer.allocation_info = new_buffer.allocation_info;
+    buffer.buffer = new_buffer.buffer;
 }
 
 void TransferQueue::transfer_copy_less(const Device& device,
@@ -85,10 +85,10 @@ void TransferQueue::transfer_copy_less(const Device& device,
                                        UnmanagedBuffer& dst,
                                        uint64_t dst_offset_bytes) {
     auto wait = m_semaphore_target;
-    if (dst.host_visible()) {
-        auto job = [allocator = device.allocator(),
-                    allocation = dst.m_allocation, data = data.data(),
-                    offset = dst_offset_bytes, size = data.size_bytes()]() {
+    if (dst.host_visible) {
+        auto job = [allocator = device.allocator(), allocation = dst.allocation,
+                    data = data.data(), offset = dst_offset_bytes,
+                    size = data.size_bytes()]() {
             vmaCopyMemoryToAllocation(allocator, data, allocation, offset,
                                       size);
         };
@@ -96,13 +96,13 @@ void TransferQueue::transfer_copy_less(const Device& device,
         m_next_target();
         return;
     } else {
-        if (m_staging_buffer.m_allocation_info.size <
+        if (m_staging_buffer.allocation_info.size <
             data.size_bytes() + m_staging_offset) {
             resize_buffer(device, m_staging_buffer,
                           m_staging_offset + data.size_bytes());
         }
         auto job = [allocator = device.allocator(),
-                    allocation = m_staging_buffer.m_allocation,
+                    allocation = m_staging_buffer.allocation,
                     data = data.data(), offset = m_staging_offset,
                     size = data.size_bytes()]() {
             vmaCopyMemoryToAllocation(allocator, data, allocation, offset,
@@ -124,20 +124,20 @@ void TransferQueue::transfer(const Device& device,
                              std::span<const std::byte> data,
                              UnmanagedBuffer& dst, uint64_t dst_offset) {
 
-    if (dst.host_visible()) {
+    if (dst.host_visible) {
         // Unfortunate, but necessary for data that is not per FiF. Per FiF
         // should be using copy less anyway.
         device.device().waitIdle();
 
         vmaCopyMemoryToAllocation(device.allocator(), data.data(),
-                                  dst.m_allocation, dst_offset,
+                                  dst.allocation, dst_offset,
                                   data.size_bytes());
     } else {
         auto instant_staging_size_needed = data.size_bytes() + m_instant_offset;
         m_resize_instant_buffer(device, instant_staging_size_needed);
         vmaCopyMemoryToAllocation(device.allocator(), data.data(),
-                                  m_instant_buffer.m_allocation,
-                                  m_instant_offset, data.size_bytes());
+                                  m_instant_buffer.allocation, m_instant_offset,
+                                  data.size_bytes());
         // Unfortunate, but necessary for data that is not per FiF. Per FiF
         // should be using copy less anyway.
         device.device().waitIdle();
@@ -209,14 +209,14 @@ void TransferQueue::transfer_image(const Device& device,
     auto instant_staging_size_needed = data.size_bytes() + m_instant_offset;
     m_resize_instant_buffer(device, instant_staging_size_needed);
     vmaCopyMemoryToAllocation(device.allocator(), data.data(),
-                              m_instant_buffer.m_allocation, m_instant_offset,
+                              m_instant_buffer.allocation, m_instant_offset,
                               data.size_bytes());
 
     auto cmd = m_get_cmd(device);
     auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
         vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
     cmd.begin(begin_info);
-    auto image_range = dst.subresource_range();
+    auto image_range = dst.subresource_range;
     auto image_barrier =
         vk::ImageMemoryBarrier2{}
             .setSrcStageMask({})
@@ -227,7 +227,7 @@ void TransferQueue::transfer_image(const Device& device,
             .setNewLayout(vk::ImageLayout::eTransferDstOptimal)
             .setSrcQueueFamilyIndex(vk::QueueFamilyIgnored)
             .setDstQueueFamilyIndex(vk::QueueFamilyIgnored)
-            .setImage(dst.image())
+            .setImage(dst.image)
             .setSubresourceRange(image_range);
     auto dependency_info =
         vk::DependencyInfo{}.setImageMemoryBarriers(image_barrier);
@@ -241,9 +241,9 @@ void TransferQueue::transfer_image(const Device& device,
                               .setBaseArrayLayer(image_range.baseArrayLayer)
                               .setLayerCount(image_range.layerCount)
                               .setMipLevel(0))
-                      .setImageExtent(vk::Extent3D{dst.extent().width,
-                                                   dst.extent().height, 1});
-    cmd.copyBufferToImage(m_instant_buffer.m_buffer, dst.image(),
+                      .setImageExtent(
+                          vk::Extent3D{dst.extent.width, dst.extent.height, 1});
+    cmd.copyBufferToImage(m_instant_buffer.buffer, dst.image,
                           vk::ImageLayout::eTransferDstOptimal, region);
     auto image_barrier_after =
         vk::ImageMemoryBarrier2{}
@@ -255,7 +255,7 @@ void TransferQueue::transfer_image(const Device& device,
             .setNewLayout(dst_layout)
             .setSrcQueueFamilyIndex(vk::QueueFamilyIgnored)
             .setDstQueueFamilyIndex(vk::QueueFamilyIgnored)
-            .setImage(dst.image())
+            .setImage(dst.image)
             .setSubresourceRange(image_range);
     auto dependency_info_after =
         vk::DependencyInfo{}.setImageMemoryBarriers(image_barrier_after);
@@ -299,7 +299,7 @@ void TransferQueue::destroy(const Device& device) {
 
 void TransferQueue::m_resize_instant_buffer(const Device& device,
                                             uint64_t size_needed) {
-    if (m_instant_buffer.m_allocation_info.size < size_needed) {
+    if (m_instant_buffer.allocation_info.size < size_needed) {
         auto new_staging_buffer = device.create_buffer(
             BufferDesc{.name = "TransferQueue_InstantBuffer",
                        .initial_size = size_needed + (size_needed / 2),
@@ -308,10 +308,10 @@ void TransferQueue::m_resize_instant_buffer(const Device& device,
         auto cmd = m_get_cmd(device);
         auto buffer_copy =
             vk::BufferCopy2{}.setSrcOffset(0).setDstOffset(0).setSize(
-                m_instant_buffer.allocation_size());
+                m_instant_buffer.allocation_info.size);
         auto copy_buffer = vk::CopyBufferInfo2{}
-                               .setSrcBuffer(m_instant_buffer.m_buffer)
-                               .setDstBuffer(new_staging_buffer.buffer())
+                               .setSrcBuffer(m_instant_buffer.buffer)
+                               .setDstBuffer(new_staging_buffer.buffer)
                                .setRegions(buffer_copy);
         auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
             vk::CommandBufferUsageFlagBits::eOneTimeSubmit);

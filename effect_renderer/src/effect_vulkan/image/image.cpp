@@ -8,46 +8,26 @@
 
 using namespace effect::renderer::vulkan;
 
-Image& Image::operator=(Image&& other) noexcept {
-    if (!other.m_alive) {
-        effect::log_err("Tried to move dead image into a new one!",
-                        std::source_location::current(), true);
-    }
-    if (m_alive) {
-        effect::log_err("Tried to overwrite a living image!",
-                        std::source_location::current(), true);
-    }
-    other.m_alive = false;
-    m_name = other.m_name;
-    m_image = other.m_image;
-    m_image_view = other.m_image_view;
-    m_allocation = other.m_allocation;
-    m_extent = other.m_extent;
-    m_subresource_range = other.m_subresource_range;
-    m_format = other.m_format;
-    m_alive = true;
-    return *this;
-}
+void Image::resize(const Device& device, vk::Extent3D nextent) {
 
-void Image::resize(const Device& device, vk::Extent3D extent) {
+    image_info.create_info.extent = {.width = nextent.width,
+                                     .height = nextent.height,
+                                     .depth = nextent.depth};
 
-    m_image_info.create_info.extent = {
-        .width = extent.width, .height = extent.height, .depth = extent.depth};
+    VkImage nimage{};
+    VmaAllocation nallocation{};
 
-    VkImage image{};
-    VmaAllocation allocation{};
-
-    auto image_res = vmaCreateImage(
-        device.allocator(), &m_image_info.create_info,
-        &m_image_info.allocation_info, &image, &allocation, nullptr);
+    auto image_res = vmaCreateImage(device.allocator(), &image_info.create_info,
+                                    &image_info.allocation_info, &nimage,
+                                    &nallocation, nullptr);
     check_result(static_cast<vk::Result>(image_res),
                  std::source_location::current(), true);
-    vmaDestroyImage(device.allocator(), m_image, m_allocation);
-    device.device().destroyImageView(m_image_view);
-    m_image = static_cast<vk::Image>(image);
-    m_allocation = allocation;
-    m_image_info.view_info.subresourceRange = m_subresource_range;
-    m_image_info.view_info.image = m_image;
-    m_image_view = device.device().createImageView(m_image_info.view_info);
-    m_extent = vk::Extent2D{extent.width, extent.height};
+    vmaDestroyImage(device.allocator(), image, allocation);
+    device.device().destroyImageView(image_view);
+    image = static_cast<vk::Image>(nimage);
+    allocation = nallocation;
+    image_info.view_info.subresourceRange = subresource_range;
+    image_info.view_info.image = image;
+    image_view = device.device().createImageView(image_info.view_info);
+    extent = vk::Extent2D{nextent.width, nextent.height};
 }

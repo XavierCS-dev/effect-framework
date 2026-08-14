@@ -155,8 +155,8 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
     descriptor_pool.write_image_descriptor_set(
         *device, *gpu_resources.get(ids.post_process_set),
         vk::ImageLayout::eRenderingLocalRead,
-        vk::DescriptorType::eInputAttachment, draw_image.image_view(),
-        draw_image_sampler.sampler());
+        vk::DescriptorType::eInputAttachment, draw_image.image_view,
+        draw_image_sampler.sampler);
 
     ids.depth_image = gpu_resources.create_image(
         {.name = "Depth Image",

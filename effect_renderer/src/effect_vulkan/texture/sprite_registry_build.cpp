@@ -43,7 +43,7 @@ SpriteRegistry SpriteRegistry::build(const Device& device,
     auto& sampler_val = *gpu_resources.get(sampler);
 
     auto descriptor_info =
-        vk::DescriptorImageInfo{}.setSampler(sampler_val.sampler());
+        vk::DescriptorImageInfo{}.setSampler(sampler_val.sampler);
     auto write = vk::WriteDescriptorSet{}
                      .setDescriptorType(vk::DescriptorType::eSampler)
                      .setDescriptorCount(1)

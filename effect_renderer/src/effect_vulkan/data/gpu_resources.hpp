@@ -14,9 +14,6 @@
 
 namespace effect::renderer::vulkan {
 
-class RenderGraph;
-class TransferQueue;
-
 struct ResourceID {
     common::GenIndex index{};
 };
@@ -56,8 +53,6 @@ class GPUResources {
     void destroy();
 
   private:
-    friend RenderGraph;
-    friend TransferQueue;
     const Device& m_device;
     common::GenVec<Pipeline> m_pipelines{};
     common::GenVec<Image> m_images{};

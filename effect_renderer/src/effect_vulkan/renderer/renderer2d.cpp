@@ -50,14 +50,14 @@ void Renderer2D::begin_frame() {
     insert_image_barrier(cmd, BarrierType::eSwapchainUndefinedToDraw,
                          current_frame.frame().swapchain_image);
     insert_image_barrier(cmd, BarrierType::eDrawImageUndefinedToDraw,
-                         draw_image.image());
+                         draw_image.image);
     insert_image_barrier(cmd, BarrierType::eDepthImageUndefinedToDraw,
-                         depth_image.image(), depth_image.subresource_range());
+                         depth_image.image, depth_image.subresource_range);
 
     auto clear_value = vk::ClearValue{}.setColor({0.51f, 0.78, 1.0, 1.0});
     auto colour_attachment_info =
         vk::RenderingAttachmentInfo{}
-            .setImageView(draw_image.image_view())
+            .setImageView(draw_image.image_view)
             .setImageLayout(vk::ImageLayout::eAttachmentOptimal)
             .setLoadOp(vk::AttachmentLoadOp::eClear)
             .setStoreOp(vk::AttachmentStoreOp::eStore)
@@ -70,11 +70,10 @@ void Renderer2D::begin_frame() {
             .setColorAttachments(colour_attachment_info);
 
     cmd.beginRendering(rendering_info);
-    cmd.bindPipeline(vk::PipelineBindPoint::eGraphics,
-                     draw_pipeline.pipeline());
+    cmd.bindPipeline(vk::PipelineBindPoint::eGraphics, draw_pipeline.pipeline);
     auto& sprite_set = *m_gpu_resources.get(m_sprite_registry.sprite_set());
     cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
-                           draw_pipeline.layout(), 0, sprite_set.set, {});
+                           draw_pipeline.layout, 0, sprite_set.set, {});
 
     current_frame.write_uniform(
         *m_device, *m_transfer_queue, m_gpu_resources,
@@ -92,7 +91,7 @@ void Renderer2D::begin_frame() {
                .setWidth(m_swapchain.extent().width)
                .setHeight(-static_cast<int32_t>(m_swapchain.extent().height)));
     cmd.setScissor(0, vk::Rect2D{vk::Offset2D{0, 0}, m_swapchain.extent()});
-    cmd.bindIndexBuffer(index_buffer.buffer(), 0, vk::IndexType::eUint32);
+    cmd.bindIndexBuffer(index_buffer.buffer, 0, vk::IndexType::eUint32);
 }
 
 void Renderer2D::draw_sprite_batch(std::span<PixelActor2D> transforms,
@@ -122,15 +121,15 @@ void Renderer2D::draw_sprite_batch(std::span<PixelActor2D> transforms,
         .scene_data = m_device->get_buffer_address(uniform_buffer),
         .sprite_dims = {static_cast<float>(dims.height),
                         static_cast<float>(dims.width)}};
-    cmd.pushConstants(draw_pipeline.layout(), vk::ShaderStageFlagBits::eVertex,
-                      0, sizeof(vertex_push_constants), &vertex_push_constants);
+    cmd.pushConstants(draw_pipeline.layout, vk::ShaderStageFlagBits::eVertex, 0,
+                      sizeof(vertex_push_constants), &vertex_push_constants);
 
     auto fragment_push_constants =
         PushConstants::Pixel2D::Fragment{.texture_idx = sprite.index};
-    cmd.pushConstants(
-        draw_pipeline.layout(), vk::ShaderStageFlagBits::eFragment,
-        sizeof(vertex_push_constants), sizeof(fragment_push_constants),
-        &fragment_push_constants);
+    cmd.pushConstants(draw_pipeline.layout, vk::ShaderStageFlagBits::eFragment,
+                      sizeof(vertex_push_constants),
+                      sizeof(fragment_push_constants),
+                      &fragment_push_constants);
 
     cmd.drawIndexed(3, transforms.size(), 0, 0, instance_offset);
 }
@@ -148,7 +147,7 @@ void Renderer2D::end_frame() {
         *m_gpu_resources.get(m_resource_ids.post_process_set);
 
     insert_image_barrier(cmd, BarrierType::eDrawImageDrawToLocalRead,
-                         draw_image.image(), draw_image.subresource_range(),
+                         draw_image.image, draw_image.subresource_range,
                          vk::DependencyFlagBits::eByRegion);
 
     auto colour_attachment_info =
@@ -166,9 +165,9 @@ void Renderer2D::end_frame() {
 
     cmd.beginRendering(rendering_info);
     cmd.bindPipeline(vk::PipelineBindPoint::eGraphics,
-                     post_process_pipeline.pipeline());
+                     post_process_pipeline.pipeline);
     cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
-                           post_process_pipeline.layout(), 0,
+                           post_process_pipeline.layout, 0,
                            post_process_set.set, {});
 
     cmd.setViewport(
@@ -206,7 +205,7 @@ effect::renderer::Size2D Renderer2D::sprite_size(SpriteID id) {
     auto& draw_image = *m_gpu_resources.get(m_resource_ids.draw_image);
     return m_sprite_registry.sprite_size(
         id, {.width = SCREEN_WIDTH_RELATIVE, .height = SCREEN_HEIGHT_RELATIVE},
-        draw_image.extent(), m_pixel_scaling.resolution_scaling,
+        draw_image.extent, m_pixel_scaling.resolution_scaling,
         m_pixel_scaling.sprite_scaling);
 }
 
@@ -236,8 +235,8 @@ void Renderer2D::m_resize() {
                        {m_window_size.width, m_window_size.height, 1});
     m_descriptor_pool.write_image_descriptor_set(
         *m_device, post_process_set, vk::ImageLayout::eRenderingLocalRead,
-        vk::DescriptorType::eInputAttachment, draw_image.image_view(),
-        draw_image_sampler.sampler());
+        vk::DescriptorType::eInputAttachment, draw_image.image_view,
+        draw_image_sampler.sampler);
 }
 
 void Renderer2D::idle() {

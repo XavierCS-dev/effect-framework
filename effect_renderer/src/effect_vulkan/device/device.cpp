@@ -7,7 +7,7 @@ using namespace effect::renderer::vulkan;
 vk::DeviceAddress
 Device::get_buffer_address(const UnmanagedBuffer& buffer) const {
     auto buffer_address_info =
-        vk::BufferDeviceAddressInfo{}.setBuffer(buffer.buffer());
+        vk::BufferDeviceAddressInfo{}.setBuffer(buffer.buffer);
     return m_device.getBufferAddress(&buffer_address_info);
 }
 
