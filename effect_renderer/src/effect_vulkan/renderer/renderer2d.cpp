@@ -229,10 +229,19 @@ void Renderer2D::m_resize() {
     m_device->device().waitIdle();
     m_window_size = m_new_size;
     m_swapchain.resize_swapchain(*m_device, m_window_size);
-    draw_image.resize(*m_device,
-                      {m_window_size.width, m_window_size.height, 1});
-    depth_image.resize(*m_device,
-                       {m_window_size.width, m_window_size.height, 1});
+    m_depth_image_desc.extent =
+        vk::Extent3D{m_window_size.width, m_window_size.height, 1};
+    m_draw_image_desc.extent =
+        vk::Extent3D{m_window_size.width, m_window_size.height, 1};
+
+    // TODO: This draw and depth image will eventually be a part of the render
+    // graph so no need to worry about this low level device usage as it is
+    // temporary
+    m_device->destroy_image(draw_image);
+    m_device->destroy_image(depth_image);
+    draw_image = m_device->create_image(m_draw_image_desc);
+    depth_image = m_device->create_image(m_depth_image_desc);
+
     m_descriptor_pool.write_image_descriptor_set(
         *m_device, post_process_set, vk::ImageLayout::eRenderingLocalRead,
         vk::DescriptorType::eInputAttachment, draw_image.image_view,

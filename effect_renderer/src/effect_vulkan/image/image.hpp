@@ -39,8 +39,6 @@ struct Image {
     vk::ImageSubresourceRange subresource_range{};
     vk::Format format{};
     ImageInfo image_info{};
-
-    void resize(const Device& device, vk::Extent3D nextent);
 };
 
 } // namespace effect::renderer::vulkan
