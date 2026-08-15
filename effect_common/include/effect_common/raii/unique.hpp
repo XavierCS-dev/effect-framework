@@ -2,20 +2,25 @@
 #define EFFECT_COMMON_UNIQUE_HPP
 
 #include <algorithm>
+#include <optional>
 #include <utility>
 namespace effect::common {
 
-template <typename T> class StackUnique {
+template <typename T> class Exclusive {
   public:
-    StackUnique() = delete;
-    StackUnique(const StackUnique&) = delete;
-    StackUnique& operator=(const StackUnique&) = delete;
+    Exclusive() = delete;
+    Exclusive(const Exclusive&) = delete;
+    Exclusive& operator=(const Exclusive&) = delete;
+    explicit Exclusive(T val) : m_inner{std::move(val)} {}
 
     template <typename... Args>
-    StackUnique(Args&&... args) : m_inner(std::forward<Args...>(args...)) {}
+    Exclusive(Args&&... args) : m_inner(std::forward<Args...>(args...)) {}
 
-    StackUnique(StackUnique&& other) : m_inner{std::move(other.m_inner)} {}
-    StackUnique& operator=(StackUnique&& other) {
+    Exclusive(Exclusive&& other) : m_inner{std::move(other.m_inner)} {
+        other.m_alive = false;
+    }
+
+    Exclusive& operator=(Exclusive&& other) {
         *this = std::swap(other);
         return *this;
     }
@@ -23,10 +28,24 @@ template <typename T> class StackUnique {
     T& operator*() { return m_inner; }
     T* operator->() { return &m_inner; }
 
-    ~StackUnique() = default;
+    std::optional<T&> get() {
+        if (m_alive) {
+            return m_inner;
+        } else {
+            return std::nullopt;
+        }
+    }
+
+    T&& release() {
+        m_alive = false;
+        return std::move(m_inner);
+    }
+
+    ~Exclusive() = default;
 
   private:
     T m_inner;
+    bool m_alive{true};
 };
 
 } // namespace effect::common
