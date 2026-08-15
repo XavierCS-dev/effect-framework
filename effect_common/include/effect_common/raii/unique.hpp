@@ -11,7 +11,6 @@ template <typename T> class Exclusive {
     Exclusive() = delete;
     Exclusive(const Exclusive&) = delete;
     Exclusive& operator=(const Exclusive&) = delete;
-    explicit Exclusive(T val) : m_inner{std::move(val)} {}
 
     template <typename... Args>
     Exclusive(Args&&... args) : m_inner(std::forward<Args...>(args...)) {}
