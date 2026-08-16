@@ -2,8 +2,8 @@
 #define EFFECT_VULKAN_SPRITE_HPP
 
 #include "effect_common/debug/error.hpp"
-#include "effect_graphics/data/image_data.hpp"
 #include "effect_renderer/common.hpp"
+#include "effect_renderer/image/image_data.hpp"
 #include "effect_vulkan/data/gpu_resources.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/image/image.hpp"

@@ -1,5 +1,5 @@
 #include "effect_common/debug/error.hpp"
-#include "effect_graphics/data/image_data.hpp"
+#include "effect_renderer/image/image_data.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/texture/sprite.hpp"
 #include "stb_image.h"
@@ -12,9 +12,7 @@ using namespace effect::renderer::vulkan;
 
 std::expected<Sprite, effect::common::SpriteError>
 Sprite::build(GPUResources& gpu_resources, SpriteDesc desc) {
-    ImageData img_data{};
-    img_data.data = stbi_load(desc.path.c_str(), &img_data.width,
-                              &img_data.height, &img_data.channels, 4);
+    auto img_data = load_image(desc.path, true);
     if (img_data.data == nullptr) {
         return std::unexpected("Failed to load image file");
     }

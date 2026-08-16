@@ -15,7 +15,7 @@
 #include "effect_vulkan/transfer/transfer_queue.hpp"
 #include "vulkan/vulkan.hpp"
 #include <deque>
-#include <effect_graphics/data/image_data.hpp>
+#include <effect_renderer/image/image_data.hpp>
 #include <expected>
 #include <filesystem>
 #include <string>
