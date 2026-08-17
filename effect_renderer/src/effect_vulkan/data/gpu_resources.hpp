@@ -4,12 +4,14 @@
 #include "effect_common/gen_vec/gen_vec.hpp"
 #include "effect_renderer/common.hpp"
 #include "effect_vulkan/buffers/buffer.hpp"
+#include "effect_vulkan/common.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/image/colour_attachment.hpp"
 #include "effect_vulkan/image/depth_attachment.hpp"
 #include "effect_vulkan/image/image.hpp"
 #include "effect_vulkan/pipeline/pipeline.hpp"
+#include "effect_vulkan/swapchain/swapchain.hpp"
 #include "effect_vulkan/texture/sampler.hpp"
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
@@ -22,13 +24,20 @@ struct ResourceID {
 
 class GPUResources {
   public:
-    explicit GPUResources(const Device& device) : m_device(device) {}
+    GPUResources(const Device& device, SwapchainInfo swapchain_info,
+                 ViewportInfo viewport_info)
+        : m_device(device), m_swapchain_info{swapchain_info},
+          m_viewport_info{viewport_info} {}
 
     PipelineHandle create_pipeline(const PipelineDesc& desc);
     ImageHandle create_image(const ImageDesc& desc);
     BufferHandle create_buffer(const BufferDesc& desc);
     SamplerHandle create_sampler(const SamplerDesc& desc);
     DescriptorSetHandle create_descriptor_set(const DescriptorSetDesc& desc);
+    ColourAttachmentHandle
+    create_colour_attachment(const ColourAttachmentDesc& desc);
+    DepthAttachmentHandle
+    create_depth_attachment(const DepthAttachmentDesc& desc);
 
     std::optional<Pipeline&> get(const PipelineHandle& handle) {
         return m_pipelines.get(handle.idx);
@@ -62,10 +71,24 @@ class GPUResources {
     void destroy_depth_attachment(const DepthAttachmentHandle& handle);
     void destroy_colour_attachment(const ColourAttachmentHandle& handle);
 
+    /// It is the responsibility of the caller to ensure no resources are in
+    /// use!
+    void set_swapchain_info(const SwapchainInfo& info);
+    /// It is the responsibility of the caller to ensure no resources are in
+    /// use!
+    void set_viewport_info(const ViewportInfo& info);
+
     void destroy();
 
   private:
+    vk::Extent3D get_extent(vk::Extent3D extent, AttachmentScaling scaling_mode,
+                            float scale);
+    Image create_colour_attachment_image(vk::Extent3D extent);
+    Image create_depth_attachment_image(vk::Extent3D extent);
+
     const Device& m_device;
+    SwapchainInfo m_swapchain_info{};
+    ViewportInfo m_viewport_info{};
     common::GenVec<Pipeline> m_pipelines{};
     common::GenVec<Image> m_images{};
     common::GenVec<UnmanagedBuffer> m_buffers{};

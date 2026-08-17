@@ -24,12 +24,19 @@ struct SwapchainDesc {
     PresentMode present_mode{};
 };
 
+struct SwapchainInfo {
+    vk::Extent2D extent{};
+    vk::Format format{};
+};
+
 class Swapchain {
   public:
     GETTER(surface)
     GETTER(extent)
     GETTER(format)
     GETTER(swapchain)
+
+    SwapchainInfo info() { return {.extent = m_extent, .format = m_format}; }
 
     Swapchain(vk::SwapchainKHR swapchain, vk::Format format,
               vk::SurfaceFormatKHR surface_format, vk::SurfaceKHR surface,

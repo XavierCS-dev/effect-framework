@@ -14,7 +14,9 @@ struct DepthAttachmentDesc {
 };
 
 struct DepthAttachment {
-    Image image;
+    Image image{};
+    AttachmentScaling scaling_mode{};
+    float scale;
 };
 
 } // namespace effect::renderer::vulkan

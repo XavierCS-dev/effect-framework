@@ -2,6 +2,7 @@
 #define EFFECT_VULKAN_COMMON_H
 
 #include "glm/ext/vector_float2.hpp"
+#include "vulkan/vulkan.hpp"
 #include <cstdint>
 #include <string>
 #include <vulkan/vulkan.hpp>
@@ -59,6 +60,10 @@ struct PixelActor2D {
     glm::vec2 position{};
     glm::vec2 scale{};
     ClockwiseRotation rotation{};
+};
+
+struct ViewportInfo {
+    vk::Extent2D extent{};
 };
 
 } // namespace effect::renderer::vulkan
