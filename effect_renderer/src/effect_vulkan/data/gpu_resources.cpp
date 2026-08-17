@@ -78,3 +78,15 @@ void GPUResources::destroy_descriptor_set(const DescriptorSetHandle& handle) {
     auto descriptor_set = m_descriptor_sets.pop(handle.idx).value();
     m_device.destroy_descriptor_set(descriptor_set);
 }
+
+void GPUResources::destroy_depth_attachment(
+    const DepthAttachmentHandle& handle) {
+    auto depth_attachment = m_depth_attachments.pop(handle.idx).value();
+    m_device.destroy_image(depth_attachment.image);
+}
+
+void GPUResources::destroy_colour_attachment(
+    const ColourAttachmentHandle& handle) {
+    auto colour_attachment = m_colour_attachments.pop(handle.idx).value();
+    m_device.destroy_image(colour_attachment.image);
+}

@@ -121,6 +121,20 @@ struct RGDescriptorSet {
     common::GenIndex idx{};
 };
 
+enum class AttachmentScaling {
+    eNone,
+    eLockToViewport,
+    eLockToSwapchain,
+};
+
+struct ColourAttachmentHandle {
+    common::GenIndex idx{};
+};
+
+struct DepthAttachmentHandle {
+    common::GenIndex idx{};
+};
+
 } // namespace effect::renderer
 
 #endif

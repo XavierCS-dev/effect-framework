@@ -6,6 +6,8 @@
 #include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/device/device.hpp"
+#include "effect_vulkan/image/colour_attachment.hpp"
+#include "effect_vulkan/image/depth_attachment.hpp"
 #include "effect_vulkan/image/image.hpp"
 #include "effect_vulkan/pipeline/pipeline.hpp"
 #include "effect_vulkan/texture/sampler.hpp"
@@ -44,11 +46,21 @@ class GPUResources {
         return m_descriptor_sets.get(handle.idx);
     }
 
+    std::optional<DepthAttachment&> get(const DepthAttachmentHandle& handle) {
+        return m_depth_attachments.get(handle.idx);
+    }
+
+    std::optional<ColourAttachment&> get(const ColourAttachmentHandle& handle) {
+        return m_colour_attachments.get(handle.idx);
+    }
+
     void destroy_pipeline(const PipelineHandle& handle);
     void destroy_image(const ImageHandle& handle);
     void destroy_buffer(const BufferHandle& handle);
     void destroy_sampler(const SamplerHandle& handle);
     void destroy_descriptor_set(const DescriptorSetHandle& handle);
+    void destroy_depth_attachment(const DepthAttachmentHandle& handle);
+    void destroy_colour_attachment(const ColourAttachmentHandle& handle);
 
     void destroy();
 
@@ -59,6 +71,8 @@ class GPUResources {
     common::GenVec<UnmanagedBuffer> m_buffers{};
     common::GenVec<Sampler> m_samplers{};
     common::GenVec<DescriptorSet> m_descriptor_sets{};
+    common::GenVec<DepthAttachment> m_depth_attachments{};
+    common::GenVec<ColourAttachment> m_colour_attachments{};
 };
 
 } // namespace effect::renderer::vulkan
