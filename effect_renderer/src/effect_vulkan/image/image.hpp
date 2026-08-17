@@ -15,7 +15,6 @@ namespace effect::renderer::vulkan {
 class Device;
 
 struct ImageDesc {
-    std::string name{};
     VmaMemoryUsage memory_usage{};
     uint32_t mip_levels{};
     vk::ImageAspectFlagBits aspect_mask{};
@@ -31,7 +30,6 @@ struct ImageInfo {
 };
 
 struct Image {
-    std::string name{};
     vk::Image image{nullptr};
     vk::ImageView image_view{nullptr};
     VmaAllocation allocation{nullptr};

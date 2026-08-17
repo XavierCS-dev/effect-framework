@@ -19,7 +19,6 @@ class GPUResources;
 class Device;
 
 struct BufferDesc {
-    std::string_view name;
     size_t initial_size{};
     BufferType type{};
     size_t item_size{};
@@ -38,7 +37,6 @@ struct BufferAllocation {
 };
 
 struct UnmanagedBuffer {
-    std::string name{};
     vk::Buffer buffer{nullptr};
     VmaAllocation allocation{nullptr};
     VmaAllocationInfo allocation_info{};

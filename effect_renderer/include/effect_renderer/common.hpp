@@ -101,6 +101,26 @@ struct DescriptorSetHandle {
     common::GenIndex idx{};
 };
 
+struct RGImage {
+    common::GenIndex idx{};
+};
+
+struct RGBuffer {
+    common::GenIndex idx{};
+};
+
+struct RGPipeline {
+    common::GenIndex idx{};
+};
+
+struct RGSampler {
+    common::GenIndex idx{};
+};
+
+struct RGDescriptorSet {
+    common::GenIndex idx{};
+};
+
 } // namespace effect::renderer
 
 #endif

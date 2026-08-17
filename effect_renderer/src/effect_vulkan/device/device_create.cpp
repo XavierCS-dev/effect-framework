@@ -174,8 +174,7 @@ Image Device::create_image(const ImageDesc& desc) const {
                                .setComponents(vk::ComponentSwizzle::eIdentity)
                                .setSubresourceRange(subresource_range);
     auto view = m_device.createImageView(image_view_info);
-    return {.name = desc.name,
-            .image = image,
+    return {.image = image,
             .image_view = view,
             .allocation = allocation,
             .extent = {desc.extent.width, desc.extent.height},
@@ -187,7 +186,6 @@ Image Device::create_image(const ImageDesc& desc) const {
 }
 
 BufferAllocation allocate_vk_buffer(const VmaAllocator& allocator,
-                                    std::string_view buffer_name,
                                     BufferType buffer_type,
                                     const BufferAllocationInfo& allocation_info,
                                     size_t item_size) {
@@ -209,10 +207,9 @@ BufferAllocation allocate_vk_buffer(const VmaAllocator& allocator,
     if (allocation.allocation == nullptr) {
         allocation.host_visible = false;
         if (buffer_type == BufferType::eStaging) {
-            effect::log_err(
-                std::format("({}) Failed to allocate staging buffer! {}",
-                            buffer_name, string_VkResult(alloc_res)),
-                std::source_location::current(), true);
+            effect::log_err(std::format("Failed to allocate staging buffer! {}",
+                                        string_VkResult(alloc_res)),
+                            std::source_location::current(), true);
         }
         info.allocation_info.flags ^=
             VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT;
@@ -221,8 +218,8 @@ BufferAllocation allocate_vk_buffer(const VmaAllocator& allocator,
             &allocation.allocation, &allocation.allocation_info);
     }
     if (allocation.allocation == nullptr) {
-        effect::log_err(std::format("({}) Failed to allocate buffer! {}",
-                                    buffer_name, string_VkResult(alloc_res)),
+        effect::log_err(std::format("Failed to allocate buffer! {}",
+                                    string_VkResult(alloc_res)),
                         std::source_location::current(), true);
     }
 
@@ -264,10 +261,9 @@ UnmanagedBuffer Device::create_buffer(const BufferDesc& desc) const {
         break;
     [[unlikely]]
     default:
-        effect::log_err(
-            std::format("({}), Invalid buffer type received! Got: {}",
-                        desc.name, static_cast<int>(desc.type)),
-            std::source_location::current(), true);
+        effect::log_err(std::format("Invalid buffer type received! Got: {}",
+                                    static_cast<int>(desc.type)),
+                        std::source_location::current(), true);
     }
 
     allocation_create_info.usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE;
@@ -286,10 +282,9 @@ UnmanagedBuffer Device::create_buffer(const BufferDesc& desc) const {
     BufferAllocationInfo buffer_alloc_info{
         .buffer_info = create_info, .allocation_info = allocation_create_info};
     auto buffer_allocation = allocate_vk_buffer(
-        m_allocator, desc.name, desc.type, buffer_alloc_info, desc.item_size);
+        m_allocator, desc.type, buffer_alloc_info, desc.item_size);
 
-    return UnmanagedBuffer{.name = std::string(desc.name),
-                           .buffer = buffer_allocation.buffer,
+    return UnmanagedBuffer{.buffer = buffer_allocation.buffer,
                            .allocation = buffer_allocation.allocation,
                            .allocation_info = buffer_allocation.allocation_info,
                            .buffer_type = desc.type,

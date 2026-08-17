@@ -58,12 +58,11 @@ void TransferQueue::copy_vk_buffers(const Device& device, vk::Buffer src,
 void TransferQueue::resize_buffer(const Device& device, UnmanagedBuffer& buffer,
                                   size_t length) {
 
-    buffer.buffer_info.buffer_info.size = length * buffer.item_size;
-    auto new_buffer =
-        device.create_buffer({.name = buffer.name,
-                              .initial_size = length * buffer.item_size,
-                              .type = buffer.buffer_type,
-                              .item_size = buffer.item_size});
+    auto new_size = length * buffer.item_size;
+    new_size += new_size / 2;
+    auto new_buffer = device.create_buffer({.initial_size = new_size,
+                                            .type = buffer.buffer_type,
+                                            .item_size = buffer.item_size});
 
     auto length_bytes = length * buffer.item_size;
     auto size = length_bytes >= buffer.allocation_info.size
@@ -301,8 +300,7 @@ void TransferQueue::m_resize_instant_buffer(const Device& device,
                                             uint64_t size_needed) {
     if (m_instant_buffer.allocation_info.size < size_needed) {
         auto new_staging_buffer = device.create_buffer(
-            BufferDesc{.name = "TransferQueue_InstantBuffer",
-                       .initial_size = size_needed + (size_needed / 2),
+            BufferDesc{.initial_size = size_needed + (size_needed / 2),
                        .type = BufferType::eStaging,
                        .item_size = sizeof(std::byte)});
         auto cmd = m_get_cmd(device);

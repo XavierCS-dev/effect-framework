@@ -134,7 +134,6 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
          .layouts = {gpu_resources.get(ids.post_process_set).value().layout}});
 
     auto draw_image_desc = ImageDesc{
-        .name = "Draw Image",
         .memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
         .mip_levels = 1,
         .aspect_mask = vk::ImageAspectFlagBits::eColor,
@@ -161,7 +160,6 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
         draw_image_sampler.sampler);
 
     auto depth_image_desc = ImageDesc{
-        .name = "Depth Image",
         .memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
         .mip_levels = 1,
         .aspect_mask = vk::ImageAspectFlagBits::eDepth,
@@ -180,8 +178,7 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
     auto transfer_queue = TransferQueue::build(*device, queue);
 
     ids.index_buffer =
-        gpu_resources.create_buffer({.name = "Renderer2D_IndexBuffer",
-                                     .initial_size = 6,
+        gpu_resources.create_buffer({.initial_size = 6,
                                      .type = BufferType::eIndex,
                                      .item_size = sizeof(uint32_t)});
 

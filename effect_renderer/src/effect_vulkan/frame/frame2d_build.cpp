@@ -10,14 +10,12 @@ Frame2D Frame2D::build(const Device& device, const Queue& queue,
                        GPUResources& gpu_resources) {
     auto frame = Frame::build(device, queue);
     auto instance_data =
-        gpu_resources.create_buffer({.name = "Frame2D_InstanceData",
-                                     .initial_size = 1,
+        gpu_resources.create_buffer({.initial_size = 1,
                                      .type = BufferType::eGeneral,
                                      .item_size = sizeof(PixelActor2D)});
 
     auto uniform_data =
-        gpu_resources.create_buffer({.name = "Frame2D_UniformData",
-                                     .initial_size = 1,
+        gpu_resources.create_buffer({.initial_size = 1,
                                      .type = BufferType::eGeneral,
                                      .item_size = sizeof(UniformData)});
 
