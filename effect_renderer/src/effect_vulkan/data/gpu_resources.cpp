@@ -11,26 +11,42 @@
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
 #include <format>
+#include <print>
 
 using namespace effect::renderer::vulkan;
 using namespace effect::renderer;
 
 void GPUResources::destroy() {
+    for (auto& attachment : m_colour_attachments) {
+        free_colour_attachment(attachment);
+    }
+    for (auto& attachment : m_depth_attachments) {
+        free_depth_attachment(attachment);
+    }
+
     for (auto& buffer : m_buffers) {
-        m_device.destroy_buffer(buffer);
+        free_buffer(buffer);
     }
     for (auto& image : m_images) {
-        m_device.destroy_image(image);
+        free_image(image);
     }
     for (auto& sampler : m_samplers) {
-        m_device.destroy_sampler(sampler);
+        free_sampler(sampler);
     }
     for (auto& set : m_descriptor_sets) {
-        m_device.destroy_descriptor_set(set);
+        free_descriptor_set(set);
     }
     for (auto& pipeline : m_pipelines) {
-        m_device.destroy_pipeline(pipeline);
+        free_pipeline(pipeline);
     }
+
+    m_colour_attachments.clear();
+    m_depth_attachments.clear();
+    m_buffers.clear();
+    m_images.clear();
+    m_samplers.clear();
+    m_descriptor_sets.clear();
+    m_pipelines.clear();
 }
 
 PipelineHandle GPUResources::create_pipeline(const PipelineDesc& desc) {

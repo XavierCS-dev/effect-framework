@@ -50,14 +50,15 @@ void Renderer2D::begin_frame() {
     insert_image_barrier(cmd, BarrierType::eSwapchainUndefinedToDraw,
                          current_frame.frame().swapchain_image);
     insert_image_barrier(cmd, BarrierType::eDrawImageUndefinedToDraw,
-                         draw_image.image);
+                         draw_image.image.image);
     insert_image_barrier(cmd, BarrierType::eDepthImageUndefinedToDraw,
-                         depth_image.image, depth_image.subresource_range);
+                         depth_image.image.image,
+                         depth_image.image.subresource_range);
 
     auto clear_value = vk::ClearValue{}.setColor({0.51f, 0.78, 1.0, 1.0});
     auto colour_attachment_info =
         vk::RenderingAttachmentInfo{}
-            .setImageView(draw_image.image_view)
+            .setImageView(draw_image.image.image_view)
             .setImageLayout(vk::ImageLayout::eAttachmentOptimal)
             .setLoadOp(vk::AttachmentLoadOp::eClear)
             .setStoreOp(vk::AttachmentStoreOp::eStore)
@@ -146,9 +147,9 @@ void Renderer2D::end_frame() {
     auto& post_process_set =
         *m_gpu_resources.get(m_resource_ids.post_process_set);
 
-    insert_image_barrier(cmd, BarrierType::eDrawImageDrawToLocalRead,
-                         draw_image.image, draw_image.subresource_range,
-                         vk::DependencyFlagBits::eByRegion);
+    insert_image_barrier(
+        cmd, BarrierType::eDrawImageDrawToLocalRead, draw_image.image.image,
+        draw_image.image.subresource_range, vk::DependencyFlagBits::eByRegion);
 
     auto colour_attachment_info =
         vk::RenderingAttachmentInfo{}
@@ -205,7 +206,7 @@ effect::renderer::Size2D Renderer2D::sprite_size(SpriteID id) {
     auto& draw_image = *m_gpu_resources.get(m_resource_ids.draw_image);
     return m_sprite_registry.sprite_size(
         id, {.width = SCREEN_WIDTH_RELATIVE, .height = SCREEN_HEIGHT_RELATIVE},
-        draw_image.extent, m_pixel_scaling.resolution_scaling,
+        draw_image.image.extent, m_pixel_scaling.resolution_scaling,
         m_pixel_scaling.sprite_scaling);
 }
 
@@ -219,32 +220,21 @@ void Renderer2D::resize(uint32_t width, uint32_t height) {
 }
 
 void Renderer2D::m_resize() {
+    m_device->device().waitIdle();
+    m_window_size = m_new_size;
+    m_swapchain.resize_swapchain(*m_device, m_window_size);
+
+    m_gpu_resources.set_swapchain_info(
+        {.extent = m_swapchain.extent(), .format = m_swapchain.format()});
     auto& draw_image = *m_gpu_resources.get(m_resource_ids.draw_image);
-    auto& depth_image = *m_gpu_resources.get(m_resource_ids.depth_image);
     auto& post_process_set =
         *m_gpu_resources.get(m_resource_ids.post_process_set);
     auto& draw_image_sampler =
         *m_gpu_resources.get(m_resource_ids.draw_image_sampler);
 
-    m_device->device().waitIdle();
-    m_window_size = m_new_size;
-    m_swapchain.resize_swapchain(*m_device, m_window_size);
-    m_depth_image_desc.extent =
-        vk::Extent3D{m_window_size.width, m_window_size.height, 1};
-    m_draw_image_desc.extent =
-        vk::Extent3D{m_window_size.width, m_window_size.height, 1};
-
-    // TODO: This draw and depth image will eventually be a part of the render
-    // graph so no need to worry about this low level device usage as it is
-    // temporary
-    m_device->destroy_image(draw_image);
-    m_device->destroy_image(depth_image);
-    draw_image = m_device->create_image(m_draw_image_desc);
-    depth_image = m_device->create_image(m_depth_image_desc);
-
     m_descriptor_pool.write_image_descriptor_set(
         *m_device, post_process_set, vk::ImageLayout::eRenderingLocalRead,
-        vk::DescriptorType::eInputAttachment, draw_image.image_view,
+        vk::DescriptorType::eInputAttachment, draw_image.image.image_view,
         draw_image_sampler.sampler);
 }
 
@@ -257,10 +247,10 @@ Renderer2D::~Renderer2D() {
     m_device->device().waitIdle();
     m_descriptor_pool.destroy(*m_device);
     m_sprite_registry.destroy(m_gpu_resources);
-    m_gpu_resources.destroy();
     for (auto& frame : m_frames) {
         frame.destroy(*m_device, m_gpu_resources);
     }
+    m_gpu_resources.destroy();
     m_swapchain.destroy(*m_device, m_instance);
     m_transfer_queue->destroy(*m_device);
     m_queue.destroy(*m_device);

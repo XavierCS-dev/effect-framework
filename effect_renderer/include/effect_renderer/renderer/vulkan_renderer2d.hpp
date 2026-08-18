@@ -59,8 +59,8 @@ struct Renderer2DDesc {
 struct ResourceIDs {
     PipelineHandle draw_pipeline{};
     PipelineHandle post_process_pipeline{};
-    ImageHandle draw_image{};
-    ImageHandle depth_image{};
+    ColourAttachmentHandle draw_image{};
+    DepthAttachmentHandle depth_image{};
     BufferHandle index_buffer{};
     DescriptorSetHandle post_process_set{};
     SamplerHandle draw_image_sampler{};
@@ -75,8 +75,7 @@ class Renderer2D {
                SpriteRegistry sprite_registry, GPUResources gpu_resources,
                std::unique_ptr<TransferQueue> transfer_queue, Camera2D camera,
                PixelScaling pixel_scaling, float aspect_ratio,
-               ResourceIDs resource_ids, ImageDesc draw_image_desc,
-               ImageDesc depth_image_desc)
+               ResourceIDs resource_ids)
         : m_instance(std::move(instance)), m_device{std::move(device)},
           m_queue{std::move(queue)}, m_swapchain{std::move(swapchain)},
           m_frames{std::move(frames)}, m_window_size{window_size},
@@ -85,9 +84,8 @@ class Renderer2D {
           m_gpu_resources{std::move(gpu_resources)},
           m_transfer_queue{std::move(transfer_queue)},
           m_camera{std::move(camera)}, m_pixel_scaling(pixel_scaling),
-          m_aspect_ratio{aspect_ratio}, m_resource_ids{std::move(resource_ids)},
-          m_draw_image_desc{draw_image_desc},
-          m_depth_image_desc{depth_image_desc} {}
+          m_aspect_ratio{aspect_ratio},
+          m_resource_ids{std::move(resource_ids)} {}
 
     static std::unique_ptr<Renderer2D> build(Renderer2DDesc desc);
 
@@ -139,8 +137,6 @@ class Renderer2D {
     PixelScaling m_pixel_scaling{};
     float m_aspect_ratio{};
     ResourceIDs m_resource_ids{};
-    ImageDesc m_draw_image_desc{};
-    ImageDesc m_depth_image_desc{};
 };
 } // namespace effect::renderer::vulkan
 

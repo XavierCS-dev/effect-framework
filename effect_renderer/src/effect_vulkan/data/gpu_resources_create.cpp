@@ -1,4 +1,5 @@
 #include "effect_vulkan/data/gpu_resources.hpp"
+#include <print>
 
 using namespace effect::renderer;
 using namespace effect::renderer::vulkan;
@@ -30,7 +31,7 @@ GPUResources::build_colour_attachment(const ColourAttachmentDesc& desc) {
 
     auto image = m_device.create_image(
         {.memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
-         .mip_levels = 0,
+         .mip_levels = 1,
          .aspect_mask = vk::ImageAspectFlagBits::eColor,
          .usages = vk::ImageUsageFlagBits::eColorAttachment |
                    vk::ImageUsageFlagBits::eInputAttachment,
@@ -48,7 +49,7 @@ GPUResources::build_depth_attachment(const DepthAttachmentDesc& desc) {
 
     auto image = m_device.create_image(
         {.memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
-         .mip_levels = 0,
+         .mip_levels = 1,
          .aspect_mask = vk::ImageAspectFlagBits::eDepth,
          .usages = vk::ImageUsageFlagBits::eDepthStencilAttachment |
                    vk::ImageUsageFlagBits::eInputAttachment,

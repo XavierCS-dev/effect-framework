@@ -1,4 +1,5 @@
 #include "effect_graphics/camera/camera.hpp"
+#include "effect_renderer/common.hpp"
 #include "effect_renderer/renderer/instance.hpp"
 #include "effect_renderer/renderer/vulkan_renderer2d.hpp"
 #include "effect_vulkan/common.hpp"
@@ -136,16 +137,11 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
                                  .entry_point = "fragMain"}},
          .layouts = {gpu_resources.get(ids.post_process_set).value().layout}});
 
-    auto draw_image_desc = ImageDesc{
-        .memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
-        .mip_levels = 1,
-        .aspect_mask = vk::ImageAspectFlagBits::eColor,
-        .usages = vk::ImageUsageFlagBits::eColorAttachment |
-                  vk::ImageUsageFlagBits::eInputAttachment |
-                  vk::ImageUsageFlagBits::eTransientAttachment,
-        .format = swapchain.format(),
-        .extent = {swapchain.extent().width, swapchain.extent().height, 1}};
-    ids.draw_image = gpu_resources.create_image(draw_image_desc);
+    ids.draw_image = gpu_resources.create_colour_attachment(
+        {.scaling_mode = AttachmentScaling::eLockToSwapchain,
+         .extent = {},
+         .scale = 1.0});
+
     auto& draw_image = *gpu_resources.get(ids.draw_image);
     ids.draw_image_sampler = gpu_resources.create_sampler(
         SamplerDesc{.min_filter = vk::Filter::eLinear,
@@ -159,18 +155,13 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
     descriptor_pool.write_image_descriptor_set(
         *device, *gpu_resources.get(ids.post_process_set),
         vk::ImageLayout::eRenderingLocalRead,
-        vk::DescriptorType::eInputAttachment, draw_image.image_view,
+        vk::DescriptorType::eInputAttachment, draw_image.image.image_view,
         draw_image_sampler.sampler);
 
-    auto depth_image_desc = ImageDesc{
-        .memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
-        .mip_levels = 1,
-        .aspect_mask = vk::ImageAspectFlagBits::eDepth,
-        .usages = vk::ImageUsageFlagBits::eDepthStencilAttachment |
-                  vk::ImageUsageFlagBits::eInputAttachment,
-        .format = vk::Format::eD32Sfloat,
-        .extent = {swapchain.extent().width, swapchain.extent().height, 1}};
-    ids.depth_image = gpu_resources.create_image(depth_image_desc);
+    ids.depth_image = gpu_resources.create_depth_attachment(
+        {.scaling_mode = AttachmentScaling::eLockToSwapchain,
+         .extent = {},
+         .scale = 1.0});
 
     ids.depth_image_sampler = gpu_resources.create_sampler(
         {.min_filter = vk::Filter::eNearest,
@@ -211,6 +202,5 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
         std::move(descriptor_pool), std::move(sprite_registery),
         std::move(gpu_resources), std::move(transfer_queue), camera,
         pixel_scaling,
-        static_cast<double>(desc.window_width) / desc.window_height, ids,
-        draw_image_desc, depth_image_desc);
+        static_cast<double>(desc.window_width) / desc.window_height, ids);
 }
