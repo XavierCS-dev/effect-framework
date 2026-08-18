@@ -5,6 +5,7 @@
 #include "effect_vulkan/data/gpu_resources.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/device/device.hpp"
+#include "effect_vulkan/image/depth_attachment.hpp"
 #include "effect_vulkan/image/image.hpp"
 #include "effect_vulkan/swapchain/swapchain.hpp"
 #include "vulkan/vulkan.hpp"
@@ -136,38 +137,98 @@ void GPUResources::destroy_colour_attachment(
     free_colour_attachment(colour_attachment);
 }
 
-/* void GPUResources::set_swapchain_info(const SwapchainInfo& info) {
+void GPUResources::set_swapchain_info(const SwapchainInfo& info) {
     bool extent_changed = info.extent.width != m_swapchain_info.extent.width ||
                           info.extent.height != m_swapchain_info.extent.height;
     bool format_changed = info.format != m_swapchain_info.format;
 
     m_swapchain_info = info;
 
-    // INFO: below logic simplified if full creation of attachments reused. That
-    // would make the functions that only create the image redundant as well!
-    if (format_changed && extent_changed) {
+    if (extent_changed && format_changed) {
         for (auto& attachment : m_colour_attachments) {
             ColourAttachmentDesc desc = {.scaling_mode =
                                              attachment.scaling_mode,
                                          .extent = attachment.extent,
                                          .scale = attachment.scale};
-            // WARN: destroy attachment!
-            // If scales by swapchain, update the extent and format,
-            // otherwise just update the format
-            // INFO: remember to use the get extent function if scales by
-            // swapchain, otherwise reuse old extent
+            free_colour_attachment(attachment);
+            attachment = build_colour_attachment(desc);
         }
 
         for (auto& attachment : m_depth_attachments) {
-            // if scales by swapchain update the extent
+            if (attachment.scaling_mode ==
+                AttachmentScaling::eLockToSwapchain) {
+
+                DepthAttachmentDesc desc = {.scaling_mode =
+                                                attachment.scaling_mode,
+                                            .extent = attachment.extent,
+                                            .scale = attachment.scale};
+                free_depth_attachment(attachment);
+                attachment = build_depth_attachment(desc);
+            }
+        }
+    } else if (extent_changed) {
+        for (auto& attachment : m_colour_attachments) {
+            if (attachment.scaling_mode ==
+                AttachmentScaling::eLockToSwapchain) {
+                ColourAttachmentDesc desc = {.scaling_mode =
+                                                 attachment.scaling_mode,
+                                             .extent = attachment.extent,
+                                             .scale = attachment.scale};
+                free_colour_attachment(attachment);
+                attachment = build_colour_attachment(desc);
+            }
+        }
+        for (auto& attachment : m_depth_attachments) {
+            if (attachment.scaling_mode ==
+                AttachmentScaling::eLockToSwapchain) {
+
+                DepthAttachmentDesc desc = {.scaling_mode =
+                                                attachment.scaling_mode,
+                                            .extent = attachment.extent,
+                                            .scale = attachment.scale};
+                free_depth_attachment(attachment);
+                attachment = build_depth_attachment(desc);
+            }
+        }
+
+    } else if (format_changed) {
+        for (auto& attachment : m_colour_attachments) {
+            ColourAttachmentDesc desc = {.scaling_mode =
+                                             attachment.scaling_mode,
+                                         .extent = attachment.extent,
+                                         .scale = attachment.scale};
+            free_colour_attachment(attachment);
+            attachment = build_colour_attachment(desc);
         }
     }
-
-    // If the format changed, need to change all colour attachments use it.
-    // if the extent changed, need to change colour and depth attachments
-    // that are scaled based on swapchain size
-} */
+}
 
 void GPUResources::set_viewport_info(const ViewportInfo& info) {
+    bool extent_changed = info.extent.width != m_viewport_info.extent.width ||
+                          info.extent.height != m_viewport_info.extent.height;
     m_viewport_info = info;
+
+    if (extent_changed) {
+        for (auto& attachment : m_colour_attachments) {
+            if (attachment.scaling_mode == AttachmentScaling::eLockToViewport) {
+                ColourAttachmentDesc desc = {.scaling_mode =
+                                                 attachment.scaling_mode,
+                                             .extent = attachment.extent,
+                                             .scale = attachment.scale};
+                free_colour_attachment(attachment);
+                attachment = build_colour_attachment(desc);
+            }
+        }
+        for (auto& attachment : m_depth_attachments) {
+            if (attachment.scaling_mode == AttachmentScaling::eLockToViewport) {
+
+                DepthAttachmentDesc desc = {.scaling_mode =
+                                                attachment.scaling_mode,
+                                            .extent = attachment.extent,
+                                            .scale = attachment.scale};
+                free_depth_attachment(attachment);
+                attachment = build_depth_attachment(desc);
+            }
+        }
+    }
 }
