@@ -17,7 +17,8 @@ struct ColourAttachmentDesc {
 struct ColourAttachment {
     Image image{};
     AttachmentScaling scaling_mode{};
-    float scale;
+    float scale{};
+    vk::Extent3D extent{};
 };
 
 } // namespace effect::renderer::vulkan

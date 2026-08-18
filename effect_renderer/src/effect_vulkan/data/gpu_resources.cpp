@@ -33,28 +33,28 @@ void GPUResources::destroy() {
 }
 
 PipelineHandle GPUResources::create_pipeline(const PipelineDesc& desc) {
-    auto pipeline = m_device.create_pipeline(desc);
+    auto pipeline = build_pipeline(desc);
     return {.idx = m_pipelines.insert(std::move(pipeline))};
 }
 
 ImageHandle GPUResources::create_image(const ImageDesc& desc) {
-    auto image = m_device.create_image(desc);
+    auto image = build_image(desc);
     return {.idx = m_images.insert(std::move(image))};
 }
 
 BufferHandle GPUResources::create_buffer(const BufferDesc& desc) {
-    auto buffer = m_device.create_buffer(desc);
+    auto buffer = build_buffer(desc);
     return {.idx = m_buffers.insert(std::move(buffer))};
 }
 
 SamplerHandle GPUResources::create_sampler(const SamplerDesc& desc) {
-    auto sampler = m_device.create_sampler(desc);
+    auto sampler = build_sampler(desc);
     return {.idx = m_samplers.insert(std::move(sampler))};
 }
 
 DescriptorSetHandle
 GPUResources::create_descriptor_set(const DescriptorSetDesc& desc) {
-    auto set = m_device.create_descriptor_set(desc);
+    auto set = build_descriptor_set(desc);
     return {.idx = m_descriptor_sets.insert(std::move(set))};
 }
 
@@ -86,49 +86,16 @@ vk::Extent3D GPUResources::get_extent(vk::Extent3D extent,
     return {};
 }
 
-Image GPUResources::create_colour_attachment_image(vk::Extent3D extent) {
-    return m_device.create_image(
-        {.memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
-         .mip_levels = 0,
-         .aspect_mask = vk::ImageAspectFlagBits::eColor,
-         .usages = vk::ImageUsageFlagBits::eColorAttachment |
-                   vk::ImageUsageFlagBits::eInputAttachment,
-         .format = m_swapchain_info.format,
-         .extent = extent});
-}
-Image GPUResources::create_depth_attachment_image(vk::Extent3D extent) {
-    return m_device.create_image(
-        {.memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
-         .mip_levels = 0,
-         .aspect_mask = vk::ImageAspectFlagBits::eDepth,
-         .usages = vk::ImageUsageFlagBits::eDepthStencilAttachment |
-                   vk::ImageUsageFlagBits::eInputAttachment,
-         .format = vk::Format::eD32Sfloat,
-         .extent = extent});
-}
-
 ColourAttachmentHandle
 GPUResources::create_colour_attachment(const ColourAttachmentDesc& desc) {
 
-    auto extent = get_extent(desc.extent, desc.scaling_mode, desc.scale);
-
-    auto image = create_colour_attachment_image(extent);
-    return {.idx =
-                m_colour_attachments.insert({.image = image,
-                                             .scaling_mode = desc.scaling_mode,
-                                             .scale = desc.scale})};
+    return {.idx = m_colour_attachments.insert(build_colour_attachment(desc))};
 }
 
 DepthAttachmentHandle
 GPUResources::create_depth_attachment(const DepthAttachmentDesc& desc) {
 
-    auto extent = get_extent(desc.extent, desc.scaling_mode, desc.scale);
-
-    auto image = create_depth_attachment_image(extent);
-    return {.idx =
-                m_depth_attachments.insert({.image = image,
-                                            .scaling_mode = desc.scaling_mode,
-                                            .scale = desc.scale})};
+    return {.idx = m_depth_attachments.insert(build_depth_attachment(desc))};
 }
 
 void GPUResources::destroy_pipeline(const PipelineHandle& handle) {
@@ -176,8 +143,15 @@ void GPUResources::set_swapchain_info(const SwapchainInfo& info) {
 
     m_swapchain_info = info;
 
+    // INFO: below logic simplified if full creation of attachments reused. That
+    // would make the functions that only create the image redundant as well!
     if (format_changed && extent_changed) {
         for (auto& attachment : m_colour_attachments) {
+            ColourAttachmentDesc desc = {.scaling_mode =
+                                             attachment.scaling_mode,
+                                         .extent = attachment.extent,
+                                         .scale = attachment.scale};
+            // WARN: destroy attachment!
             // If scales by swapchain, update the extent and format,
             // otherwise just update the format
             // INFO: remember to use the get extent function if scales by

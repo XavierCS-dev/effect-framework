@@ -81,10 +81,16 @@ class GPUResources {
     void destroy();
 
   private:
+    Pipeline build_pipeline(const PipelineDesc& desc);
+    Image build_image(const ImageDesc& desc);
+    UnmanagedBuffer build_buffer(const BufferDesc& desc);
+    Sampler build_sampler(const SamplerDesc& desc);
+    DescriptorSet build_descriptor_set(const DescriptorSetDesc& desc);
+    ColourAttachment build_colour_attachment(const ColourAttachmentDesc& desc);
+    DepthAttachment build_depth_attachment(const DepthAttachmentDesc& desc);
+
     vk::Extent3D get_extent(vk::Extent3D extent, AttachmentScaling scaling_mode,
                             float scale);
-    Image create_colour_attachment_image(vk::Extent3D extent);
-    Image create_depth_attachment_image(vk::Extent3D extent);
 
     const Device& m_device;
     SwapchainInfo m_swapchain_info{};

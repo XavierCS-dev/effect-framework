@@ -1,0 +1,61 @@
+#include "effect_vulkan/data/gpu_resources.hpp"
+
+using namespace effect::renderer;
+using namespace effect::renderer::vulkan;
+
+Pipeline GPUResources::build_pipeline(const PipelineDesc& desc) {
+    return m_device.create_pipeline(desc);
+}
+
+Image GPUResources::build_image(const ImageDesc& desc) {
+    return m_device.create_image(desc);
+}
+
+UnmanagedBuffer GPUResources::build_buffer(const BufferDesc& desc) {
+    return m_device.create_buffer(desc);
+}
+
+Sampler GPUResources::build_sampler(const SamplerDesc& desc) {
+    return m_device.create_sampler(desc);
+}
+
+DescriptorSet
+GPUResources::build_descriptor_set(const DescriptorSetDesc& desc) {
+    return m_device.create_descriptor_set(desc);
+}
+
+ColourAttachment
+GPUResources::build_colour_attachment(const ColourAttachmentDesc& desc) {
+    auto extent = get_extent(desc.extent, desc.scaling_mode, desc.scale);
+
+    auto image = m_device.create_image(
+        {.memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
+         .mip_levels = 0,
+         .aspect_mask = vk::ImageAspectFlagBits::eColor,
+         .usages = vk::ImageUsageFlagBits::eColorAttachment |
+                   vk::ImageUsageFlagBits::eInputAttachment,
+         .format = m_swapchain_info.format,
+         .extent = extent});
+    return {.image = image,
+            .scaling_mode = desc.scaling_mode,
+            .scale = desc.scale,
+            .extent = extent};
+}
+
+DepthAttachment
+GPUResources::build_depth_attachment(const DepthAttachmentDesc& desc) {
+    auto extent = get_extent(desc.extent, desc.scaling_mode, desc.scale);
+
+    auto image = m_device.create_image(
+        {.memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
+         .mip_levels = 0,
+         .aspect_mask = vk::ImageAspectFlagBits::eDepth,
+         .usages = vk::ImageUsageFlagBits::eDepthStencilAttachment |
+                   vk::ImageUsageFlagBits::eInputAttachment,
+         .format = vk::Format::eD32Sfloat,
+         .extent = extent});
+    return {.image = image,
+            .scaling_mode = desc.scaling_mode,
+            .scale = desc.scale,
+            .extent = extent};
+}
