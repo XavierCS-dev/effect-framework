@@ -89,6 +89,14 @@ class GPUResources {
     ColourAttachment build_colour_attachment(const ColourAttachmentDesc& desc);
     DepthAttachment build_depth_attachment(const DepthAttachmentDesc& desc);
 
+    void free_pipeline(Pipeline& pipeline);
+    void free_image(Image& image);
+    void free_buffer(UnmanagedBuffer& buffer);
+    void free_sampler(Sampler& sampler);
+    void free_descriptor_set(DescriptorSet& set);
+    void free_depth_attachment(DepthAttachment& attachment);
+    void free_colour_attachment(ColourAttachment& attachment);
+
     vk::Extent3D get_extent(vk::Extent3D extent, AttachmentScaling scaling_mode,
                             float scale);
 

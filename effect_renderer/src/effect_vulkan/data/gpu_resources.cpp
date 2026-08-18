@@ -100,43 +100,43 @@ GPUResources::create_depth_attachment(const DepthAttachmentDesc& desc) {
 
 void GPUResources::destroy_pipeline(const PipelineHandle& handle) {
     auto pipeline = m_pipelines.pop(handle.idx).value();
-    m_device.destroy_pipeline(pipeline);
+    free_pipeline(pipeline);
 }
 
 void GPUResources::destroy_image(const ImageHandle& handle) {
 
     auto image = m_images.pop(handle.idx).value();
-    m_device.destroy_image(image);
+    free_image(image);
 }
 
 void GPUResources::destroy_buffer(const BufferHandle& handle) {
     auto buffer = m_buffers.pop(handle.idx).value();
-    m_device.destroy_buffer(buffer);
+    free_buffer(buffer);
 }
 
 void GPUResources::destroy_sampler(const SamplerHandle& handle) {
     auto sampler = m_samplers.pop(handle.idx).value();
-    m_device.destroy_sampler(sampler);
+    free_sampler(sampler);
 }
 
 void GPUResources::destroy_descriptor_set(const DescriptorSetHandle& handle) {
     auto descriptor_set = m_descriptor_sets.pop(handle.idx).value();
-    m_device.destroy_descriptor_set(descriptor_set);
+    free_descriptor_set(descriptor_set);
 }
 
 void GPUResources::destroy_depth_attachment(
     const DepthAttachmentHandle& handle) {
     auto depth_attachment = m_depth_attachments.pop(handle.idx).value();
-    m_device.destroy_image(depth_attachment.image);
+    free_depth_attachment(depth_attachment);
 }
 
 void GPUResources::destroy_colour_attachment(
     const ColourAttachmentHandle& handle) {
     auto colour_attachment = m_colour_attachments.pop(handle.idx).value();
-    m_device.destroy_image(colour_attachment.image);
+    free_colour_attachment(colour_attachment);
 }
 
-void GPUResources::set_swapchain_info(const SwapchainInfo& info) {
+/* void GPUResources::set_swapchain_info(const SwapchainInfo& info) {
     bool extent_changed = info.extent.width != m_swapchain_info.extent.width ||
                           info.extent.height != m_swapchain_info.extent.height;
     bool format_changed = info.format != m_swapchain_info.format;
@@ -166,7 +166,7 @@ void GPUResources::set_swapchain_info(const SwapchainInfo& info) {
     // If the format changed, need to change all colour attachments use it.
     // if the extent changed, need to change colour and depth attachments
     // that are scaled based on swapchain size
-}
+} */
 
 void GPUResources::set_viewport_info(const ViewportInfo& info) {
     m_viewport_info = info;
