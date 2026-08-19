@@ -16,8 +16,8 @@
 namespace effect::renderer {
 
 struct RenderContext {
-    vulkan::Image get(ImageHandle handle);
-    vulkan::UnmanagedBuffer get(BufferHandle handle);
+    vulkan::Image get(ImageID handle);
+    vulkan::UnmanagedBuffer get(BufferID handle);
 
     common::GenVec<vulkan::UnmanagedBuffer>& buffers;
     common::GenVec<vulkan::Image>& images;

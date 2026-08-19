@@ -49,27 +49,27 @@ void GPUResources::destroy() {
     m_pipelines.clear();
 }
 
-PipelineHandle GPUResources::create_pipeline(const PipelineDesc& desc) {
+PipelineID GPUResources::create_pipeline(const PipelineDesc& desc) {
     auto pipeline = build_pipeline(desc);
     return {.idx = m_pipelines.insert(std::move(pipeline))};
 }
 
-ImageHandle GPUResources::create_image(const ImageDesc& desc) {
+ImageID GPUResources::create_image(const ImageDesc& desc) {
     auto image = build_image(desc);
     return {.idx = m_images.insert(std::move(image))};
 }
 
-BufferHandle GPUResources::create_buffer(const BufferDesc& desc) {
+BufferID GPUResources::create_buffer(const BufferDesc& desc) {
     auto buffer = build_buffer(desc);
     return {.idx = m_buffers.insert(std::move(buffer))};
 }
 
-SamplerHandle GPUResources::create_sampler(const SamplerDesc& desc) {
+SamplerID GPUResources::create_sampler(const SamplerDesc& desc) {
     auto sampler = build_sampler(desc);
     return {.idx = m_samplers.insert(std::move(sampler))};
 }
 
-DescriptorSetHandle
+DescriptorSetID
 GPUResources::create_descriptor_set(const DescriptorSetDesc& desc) {
     auto set = build_descriptor_set(desc);
     return {.idx = m_descriptor_sets.insert(std::move(set))};
@@ -103,53 +103,51 @@ vk::Extent3D GPUResources::get_extent(vk::Extent3D extent,
     return {};
 }
 
-ColourAttachmentHandle
+ColourAttachmentID
 GPUResources::create_colour_attachment(const ColourAttachmentDesc& desc) {
 
     return {.idx = m_colour_attachments.insert(build_colour_attachment(desc))};
 }
 
-DepthAttachmentHandle
+DepthAttachmentID
 GPUResources::create_depth_attachment(const DepthAttachmentDesc& desc) {
 
     return {.idx = m_depth_attachments.insert(build_depth_attachment(desc))};
 }
 
-void GPUResources::destroy_pipeline(const PipelineHandle& handle) {
-    auto pipeline = m_pipelines.pop(handle.idx).value();
+void GPUResources::destroy_pipeline(const PipelineID& id) {
+    auto pipeline = m_pipelines.pop(id.idx).value();
     free_pipeline(pipeline);
 }
 
-void GPUResources::destroy_image(const ImageHandle& handle) {
+void GPUResources::destroy_image(const ImageID& id) {
 
-    auto image = m_images.pop(handle.idx).value();
+    auto image = m_images.pop(id.idx).value();
     free_image(image);
 }
 
-void GPUResources::destroy_buffer(const BufferHandle& handle) {
-    auto buffer = m_buffers.pop(handle.idx).value();
+void GPUResources::destroy_buffer(const BufferID& id) {
+    auto buffer = m_buffers.pop(id.idx).value();
     free_buffer(buffer);
 }
 
-void GPUResources::destroy_sampler(const SamplerHandle& handle) {
-    auto sampler = m_samplers.pop(handle.idx).value();
+void GPUResources::destroy_sampler(const SamplerID& id) {
+    auto sampler = m_samplers.pop(id.idx).value();
     free_sampler(sampler);
 }
 
-void GPUResources::destroy_descriptor_set(const DescriptorSetHandle& handle) {
-    auto descriptor_set = m_descriptor_sets.pop(handle.idx).value();
+void GPUResources::destroy_descriptor_set(const DescriptorSetID& id) {
+    auto descriptor_set = m_descriptor_sets.pop(id.idx).value();
     free_descriptor_set(descriptor_set);
 }
 
-void GPUResources::destroy_depth_attachment(
-    const DepthAttachmentHandle& handle) {
-    auto depth_attachment = m_depth_attachments.pop(handle.idx).value();
+void GPUResources::destroy_depth_attachment(const DepthAttachmentID& id) {
+    auto depth_attachment = m_depth_attachments.pop(id.idx).value();
     free_depth_attachment(depth_attachment);
 }
 
-void GPUResources::destroy_colour_attachment(
-    const ColourAttachmentHandle& handle) {
-    auto colour_attachment = m_colour_attachments.pop(handle.idx).value();
+void GPUResources::destroy_colour_attachment(const ColourAttachmentID& id) {
+    auto colour_attachment = m_colour_attachments.pop(id.idx).value();
     free_colour_attachment(colour_attachment);
 }
 

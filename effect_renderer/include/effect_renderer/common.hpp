@@ -51,12 +51,6 @@ struct Size2D {
 const float SCREEN_WIDTH_RELATIVE = 2.0;
 const float SCREEN_HEIGHT_RELATIVE = 2.0;
 
-// TODO Might want to make this std::string as string view could have lifetime
-// consequences
-using BufferID = std::string_view;
-using ImageID = std::string_view;
-using PipelineID = std::string_view;
-
 struct Offset2D {
     int32_t x;
     int32_t y;
@@ -81,23 +75,23 @@ struct Viewport {
     float max_depth;
 };
 
-struct ImageHandle {
+struct ImageID {
     common::GenIndex idx{};
 };
 
-struct BufferHandle {
+struct BufferID {
     common::GenIndex idx{};
 };
 
-struct PipelineHandle {
+struct PipelineID {
     common::GenIndex idx{};
 };
 
-struct SamplerHandle {
+struct SamplerID {
     common::GenIndex idx{};
 };
 
-struct DescriptorSetHandle {
+struct DescriptorSetID {
     common::GenIndex idx{};
 };
 
@@ -127,11 +121,23 @@ enum class AttachmentScaling {
     eLockToSwapchain,
 };
 
-struct ColourAttachmentHandle {
+struct ColourAttachmentID {
     common::GenIndex idx{};
 };
 
-struct DepthAttachmentHandle {
+struct DepthAttachmentID {
+    common::GenIndex idx{};
+};
+
+struct GraphicsPipelineID {
+    common::GenIndex idx{};
+};
+
+struct TransferPipelineID {
+    common::GenIndex idx{};
+};
+
+struct ComputePipelineID {
     common::GenIndex idx{};
 };
 

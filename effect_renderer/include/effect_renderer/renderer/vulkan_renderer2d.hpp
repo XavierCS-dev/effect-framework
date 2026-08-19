@@ -57,14 +57,14 @@ struct Renderer2DDesc {
 
 // TODO Temporary while not using rendergraph
 struct ResourceIDs {
-    PipelineHandle draw_pipeline{};
-    PipelineHandle post_process_pipeline{};
-    ColourAttachmentHandle draw_image{};
-    DepthAttachmentHandle depth_image{};
-    BufferHandle index_buffer{};
-    DescriptorSetHandle post_process_set{};
-    SamplerHandle draw_image_sampler{};
-    SamplerHandle depth_image_sampler{};
+    PipelineID draw_pipeline{};
+    PipelineID post_process_pipeline{};
+    ColourAttachmentID draw_image{};
+    DepthAttachmentID depth_image{};
+    BufferID index_buffer{};
+    DescriptorSetID post_process_set{};
+    SamplerID draw_image_sampler{};
+    SamplerID depth_image_sampler{};
 };
 
 class Renderer2D {

@@ -20,9 +20,9 @@ struct SpriteDesc {
 
 class Sprite {
   public:
-    ImageHandle image() { return m_image; }
+    ImageID image() { return m_image; }
 
-    Sprite(ImageHandle image, ImageData cpu_data, vk::Extent2D extent)
+    Sprite(ImageID image, ImageData cpu_data, vk::Extent2D extent)
         : m_image{std::move(image)}, m_cpu_data{std::move(cpu_data)},
           m_extent(extent) {}
 
@@ -44,7 +44,7 @@ class Sprite {
     void destroy();
 
   private:
-    ImageHandle m_image;
+    ImageID m_image;
     ImageData m_cpu_data;
     vk::Extent2D m_extent;
 };

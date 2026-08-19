@@ -31,12 +31,11 @@ struct SpriteRegistryDesc {
 
 class SpriteRegistry {
   public:
-    DescriptorSetHandle& sprite_set() { return m_sprite_set; }
+    DescriptorSetID& sprite_set() { return m_sprite_set; }
     Sprite& sprite(SpriteID id) { return m_sprite_indices.get(id).value(); }
     bool contains(SpriteID id) { return m_sprite_indices.contains(id); }
 
-    explicit SpriteRegistry(DescriptorSetHandle sprite_set,
-                            SamplerHandle sampler)
+    explicit SpriteRegistry(DescriptorSetID sprite_set, SamplerID sampler)
         : m_sprite_set{std::move(sprite_set)}, m_sampler{std::move(sampler)} {}
     SpriteRegistry(const SpriteRegistry&) = delete;
     SpriteRegistry& operator=(const SpriteRegistry&) = delete;
@@ -67,8 +66,8 @@ class SpriteRegistry {
   private:
     std::unordered_map<std::string, SpriteID> m_sprite_ids{};
     common::GenVec<Sprite> m_sprite_indices{};
-    DescriptorSetHandle m_sprite_set{};
-    SamplerHandle m_sampler{};
+    DescriptorSetID m_sprite_set{};
+    SamplerID m_sampler{};
 };
 
 } // namespace effect::renderer::vulkan

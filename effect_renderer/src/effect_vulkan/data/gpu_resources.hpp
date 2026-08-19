@@ -29,47 +29,46 @@ class GPUResources {
         : m_device(device), m_swapchain_info{swapchain_info},
           m_viewport_info{viewport_info} {}
 
-    PipelineHandle create_pipeline(const PipelineDesc& desc);
-    ImageHandle create_image(const ImageDesc& desc);
-    BufferHandle create_buffer(const BufferDesc& desc);
-    SamplerHandle create_sampler(const SamplerDesc& desc);
-    DescriptorSetHandle create_descriptor_set(const DescriptorSetDesc& desc);
-    ColourAttachmentHandle
+    PipelineID create_pipeline(const PipelineDesc& desc);
+    ImageID create_image(const ImageDesc& desc);
+    BufferID create_buffer(const BufferDesc& desc);
+    SamplerID create_sampler(const SamplerDesc& desc);
+    DescriptorSetID create_descriptor_set(const DescriptorSetDesc& desc);
+    ColourAttachmentID
     create_colour_attachment(const ColourAttachmentDesc& desc);
-    DepthAttachmentHandle
-    create_depth_attachment(const DepthAttachmentDesc& desc);
+    DepthAttachmentID create_depth_attachment(const DepthAttachmentDesc& desc);
 
-    std::optional<Pipeline&> get(const PipelineHandle& handle) {
-        return m_pipelines.get(handle.idx);
+    std::optional<Pipeline&> get(const PipelineID& id) {
+        return m_pipelines.get(id.idx);
     }
-    std::optional<Image&> get(const ImageHandle& handle) {
-        return m_images.get(handle.idx);
+    std::optional<Image&> get(const ImageID& id) {
+        return m_images.get(id.idx);
     }
-    std::optional<UnmanagedBuffer&> get(const BufferHandle& handle) {
-        return m_buffers.get(handle.idx);
+    std::optional<UnmanagedBuffer&> get(const BufferID& id) {
+        return m_buffers.get(id.idx);
     }
-    std::optional<Sampler&> get(const SamplerHandle& handle) {
-        return m_samplers.get(handle.idx);
+    std::optional<Sampler&> get(const SamplerID& id) {
+        return m_samplers.get(id.idx);
     }
-    std::optional<DescriptorSet&> get(const DescriptorSetHandle& handle) {
-        return m_descriptor_sets.get(handle.idx);
-    }
-
-    std::optional<DepthAttachment&> get(const DepthAttachmentHandle& handle) {
-        return m_depth_attachments.get(handle.idx);
+    std::optional<DescriptorSet&> get(const DescriptorSetID& id) {
+        return m_descriptor_sets.get(id.idx);
     }
 
-    std::optional<ColourAttachment&> get(const ColourAttachmentHandle& handle) {
-        return m_colour_attachments.get(handle.idx);
+    std::optional<DepthAttachment&> get(const DepthAttachmentID& id) {
+        return m_depth_attachments.get(id.idx);
     }
 
-    void destroy_pipeline(const PipelineHandle& handle);
-    void destroy_image(const ImageHandle& handle);
-    void destroy_buffer(const BufferHandle& handle);
-    void destroy_sampler(const SamplerHandle& handle);
-    void destroy_descriptor_set(const DescriptorSetHandle& handle);
-    void destroy_depth_attachment(const DepthAttachmentHandle& handle);
-    void destroy_colour_attachment(const ColourAttachmentHandle& handle);
+    std::optional<ColourAttachment&> get(const ColourAttachmentID& id) {
+        return m_colour_attachments.get(id.idx);
+    }
+
+    void destroy_pipeline(const PipelineID& id);
+    void destroy_image(const ImageID& id);
+    void destroy_buffer(const BufferID& id);
+    void destroy_sampler(const SamplerID& id);
+    void destroy_descriptor_set(const DescriptorSetID& id);
+    void destroy_depth_attachment(const DepthAttachmentID& id);
+    void destroy_colour_attachment(const ColourAttachmentID& id);
 
     /// It is the responsibility of the caller to ensure no resources are in
     /// use!
