@@ -141,6 +141,11 @@ struct ComputePipelineID {
     common::GenIndex idx{};
 };
 
+enum class GraphicsShaderStage {
+    eVertex,
+    eFragment,
+};
+
 } // namespace effect::renderer
 
 #endif

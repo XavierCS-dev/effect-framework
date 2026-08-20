@@ -1,4 +1,8 @@
+#include "effect_vulkan/common.hpp"
 #include "effect_vulkan/data/gpu_resources.hpp"
+#include "effect_vulkan/pipeline/graphics_pipeline.hpp"
+#include "effect_vulkan/pipeline/pipeline.hpp"
+#include "vulkan/vulkan.hpp"
 #include <print>
 
 using namespace effect::renderer;
@@ -59,4 +63,31 @@ GPUResources::build_depth_attachment(const DepthAttachmentDesc& desc) {
             .scaling_mode = desc.scaling_mode,
             .scale = desc.scale,
             .extent = extent};
+}
+
+GraphicsPipeline
+GPUResources::build_graphics_pipeline(const GraphicsPipelineDesc& desc) {
+    // TODO: Insert texture and sampler descriptor set layout and create custom
+    // descriptor set for attachments
+
+    [[maybe_unused]]
+    auto _ = desc;
+
+    /*
+    auto pipeline = m_device.create_pipeline(
+        {.out_attachment_format = m_swapchain_info.format,
+         .enable_alpha = desc.enable_alpha,
+         .src_colour_factor = vk::BlendFactor::eSrcAlpha,
+         .dst_colour_factor = vk::BlendFactor::eOneMinusSrcAlpha,
+         .enable_depth_testing = true,
+         .shaders = {ShaderStage{.stage = vk::ShaderStageFlagBits::eVertex,
+                                 .path = desc.vertex_shader,
+                                 .entry_point = "main_vertex"},
+                     ShaderStage{.stage = vk::ShaderStageFlagBits::eFragment,
+                                 .path = desc.fragment_shader,
+                                 .entry_point = "main_fragment"}},
+         .layouts = {},
+         .push_constant_ranges = desc.push_constant_ranges}); */
+
+    return {};
 }

@@ -2,6 +2,7 @@
 #define EFFECT_VULKAN_PIPELINE_HPP
 
 #include "effect_common/util/util_macros.hpp"
+#include "effect_renderer/common.hpp"
 #include "effect_vulkan/common.hpp"
 #include "vulkan/vulkan.hpp"
 #include <utility>
@@ -14,8 +15,19 @@ namespace effect::renderer::vulkan {
 class GPUResources;
 class Device;
 
+struct DepthAttachmentSlot {
+    uint32_t slot{};
+    DepthAttachmentID id{};
+    GraphicsShaderStage stage{};
+};
+
+struct ColourAttachmentSlot {
+    uint32_t slot{};
+    DepthAttachmentID id{};
+    GraphicsShaderStage shader_stage{};
+};
+
 struct PipelineDesc {
-    PipelineType type;
     vk::Format out_attachment_format;
     bool enable_alpha;
     vk::BlendFactor src_colour_factor;

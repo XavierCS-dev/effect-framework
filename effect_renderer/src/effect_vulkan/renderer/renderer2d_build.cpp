@@ -99,8 +99,7 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
         *gpu_resources.get(sprite_registery.sprite_set());
 
     ids.draw_pipeline = gpu_resources.create_pipeline(
-        {.type = PipelineType::eGraphics,
-         .out_attachment_format = swapchain.format(),
+        {.out_attachment_format = swapchain.format(),
          .enable_alpha = true,
          .src_colour_factor = vk::BlendFactor::eOne,
          .dst_colour_factor = vk::BlendFactor::eOneMinusSrcAlpha,
@@ -123,8 +122,7 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
                  .setStageFlags(vk::ShaderStageFlagBits::eFragment)}});
 
     ids.post_process_pipeline = gpu_resources.create_pipeline(
-        {.type = PipelineType::eGraphics,
-         .out_attachment_format = swapchain.format(),
+        {.out_attachment_format = swapchain.format(),
          .enable_alpha = false,
          .src_colour_factor = vk::BlendFactor::eSrcAlpha,
          .dst_colour_factor = vk::BlendFactor::eOneMinusSrcAlpha,

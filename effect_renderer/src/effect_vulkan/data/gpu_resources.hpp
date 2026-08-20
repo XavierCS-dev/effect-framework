@@ -14,6 +14,7 @@
 #include "effect_vulkan/swapchain/swapchain.hpp"
 #include "effect_vulkan/texture/sampler.hpp"
 #include "vulkan/vulkan.hpp"
+#include "effect_vulkan/pipeline/graphics_pipeline.hpp"
 #include <algorithm>
 
 namespace effect::renderer::vulkan {
@@ -37,6 +38,7 @@ class GPUResources {
     ColourAttachmentID
     create_colour_attachment(const ColourAttachmentDesc& desc);
     DepthAttachmentID create_depth_attachment(const DepthAttachmentDesc& desc);
+    GraphicsPipelineID create_graphics_pipeline(const GraphicsPipelineDesc& desc);
 
     std::optional<Pipeline&> get(const PipelineID& id) {
         return m_pipelines.get(id.idx);
@@ -87,6 +89,7 @@ class GPUResources {
     DescriptorSet build_descriptor_set(const DescriptorSetDesc& desc);
     ColourAttachment build_colour_attachment(const ColourAttachmentDesc& desc);
     DepthAttachment build_depth_attachment(const DepthAttachmentDesc& desc);
+    GraphicsPipeline build_graphics_pipeline(const GraphicsPipelineDesc& desc);
 
     void free_pipeline(Pipeline& pipeline);
     void free_image(Image& image);

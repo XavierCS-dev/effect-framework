@@ -15,11 +15,6 @@ using namespace effect::renderer::vulkan;
 using namespace effect::renderer;
 
 Pipeline Device::create_pipeline(const PipelineDesc& desc) const {
-    if (desc.type != PipelineType::eGraphics) {
-        effect::log_err("Pipeline type unsupported",
-                        std::source_location::current(), true);
-    }
-
     auto layout_info =
         vk::PipelineLayoutCreateInfo{}.setSetLayouts(desc.layouts);
     std::vector<vk::PushConstantRange> push_ranges{};
