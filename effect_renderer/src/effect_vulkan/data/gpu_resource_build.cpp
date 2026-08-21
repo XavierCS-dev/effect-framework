@@ -11,21 +11,21 @@ GPUResources GPUResources::build(const Device& device,
                                  const GPUResourcesDesc& desc) {
     auto pool = DescriptorPool::build(
         device,
-        {.sizes = {vk::DescriptorPoolSize{vk::DescriptorType::eSampler, 16},
+        {.sizes = {vk::DescriptorPoolSize{vk::DescriptorType::eSampler, 16000},
                    vk::DescriptorPoolSize{vk::DescriptorType::eSampledImage,
-                                          15000},
+                                          16000},
                    vk::DescriptorPoolSize{vk::DescriptorType::eInputAttachment,
-                                          500}},
+                                          1000}},
          .flags = vk::DescriptorPoolCreateFlagBits::eUpdateAfterBind});
     std::array<vk::DescriptorSetLayoutBinding, 2> bindings = {
         vk::DescriptorSetLayoutBinding{}
             .setBinding(0)
-            .setDescriptorCount(16)
+            .setDescriptorCount(16000)
             .setDescriptorType(vk::DescriptorType::eSampler)
             .setStageFlags(vk::ShaderStageFlagBits::eFragment),
         vk::DescriptorSetLayoutBinding{}
             .setBinding(1)
-            .setDescriptorCount(15000)
+            .setDescriptorCount(16000)
             .setDescriptorType(vk::DescriptorType::eSampledImage)
             .setStageFlags(vk::ShaderStageFlagBits::eFragment)};
     auto set = device.create_descriptor_set(
