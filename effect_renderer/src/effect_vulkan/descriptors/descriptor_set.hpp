@@ -7,9 +7,6 @@
 
 namespace effect::renderer::vulkan {
 
-class GPUResources;
-class Device;
-
 struct DescriptorSetDesc {
     vk::DescriptorSetLayoutCreateInfo layout_info{};
 };

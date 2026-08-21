@@ -12,9 +12,6 @@
 
 namespace effect::renderer::vulkan {
 
-class GPUResources;
-class Device;
-
 struct DepthAttachmentSlot {
     uint32_t slot{};
     DepthAttachmentID id{};
@@ -23,7 +20,7 @@ struct DepthAttachmentSlot {
 
 struct ColourAttachmentSlot {
     uint32_t slot{};
-    DepthAttachmentID id{};
+    ColourAttachmentID id{};
     GraphicsShaderStage shader_stage{};
 };
 
