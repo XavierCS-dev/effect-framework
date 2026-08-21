@@ -47,6 +47,8 @@ void GPUResources::destroy() {
     m_samplers.clear();
     m_descriptor_sets.clear();
     m_pipelines.clear();
+    m_device.destroy_descriptor_set(m_tex_sampler_set);
+    m_descriptor_pool.destroy(m_device);
 }
 
 PipelineID GPUResources::create_pipeline(const PipelineDesc& desc) {

@@ -46,10 +46,10 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
 
     auto queue = Queue::build(*device);
 
-    GPUResources gpu_resources{*device,
-                               SwapchainInfo{.extent = swapchain.extent(),
-                                             .format = swapchain.format()},
-                               ViewportInfo{swapchain.extent()}};
+    GPUResources gpu_resources = GPUResources::build(
+        *device, {SwapchainInfo{.extent = swapchain.extent(),
+                                .format = swapchain.format()},
+                  ViewportInfo{swapchain.extent()}});
     ResourceIDs ids{};
 
     std::vector<Frame2D> frames{};

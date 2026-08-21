@@ -5,16 +5,17 @@
 #include "effect_renderer/common.hpp"
 #include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/common.hpp"
+#include "effect_vulkan/descriptors/descriptor_pool.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/image/colour_attachment.hpp"
 #include "effect_vulkan/image/depth_attachment.hpp"
 #include "effect_vulkan/image/image.hpp"
+#include "effect_vulkan/pipeline/graphics_pipeline.hpp"
 #include "effect_vulkan/pipeline/pipeline.hpp"
 #include "effect_vulkan/swapchain/swapchain.hpp"
 #include "effect_vulkan/texture/sampler.hpp"
 #include "vulkan/vulkan.hpp"
-#include "effect_vulkan/pipeline/graphics_pipeline.hpp"
 #include <algorithm>
 
 namespace effect::renderer::vulkan {
@@ -23,12 +24,23 @@ struct ResourceID {
     common::GenIndex index{};
 };
 
+struct GPUResourcesDesc {
+    SwapchainInfo swapchain_info{};
+    ViewportInfo viewport_info{};
+};
+
 class GPUResources {
   public:
     GPUResources(const Device& device, SwapchainInfo swapchain_info,
-                 ViewportInfo viewport_info)
-        : m_device(device), m_swapchain_info{swapchain_info},
+                 ViewportInfo viewport_info, DescriptorPool pool,
+                 DescriptorSet set)
+        : m_device(device), m_descriptor_pool{std::move(pool)},
+          m_tex_sampler_set{std::move(set)}, m_swapchain_info{swapchain_info},
           m_viewport_info{viewport_info} {}
+
+    /// Takes a copy of the device reference
+    static GPUResources build(const Device& device,
+                              const GPUResourcesDesc& desc);
 
     PipelineID create_pipeline(const PipelineDesc& desc);
     ImageID create_image(const ImageDesc& desc);
@@ -38,7 +50,8 @@ class GPUResources {
     ColourAttachmentID
     create_colour_attachment(const ColourAttachmentDesc& desc);
     DepthAttachmentID create_depth_attachment(const DepthAttachmentDesc& desc);
-    GraphicsPipelineID create_graphics_pipeline(const GraphicsPipelineDesc& desc);
+    GraphicsPipelineID
+    create_graphics_pipeline(const GraphicsPipelineDesc& desc);
 
     std::optional<Pipeline&> get(const PipelineID& id) {
         return m_pipelines.get(id.idx);
@@ -103,6 +116,8 @@ class GPUResources {
                             float scale);
 
     const Device& m_device;
+    DescriptorPool m_descriptor_pool;
+    DescriptorSet m_tex_sampler_set;
     SwapchainInfo m_swapchain_info{};
     ViewportInfo m_viewport_info{};
     common::GenVec<Pipeline> m_pipelines{};
