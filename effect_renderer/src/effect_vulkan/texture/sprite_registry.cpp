@@ -24,23 +24,16 @@ SpriteRegistry::load_sprite(const Device& device, TransferQueue& transfer_queue,
     }
     auto sprite_id = m_sprite_indices.insert(std::move(new_sprite.value()));
     auto& sprite_ref = m_sprite_indices.get(sprite_id).value();
-    auto& sprite_set = gpu_resources.get(m_sprite_set).value();
     auto& sampler = gpu_resources.get(m_sampler).value();
-    auto descriptor_img_info =
-        vk::DescriptorImageInfo{}
-            .setImageLayout(vk::ImageLayout::eShaderReadOnlyOptimal)
-            .setImageView(
-                gpu_resources.get(sprite_ref.image()).value().image_view)
-            .setSampler(sampler.sampler);
-    auto write_descriptor_set =
-        vk::WriteDescriptorSet{}
-            .setDescriptorType(vk::DescriptorType::eSampledImage)
-            .setImageInfo(descriptor_img_info)
-            .setDescriptorCount(1)
-            .setDstBinding(1)
-            .setDstArrayElement(sprite_id.index)
-            .setDstSet(sprite_set.set);
-    device.device().updateDescriptorSets(write_descriptor_set, {});
+    device.update_descriptor_sets(
+        m_sprite_set,
+        {.type = vk::DescriptorType::eSampledImage,
+         .binding = 1,
+         .array_element = sprite_id.index,
+         .image_layout = vk::ImageLayout::eShaderReadOnlyOptimal,
+         .image_view = gpu_resources.get(sprite_ref.image()).value().image_view,
+         .sampler = sampler.sampler});
+
     m_sprite_ids.insert({name, sprite_id});
 
     auto sprite_res = m_sprite_indices.get(sprite_id);
@@ -90,11 +83,11 @@ SpriteRegistry::sprite_size(SpriteID id, Size2D relative_window_dimensions,
                             pixel_window_dimensions.height};
 }
 
-void SpriteRegistry::destroy(GPUResources& gpu_resources) {
+void SpriteRegistry::destroy(const Device& device) {
     for (auto& entry : m_sprite_indices) {
         entry.destroy();
     }
     m_sprite_indices.clear();
-    gpu_resources.destroy_descriptor_set(m_sprite_set);
-    gpu_resources.destroy_sampler(m_sampler);
+    device.destroy_descriptor_set(m_sprite_set);
+    device.destroy_descriptor_set_layout(m_sprite_set_layout);
 }

@@ -1,7 +1,9 @@
 #include "effect_common/debug/logger.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/util/util.hpp"
+#include "vulkan/vulkan.hpp"
 #include <memory>
+#include <vector>
 #include <vulkan/vulkan_core.h>
 
 using namespace effect::renderer::vulkan;
@@ -87,11 +89,29 @@ std::unique_ptr<Device> Device::build(const DeviceDesc& desc) {
                         std::source_location::current(), true);
     }
 
+    std::array<vk::DescriptorPoolSize, 3> pool_sizes = {
+        vk::DescriptorPoolSize{vk::DescriptorType::eSampler, 32000},
+        vk::DescriptorPoolSize{vk::DescriptorType::eSampledImage, 32000},
+        vk::DescriptorPoolSize{vk::DescriptorType::eInputAttachment, 1000}};
+
+    uint32_t max_sets{0};
+    for (auto& pool_size : pool_sizes) {
+        max_sets += pool_size.descriptorCount;
+    }
+    auto pool_info =
+        vk::DescriptorPoolCreateInfo{}
+            .setPoolSizes(pool_sizes)
+            .setMaxSets(max_sets)
+            .setFlags(vk::DescriptorPoolCreateFlagBits::eUpdateAfterBind |
+                      vk::DescriptorPoolCreateFlagBits::eFreeDescriptorSet);
+    auto pool =
+        static_cast<vk::Device>(device.device).createDescriptorPool(pool_info);
+
     DeviceProperties properties{};
     properties.max_sampler_anisotropy =
         device.physical_device.properties.limits.maxSamplerAnisotropy;
 
     return std::make_unique<Device>(device.device,
                                     physical_device.physical_device, device,
-                                    allocator, properties);
+                                    allocator, pool, properties);
 }

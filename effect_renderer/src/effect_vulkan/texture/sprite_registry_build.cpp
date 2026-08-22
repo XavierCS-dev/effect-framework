@@ -9,7 +9,7 @@
 using namespace effect::renderer::vulkan;
 
 SpriteRegistry SpriteRegistry::build(const Device& device,
-                                     GPUResources& gpu_resources,
+                                     GPUResources& resources,
                                      SpriteRegistryDesc desc) {
     auto descriptor_bindings = {
         vk::DescriptorSetLayoutBinding{}
@@ -22,36 +22,24 @@ SpriteRegistry SpriteRegistry::build(const Device& device,
             .setDescriptorCount(15000)
             .setDescriptorType(vk::DescriptorType::eSampledImage)
             .setStageFlags(vk::ShaderStageFlagBits::eFragment)};
-    auto layout_info =
-        vk::DescriptorSetLayoutCreateInfo{}
-            .setFlags(
-                vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool)
-            .setBindings(descriptor_bindings);
 
-    auto sprite_set =
-        gpu_resources.create_descriptor_set({.layout_info = layout_info});
+    auto sprite_set_layout = device.create_descriptor_set_layout(
+        {vk::DescriptorSetLayoutCreateInfo{}.setBindings(descriptor_bindings)});
+    auto sprite_set = device.create_descriptor_set(sprite_set_layout);
 
-    auto& desc_set = *gpu_resources.get(sprite_set);
+    auto sampler =
+        resources.create_sampler({.min_filter = desc.filter,
+                                  .mag_filter = desc.filter,
+                                  .mip_filter = vk::SamplerMipmapMode::eLinear,
+                                  .border_colour = {}});
 
-    desc.pool.allocate_descriptor_set(device, desc_set);
+    auto& sampler_val = *resources.get(sampler);
 
-    auto sampler = gpu_resources.create_sampler(
-        {.min_filter = desc.filter,
-         .mag_filter = desc.filter,
-         .mip_filter = vk::SamplerMipmapMode::eLinear,
-         .border_colour = {}});
-    auto& sampler_val = *gpu_resources.get(sampler);
+    device.update_descriptor_sets(sprite_set,
+                                  {.type = vk::DescriptorType::eSampler,
+                                   .binding = 0,
+                                   .array_element = 0,
+                                   .sampler = sampler_val.sampler});
 
-    auto descriptor_info =
-        vk::DescriptorImageInfo{}.setSampler(sampler_val.sampler);
-    auto write = vk::WriteDescriptorSet{}
-                     .setDescriptorType(vk::DescriptorType::eSampler)
-                     .setDescriptorCount(1)
-                     .setDstArrayElement(0)
-                     .setDstBinding(0)
-                     .setDstSet(desc_set.set)
-                     .setImageInfo(descriptor_info);
-    device.device().updateDescriptorSets(write, {});
-
-    return SpriteRegistry(sprite_set, sampler);
+    return SpriteRegistry(sprite_set, sprite_set_layout, sampler);
 }

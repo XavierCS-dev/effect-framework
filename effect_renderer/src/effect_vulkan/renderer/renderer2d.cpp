@@ -72,7 +72,7 @@ void Renderer2D::begin_frame() {
 
     cmd.beginRendering(rendering_info);
     cmd.bindPipeline(vk::PipelineBindPoint::eGraphics, draw_pipeline.pipeline);
-    auto& sprite_set = *m_gpu_resources.get(m_sprite_registry.sprite_set());
+    auto& sprite_set = m_sprite_registry.sprite_set();
     cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
                            draw_pipeline.layout, 0, sprite_set.set, {});
 
@@ -144,8 +144,6 @@ void Renderer2D::end_frame() {
     auto& draw_image = *m_gpu_resources.get(m_resource_ids.draw_image);
     auto& post_process_pipeline =
         *m_gpu_resources.get(m_resource_ids.post_process_pipeline);
-    auto& post_process_set =
-        *m_gpu_resources.get(m_resource_ids.post_process_set);
 
     insert_image_barrier(
         cmd, BarrierType::eDrawImageDrawToLocalRead, draw_image.image.image,
@@ -169,7 +167,7 @@ void Renderer2D::end_frame() {
                      post_process_pipeline.pipeline);
     cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
                            post_process_pipeline.layout, 0,
-                           post_process_set.set, {});
+                           m_post_process_set.set, {});
 
     cmd.setViewport(
         0, vk::Viewport{}
@@ -227,15 +225,17 @@ void Renderer2D::m_resize() {
     m_gpu_resources.set_swapchain_info(
         {.extent = m_swapchain.extent(), .format = m_swapchain.format()});
     auto& draw_image = *m_gpu_resources.get(m_resource_ids.draw_image);
-    auto& post_process_set =
-        *m_gpu_resources.get(m_resource_ids.post_process_set);
     auto& draw_image_sampler =
         *m_gpu_resources.get(m_resource_ids.draw_image_sampler);
 
-    m_descriptor_pool.write_image_descriptor_set(
-        *m_device, post_process_set, vk::ImageLayout::eRenderingLocalRead,
-        vk::DescriptorType::eInputAttachment, draw_image.image.image_view,
-        draw_image_sampler.sampler);
+    m_device->update_descriptor_sets(
+        m_post_process_set,
+        {.type = vk::DescriptorType::eInputAttachment,
+         .binding = 0,
+         .array_element = 0,
+         .image_layout = vk::ImageLayout::eRenderingLocalRead,
+         .image_view = draw_image.image.image_view,
+         .sampler = draw_image_sampler.sampler});
 }
 
 void Renderer2D::idle() {
@@ -245,11 +245,12 @@ void Renderer2D::idle() {
 
 Renderer2D::~Renderer2D() {
     m_device->device().waitIdle();
-    m_descriptor_pool.destroy(*m_device);
-    m_sprite_registry.destroy(m_gpu_resources);
+    m_sprite_registry.destroy(*m_device);
     for (auto& frame : m_frames) {
         frame.destroy(*m_device, m_gpu_resources);
     }
+    m_device->destroy_descriptor_set(m_post_process_set);
+    m_device->destroy_descriptor_set_layout(m_post_process_set_layout);
     m_gpu_resources.destroy();
     m_swapchain.destroy(*m_device, m_instance);
     m_transfer_queue->destroy(*m_device);

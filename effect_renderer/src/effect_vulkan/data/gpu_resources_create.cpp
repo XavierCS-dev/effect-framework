@@ -24,11 +24,6 @@ Sampler GPUResources::build_sampler(const SamplerDesc& desc) {
     return m_device.create_sampler(desc);
 }
 
-DescriptorSet
-GPUResources::build_descriptor_set(const DescriptorSetDesc& desc) {
-    return m_device.create_descriptor_set(desc);
-}
-
 ColourAttachment
 GPUResources::build_colour_attachment(const ColourAttachmentDesc& desc) {
     auto extent = get_extent(desc.extent, desc.scaling_mode, desc.scale);

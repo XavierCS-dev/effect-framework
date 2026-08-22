@@ -33,9 +33,6 @@ void GPUResources::destroy() {
     for (auto& sampler : m_samplers) {
         free_sampler(sampler);
     }
-    for (auto& set : m_descriptor_sets) {
-        free_descriptor_set(set);
-    }
     for (auto& pipeline : m_pipelines) {
         free_pipeline(pipeline);
     }
@@ -45,10 +42,9 @@ void GPUResources::destroy() {
     m_buffers.clear();
     m_images.clear();
     m_samplers.clear();
-    m_descriptor_sets.clear();
     m_pipelines.clear();
     m_device.destroy_descriptor_set(m_tex_sampler_set);
-    m_descriptor_pool.destroy(m_device);
+    m_device.destroy_descriptor_set_layout(m_tex_sampler_set_layout);
 }
 
 PipelineID GPUResources::create_pipeline(const PipelineDesc& desc) {
@@ -69,12 +65,6 @@ BufferID GPUResources::create_buffer(const BufferDesc& desc) {
 SamplerID GPUResources::create_sampler(const SamplerDesc& desc) {
     auto sampler = build_sampler(desc);
     return {.idx = m_samplers.insert(std::move(sampler))};
-}
-
-DescriptorSetID
-GPUResources::create_descriptor_set(const DescriptorSetDesc& desc) {
-    auto set = build_descriptor_set(desc);
-    return {.idx = m_descriptor_sets.insert(std::move(set))};
 }
 
 vk::Extent3D GPUResources::get_extent(vk::Extent3D extent,
@@ -136,11 +126,6 @@ void GPUResources::destroy_buffer(const BufferID& id) {
 void GPUResources::destroy_sampler(const SamplerID& id) {
     auto sampler = m_samplers.pop(id.idx).value();
     free_sampler(sampler);
-}
-
-void GPUResources::destroy_descriptor_set(const DescriptorSetID& id) {
-    auto descriptor_set = m_descriptor_sets.pop(id.idx).value();
-    free_descriptor_set(descriptor_set);
 }
 
 void GPUResources::destroy_depth_attachment(const DepthAttachmentID& id) {

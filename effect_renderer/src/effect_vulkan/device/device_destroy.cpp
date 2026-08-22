@@ -1,3 +1,4 @@
+#include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/device/device.hpp"
 
 using namespace effect::renderer::vulkan;
@@ -26,5 +27,9 @@ void Device::destroy_sampler(Sampler& sampler) const {
 }
 
 void Device::destroy_descriptor_set(DescriptorSet& descriptor_set) const {
-    m_device.destroy(descriptor_set.layout);
+    m_device.freeDescriptorSets(m_pool, descriptor_set.set);
+}
+
+void Device::destroy_descriptor_set_layout(DescriptorSetLayout& layout) const {
+    m_device.destroyDescriptorSetLayout(layout.layout);
 }

@@ -317,11 +317,17 @@ Sampler Device::create_sampler(const SamplerDesc& desc) const {
     return Sampler{.sampler = sampler};
 }
 
+DescriptorSetLayout Device::create_descriptor_set_layout(
+    const DescriptorSetLayoutDesc& desc) const {
+    return {.layout = m_device.createDescriptorSetLayout(desc.layout_info)};
+}
+
 DescriptorSet
-Device::create_descriptor_set(const DescriptorSetDesc& desc) const {
-    auto layout = m_device.createDescriptorSetLayout(desc.layout_info);
-    return DescriptorSet{
-        .set = nullptr,
-        .layout = layout,
-    };
+Device::create_descriptor_set(const DescriptorSetLayout& layout) const {
+    auto allocate_info = vk::DescriptorSetAllocateInfo{}
+                             .setDescriptorPool(m_pool)
+                             .setSetLayouts(layout.layout)
+                             .setDescriptorSetCount(1);
+    auto set = m_device.allocateDescriptorSets(allocate_info);
+    return {.set = set.back()};
 }

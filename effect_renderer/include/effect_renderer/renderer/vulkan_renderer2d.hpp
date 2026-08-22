@@ -9,7 +9,6 @@
 #include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/common.hpp"
 #include "effect_vulkan/data/gpu_resources.hpp"
-#include "effect_vulkan/descriptors/descriptor_pool.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/frame/frame.hpp"
@@ -62,7 +61,6 @@ struct ResourceIDs {
     ColourAttachmentID draw_image{};
     DepthAttachmentID depth_image{};
     BufferID index_buffer{};
-    DescriptorSetID post_process_set{};
     SamplerID draw_image_sampler{};
     SamplerID depth_image_sampler{};
 };
@@ -70,16 +68,18 @@ struct ResourceIDs {
 class Renderer2D {
   public:
     Renderer2D(Instance instance, std::unique_ptr<Device> device, Queue queue,
-               Swapchain swapchain, std::vector<Frame2D> frames,
-               vk::Extent2D window_size, DescriptorPool descriptor_pool,
+               Swapchain swapchain, DescriptorSet post_process_set,
+               DescriptorSetLayout post_process_set_layout,
+               std::vector<Frame2D> frames, vk::Extent2D window_size,
                SpriteRegistry sprite_registry, GPUResources gpu_resources,
                std::unique_ptr<TransferQueue> transfer_queue, Camera2D camera,
                PixelScaling pixel_scaling, float aspect_ratio,
                ResourceIDs resource_ids)
         : m_instance(std::move(instance)), m_device{std::move(device)},
           m_queue{std::move(queue)}, m_swapchain{std::move(swapchain)},
+          m_post_process_set{post_process_set},
+          m_post_process_set_layout{post_process_set_layout},
           m_frames{std::move(frames)}, m_window_size{window_size},
-          m_descriptor_pool{std::move(descriptor_pool)},
           m_sprite_registry{std::move(sprite_registry)},
           m_gpu_resources{std::move(gpu_resources)},
           m_transfer_queue{std::move(transfer_queue)},
@@ -124,10 +124,11 @@ class Renderer2D {
     std::unique_ptr<Device> m_device;
     Queue m_queue;
     Swapchain m_swapchain;
+    DescriptorSet m_post_process_set;
+    DescriptorSetLayout m_post_process_set_layout;
     std::vector<Frame2D> m_frames;
     FrameIndices m_frame_indices{0, 0};
     vk::Extent2D m_window_size;
-    DescriptorPool m_descriptor_pool;
     SpriteRegistry m_sprite_registry;
     GPUResources m_gpu_resources;
     std::unique_ptr<TransferQueue> m_transfer_queue;

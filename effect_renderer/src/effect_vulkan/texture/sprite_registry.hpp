@@ -8,7 +8,6 @@
 #include "effect_renderer/common.hpp"
 #include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/data/sprite_instance.hpp"
-#include "effect_vulkan/descriptors/descriptor_pool.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/texture/sprite.hpp"
@@ -25,26 +24,28 @@
 namespace effect::renderer::vulkan {
 
 struct SpriteRegistryDesc {
-    DescriptorPool& pool;
     vk::Filter filter;
 };
 
 class SpriteRegistry {
   public:
-    DescriptorSetID& sprite_set() { return m_sprite_set; }
+    DescriptorSet& sprite_set() { return m_sprite_set; }
+    DescriptorSetLayout& sprite_set_layout() { return m_sprite_set_layout; }
     Sprite& sprite(SpriteID id) { return m_sprite_indices.get(id).value(); }
     bool contains(SpriteID id) { return m_sprite_indices.contains(id); }
 
-    explicit SpriteRegistry(DescriptorSetID sprite_set, SamplerID sampler)
-        : m_sprite_set{std::move(sprite_set)}, m_sampler{std::move(sampler)} {}
+    SpriteRegistry(DescriptorSet sprite_set,
+                   DescriptorSetLayout sprite_set_layout, SamplerID sampler)
+        : m_sprite_set{std::move(sprite_set)},
+          m_sprite_set_layout{sprite_set_layout},
+          m_sampler{std::move(sampler)} {}
     SpriteRegistry(const SpriteRegistry&) = delete;
     SpriteRegistry& operator=(const SpriteRegistry&) = delete;
     SpriteRegistry(SpriteRegistry&&) = default;
     SpriteRegistry& operator=(SpriteRegistry&&) = default;
     ~SpriteRegistry() = default;
 
-    static SpriteRegistry build(const Device& device,
-                                GPUResources& gpu_resources,
+    static SpriteRegistry build(const Device& device, GPUResources& resources,
                                 SpriteRegistryDesc desc);
 
     /// The sprite ID index is both the texture ID and the UV data offset
@@ -61,12 +62,13 @@ class SpriteRegistry {
                        vk::Extent2D pixel_window_dimensions,
                        float resolution_scale, float sprite_scale);
 
-    void destroy(GPUResources& gpu_resources);
+    void destroy(const Device& device);
 
   private:
     std::unordered_map<std::string, SpriteID> m_sprite_ids{};
     common::GenVec<Sprite> m_sprite_indices{};
-    DescriptorSetID m_sprite_set{};
+    DescriptorSet m_sprite_set{};
+    DescriptorSetLayout m_sprite_set_layout{};
     SamplerID m_sampler{};
 };
 

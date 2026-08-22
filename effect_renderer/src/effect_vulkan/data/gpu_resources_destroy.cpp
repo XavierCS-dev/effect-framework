@@ -17,10 +17,6 @@ void GPUResources::free_sampler(Sampler& sampler) {
     m_device.destroy_sampler(sampler);
 }
 
-void GPUResources::free_descriptor_set(DescriptorSet& set) {
-    m_device.destroy_descriptor_set(set);
-}
-
 void GPUResources::free_depth_attachment(DepthAttachment& attachment) {
     m_device.destroy_image(attachment.image);
 }
