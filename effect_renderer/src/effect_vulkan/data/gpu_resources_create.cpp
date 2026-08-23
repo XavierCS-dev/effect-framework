@@ -1,9 +1,13 @@
+#include "effect_common/debug/logger.hpp"
 #include "effect_vulkan/common.hpp"
 #include "effect_vulkan/data/gpu_resources.hpp"
 #include "effect_vulkan/pipeline/graphics_pipeline.hpp"
 #include "effect_vulkan/pipeline/pipeline.hpp"
 #include "vulkan/vulkan.hpp"
 #include <print>
+#include <set>
+#include <string>
+#include <vector>
 
 using namespace effect::renderer;
 using namespace effect::renderer::vulkan;
@@ -60,6 +64,38 @@ GPUResources::build_depth_attachment(const DepthAttachmentDesc& desc) {
             .extent = extent};
 }
 
+template <typename T>
+void get_descriptor_bindings(
+    std::set<uint32_t>& binding_nums,
+    std::vector<vk::DescriptorSetLayoutBinding>& bindings,
+    std::span<const T> attachments) {
+
+    for (auto& attachment : attachments) {
+        auto success = binding_nums.insert(attachment.binding);
+        if (!success.second) {
+            effect::log_err(std::format("Failed to create pipeline, multiple "
+                                        "depth attachments sharing binding {}",
+                                        attachment.binding),
+                            std::source_location::current(), true);
+        }
+        vk::ShaderStageFlags stages{};
+        switch (attachment.stage) {
+        case effect::renderer::GraphicsShaderStage::eFragment:
+            stages |= vk::ShaderStageFlagBits::eFragment;
+            break;
+        case effect::renderer::GraphicsShaderStage::eVertex:
+            stages |= vk::ShaderStageFlagBits::eVertex;
+            break;
+        }
+        bindings.push_back(
+            vk::DescriptorSetLayoutBinding{}
+                .setBinding(attachment.binding)
+                .setDescriptorCount(1)
+                .setDescriptorType(vk::DescriptorType::eInputAttachment)
+                .setStageFlags(stages));
+    }
+}
+
 GraphicsPipeline
 GPUResources::build_graphics_pipeline(const GraphicsPipelineDesc& desc) {
     // TODO: Insert texture and sampler descriptor set layout and create custom
@@ -68,7 +104,22 @@ GPUResources::build_graphics_pipeline(const GraphicsPipelineDesc& desc) {
     [[maybe_unused]]
     auto _ = desc;
 
-    /*
+    std::set<uint32_t> binding_nums{};
+
+    std::vector<vk::DescriptorSetLayoutBinding> bindings{};
+
+    get_descriptor_bindings<DepthAttachmentBinding>(binding_nums, bindings,
+                                                    desc.depth_attachments);
+
+    get_descriptor_bindings<ColourAttachmentBinding>(binding_nums, bindings,
+                                                     desc.colour_attachments);
+
+    auto set_layout = m_device.create_descriptor_set_layout(
+        {.layout_info =
+             vk::DescriptorSetLayoutCreateInfo{}.setBindings(bindings).setFlags(
+                 vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool)});
+    auto set = m_device.create_descriptor_set(set_layout);
+
     auto pipeline = m_device.create_pipeline(
         {.out_attachment_format = m_swapchain_info.format,
          .enable_alpha = desc.enable_alpha,
@@ -81,8 +132,10 @@ GPUResources::build_graphics_pipeline(const GraphicsPipelineDesc& desc) {
                      ShaderStage{.stage = vk::ShaderStageFlagBits::eFragment,
                                  .path = desc.fragment_shader,
                                  .entry_point = "main_fragment"}},
-         .layouts = {},
-         .push_constant_ranges = desc.push_constant_ranges}); */
+         .layouts = {m_tex_sampler_set_layout.layout, set_layout.layout},
+         .push_constant_ranges = desc.push_constant_ranges});
 
-    return {};
+    return {.pipeline = pipeline,
+            .descriptor_set = set,
+            .descriptor_set_layout = set_layout};
 }

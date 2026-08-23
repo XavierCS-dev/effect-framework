@@ -12,16 +12,16 @@
 
 namespace effect::renderer::vulkan {
 
-struct DepthAttachmentSlot {
-    uint32_t slot{};
+struct DepthAttachmentBinding {
+    uint32_t binding{};
     DepthAttachmentID id{};
     GraphicsShaderStage stage{};
 };
 
-struct ColourAttachmentSlot {
-    uint32_t slot{};
+struct ColourAttachmentBinding {
+    uint32_t binding{};
     ColourAttachmentID id{};
-    GraphicsShaderStage shader_stage{};
+    GraphicsShaderStage stage{};
 };
 
 struct PipelineDesc {
