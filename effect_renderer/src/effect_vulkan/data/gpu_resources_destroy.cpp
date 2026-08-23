@@ -1,4 +1,5 @@
 #include "effect_vulkan/data/gpu_resources.hpp"
+#include "effect_vulkan/pipeline/graphics_pipeline.hpp"
 
 using namespace effect::renderer;
 using namespace effect::renderer::vulkan;
@@ -18,9 +19,15 @@ void GPUResources::free_sampler(Sampler& sampler) {
 }
 
 void GPUResources::free_depth_attachment(DepthAttachment& attachment) {
-    m_device.destroy_image(attachment.image);
+    free_image(attachment.image);
 }
 
 void GPUResources::free_colour_attachment(ColourAttachment& attachment) {
-    m_device.destroy_image(attachment.image);
+    free_image(attachment.image);
+}
+
+void GPUResources::free_graphics_pipeline(GraphicsPipeline& pipeline) {
+    free_pipeline(pipeline.pipeline);
+    m_device.destroy_descriptor_set(pipeline.descriptor_set);
+    m_device.destroy_descriptor_set_layout(pipeline.descriptor_set_layout);
 }

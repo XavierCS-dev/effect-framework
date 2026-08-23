@@ -72,12 +72,17 @@ class GPUResources {
         return m_colour_attachments.get(id.idx);
     }
 
+    std::optional<GraphicsPipeline&> get(const GraphicsPipelineID& id) {
+        return m_graphics_pipelines.get(id.idx);
+    }
+
     void destroy_pipeline(const PipelineID& id);
     void destroy_image(const ImageID& id);
     void destroy_buffer(const BufferID& id);
     void destroy_sampler(const SamplerID& id);
     void destroy_depth_attachment(const DepthAttachmentID& id);
     void destroy_colour_attachment(const ColourAttachmentID& id);
+    void destroy_graphics_pipeline(const GraphicsPipelineID& id);
 
     /// It is the responsibility of the caller to ensure no resources are in
     /// use!
@@ -103,6 +108,7 @@ class GPUResources {
     void free_sampler(Sampler& sampler);
     void free_depth_attachment(DepthAttachment& attachment);
     void free_colour_attachment(ColourAttachment& attachment);
+    void free_graphics_pipeline(GraphicsPipeline& pipeline);
 
     vk::Extent3D get_extent(vk::Extent3D extent, AttachmentScaling scaling_mode,
                             float scale);
@@ -118,6 +124,7 @@ class GPUResources {
     common::GenVec<Sampler> m_samplers{};
     common::GenVec<DepthAttachment> m_depth_attachments{};
     common::GenVec<ColourAttachment> m_colour_attachments{};
+    common::GenVec<GraphicsPipeline> m_graphics_pipelines{};
 };
 
 } // namespace effect::renderer::vulkan

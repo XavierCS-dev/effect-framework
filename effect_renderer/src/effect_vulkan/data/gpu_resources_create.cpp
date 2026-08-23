@@ -128,10 +128,10 @@ GPUResources::build_graphics_pipeline(const GraphicsPipelineDesc& desc) {
          .enable_depth_testing = true,
          .shaders = {ShaderStage{.stage = vk::ShaderStageFlagBits::eVertex,
                                  .path = desc.vertex_shader,
-                                 .entry_point = "main_vertex"},
+                                 .entry_point = "vert_main"},
                      ShaderStage{.stage = vk::ShaderStageFlagBits::eFragment,
                                  .path = desc.fragment_shader,
-                                 .entry_point = "main_fragment"}},
+                                 .entry_point = "frag_main"}},
          .layouts = {m_tex_sampler_set_layout.layout, set_layout.layout},
          .push_constant_ranges = desc.push_constant_ranges});
 

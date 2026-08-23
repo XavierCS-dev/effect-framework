@@ -45,7 +45,7 @@ static float2[] uvs = {float2(2.0, 0.0), float2(0.0, 0.0), float2(0.0, 2.0)};
 ConstantBuffer<PushConstantsVert> pushv;
 
 [shader("vertex")]
-VertexOutput vertMain(uint vid : SV_VulkanVertexID, uint iid: SV_VulkanInstanceID) {
+VertexOutput vert_main(uint vid : SV_VulkanVertexID, uint iid: SV_VulkanInstanceID) {
     VertexOutput output;
     EntityData entity = pushv.entity_data[iid];
     Vertex vertex = vertices[entity.rotation][vid];
@@ -60,7 +60,7 @@ VertexOutput vertMain(uint vid : SV_VulkanVertexID, uint iid: SV_VulkanInstanceI
 }
 
 [[vk::binding(0, 0)]]
-SamplerState sampler;
+SamplerState[] samplers;
 [[vk::binding(1, 0)]]
 Texture2D[] textures;
 
@@ -68,8 +68,9 @@ Texture2D[] textures;
 ConstantBuffer<PushConstantsFrag> pushf;
 
 [shader("fragment")]
-float4 fragMain(VertexOutput in_vert) : SV_Target
+float4 frag_main(VertexOutput in_vert) : SV_Target
 {
+    SamplerState sampler = samplers[NonUniformResourceIndex(0)];
     Texture2D texture = textures[NonUniformResourceIndex(pushf.texture_idx)];
     float4 tex_sample = texture.Sample(sampler, in_vert.uv);
     if (tex_sample.a < 0.1) {

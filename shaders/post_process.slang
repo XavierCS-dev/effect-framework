@@ -16,7 +16,7 @@ struct VertexOutput {
 };
 
 [shader("vertex")]
-VertexOutput vertMain(uint vid : SV_VertexID) {
+VertexOutput vert_main(uint vid : SV_VertexID) {
     VertexOutput output;
     output.sv_position = float4(position[vid], 0.0, 1.0);
     output.uv = uv[vid];
@@ -24,17 +24,12 @@ VertexOutput vertMain(uint vid : SV_VertexID) {
 }
 
 
-struct PostProcessData {
-    // slang knows to give this a binding because you can bind sampler2Ds in vulkan
-    // if you put a float here, it would be ignored by ParameterBlock, because there is no binding to a float in vulkan
-    SubpassInput draw_image;
-};
-
-ParameterBlock<PostProcessData> post_data;
+[[vk::binding(0, 1)]]
+SubpassInput draw_image;
 
 [shader("fragment")]
-float4 fragMain(VertexOutput inVert) : SV_Target
+float4 frag_main(VertexOutput inVert) : SV_Target
 {
-    return post_data.draw_image.SubpassLoad();
+    return draw_image.SubpassLoad();
 }
 

@@ -14,17 +14,20 @@ SpriteRegistry SpriteRegistry::build(const Device& device,
     auto descriptor_bindings = {
         vk::DescriptorSetLayoutBinding{}
             .setBinding(0)
-            .setDescriptorCount(1)
+            .setDescriptorCount(16000)
             .setDescriptorType(vk::DescriptorType::eSampler)
             .setStageFlags(vk::ShaderStageFlagBits::eFragment),
         vk::DescriptorSetLayoutBinding{}
             .setBinding(1)
-            .setDescriptorCount(15000)
+            .setDescriptorCount(16000)
             .setDescriptorType(vk::DescriptorType::eSampledImage)
             .setStageFlags(vk::ShaderStageFlagBits::eFragment)};
 
     auto sprite_set_layout = device.create_descriptor_set_layout(
-        {vk::DescriptorSetLayoutCreateInfo{}.setBindings(descriptor_bindings)});
+        {vk::DescriptorSetLayoutCreateInfo{}
+             .setBindings(descriptor_bindings)
+             .setFlags(
+                 vk::DescriptorSetLayoutCreateFlagBits::eUpdateAfterBindPool)});
     auto sprite_set = device.create_descriptor_set(sprite_set_layout);
 
     auto sampler =

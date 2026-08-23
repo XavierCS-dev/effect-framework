@@ -71,10 +71,12 @@ void Renderer2D::begin_frame() {
             .setColorAttachments(colour_attachment_info);
 
     cmd.beginRendering(rendering_info);
-    cmd.bindPipeline(vk::PipelineBindPoint::eGraphics, draw_pipeline.pipeline);
+    cmd.bindPipeline(vk::PipelineBindPoint::eGraphics,
+                     draw_pipeline.pipeline.pipeline);
     auto& sprite_set = m_sprite_registry.sprite_set();
     cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
-                           draw_pipeline.layout, 0, sprite_set.set, {});
+                           draw_pipeline.pipeline.layout, 0, sprite_set.set,
+                           {});
 
     current_frame.write_uniform(
         *m_device, *m_transfer_queue, m_gpu_resources,
@@ -122,15 +124,16 @@ void Renderer2D::draw_sprite_batch(std::span<PixelActor2D> transforms,
         .scene_data = m_device->get_buffer_address(uniform_buffer),
         .sprite_dims = {static_cast<float>(dims.height),
                         static_cast<float>(dims.width)}};
-    cmd.pushConstants(draw_pipeline.layout, vk::ShaderStageFlagBits::eVertex, 0,
+    cmd.pushConstants(draw_pipeline.pipeline.layout,
+                      vk::ShaderStageFlagBits::eVertex, 0,
                       sizeof(vertex_push_constants), &vertex_push_constants);
 
     auto fragment_push_constants =
         PushConstants::Pixel2D::Fragment{.texture_idx = sprite.index};
-    cmd.pushConstants(draw_pipeline.layout, vk::ShaderStageFlagBits::eFragment,
-                      sizeof(vertex_push_constants),
-                      sizeof(fragment_push_constants),
-                      &fragment_push_constants);
+    cmd.pushConstants(
+        draw_pipeline.pipeline.layout, vk::ShaderStageFlagBits::eFragment,
+        sizeof(vertex_push_constants), sizeof(fragment_push_constants),
+        &fragment_push_constants);
 
     cmd.drawIndexed(3, transforms.size(), 0, 0, instance_offset);
 }
@@ -164,10 +167,10 @@ void Renderer2D::end_frame() {
 
     cmd.beginRendering(rendering_info);
     cmd.bindPipeline(vk::PipelineBindPoint::eGraphics,
-                     post_process_pipeline.pipeline);
+                     post_process_pipeline.pipeline.pipeline);
     cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
-                           post_process_pipeline.layout, 0,
-                           m_post_process_set.set, {});
+                           post_process_pipeline.pipeline.layout, 1,
+                           post_process_pipeline.descriptor_set.set, {});
 
     cmd.setViewport(
         0, vk::Viewport{}
@@ -228,8 +231,10 @@ void Renderer2D::m_resize() {
     auto& draw_image_sampler =
         *m_gpu_resources.get(m_resource_ids.draw_image_sampler);
 
+    auto& post_process_pipeline =
+        *m_gpu_resources.get(m_resource_ids.post_process_pipeline);
     m_device->update_descriptor_sets(
-        m_post_process_set,
+        post_process_pipeline.descriptor_set,
         {.type = vk::DescriptorType::eInputAttachment,
          .binding = 0,
          .array_element = 0,
@@ -249,8 +254,6 @@ Renderer2D::~Renderer2D() {
     for (auto& frame : m_frames) {
         frame.destroy(*m_device, m_gpu_resources);
     }
-    m_device->destroy_descriptor_set(m_post_process_set);
-    m_device->destroy_descriptor_set_layout(m_post_process_set_layout);
     m_gpu_resources.destroy();
     m_swapchain.destroy(*m_device, m_instance);
     m_transfer_queue->destroy(*m_device);

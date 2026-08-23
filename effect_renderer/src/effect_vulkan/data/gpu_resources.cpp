@@ -7,6 +7,7 @@
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/image/depth_attachment.hpp"
 #include "effect_vulkan/image/image.hpp"
+#include "effect_vulkan/pipeline/graphics_pipeline.hpp"
 #include "effect_vulkan/swapchain/swapchain.hpp"
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
@@ -35,6 +36,10 @@ void GPUResources::destroy() {
     }
     for (auto& pipeline : m_pipelines) {
         free_pipeline(pipeline);
+    }
+
+    for (auto& pipeline : m_graphics_pipelines) {
+        free_graphics_pipeline(pipeline);
     }
 
     m_colour_attachments.clear();
@@ -107,6 +112,11 @@ GPUResources::create_depth_attachment(const DepthAttachmentDesc& desc) {
     return {.idx = m_depth_attachments.insert(build_depth_attachment(desc))};
 }
 
+GraphicsPipelineID
+GPUResources::create_graphics_pipeline(const GraphicsPipelineDesc& desc) {
+    return {.idx = m_graphics_pipelines.insert(build_graphics_pipeline(desc))};
+}
+
 void GPUResources::destroy_pipeline(const PipelineID& id) {
     auto pipeline = m_pipelines.pop(id.idx).value();
     free_pipeline(pipeline);
@@ -136,6 +146,11 @@ void GPUResources::destroy_depth_attachment(const DepthAttachmentID& id) {
 void GPUResources::destroy_colour_attachment(const ColourAttachmentID& id) {
     auto colour_attachment = m_colour_attachments.pop(id.idx).value();
     free_colour_attachment(colour_attachment);
+}
+
+void GPUResources::destroy_graphics_pipeline(const GraphicsPipelineID& id) {
+    auto graphics_pipeline = m_graphics_pipelines.pop(id.idx).value();
+    free_graphics_pipeline(graphics_pipeline);
 }
 
 void GPUResources::set_swapchain_info(const SwapchainInfo& info) {
