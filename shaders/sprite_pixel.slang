@@ -64,6 +64,12 @@ SamplerState[] samplers;
 [[vk::binding(1, 0)]]
 Texture2D[] textures;
 
+[[vk::binding(0, 1)]]
+SubpassInput[] colour_attachments;
+[[vk::binding(1, 1)]]
+SubpassInput[] depth_attachments;
+
+
 [[vk::push_constant]]
 ConstantBuffer<PushConstantsFrag> pushf;
 

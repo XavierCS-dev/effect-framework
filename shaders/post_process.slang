@@ -24,12 +24,27 @@ VertexOutput vert_main(uint vid : SV_VertexID) {
 }
 
 
+[[vk::binding(0, 0)]]
+SamplerState[] samplers;
+[[vk::binding(1, 0)]]
+Texture2D[] textures;
+
 [[vk::binding(0, 1)]]
-SubpassInput draw_image;
+SubpassInput[] colour_attachments;
+[[vk::binding(1, 1)]]
+SubpassInput[] depth_attachments;
+
+
+struct PushConstantsFrag {
+    uint32_t draw_image_idx;
+};
+
+[[vk::push_constant]]
+ConstantBuffer<PushConstantsFrag> pushf;
 
 [shader("fragment")]
 float4 frag_main(VertexOutput inVert) : SV_Target
 {
-    return draw_image.SubpassLoad();
+    return colour_attachments[pushf.draw_image_idx].SubpassLoad();
 }
 

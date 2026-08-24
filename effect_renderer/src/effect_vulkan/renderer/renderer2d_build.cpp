@@ -88,12 +88,17 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
          .vertex_shader = "sprite_pixel.spv",
          .fragment_shader = "sprite_pixel.spv"});
 
-    ids.post_process_pipeline = gpu_resources.create_graphics_pipeline(
-        GraphicsPipelineDesc{.name = "Post Process pipeline",
-                             .enable_alpha = false,
-                             .push_constant_ranges = {},
-                             .vertex_shader = "post_process.spv",
-                             .fragment_shader = "post_process.spv"});
+    ids.post_process_pipeline =
+        gpu_resources.create_graphics_pipeline(GraphicsPipelineDesc{
+            .name = "Post Process pipeline",
+            .enable_alpha = false,
+            .push_constant_ranges =
+                {vk::PushConstantRange{}
+                     .setOffset(0)
+                     .setSize(sizeof(PushConstants::PostProcessing))
+                     .setStageFlags(vk::ShaderStageFlagBits::eFragment)},
+            .vertex_shader = "post_process.spv",
+            .fragment_shader = "post_process.spv"});
 
     ids.draw_image_sampler = gpu_resources.create_sampler(
         SamplerDesc{.min_filter = vk::Filter::eLinear,

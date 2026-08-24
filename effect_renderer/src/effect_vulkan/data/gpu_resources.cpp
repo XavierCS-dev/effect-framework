@@ -205,6 +205,7 @@ void GPUResources::set_swapchain_info(const SwapchainInfo& info) {
                                          .scale = attachment.scale};
             free_colour_attachment(attachment);
             attachment = build_colour_attachment(desc);
+            update_attachment_set(ColourAttachmentID{.idx = idx});
         }
 
         for (auto [idx, attachment] : m_depth_attachments) {
@@ -217,6 +218,7 @@ void GPUResources::set_swapchain_info(const SwapchainInfo& info) {
                                             .scale = attachment.scale};
                 free_depth_attachment(attachment);
                 attachment = build_depth_attachment(desc);
+                update_attachment_set(DepthAttachmentID{.idx = idx});
             }
         }
     } else if (extent_changed) {
@@ -229,6 +231,7 @@ void GPUResources::set_swapchain_info(const SwapchainInfo& info) {
                                              .scale = attachment.scale};
                 free_colour_attachment(attachment);
                 attachment = build_colour_attachment(desc);
+                update_attachment_set(ColourAttachmentID{.idx = idx});
             }
         }
         for (auto [idx, attachment] : m_depth_attachments) {
@@ -241,6 +244,7 @@ void GPUResources::set_swapchain_info(const SwapchainInfo& info) {
                                             .scale = attachment.scale};
                 free_depth_attachment(attachment);
                 attachment = build_depth_attachment(desc);
+                update_attachment_set(DepthAttachmentID{.idx = idx});
             }
         }
 
@@ -252,6 +256,7 @@ void GPUResources::set_swapchain_info(const SwapchainInfo& info) {
                                          .scale = attachment.scale};
             free_colour_attachment(attachment);
             attachment = build_colour_attachment(desc);
+            update_attachment_set(ColourAttachmentID{.idx = idx});
         }
     }
 }
@@ -270,6 +275,7 @@ void GPUResources::set_viewport_info(const ViewportInfo& info) {
                                              .scale = attachment.scale};
                 free_colour_attachment(attachment);
                 attachment = build_colour_attachment(desc);
+                update_attachment_set(ColourAttachmentID{.idx = idx});
             }
         }
         for (auto [idx, attachment] : m_depth_attachments) {
@@ -281,6 +287,7 @@ void GPUResources::set_viewport_info(const ViewportInfo& info) {
                                             .scale = attachment.scale};
                 free_depth_attachment(attachment);
                 attachment = build_depth_attachment(desc);
+                update_attachment_set(DepthAttachmentID{.idx = idx});
             }
         }
     }

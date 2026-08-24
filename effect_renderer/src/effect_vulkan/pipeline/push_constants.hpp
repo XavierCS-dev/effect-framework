@@ -28,6 +28,10 @@ struct PushConstants {
             uint32_t texture_index;
         };
     };
+
+    struct PostProcessing {
+        uint32_t draw_image_index;
+    };
 };
 } // namespace effect::renderer::vulkan
 

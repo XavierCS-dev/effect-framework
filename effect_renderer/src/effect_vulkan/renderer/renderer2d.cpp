@@ -77,6 +77,12 @@ void Renderer2D::begin_frame() {
                            draw_pipeline.pipeline.layout, 0,
                            m_gpu_resources.get_graphics_descriptor_sets(), {});
 
+    // WARN: Temporary until sprite registry replaced with texture managed and
+    // uses gpu resources descriptor set
+    cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
+                           draw_pipeline.pipeline.layout, 0,
+                           m_sprite_registry.sprite_set().set, {});
+
     current_frame.write_uniform(
         *m_device, *m_transfer_queue, m_gpu_resources,
         {.view_matrix = m_camera.view,
@@ -170,6 +176,12 @@ void Renderer2D::end_frame() {
     cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
                            post_process_pipeline.pipeline.layout, 0,
                            m_gpu_resources.get_graphics_descriptor_sets(), {});
+
+    auto push_constants = PushConstants::PostProcessing{
+        .draw_image_index = m_resource_ids.draw_image.idx.index};
+    cmd.pushConstants(post_process_pipeline.pipeline.layout,
+                      vk::ShaderStageFlagBits::eFragment, 0,
+                      sizeof(PushConstants::PostProcessing), &push_constants);
 
     cmd.setViewport(
         0, vk::Viewport{}
