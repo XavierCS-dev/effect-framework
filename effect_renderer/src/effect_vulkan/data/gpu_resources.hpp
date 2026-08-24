@@ -31,11 +31,17 @@ struct GPUResourcesDesc {
 class GPUResources {
   public:
     GPUResources(const Device& device, SwapchainInfo swapchain_info,
-                 ViewportInfo viewport_info, DescriptorSet set,
-                 DescriptorSetLayout set_layout)
-        : m_device(device), m_tex_sampler_set{std::move(set)},
-          m_tex_sampler_set_layout{set_layout},
+                 ViewportInfo viewport_info, DescriptorSet tex_sampler_set,
+                 DescriptorSetLayout tex_sampler_set_layout,
+                 DescriptorSet attachment_set,
+                 DescriptorSetLayout attachment_set_layout)
+        : m_device(device), m_tex_sampler_set{std::move(tex_sampler_set)},
+          m_tex_sampler_set_layout{std::move(tex_sampler_set_layout)},
+          m_attachment_set(std::move(attachment_set)),
+          m_attachment_set_layout(std::move(attachment_set_layout)),
           m_swapchain_info{swapchain_info}, m_viewport_info{viewport_info} {}
+
+    std::array<vk::DescriptorSet, 2> get_graphics_descriptor_sets();
 
     /// Takes a copy of the device reference
     static GPUResources build(const Device& device,
@@ -114,8 +120,10 @@ class GPUResources {
                             float scale);
 
     const Device& m_device;
-    DescriptorSet m_tex_sampler_set;
-    DescriptorSetLayout m_tex_sampler_set_layout;
+    DescriptorSet m_tex_sampler_set{};
+    DescriptorSetLayout m_tex_sampler_set_layout{};
+    DescriptorSet m_attachment_set{};
+    DescriptorSetLayout m_attachment_set_layout{};
     SwapchainInfo m_swapchain_info{};
     ViewportInfo m_viewport_info{};
     common::GenVec<Pipeline> m_pipelines{};

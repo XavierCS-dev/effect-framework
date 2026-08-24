@@ -28,6 +28,4 @@ void GPUResources::free_colour_attachment(ColourAttachment& attachment) {
 
 void GPUResources::free_graphics_pipeline(GraphicsPipeline& pipeline) {
     free_pipeline(pipeline.pipeline);
-    m_device.destroy_descriptor_set(pipeline.descriptor_set);
-    m_device.destroy_descriptor_set_layout(pipeline.descriptor_set_layout);
 }

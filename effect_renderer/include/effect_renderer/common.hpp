@@ -146,6 +146,10 @@ enum class GraphicsShaderStage {
     eFragment,
 };
 
+struct GraphicsPipelineAttachmentSetID {
+    common::GenIndex idx{};
+};
+
 } // namespace effect::renderer
 
 #endif

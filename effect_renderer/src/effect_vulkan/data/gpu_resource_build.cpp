@@ -19,12 +19,38 @@ GPUResources GPUResources::build(const Device& device,
             .setDescriptorCount(16000)
             .setDescriptorType(vk::DescriptorType::eSampledImage)
             .setStageFlags(vk::ShaderStageFlagBits::eFragment)};
-    auto set_layout = device.create_descriptor_set_layout(
+    auto tex_sampler_set_layout = device.create_descriptor_set_layout(
         {.layout_info = vk::DescriptorSetLayoutCreateInfo{}
                             .setFlags(vk::DescriptorSetLayoutCreateFlagBits::
                                           eUpdateAfterBindPool)
                             .setBindings(bindings)});
-    auto set = device.create_descriptor_set(set_layout);
+    auto tex_sampler_set = device.create_descriptor_set(tex_sampler_set_layout);
 
-    return {device, desc.swapchain_info, desc.viewport_info, set, set_layout};
+    std::array<vk::DescriptorSetLayoutBinding, 2> attachment_bindings = {
+        vk::DescriptorSetLayoutBinding{}
+            .setBinding(0)
+            .setDescriptorCount(1000)
+            .setDescriptorType(vk::DescriptorType::eInputAttachment)
+            .setStageFlags(vk::ShaderStageFlagBits::eFragment),
+        vk::DescriptorSetLayoutBinding{}
+            .setBinding(1)
+            .setDescriptorCount(1000)
+            .setDescriptorType(vk::DescriptorType::eInputAttachment)
+            .setStageFlags(vk::ShaderStageFlagBits::eFragment)};
+
+    auto attachment_set_layout = device.create_descriptor_set_layout(
+        {.layout_info = vk::DescriptorSetLayoutCreateInfo{}
+                            .setFlags(vk::DescriptorSetLayoutCreateFlagBits::
+                                          eUpdateAfterBindPool)
+                            .setBindings(attachment_bindings)});
+
+    auto attachment_set = device.create_descriptor_set(attachment_set_layout);
+
+    return {device,
+            desc.swapchain_info,
+            desc.viewport_info,
+            tex_sampler_set,
+            tex_sampler_set_layout,
+            attachment_set,
+            attachment_set_layout};
 }

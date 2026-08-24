@@ -76,8 +76,6 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
     ids.draw_pipeline = gpu_resources.create_graphics_pipeline(
         {.name = "Draw pipeline",
          .enable_alpha = true,
-         .depth_attachments = {},
-         .colour_attachments = {},
          .push_constant_ranges{
              vk::PushConstantRange{}
                  .setOffset(0)
@@ -91,19 +89,12 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
          .fragment_shader = "sprite_pixel.spv"});
 
     ids.post_process_pipeline = gpu_resources.create_graphics_pipeline(
-        {.name = "Draw pipeline",
-         .enable_alpha = false,
-         .depth_attachments = {},
-         .colour_attachments = {ColourAttachmentBinding{
-             .binding = 0,
-             .id = ids.draw_image,
-             .stage = GraphicsShaderStage::eFragment}},
-         .push_constant_ranges = {},
-         .vertex_shader = "post_process.spv",
-         .fragment_shader = "post_process.spv"});
-    auto& post_process_pipeline = *gpu_resources.get(ids.post_process_pipeline);
+        GraphicsPipelineDesc{.name = "Post Process pipeline",
+                             .enable_alpha = false,
+                             .push_constant_ranges = {},
+                             .vertex_shader = "post_process.spv",
+                             .fragment_shader = "post_process.spv"});
 
-    auto& draw_image = *gpu_resources.get(ids.draw_image);
     ids.draw_image_sampler = gpu_resources.create_sampler(
         SamplerDesc{.min_filter = vk::Filter::eLinear,
                     .mag_filter = vk::Filter::eLinear,
@@ -111,16 +102,6 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
                     .border_colour = vk::BorderColor::eFloatOpaqueBlack}
 
     );
-    auto& draw_image_sampler = *gpu_resources.get(ids.draw_image_sampler);
-
-    device->update_descriptor_sets(
-        post_process_pipeline.descriptor_set,
-        {.type = vk::DescriptorType::eInputAttachment,
-         .binding = 0,
-         .array_element = 0,
-         .image_layout = vk::ImageLayout::eRenderingLocalRead,
-         .image_view = draw_image.image.image_view,
-         .sampler = draw_image_sampler.sampler});
 
     ids.depth_image = gpu_resources.create_depth_attachment(
         {.scaling_mode = AttachmentScaling::eLockToSwapchain,

@@ -73,10 +73,9 @@ void Renderer2D::begin_frame() {
     cmd.beginRendering(rendering_info);
     cmd.bindPipeline(vk::PipelineBindPoint::eGraphics,
                      draw_pipeline.pipeline.pipeline);
-    auto& sprite_set = m_sprite_registry.sprite_set();
     cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
-                           draw_pipeline.pipeline.layout, 0, sprite_set.set,
-                           {});
+                           draw_pipeline.pipeline.layout, 0,
+                           m_gpu_resources.get_graphics_descriptor_sets(), {});
 
     current_frame.write_uniform(
         *m_device, *m_transfer_queue, m_gpu_resources,
@@ -169,8 +168,8 @@ void Renderer2D::end_frame() {
     cmd.bindPipeline(vk::PipelineBindPoint::eGraphics,
                      post_process_pipeline.pipeline.pipeline);
     cmd.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
-                           post_process_pipeline.pipeline.layout, 1,
-                           post_process_pipeline.descriptor_set.set, {});
+                           post_process_pipeline.pipeline.layout, 0,
+                           m_gpu_resources.get_graphics_descriptor_sets(), {});
 
     cmd.setViewport(
         0, vk::Viewport{}
@@ -227,20 +226,6 @@ void Renderer2D::m_resize() {
 
     m_gpu_resources.set_swapchain_info(
         {.extent = m_swapchain.extent(), .format = m_swapchain.format()});
-    auto& draw_image = *m_gpu_resources.get(m_resource_ids.draw_image);
-    auto& draw_image_sampler =
-        *m_gpu_resources.get(m_resource_ids.draw_image_sampler);
-
-    auto& post_process_pipeline =
-        *m_gpu_resources.get(m_resource_ids.post_process_pipeline);
-    m_device->update_descriptor_sets(
-        post_process_pipeline.descriptor_set,
-        {.type = vk::DescriptorType::eInputAttachment,
-         .binding = 0,
-         .array_element = 0,
-         .image_layout = vk::ImageLayout::eRenderingLocalRead,
-         .image_view = draw_image.image.image_view,
-         .sampler = draw_image_sampler.sampler});
 }
 
 void Renderer2D::idle() {

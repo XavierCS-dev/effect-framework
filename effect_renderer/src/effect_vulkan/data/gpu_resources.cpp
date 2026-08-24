@@ -50,6 +50,12 @@ void GPUResources::destroy() {
     m_pipelines.clear();
     m_device.destroy_descriptor_set(m_tex_sampler_set);
     m_device.destroy_descriptor_set_layout(m_tex_sampler_set_layout);
+    m_device.destroy_descriptor_set(m_attachment_set);
+    m_device.destroy_descriptor_set_layout(m_attachment_set_layout);
+}
+
+std::array<vk::DescriptorSet, 2> GPUResources::get_graphics_descriptor_sets() {
+    return std::array{m_tex_sampler_set.set, m_attachment_set.set};
 }
 
 PipelineID GPUResources::create_pipeline(const PipelineDesc& desc) {

@@ -92,7 +92,7 @@ std::unique_ptr<Device> Device::build(const DeviceDesc& desc) {
     std::array<vk::DescriptorPoolSize, 3> pool_sizes = {
         vk::DescriptorPoolSize{vk::DescriptorType::eSampler, 32000},
         vk::DescriptorPoolSize{vk::DescriptorType::eSampledImage, 32000},
-        vk::DescriptorPoolSize{vk::DescriptorType::eInputAttachment, 1000}};
+        vk::DescriptorPoolSize{vk::DescriptorType::eInputAttachment, 4000}};
 
     uint32_t max_sets{0};
     for (auto& pool_size : pool_sizes) {
