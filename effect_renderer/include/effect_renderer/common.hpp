@@ -150,6 +150,11 @@ struct GraphicsPipelineAttachmentSetID {
     common::GenIndex idx{};
 };
 
+const uint32_t COLOUR_ATTACHMENT_BINDING = 0;
+const uint32_t DEPTH_ATTACHMENT_BINDING = 1;
+const uint32_t SAMPLER_BINDING = 0;
+const uint32_t TEXTURE_BINDING = 1;
+
 } // namespace effect::renderer
 
 #endif

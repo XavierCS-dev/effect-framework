@@ -16,13 +16,13 @@
 namespace effect::common {
 
 template <typename T> struct GenEntry {
-    std::optional<T> entry;
-    uint32_t generation;
+    std::optional<T> entry{};
+    uint32_t generation{};
 };
 
 struct GenIndex {
-    uint32_t index;
-    uint32_t generation;
+    uint32_t index{};
+    uint32_t generation{};
     GenIndex() {}
     GenIndex(uint32_t index, uint32_t generation)
         : index{index}, generation{generation} {}
@@ -36,20 +36,19 @@ struct GenIndex {
 template <typename T> class GenVecIter {
   public:
     using difference_type = std::ptrdiff_t;
-    using value_type = T;
+    using value_type = std::pair<GenIndex, T>;
+    using reference = std::pair<GenIndex, T&>;
     GenVecIter(std::vector<GenEntry<T>>& entries, bool end);
     GenVecIter() = default;
 
     operator bool() const;
     GenVecIter<T>& operator++();
     GenVecIter<T> operator++(int);
-    T& operator*() const;
+    reference operator*() const;
     bool operator==(const GenVecIter<T>& other) const;
 
   private:
-    std::vector<T*> m_good_entries{};
     std::vector<GenEntry<T>>* m_base_entries{nullptr};
-    T** m_current{nullptr};
     size_t m_pos{0};
 };
 
@@ -58,36 +57,29 @@ static_assert(std::forward_iterator<GenVecIter<uint32_t>>);
 template <typename T>
 GenVecIter<T>::GenVecIter(std::vector<GenEntry<T>>& entries, bool end) {
     m_base_entries = &entries;
-    for (auto& entry : entries) {
-        if (entry.entry) {
-            m_good_entries.push_back(&*entry.entry);
-        }
-    }
-    if (m_good_entries.empty()) {
-        return;
-    }
     if (end) {
-        m_pos = m_good_entries.size();
-        m_current = &m_good_entries[m_good_entries.size() - 1] + 1;
+        m_pos = m_base_entries->size();
     } else {
-        m_current = &m_good_entries[0];
+        if (!m_base_entries->empty() && !m_base_entries->at(m_pos).entry) {
+            ++*this;
+        }
     }
 }
 
 template <typename T> GenVecIter<T>::operator bool() const {
-    if (m_pos >= m_good_entries.size()) {
-        return false;
-    } else {
-        return true;
-    }
+    return m_base_entries && (m_pos < m_base_entries->size());
 }
 
 template <typename T> GenVecIter<T>& GenVecIter<T>::operator++() {
     // End is one beyond the last element, so we allow iteratation to one beyond
     // the last element
-    if (m_pos < m_good_entries.size()) {
-        m_pos++;
-        m_current++;
+    if (m_pos >= m_base_entries->size()) {
+        return *this;
+    }
+    while (++m_pos < m_base_entries->size()) {
+        if ((m_base_entries->at(m_pos).entry)) {
+            break;
+        }
     }
     return *this;
 }
@@ -98,8 +90,10 @@ template <typename T> GenVecIter<T> GenVecIter<T>::operator++(int) {
     return temp;
 }
 
-template <typename T> T& GenVecIter<T>::operator*() const {
-    return **m_current;
+template <typename T>
+GenVecIter<T>::reference GenVecIter<T>::operator*() const {
+    auto& value = m_base_entries->at(m_pos);
+    return {{static_cast<uint32_t>(m_pos), value.generation}, *value.entry};
 }
 
 template <typename T>

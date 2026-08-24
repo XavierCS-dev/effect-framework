@@ -18,27 +18,27 @@ using namespace effect::renderer::vulkan;
 using namespace effect::renderer;
 
 void GPUResources::destroy() {
-    for (auto& attachment : m_colour_attachments) {
+    for (auto [idx, attachment] : m_colour_attachments) {
         free_colour_attachment(attachment);
     }
-    for (auto& attachment : m_depth_attachments) {
+    for (auto [idx, attachment] : m_depth_attachments) {
         free_depth_attachment(attachment);
     }
 
-    for (auto& buffer : m_buffers) {
+    for (auto [idx, buffer] : m_buffers) {
         free_buffer(buffer);
     }
-    for (auto& image : m_images) {
+    for (auto [idx, image] : m_images) {
         free_image(image);
     }
-    for (auto& sampler : m_samplers) {
+    for (auto [idx, sampler] : m_samplers) {
         free_sampler(sampler);
     }
-    for (auto& pipeline : m_pipelines) {
+    for (auto [idx, pipeline] : m_pipelines) {
         free_pipeline(pipeline);
     }
 
-    for (auto& pipeline : m_graphics_pipelines) {
+    for (auto [idx, pipeline] : m_graphics_pipelines) {
         free_graphics_pipeline(pipeline);
     }
 
@@ -106,16 +106,47 @@ vk::Extent3D GPUResources::get_extent(vk::Extent3D extent,
     return {};
 }
 
+void GPUResources::update_attachment_set(const ColourAttachmentID& id) {
+    auto attachment = m_colour_attachments.get(id.idx);
+    m_device.update_descriptor_sets(
+        m_attachment_set,
+        DescriptorWriteDesc{.type = vk::DescriptorType::eInputAttachment,
+                            .binding = COLOUR_ATTACHMENT_BINDING,
+                            .array_element = id.idx.index,
+                            .image_layout =
+                                vk::ImageLayout::eRenderingLocalRead,
+                            .image_view = attachment->image.image_view,
+                            .sampler = nullptr});
+}
+
+void GPUResources::update_attachment_set(const DepthAttachmentID& id) {
+    auto attachment = m_depth_attachments.get(id.idx);
+    m_device.update_descriptor_sets(
+        m_attachment_set,
+        DescriptorWriteDesc{.type = vk::DescriptorType::eInputAttachment,
+                            .binding = DEPTH_ATTACHMENT_BINDING,
+                            .array_element = id.idx.index,
+                            .image_layout =
+                                vk::ImageLayout::eRenderingLocalRead,
+                            .image_view = attachment->image.image_view,
+                            .sampler = nullptr});
+}
+
 ColourAttachmentID
 GPUResources::create_colour_attachment(const ColourAttachmentDesc& desc) {
 
-    return {.idx = m_colour_attachments.insert(build_colour_attachment(desc))};
+    ColourAttachmentID attachment_id = {
+        .idx = m_colour_attachments.insert(build_colour_attachment(desc))};
+    update_attachment_set(attachment_id);
+    return attachment_id;
 }
 
 DepthAttachmentID
 GPUResources::create_depth_attachment(const DepthAttachmentDesc& desc) {
-
-    return {.idx = m_depth_attachments.insert(build_depth_attachment(desc))};
+    DepthAttachmentID attachment_id = {
+        .idx = m_depth_attachments.insert(build_depth_attachment(desc))};
+    update_attachment_set(attachment_id);
+    return attachment_id;
 }
 
 GraphicsPipelineID
@@ -167,7 +198,7 @@ void GPUResources::set_swapchain_info(const SwapchainInfo& info) {
     m_swapchain_info = info;
 
     if (extent_changed && format_changed) {
-        for (auto& attachment : m_colour_attachments) {
+        for (auto [idx, attachment] : m_colour_attachments) {
             ColourAttachmentDesc desc = {.scaling_mode =
                                              attachment.scaling_mode,
                                          .extent = attachment.extent,
@@ -176,7 +207,7 @@ void GPUResources::set_swapchain_info(const SwapchainInfo& info) {
             attachment = build_colour_attachment(desc);
         }
 
-        for (auto& attachment : m_depth_attachments) {
+        for (auto [idx, attachment] : m_depth_attachments) {
             if (attachment.scaling_mode ==
                 AttachmentScaling::eLockToSwapchain) {
 
@@ -189,7 +220,7 @@ void GPUResources::set_swapchain_info(const SwapchainInfo& info) {
             }
         }
     } else if (extent_changed) {
-        for (auto& attachment : m_colour_attachments) {
+        for (auto [idx, attachment] : m_colour_attachments) {
             if (attachment.scaling_mode ==
                 AttachmentScaling::eLockToSwapchain) {
                 ColourAttachmentDesc desc = {.scaling_mode =
@@ -200,7 +231,7 @@ void GPUResources::set_swapchain_info(const SwapchainInfo& info) {
                 attachment = build_colour_attachment(desc);
             }
         }
-        for (auto& attachment : m_depth_attachments) {
+        for (auto [idx, attachment] : m_depth_attachments) {
             if (attachment.scaling_mode ==
                 AttachmentScaling::eLockToSwapchain) {
 
@@ -214,7 +245,7 @@ void GPUResources::set_swapchain_info(const SwapchainInfo& info) {
         }
 
     } else if (format_changed) {
-        for (auto& attachment : m_colour_attachments) {
+        for (auto [idx, attachment] : m_colour_attachments) {
             ColourAttachmentDesc desc = {.scaling_mode =
                                              attachment.scaling_mode,
                                          .extent = attachment.extent,
@@ -231,7 +262,7 @@ void GPUResources::set_viewport_info(const ViewportInfo& info) {
     m_viewport_info = info;
 
     if (extent_changed) {
-        for (auto& attachment : m_colour_attachments) {
+        for (auto [idx, attachment] : m_colour_attachments) {
             if (attachment.scaling_mode == AttachmentScaling::eLockToViewport) {
                 ColourAttachmentDesc desc = {.scaling_mode =
                                                  attachment.scaling_mode,
@@ -241,7 +272,7 @@ void GPUResources::set_viewport_info(const ViewportInfo& info) {
                 attachment = build_colour_attachment(desc);
             }
         }
-        for (auto& attachment : m_depth_attachments) {
+        for (auto [idx, attachment] : m_depth_attachments) {
             if (attachment.scaling_mode == AttachmentScaling::eLockToViewport) {
 
                 DepthAttachmentDesc desc = {.scaling_mode =

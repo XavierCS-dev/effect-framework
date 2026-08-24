@@ -84,7 +84,7 @@ SpriteRegistry::sprite_size(SpriteID id, Size2D relative_window_dimensions,
 }
 
 void SpriteRegistry::destroy(const Device& device) {
-    for (auto& entry : m_sprite_indices) {
+    for (auto [idx, entry] : m_sprite_indices) {
         entry.destroy();
     }
     m_sprite_indices.clear();

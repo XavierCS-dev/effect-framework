@@ -100,6 +100,9 @@ class GPUResources {
     void destroy();
 
   private:
+    void update_attachment_set(const ColourAttachmentID& attachment);
+    void update_attachment_set(const DepthAttachmentID& attachment);
+
     Pipeline build_pipeline(const PipelineDesc& desc);
     Image build_image(const ImageDesc& desc);
     UnmanagedBuffer build_buffer(const BufferDesc& desc);
