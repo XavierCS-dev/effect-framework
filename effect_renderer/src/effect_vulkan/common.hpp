@@ -66,19 +66,6 @@ struct ViewportInfo {
     vk::Extent2D extent{};
 };
 
-namespace Limits {
-
-/// The maximum number of Samplers that can be bound at any given time
-const uint32_t MAX_SAMPLERS = 16000;
-/// The maximum number of Textures that can be bound at any given time
-const uint32_t MAX_TEXTURES = 16000;
-/// The maximum number of Colour Attachments that can be bound at any given time
-const uint32_t MAX_COLOUR_ATTACHMENTS = 1000;
-/// The maximum number of Deoth Attachments that can be bound at any given time
-const uint32_t MAX_DEPTH_ATTACHMENTS = 1000;
-
-} // namespace Limits
-
 } // namespace effect::renderer::vulkan
 
 #endif
