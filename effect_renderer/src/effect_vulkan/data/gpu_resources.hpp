@@ -102,6 +102,7 @@ class GPUResources {
   private:
     void update_attachment_set(const ColourAttachmentID& attachment);
     void update_attachment_set(const DepthAttachmentID& attachment);
+    void update_attachment_scaling(AttachmentScaling scaling);
 
     Pipeline build_pipeline(const PipelineDesc& desc);
     Image build_image(const ImageDesc& desc);

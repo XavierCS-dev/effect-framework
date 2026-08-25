@@ -190,66 +190,9 @@ void GPUResources::destroy_graphics_pipeline(const GraphicsPipelineID& id) {
     free_graphics_pipeline(graphics_pipeline);
 }
 
-void GPUResources::set_swapchain_info(const SwapchainInfo& info) {
-    bool extent_changed = info.extent.width != m_swapchain_info.extent.width ||
-                          info.extent.height != m_swapchain_info.extent.height;
-    bool format_changed = info.format != m_swapchain_info.format;
-
-    m_swapchain_info = info;
-
-    if (extent_changed && format_changed) {
-        for (auto [idx, attachment] : m_colour_attachments) {
-            ColourAttachmentDesc desc = {.scaling_mode =
-                                             attachment.scaling_mode,
-                                         .extent = attachment.extent,
-                                         .scale = attachment.scale};
-            free_colour_attachment(attachment);
-            attachment = build_colour_attachment(desc);
-            update_attachment_set(ColourAttachmentID{.idx = idx});
-        }
-
-        for (auto [idx, attachment] : m_depth_attachments) {
-            if (attachment.scaling_mode ==
-                AttachmentScaling::eLockToSwapchain) {
-
-                DepthAttachmentDesc desc = {.scaling_mode =
-                                                attachment.scaling_mode,
-                                            .extent = attachment.extent,
-                                            .scale = attachment.scale};
-                free_depth_attachment(attachment);
-                attachment = build_depth_attachment(desc);
-                update_attachment_set(DepthAttachmentID{.idx = idx});
-            }
-        }
-    } else if (extent_changed) {
-        for (auto [idx, attachment] : m_colour_attachments) {
-            if (attachment.scaling_mode ==
-                AttachmentScaling::eLockToSwapchain) {
-                ColourAttachmentDesc desc = {.scaling_mode =
-                                                 attachment.scaling_mode,
-                                             .extent = attachment.extent,
-                                             .scale = attachment.scale};
-                free_colour_attachment(attachment);
-                attachment = build_colour_attachment(desc);
-                update_attachment_set(ColourAttachmentID{.idx = idx});
-            }
-        }
-        for (auto [idx, attachment] : m_depth_attachments) {
-            if (attachment.scaling_mode ==
-                AttachmentScaling::eLockToSwapchain) {
-
-                DepthAttachmentDesc desc = {.scaling_mode =
-                                                attachment.scaling_mode,
-                                            .extent = attachment.extent,
-                                            .scale = attachment.scale};
-                free_depth_attachment(attachment);
-                attachment = build_depth_attachment(desc);
-                update_attachment_set(DepthAttachmentID{.idx = idx});
-            }
-        }
-
-    } else if (format_changed) {
-        for (auto [idx, attachment] : m_colour_attachments) {
+void GPUResources::update_attachment_scaling(AttachmentScaling scaling) {
+    for (auto [idx, attachment] : m_colour_attachments) {
+        if (attachment.scaling_mode == scaling) {
             ColourAttachmentDesc desc = {.scaling_mode =
                                              attachment.scaling_mode,
                                          .extent = attachment.extent,
@@ -259,6 +202,26 @@ void GPUResources::set_swapchain_info(const SwapchainInfo& info) {
             update_attachment_set(ColourAttachmentID{.idx = idx});
         }
     }
+    for (auto [idx, attachment] : m_depth_attachments) {
+        if (attachment.scaling_mode == scaling) {
+            DepthAttachmentDesc desc = {.scaling_mode = attachment.scaling_mode,
+                                        .extent = attachment.extent,
+                                        .scale = attachment.scale};
+            free_depth_attachment(attachment);
+            attachment = build_depth_attachment(desc);
+            update_attachment_set(DepthAttachmentID{.idx = idx});
+        }
+    }
+}
+
+void GPUResources::set_swapchain_info(const SwapchainInfo& info) {
+    bool extent_changed = info.extent.width != m_swapchain_info.extent.width ||
+                          info.extent.height != m_swapchain_info.extent.height;
+    m_swapchain_info = info;
+
+    if (extent_changed) {
+        update_attachment_scaling(AttachmentScaling::eLockToSwapchain);
+    }
 }
 
 void GPUResources::set_viewport_info(const ViewportInfo& info) {
@@ -267,28 +230,6 @@ void GPUResources::set_viewport_info(const ViewportInfo& info) {
     m_viewport_info = info;
 
     if (extent_changed) {
-        for (auto [idx, attachment] : m_colour_attachments) {
-            if (attachment.scaling_mode == AttachmentScaling::eLockToViewport) {
-                ColourAttachmentDesc desc = {.scaling_mode =
-                                                 attachment.scaling_mode,
-                                             .extent = attachment.extent,
-                                             .scale = attachment.scale};
-                free_colour_attachment(attachment);
-                attachment = build_colour_attachment(desc);
-                update_attachment_set(ColourAttachmentID{.idx = idx});
-            }
-        }
-        for (auto [idx, attachment] : m_depth_attachments) {
-            if (attachment.scaling_mode == AttachmentScaling::eLockToViewport) {
-
-                DepthAttachmentDesc desc = {.scaling_mode =
-                                                attachment.scaling_mode,
-                                            .extent = attachment.extent,
-                                            .scale = attachment.scale};
-                free_depth_attachment(attachment);
-                attachment = build_depth_attachment(desc);
-                update_attachment_set(DepthAttachmentID{.idx = idx});
-            }
-        }
+        update_attachment_scaling(AttachmentScaling::eLockToViewport);
     }
 }
