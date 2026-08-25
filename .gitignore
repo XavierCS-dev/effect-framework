@@ -5,3 +5,4 @@
 /effect_renderer/shaders/*.spv
 /build
 /.cache
+/third_party
