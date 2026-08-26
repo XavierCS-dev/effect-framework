@@ -2,6 +2,7 @@
 #define EFFECT_RENDERER_RENDER_RESOURCE_HPP
 
 #include "effect_common/gen_vec/gen_vec.hpp"
+#include "effect_renderer/common.hpp"
 #include <cstdint>
 #include <string>
 namespace effect::renderer {
@@ -36,6 +37,25 @@ struct ResourceUsage {
     ShaderUsage usage{};
     ShaderStage stage{};
     ShaderAccess access{};
+};
+
+struct BufferResource {
+    BufferID buffer{};
+    ResourceUsage usage{};
+};
+
+struct ColourAttachmentResource {
+    ColourAttachmentID buffer{};
+    ResourceUsage usage{};
+};
+
+struct DepthAttachmentResource {
+    DepthAttachmentID buffer{};
+    ResourceUsage usage{};
+};
+
+struct SwapchainImageResource {
+    ResourceUsage usage{};
 };
 
 } // namespace effect::renderer

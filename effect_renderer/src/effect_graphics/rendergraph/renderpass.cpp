@@ -1,35 +1,37 @@
+#include "effect_renderer/common.hpp"
+#include "effect_renderer/rendergraph/render_resource.hpp"
 #include "effect_renderer/rendergraph/renderpass.hpp"
 #include <string>
 #include <string_view>
 
 using namespace effect::renderer;
 
-GraphicsPass& GraphicsPass::add_storage_buffer(std::string_view resource,
+GraphicsPass& GraphicsPass::add_storage_buffer(BufferID buffer,
                                                ShaderStage stage,
                                                ShaderAccess access) {
     ResourceUsage usage{
         .usage = ShaderUsage::eStorageBuffer, .stage = stage, .access = access};
-    m_usages.insert({std::string(resource), usage});
+    m_buffer_usages.emplace_back(buffer, usage);
     return *this;
 }
 
-GraphicsPass& GraphicsPass::add_vertex_buffer(std::string_view resource) {
+GraphicsPass& GraphicsPass::add_vertex_buffer(BufferID buffer) {
     ResourceUsage usage{.usage = ShaderUsage::eVertexBuffer,
                         .stage = ShaderStage::eVertex,
                         .access = ShaderAccess::eRead};
-    m_usages.insert({std::string(resource), usage});
+    m_buffer_usages.emplace_back(buffer, usage);
     return *this;
 }
 
-GraphicsPass& GraphicsPass::add_index_buffer(std::string_view resource) {
+GraphicsPass& GraphicsPass::add_index_buffer(BufferID buffer) {
     ResourceUsage usage{.usage = ShaderUsage::eIndexBuffer,
                         .stage = ShaderStage::eVertex,
                         .access = ShaderAccess::eRead};
-    m_usages.insert({std::string(resource), usage});
+    m_buffer_usages.emplace_back(buffer, usage);
     return *this;
 }
 
-GraphicsPass& GraphicsPass::add_colour_attachment(std::string_view resource,
+GraphicsPass& GraphicsPass::add_colour_attachment(ColourAttachmentID attachment,
                                                   RenderAttachmentUsage usage) {
     ResourceUsage resource_usage{
         .usage = ShaderUsage::eColourAttachment,
@@ -37,11 +39,11 @@ GraphicsPass& GraphicsPass::add_colour_attachment(std::string_view resource,
         .access = usage == RenderAttachmentUsage::eRenderTarget
                       ? ShaderAccess::eWrite
                       : ShaderAccess::eRead};
-    m_usages.insert({std::string(resource), resource_usage});
+    m_colour_attachment_usages.emplace_back(attachment, resource_usage);
     return *this;
 }
 
-GraphicsPass& GraphicsPass::add_depth_attachment(std::string_view resource,
+GraphicsPass& GraphicsPass::add_depth_attachment(DepthAttachmentID attachment,
                                                  RenderAttachmentUsage usage) {
     ResourceUsage resource_usage{
         .usage = ShaderUsage::eDepthAttachment,
@@ -49,7 +51,18 @@ GraphicsPass& GraphicsPass::add_depth_attachment(std::string_view resource,
         .access = usage == RenderAttachmentUsage::eRenderTarget
                       ? ShaderAccess::eWrite
                       : ShaderAccess::eRead};
-    m_usages.insert({std::string(resource), resource_usage});
+    m_depth_attachment_usages.emplace_back(attachment, resource_usage);
+    return *this;
+}
+
+GraphicsPass& GraphicsPass::add_swapchain_image(RenderAttachmentUsage usage) {
+    ResourceUsage resource_usage{
+        .usage = ShaderUsage::eDepthAttachment,
+        .stage = ShaderStage::eFragment,
+        .access = usage == RenderAttachmentUsage::eRenderTarget
+                      ? ShaderAccess::eWrite
+                      : ShaderAccess::eRead};
+    m_swapchain_image_usages.emplace_back(resource_usage);
     return *this;
 }
 

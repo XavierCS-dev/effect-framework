@@ -12,6 +12,7 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <vector>
 
 namespace effect::renderer {
 
@@ -41,16 +42,16 @@ class GraphicsPass {
     // terms of what I will do with the resources, not all the possible random
     // combinations a user should / shouldn't be able to do. Make bad state
     // impossible to represent
-    GraphicsPass& add_storage_buffer(std::string_view resource,
-                                     ShaderStage stage, ShaderAccess access);
-    GraphicsPass& add_vertex_buffer(std::string_view resource);
-    GraphicsPass& add_index_buffer(std::string_view resource);
+    GraphicsPass& add_storage_buffer(BufferID buffer, ShaderStage stage,
+                                     ShaderAccess access);
+    GraphicsPass& add_vertex_buffer(BufferID buffer);
+    GraphicsPass& add_index_buffer(BufferID buffer);
 
     // Access doesn't really make sense for colour and depth attachment, maybe
     // attachment usage should be created?
-    GraphicsPass& add_colour_attachment(std::string_view resource,
+    GraphicsPass& add_colour_attachment(ColourAttachmentID attachment,
                                         RenderAttachmentUsage usage);
-    GraphicsPass& add_depth_attachment(std::string_view resource,
+    GraphicsPass& add_depth_attachment(DepthAttachmentID attachment,
                                        RenderAttachmentUsage usage);
 
     GraphicsPass& add_swapchain_image(RenderAttachmentUsage usage);
@@ -61,7 +62,10 @@ class GraphicsPass {
 
   private:
     std::string m_name{};
-    std::unordered_map<std::string, ResourceUsage> m_usages{};
+    std::vector<BufferResource> m_buffer_usages{};
+    std::vector<ColourAttachmentResource> m_colour_attachment_usages{};
+    std::vector<DepthAttachmentResource> m_depth_attachment_usages{};
+    std::vector<SwapchainImageResource> m_swapchain_image_usages{};
     std::string m_pipeline{};
     std::function<void(RenderContext&)> m_callback{};
 };
