@@ -19,6 +19,8 @@
 
 using namespace effect::renderer;
 
+void RenderGraph::destroy() { m_device.device().waitIdle(); }
+
 void RenderGraph::declare_buffer(BufferID id, std::string_view name) {
     m_buffers.insert(
         {name, BufferResource{.buffer = id, .usage = BufferUsage{}}});

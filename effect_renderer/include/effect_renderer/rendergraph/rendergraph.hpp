@@ -19,15 +19,16 @@ namespace effect::renderer {
 
 class RenderGraph {
   public:
-    RenderGraph(const vulkan::Device& device) : m_device{device} {}
+    explicit RenderGraph(const vulkan::Device& device) : m_device{device} {}
 
-    std::unique_ptr<RenderGraph> build(const vulkan::Device& device,
-                                       vulkan::GPUResources& gpu_resources);
+    std::unique_ptr<RenderGraph> build(const vulkan::Device& device);
 
     RenderGraph& operator=(const RenderGraph&) = delete;
     RenderGraph(const RenderGraph&) = delete;
     RenderGraph& operator=(RenderGraph&&) = delete;
     RenderGraph(RenderGraph&&) = delete;
+
+    void destroy();
 
     /// Declare the use of a buffer in the graph. The ID points to the actual
     /// buffer handle, and the name serves as a reference to the resource within
@@ -86,8 +87,6 @@ class RenderGraph {
         m_depth_attachments{};
     std::unordered_map<std::string_view, PipelineID> m_pipelines{};
     std::optional<SwapchainImageResource> m_swapchain_image{};
-    vk::Semaphore m_timeline_sempahore{};
-    uint64_t m_semaphore_counter{};
 };
 
 } // namespace effect::renderer
