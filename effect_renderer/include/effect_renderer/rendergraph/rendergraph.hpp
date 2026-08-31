@@ -56,7 +56,8 @@ class RenderGraph {
 
     /// Execute the rendergraph after compilation has been performed, the
     /// command buffer begin and end is expected to be managed by the renderer
-    void execute(vk::CommandBuffer cmd, vulkan::GPUResources& gpu_resources);
+    void execute(vk::CommandBuffer cmd, vulkan::GPUResources& gpu_resources,
+                 vk::Image swapchain_image, vk::ImageView swapchain_image_view);
 
     /// Compile the rendergraph
     void compile();
@@ -66,7 +67,7 @@ class RenderGraph {
         std::vector<BufferBarrier> buffer_barriers{};
         std::vector<ColourAttachmentBarrier> colour_attachment_barriers{};
         std::vector<DepthAttachmentBarrier> depth_attachment_barriers{};
-        SwapchainImageBarrier swapchain_image_barrier{};
+        std::optional<SwapchainImageBarrier> swapchain_image_barrier{};
         PipelineID pipeline{};
         std::function<void(RenderContext&)> m_callback{};
     };

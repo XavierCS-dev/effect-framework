@@ -91,17 +91,84 @@ void RenderGraph::compile() {
 }
 
 void RenderGraph::execute(vk::CommandBuffer cmd,
-                          vulkan::GPUResources& gpu_resources) {
+                          vulkan::GPUResources& gpu_resources,
+                          vk::Image swapchain_image,
+                          vk::ImageView swapchain_image_view) {
     for (auto& pass_state : m_graphics_pass_states) {
         [[maybe_unused]] auto [_, _] =
             std::tuple<vk::CommandBuffer, vulkan::GPUResources&>{cmd,
                                                                  gpu_resources};
-        // TODO: Apply barriers
-        // Bind pipeline
-        // Bind descriptors
-        // bind viewport and scissors.
-        // Create context
-        // Call user function with context
-        std::println("Here!: {}", pass_state.buffer_barriers.size());
+        for (auto& buffer_barrier : pass_state.buffer_barriers) {
+            auto buffer = gpu_resources.get(buffer_barrier.buffer).value();
+            auto barrier = vk::BufferMemoryBarrier2{}
+                               .setBuffer(buffer.buffer)
+                               .setSrcAccessMask(buffer_barrier.src.access)
+                               .setSrcStageMask(buffer_barrier.src.stages)
+                               .setDstAccessMask(buffer_barrier.dst.access)
+                               .setDstStageMask(buffer_barrier.dst.stages);
+            cmd.pipelineBarrier2(
+                vk::DependencyInfo{}
+                    .setDependencyFlags(vk::DependencyFlagBits::eByRegion)
+                    .setBufferMemoryBarriers(barrier));
+        }
+
+        for (auto& attachment_barrier : pass_state.colour_attachment_barriers) {
+            auto attachment =
+                gpu_resources.get(attachment_barrier.attachment).value();
+            auto barrier = vk::ImageMemoryBarrier2{}
+                               .setImage(attachment.image.image)
+                               .setOldLayout(attachment_barrier.src.layout)
+                               .setNewLayout(attachment_barrier.dst.layout)
+                               .setSrcAccessMask(attachment_barrier.src.access)
+                               .setSrcStageMask(attachment_barrier.src.stages)
+                               .setDstAccessMask(attachment_barrier.dst.access)
+                               .setDstStageMask(attachment_barrier.dst.stages);
+            cmd.pipelineBarrier2(
+                vk::DependencyInfo{}
+                    .setDependencyFlags(vk::DependencyFlagBits::eByRegion)
+                    .setImageMemoryBarriers(barrier));
+        }
+
+        for (auto& attachment_barrier : pass_state.depth_attachment_barriers) {
+            auto attachment =
+                gpu_resources.get(attachment_barrier.attachment).value();
+            auto barrier = vk::ImageMemoryBarrier2{}
+                               .setImage(attachment.image.image)
+                               .setOldLayout(attachment_barrier.src.layout)
+                               .setNewLayout(attachment_barrier.dst.layout)
+                               .setSrcAccessMask(attachment_barrier.src.access)
+                               .setSrcStageMask(attachment_barrier.src.stages)
+                               .setDstAccessMask(attachment_barrier.dst.access)
+                               .setDstStageMask(attachment_barrier.dst.stages);
+            cmd.pipelineBarrier2(
+                vk::DependencyInfo{}
+                    .setDependencyFlags(vk::DependencyFlagBits::eByRegion)
+                    .setImageMemoryBarriers(barrier));
+        }
+
+        if (auto swapchain_barrier = pass_state.swapchain_image_barrier) {
+            auto barrier = vk::ImageMemoryBarrier2{}
+                               .setImage(swapchain_image)
+                               .setOldLayout(swapchain_barrier->src.layout)
+                               .setNewLayout(swapchain_barrier->dst.layout)
+                               .setSrcAccessMask(swapchain_barrier->src.access)
+                               .setSrcStageMask(swapchain_barrier->src.stages)
+                               .setDstAccessMask(swapchain_barrier->dst.access)
+                               .setDstStageMask(swapchain_barrier->dst.stages);
+
+            cmd.pipelineBarrier2(
+                vk::DependencyInfo{}
+                    .setDependencyFlags(vk::DependencyFlagBits::eByRegion)
+                    .setImageMemoryBarriers(barrier));
+        }
+
+        auto pipeline = gpu_resources.get(pass_state.pipeline).value();
+        cmd.bindPipeline(vk::PipelineBindPoint::eGraphics, pipeline.pipeline);
+        cmd.bindDescriptorSets(
+            vk::PipelineBindPoint::eGraphics, pipeline.layout, 0,
+            gpu_resources.get_graphics_descriptor_sets(), {});
+
+        RenderContext context{gpu_resources, cmd, swapchain_image_view};
+        pass_state.m_callback(context);
     }
 }

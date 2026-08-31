@@ -24,14 +24,19 @@ class RenderGraph;
 
 class RenderContext {
   public:
-    vulkan::UnmanagedBuffer& get(BufferID buffer);
-    vulkan::ColourAttachment& get(ColourAttachmentID depth_attachment);
-    vulkan::DepthAttachment& get(DepthAttachmentID depth_attachment);
+    RenderContext(vulkan::GPUResources& gpu_resources, vk::CommandBuffer cmd,
+                  vk::ImageView swapchain_image)
+        : command_buffer{cmd}, swapchain_image{swapchain_image},
+          m_gpu_resurces{gpu_resources} {}
+
+    const vulkan::UnmanagedBuffer& get(BufferID buffer);
+    const vulkan::ColourAttachment& get(ColourAttachmentID depth_attachment);
+    const vulkan::DepthAttachment& get(DepthAttachmentID depth_attachment);
 
     vk::CommandBuffer command_buffer;
+    vk::ImageView swapchain_image;
 
   private:
-    RenderContext(vulkan::GPUResources& gpu_resources);
     vulkan::GPUResources& m_gpu_resurces;
 };
 

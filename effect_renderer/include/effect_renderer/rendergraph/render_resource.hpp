@@ -41,14 +41,14 @@ struct ResourceUsage {
 };
 
 struct ImageUsage {
-    vk::ImageLayout layout{};
-    vk::PipelineStageFlags2 stages{};
-    vk::AccessFlags2 access{};
+    vk::ImageLayout layout{vk::ImageLayout::eUndefined};
+    vk::PipelineStageFlags2 stages{vk::PipelineStageFlagBits2::eNone};
+    vk::AccessFlags2 access{vk::AccessFlagBits2::eNone};
 };
 
 struct BufferUsage {
-    vk::PipelineStageFlags2 stages{};
-    vk::AccessFlags2 access{};
+    vk::PipelineStageFlags2 stages{vk::PipelineStageFlagBits2::eNone};
+    vk::AccessFlags2 access{vk::AccessFlagBits2::eNone};
 };
 
 struct BufferResource {
