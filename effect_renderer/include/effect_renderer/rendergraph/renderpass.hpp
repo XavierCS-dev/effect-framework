@@ -16,6 +16,8 @@
 
 namespace effect::renderer {
 
+class RenderGraph;
+
 struct RenderContext {
     vulkan::Image get(ImageID handle);
     vulkan::UnmanagedBuffer get(BufferID handle);
@@ -38,36 +40,30 @@ class GraphicsPass {
 
     GraphicsPass(std::string_view name) : m_name{std::string(name)} {}
 
-    // TODO: Customise parameters as makes sense for each resource, think in
-    // terms of what I will do with the resources, not all the possible random
-    // combinations a user should / shouldn't be able to do. Make bad state
-    // impossible to represent
-    GraphicsPass& add_storage_buffer(BufferID buffer, ShaderStage stage,
-                                     ShaderAccess access);
-    GraphicsPass& add_vertex_buffer(BufferID buffer);
-    GraphicsPass& add_index_buffer(BufferID buffer);
+    void add_storage_buffer(std::string_view buffer, ShaderStage stage,
+                            ShaderAccess access);
+    void add_vertex_buffer(std::string_view buffer);
+    void add_index_buffer(std::string_view buffer);
+    void add_colour_attachment(std::string_view attachment,
+                               RenderAttachmentUsage usage);
+    void add_depth_attachment(std::string_view attachment,
+                              RenderAttachmentUsage usage);
+    void add_swapchain_image();
 
-    // Access doesn't really make sense for colour and depth attachment, maybe
-    // attachment usage should be created?
-    GraphicsPass& add_colour_attachment(ColourAttachmentID attachment,
-                                        RenderAttachmentUsage usage);
-    GraphicsPass& add_depth_attachment(DepthAttachmentID attachment,
-                                       RenderAttachmentUsage usage);
-
-    GraphicsPass& add_swapchain_image(RenderAttachmentUsage usage);
-
-    GraphicsPass& set_callback(std::function<void(RenderContext&)> callback);
+    void set_callback(std::function<void(RenderContext&)> callback);
 
     void set_pipeline(std::string_view pipeline);
 
   private:
     std::string m_name{};
-    std::vector<BufferResource> m_buffer_usages{};
-    std::vector<ColourAttachmentResource> m_colour_attachment_usages{};
-    std::vector<DepthAttachmentResource> m_depth_attachment_usages{};
-    std::vector<SwapchainImageResource> m_swapchain_image_usages{};
+    std::unordered_map<std::string_view, BufferUsage> m_buffers{};
+    std::unordered_map<std::string_view, ImageUsage> m_colour_attachments{};
+    std::unordered_map<std::string_view, ImageUsage> m_depth_attachments{};
+    std::optional<ImageUsage> m_swapchain_image{};
     std::string m_pipeline{};
     std::function<void(RenderContext&)> m_callback{};
+
+    friend RenderGraph;
 };
 
 } // namespace effect::renderer

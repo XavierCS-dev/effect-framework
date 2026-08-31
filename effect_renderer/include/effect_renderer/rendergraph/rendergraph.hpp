@@ -1,12 +1,15 @@
 #ifndef EFFECT_RENDERER_RENDERGRAPH_HPP
 #define EFFECT_RENDERER_RENDERGRAPH_HPP
 
+#include "effect_renderer/common.hpp"
 #include "effect_renderer/rendergraph/renderpass.hpp"
 #include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/data/gpu_resources.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/image/image.hpp"
 #include "vulkan/vulkan.hpp"
+#include <string_view>
+#include <unordered_map>
 #include <vector>
 #include <vulkan/vulkan.hpp>
 
@@ -16,15 +19,42 @@ class RenderGraph {
   public:
     explicit RenderGraph(const vulkan::Device& device) : m_device{device} {}
 
+    /// Declare the use of a buffer in the graph. The ID points to the actual
+    /// buffer handle, and the name serves as a reference to the resource within
+    /// the graph
+    void declare_buffer(BufferID id, std::string_view name);
+    /// Declare the use of a colour attachment in the graph. The ID points to
+    /// the actual colour attachment handle, and the name serves as a reference
+    /// to the resource within the graph
+    void declare_colour_attachment(ColourAttachmentID id,
+                                   std::string_view name);
+    /// Declare the use of a depth attachment in the graph. The ID points to the
+    /// actual depth attachment handle, and the name serves as a reference to
+    /// the resource within the graph
+    void declare_depth_attachment(DepthAttachmentID id, std::string_view name);
+    /// Declare the use of a swapchain image in the graph. The name serves as a
+    /// reference to the resource within the graph
+    void declare_swapchain_image();
+
+    /// Add a graphics pass to the rendergraph
     void add_pass(const GraphicsPass& pass);
 
+    /// Execute the rendergraph after compilation has been performed
     void execute();
 
   private:
     void compile(vulkan::GPUResources& gpu_resources);
+    void update_buffer_state(const GraphicsPass& pass);
 
     const vulkan::Device& m_device;
+    // This may need to become an std variant of the different pass types
     std::vector<GraphicsPass> m_graphics_passes{};
+    std::unordered_map<std::string_view, BufferResource> m_buffers{};
+    std::unordered_map<std::string_view, ColourAttachmentResource>
+        m_colour_attachments{};
+    std::unordered_map<std::string_view, DepthAttachmentResource>
+        m_depth_attachments{};
+    std::optional<SwapchainImageResource> m_swapchain_image{};
     vk::Semaphore m_timeline_sempahore{};
     uint64_t m_semaphore_counter{};
 };

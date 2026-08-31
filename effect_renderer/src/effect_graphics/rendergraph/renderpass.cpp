@@ -1,73 +1,117 @@
+#include "effect_common/debug/logger.hpp"
 #include "effect_renderer/common.hpp"
 #include "effect_renderer/rendergraph/render_resource.hpp"
 #include "effect_renderer/rendergraph/renderpass.hpp"
+#include "vulkan/vulkan.hpp"
 #include <string>
 #include <string_view>
 
 using namespace effect::renderer;
 
-GraphicsPass& GraphicsPass::add_storage_buffer(BufferID buffer,
-                                               ShaderStage stage,
-                                               ShaderAccess access) {
-    ResourceUsage usage{
-        .usage = ShaderUsage::eStorageBuffer, .stage = stage, .access = access};
-    m_buffer_usages.emplace_back(buffer, usage);
-    return *this;
+void GraphicsPass::add_storage_buffer(std::string_view buffer,
+                                      ShaderStage stage, ShaderAccess access) {
+    vk::PipelineStageFlags2 stages{};
+    vk::AccessFlags2 accesses{};
+
+    switch (stage) {
+    case ShaderStage::eVertex:
+        stages = vk::PipelineStageFlagBits2::eVertexShader;
+        break;
+    case ShaderStage::eFragment:
+        stages = vk::PipelineStageFlagBits2::eFragmentShader;
+        break;
+    }
+
+    switch (access) {
+    case ShaderAccess::eRead:
+        accesses = vk::AccessFlagBits2::eShaderRead;
+        break;
+    case ShaderAccess::eWrite:
+        accesses = vk::AccessFlagBits2::eShaderWrite;
+        break;
+    case ShaderAccess::eReadWrite:
+        accesses = vk::AccessFlagBits2::eShaderRead |
+                   vk::AccessFlagBits2::eShaderWrite;
+        break;
+    }
+
+    m_buffers.insert(
+        {buffer, BufferUsage{.stages = stages, .access = accesses}});
 }
 
-GraphicsPass& GraphicsPass::add_vertex_buffer(BufferID buffer) {
-    ResourceUsage usage{.usage = ShaderUsage::eVertexBuffer,
-                        .stage = ShaderStage::eVertex,
-                        .access = ShaderAccess::eRead};
-    m_buffer_usages.emplace_back(buffer, usage);
-    return *this;
+void GraphicsPass::add_vertex_buffer(std::string_view buffer) {
+    m_buffers.insert(
+        {buffer,
+         BufferUsage{.stages = vk::PipelineStageFlagBits2::eVertexInput,
+                     .access = vk::AccessFlagBits2::eVertexAttributeRead}});
 }
 
-GraphicsPass& GraphicsPass::add_index_buffer(BufferID buffer) {
-    ResourceUsage usage{.usage = ShaderUsage::eIndexBuffer,
-                        .stage = ShaderStage::eVertex,
-                        .access = ShaderAccess::eRead};
-    m_buffer_usages.emplace_back(buffer, usage);
-    return *this;
+void GraphicsPass::add_index_buffer(std::string_view buffer) {
+    m_buffers.insert(
+        {buffer, BufferUsage{.stages = vk::PipelineStageFlagBits2::eIndexInput,
+                             .access = vk::AccessFlagBits2::eIndexRead}});
 }
 
-GraphicsPass& GraphicsPass::add_colour_attachment(ColourAttachmentID attachment,
-                                                  RenderAttachmentUsage usage) {
-    ResourceUsage resource_usage{
-        .usage = ShaderUsage::eColourAttachment,
-        .stage = ShaderStage::eFragment,
-        .access = usage == RenderAttachmentUsage::eRenderTarget
-                      ? ShaderAccess::eWrite
-                      : ShaderAccess::eRead};
-    m_colour_attachment_usages.emplace_back(attachment, resource_usage);
-    return *this;
+void GraphicsPass::add_colour_attachment(std::string_view attachment,
+                                         RenderAttachmentUsage usage) {
+
+    ImageUsage resource_usage;
+    switch (usage) {
+    case RenderAttachmentUsage::eLocalRead:
+        resource_usage.layout = vk::ImageLayout::eRenderingLocalRead;
+        resource_usage.stages = vk::PipelineStageFlagBits2::eFragmentShader;
+        resource_usage.access = vk::AccessFlagBits2::eShaderStorageRead;
+        break;
+    case RenderAttachmentUsage::eRenderTarget:
+        resource_usage.layout = vk::ImageLayout::eColorAttachmentOptimal;
+        resource_usage.stages =
+            vk::PipelineStageFlagBits2::eColorAttachmentOutput;
+        resource_usage.access = vk::AccessFlagBits2::eColorAttachmentWrite;
+        break;
+    [[unlikely]]
+    default:
+        effect::log_err(std::format("{} has invalid usage!", attachment),
+                        std::source_location::current(), true);
+    }
+
+    m_colour_attachments.insert({attachment, resource_usage});
 }
 
-GraphicsPass& GraphicsPass::add_depth_attachment(DepthAttachmentID attachment,
-                                                 RenderAttachmentUsage usage) {
-    ResourceUsage resource_usage{
-        .usage = ShaderUsage::eDepthAttachment,
-        .stage = ShaderStage::eFragment,
-        .access = usage == RenderAttachmentUsage::eRenderTarget
-                      ? ShaderAccess::eWrite
-                      : ShaderAccess::eRead};
-    m_depth_attachment_usages.emplace_back(attachment, resource_usage);
-    return *this;
+void GraphicsPass::add_depth_attachment(std::string_view attachment,
+                                        RenderAttachmentUsage usage) {
+    ImageUsage resource_usage;
+    switch (usage) {
+    case RenderAttachmentUsage::eLocalRead:
+        resource_usage.layout = vk::ImageLayout::eRenderingLocalRead;
+        resource_usage.stages = vk::PipelineStageFlagBits2::eFragmentShader;
+        resource_usage.access = vk::AccessFlagBits2::eShaderStorageRead;
+        break;
+    case RenderAttachmentUsage::eRenderTarget:
+        resource_usage.layout = vk::ImageLayout::eDepthAttachmentOptimal;
+        resource_usage.stages =
+            vk::PipelineStageFlagBits2::eEarlyFragmentTests |
+            vk::PipelineStageFlagBits2::eLateFragmentTests;
+        resource_usage.access =
+            vk::AccessFlagBits2::eDepthStencilAttachmentRead |
+            vk::AccessFlagBits2::eDepthStencilAttachmentWrite;
+        break;
+    [[unlikely]]
+    default:
+        effect::log_err(std::format("{} has invalid usage!", attachment),
+                        std::source_location::current(), true);
+    }
+
+    m_depth_attachments.insert({attachment, resource_usage});
 }
 
-GraphicsPass& GraphicsPass::add_swapchain_image(RenderAttachmentUsage usage) {
-    ResourceUsage resource_usage{
-        .usage = ShaderUsage::eDepthAttachment,
-        .stage = ShaderStage::eFragment,
-        .access = usage == RenderAttachmentUsage::eRenderTarget
-                      ? ShaderAccess::eWrite
-                      : ShaderAccess::eRead};
-    m_swapchain_image_usages.emplace_back(resource_usage);
-    return *this;
+void GraphicsPass::add_swapchain_image() {
+    ImageUsage image_usage{
+        .layout = vk::ImageLayout::eColorAttachmentOptimal,
+        .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+        .access = vk::AccessFlagBits2::eColorAttachmentWrite};
+    m_swapchain_image = image_usage;
 }
 
-GraphicsPass&
-GraphicsPass::set_callback(std::function<void(RenderContext&)> callback) {
+void GraphicsPass::set_callback(std::function<void(RenderContext&)> callback) {
     m_callback = callback;
-    return *this;
 }

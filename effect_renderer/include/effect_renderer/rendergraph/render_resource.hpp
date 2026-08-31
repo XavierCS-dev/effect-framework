@@ -3,6 +3,7 @@
 
 #include "effect_common/gen_vec/gen_vec.hpp"
 #include "effect_renderer/common.hpp"
+#include "vulkan/vulkan.hpp"
 #include <cstdint>
 #include <string>
 namespace effect::renderer {
@@ -25,7 +26,7 @@ enum class RenderAttachmentUsage { eLocalRead, eRenderTarget };
 
 enum class ShaderStage : uint32_t {
     eVertex = 1,
-    eFragment = 1 << 1,
+    eFragment = 2,
 };
 
 enum class ResourceLifetime {
@@ -39,23 +40,45 @@ struct ResourceUsage {
     ShaderAccess access{};
 };
 
+struct ImageUsage {
+    vk::ImageLayout layout{};
+    vk::PipelineStageFlags2 stages{};
+    vk::AccessFlags2 access{};
+};
+
+struct BufferUsage {
+    vk::PipelineStageFlags2 stages{};
+    vk::AccessFlags2 access{};
+};
+
+struct ImageGraphState {
+    vk::ImageLayout layout{};
+    vk::AccessFlags2 access_mask{};
+    vk::PipelineStageFlags2 stage_mask{};
+};
+
+struct BufferGraphState {
+    vk::AccessFlags2 access_mask{};
+    vk::PipelineStageFlags2 stage_mask{};
+};
+
 struct BufferResource {
     BufferID buffer{};
-    ResourceUsage usage{};
+    BufferGraphState state{};
 };
 
 struct ColourAttachmentResource {
-    ColourAttachmentID buffer{};
-    ResourceUsage usage{};
+    ColourAttachmentID attachment{};
+    ImageGraphState state{};
 };
 
 struct DepthAttachmentResource {
-    DepthAttachmentID buffer{};
-    ResourceUsage usage{};
+    DepthAttachmentID attachment{};
+    ImageGraphState state{};
 };
 
 struct SwapchainImageResource {
-    ResourceUsage usage{};
+    ImageGraphState state{};
 };
 
 } // namespace effect::renderer
