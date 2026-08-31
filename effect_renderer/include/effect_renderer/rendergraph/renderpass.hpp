@@ -29,9 +29,15 @@ class RenderContext {
         : command_buffer{cmd}, swapchain_image{swapchain_image},
           m_gpu_resurces{gpu_resources} {}
 
-    const vulkan::UnmanagedBuffer& get(BufferID buffer);
-    const vulkan::ColourAttachment& get(ColourAttachmentID depth_attachment);
-    const vulkan::DepthAttachment& get(DepthAttachmentID depth_attachment);
+    const vulkan::UnmanagedBuffer& get(BufferID buffer) {
+        return m_gpu_resurces.get(buffer).value();
+    }
+    const vulkan::ColourAttachment& get(ColourAttachmentID colour_attachment) {
+        return m_gpu_resurces.get(colour_attachment).value();
+    }
+    const vulkan::DepthAttachment& get(DepthAttachmentID depth_attachment) {
+        return m_gpu_resurces.get(depth_attachment).value();
+    }
 
     vk::CommandBuffer command_buffer;
     vk::ImageView swapchain_image;
