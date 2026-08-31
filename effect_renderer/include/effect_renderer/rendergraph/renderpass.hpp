@@ -5,8 +5,12 @@
 #include "effect_renderer/common.hpp"
 #include "effect_renderer/rendergraph/render_resource.hpp"
 #include "effect_vulkan/buffers/buffer.hpp"
+#include "effect_vulkan/data/gpu_resources.hpp"
+#include "effect_vulkan/image/colour_attachment.hpp"
+#include "effect_vulkan/image/depth_attachment.hpp"
 #include "effect_vulkan/image/image.hpp"
 #include "effect_vulkan/pipeline/pipeline.hpp"
+#include "vulkan/vulkan.hpp"
 #include <cstdint>
 #include <functional>
 #include <string>
@@ -18,12 +22,17 @@ namespace effect::renderer {
 
 class RenderGraph;
 
-struct RenderContext {
-    vulkan::Image get(ImageID handle);
-    vulkan::UnmanagedBuffer get(BufferID handle);
+class RenderContext {
+  public:
+    vulkan::UnmanagedBuffer& get(BufferID buffer);
+    vulkan::ColourAttachment& get(ColourAttachmentID depth_attachment);
+    vulkan::DepthAttachment& get(DepthAttachmentID depth_attachment);
 
-    common::GenVec<vulkan::UnmanagedBuffer>& buffers;
-    common::GenVec<vulkan::Image>& images;
+    vk::CommandBuffer command_buffer;
+
+  private:
+    RenderContext(vulkan::GPUResources& gpu_resources);
+    vulkan::GPUResources& m_gpu_resurces;
 };
 
 struct RenderJob {

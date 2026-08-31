@@ -13,6 +13,7 @@
 #include <stack>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <unordered_map>
 #include <vector>
 
@@ -39,6 +40,10 @@ void RenderGraph::declare_depth_attachment(DepthAttachmentID id,
 
 void RenderGraph::declare_swapchain_image() {
     m_swapchain_image = SwapchainImageResource{.usage = ImageUsage{}};
+}
+
+void RenderGraph::declare_pipeline(PipelineID id, std::string_view name) {
+    m_pipelines.insert({name, id});
 }
 
 void RenderGraph::add_pass(const GraphicsPass& pass) {
@@ -75,6 +80,7 @@ RenderGraph::build_graphics_pass_state(const GraphicsPass& pass) {
         pass_state.swapchain_image_barrier = SwapchainImageBarrier{
             .src = m_swapchain_image.value().usage, .dst = *swapchain_image};
     }
+    pass_state.pipeline = m_pipelines.at(pass.m_pipeline);
     return pass_state;
 }
 
@@ -84,8 +90,18 @@ void RenderGraph::compile() {
     }
 }
 
-void RenderGraph::execute() {
+void RenderGraph::execute(vk::CommandBuffer cmd,
+                          vulkan::GPUResources& gpu_resources) {
     for (auto& pass_state : m_graphics_pass_states) {
+        [[maybe_unused]] auto [_, _] =
+            std::tuple<vk::CommandBuffer, vulkan::GPUResources&>{cmd,
+                                                                 gpu_resources};
+        // TODO: Apply barriers
+        // Bind pipeline
+        // Bind descriptors
+        // bind viewport and scissors.
+        // Create context
+        // Call user function with context
         std::println("Here!: {}", pass_state.buffer_barriers.size());
     }
 }

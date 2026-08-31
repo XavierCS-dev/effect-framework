@@ -6,6 +6,7 @@
 #include "effect_graphics/camera/camera.hpp"
 #include "effect_renderer/common.hpp"
 #include "effect_renderer/renderer/instance.hpp"
+#include "effect_renderer/rendergraph/rendergraph.hpp"
 #include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/common.hpp"
 #include "effect_vulkan/data/gpu_resources.hpp"

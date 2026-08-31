@@ -2,6 +2,7 @@
 #include "effect_renderer/common.hpp"
 #include "effect_renderer/renderer/instance.hpp"
 #include "effect_renderer/renderer/vulkan_renderer2d.hpp"
+#include "effect_renderer/rendergraph/rendergraph.hpp"
 #include "effect_vulkan/common.hpp"
 #include "effect_vulkan/constants.hpp"
 #include "effect_vulkan/data/gpu_resources.hpp"
@@ -126,11 +127,11 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
                                      .type = BufferType::eIndex,
                                      .item_size = sizeof(uint32_t)});
 
-    auto& index_buffer = *gpu_resources.get(ids.index_buffer);
+    auto index_buffer = gpu_resources.get(ids.index_buffer);
 
     std::array<uint32_t, 3> sprite_indices = {0, 1, 2};
     transfer_queue->transfer(*device, std::as_bytes(std::span(sprite_indices)),
-                             index_buffer, 0);
+                             *index_buffer, 0);
     transfer_queue->wait_idle(*device);
 
     PixelScaling pixel_scaling = {
@@ -143,7 +144,6 @@ std::unique_ptr<Renderer2D> Renderer2D::build(Renderer2DDesc desc) {
     pixel_scaling.resolution_scaling = util::get_resolution_scale(
         pixel_scaling.base_width, pixel_scaling.base_height, desc.window_width,
         desc.window_height);
-
     return std::make_unique<Renderer2D>(
         std::move(instance), std::move(device), std::move(queue),
         std::move(swapchain), std::move(frames),
