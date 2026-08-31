@@ -2,6 +2,7 @@
 #define EFFECT_RENDERER_RENDERGRAPH_HPP
 
 #include "effect_renderer/common.hpp"
+#include "effect_renderer/rendergraph/render_resource.hpp"
 #include "effect_renderer/rendergraph/renderpass.hpp"
 #include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/data/gpu_resources.hpp"
@@ -17,7 +18,7 @@ namespace effect::renderer {
 
 class RenderGraph {
   public:
-    explicit RenderGraph(const vulkan::Device& device) : m_device{device} {}
+    // explicit RenderGraph(const vulkan::Device& device) : m_device{device} {}
 
     /// Declare the use of a buffer in the graph. The ID points to the actual
     /// buffer handle, and the name serves as a reference to the resource within
@@ -42,13 +43,23 @@ class RenderGraph {
     /// Execute the rendergraph after compilation has been performed
     void execute();
 
-  private:
-    void compile(vulkan::GPUResources& gpu_resources);
-    void update_buffer_state(const GraphicsPass& pass);
+    /// Compile the rendergraph
+    void compile();
 
-    const vulkan::Device& m_device;
+  private:
+    struct GraphicsPassState {
+        std::vector<BufferBarrier> buffer_barriers{};
+        std::vector<ColourAttachmentBarrier> colour_attachment_barriers{};
+        std::vector<DepthAttachmentBarrier> depth_attachment_barriers{};
+        SwapchainImageBarrier swapchain_image_barrier{};
+        std::function<void(RenderContext&)> m_callback{};
+    };
+    GraphicsPassState build_graphics_pass_state(const GraphicsPass& pass);
+
+    // const vulkan::Device& m_device;
     // This may need to become an std variant of the different pass types
     std::vector<GraphicsPass> m_graphics_passes{};
+    std::vector<GraphicsPassState> m_graphics_pass_states{};
     std::unordered_map<std::string_view, BufferResource> m_buffers{};
     std::unordered_map<std::string_view, ColourAttachmentResource>
         m_colour_attachments{};

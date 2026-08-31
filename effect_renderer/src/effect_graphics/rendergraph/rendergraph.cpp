@@ -20,42 +20,72 @@ using namespace effect::renderer;
 
 void RenderGraph::declare_buffer(BufferID id, std::string_view name) {
     m_buffers.insert(
-        {name, BufferResource{.buffer = id, .state = BufferGraphState{}}});
+        {name, BufferResource{.buffer = id, .usage = BufferUsage{}}});
 }
 
 void RenderGraph::declare_colour_attachment(ColourAttachmentID id,
                                             std::string_view name) {
     m_colour_attachments.insert(
-        {name, ColourAttachmentResource{.attachment = id,
-                                        .state = ImageGraphState{}}});
+        {name,
+         ColourAttachmentResource{.attachment = id, .usage = ImageUsage{}}});
 }
 
 void RenderGraph::declare_depth_attachment(DepthAttachmentID id,
                                            std::string_view name) {
     m_depth_attachments.insert(
-        {name, DepthAttachmentResource{.attachment = id,
-                                       .state = ImageGraphState{}}});
+        {name,
+         DepthAttachmentResource{.attachment = id, .usage = ImageUsage{}}});
 }
 
 void RenderGraph::declare_swapchain_image() {
-    m_swapchain_image = SwapchainImageResource{.state = {}};
+    m_swapchain_image = SwapchainImageResource{.usage = ImageUsage{}};
 }
 
 void RenderGraph::add_pass(const GraphicsPass& pass) {
     m_graphics_passes.push_back(pass);
 }
 
-void RenderGraph::update_buffer_state(const GraphicsPass& pass) {
+RenderGraph::GraphicsPassState
+RenderGraph::build_graphics_pass_state(const GraphicsPass& pass) {
+    GraphicsPassState pass_state{};
     for (const auto& [name, usage] : pass.m_buffers) {
-        [[maybe_unused]]
         auto& buffer_resource = m_buffers.at(name);
+        pass_state.buffer_barriers.push_back({.buffer = buffer_resource.buffer,
+                                              .src = buffer_resource.usage,
+                                              .dst = usage});
+        buffer_resource.usage = usage;
+    }
+    for (const auto& [name, usage] : pass.m_colour_attachments) {
+        auto& colour_attachment = m_colour_attachments.at(name);
+        pass_state.colour_attachment_barriers.push_back(
+            {.attachment = colour_attachment.attachment,
+             .src = colour_attachment.usage,
+             .dst = usage});
+        colour_attachment.usage = usage;
+    }
+    for (const auto& [name, usage] : pass.m_depth_attachments) {
+        auto& depth_attachment = m_depth_attachments.at(name);
+        pass_state.depth_attachment_barriers.push_back(
+            {.attachment = depth_attachment.attachment,
+             .src = depth_attachment.usage,
+             .dst = usage});
+        depth_attachment.usage = usage;
+    }
+    if (auto swapchain_image = pass.m_swapchain_image) {
+        pass_state.swapchain_image_barrier = SwapchainImageBarrier{
+            .src = m_swapchain_image.value().usage, .dst = *swapchain_image};
+    }
+    return pass_state;
+}
+
+void RenderGraph::compile() {
+    for (auto& pass : m_graphics_passes) {
+        m_graphics_pass_states.emplace_back(build_graphics_pass_state(pass));
     }
 }
 
-void RenderGraph::compile(vulkan::GPUResources& gpu_resources) {
-    auto& _ = gpu_resources;
-
-    // TODO: how do I represent the fact that some jobs can execute out of
-    // order? The only thing I can think of is just simply just submitting
-    // everything and letting GPU barriers do the job
+void RenderGraph::execute() {
+    for (auto& pass_state : m_graphics_pass_states) {
+        std::println("Here!: {}", pass_state.buffer_barriers.size());
+    }
 }

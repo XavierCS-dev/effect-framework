@@ -51,34 +51,46 @@ struct BufferUsage {
     vk::AccessFlags2 access{};
 };
 
-struct ImageGraphState {
-    vk::ImageLayout layout{};
-    vk::AccessFlags2 access_mask{};
-    vk::PipelineStageFlags2 stage_mask{};
-};
-
-struct BufferGraphState {
-    vk::AccessFlags2 access_mask{};
-    vk::PipelineStageFlags2 stage_mask{};
-};
-
 struct BufferResource {
     BufferID buffer{};
-    BufferGraphState state{};
+    BufferUsage usage{};
 };
 
 struct ColourAttachmentResource {
     ColourAttachmentID attachment{};
-    ImageGraphState state{};
+    ImageUsage usage{};
 };
 
 struct DepthAttachmentResource {
     DepthAttachmentID attachment{};
-    ImageGraphState state{};
+    ImageUsage usage{};
 };
 
 struct SwapchainImageResource {
-    ImageGraphState state{};
+    ImageUsage usage{};
+};
+
+struct BufferBarrier {
+    BufferID buffer{};
+    BufferUsage src{};
+    BufferUsage dst{};
+};
+
+struct ColourAttachmentBarrier {
+    ColourAttachmentID attachment{};
+    ImageUsage src{};
+    ImageUsage dst{};
+};
+
+struct DepthAttachmentBarrier {
+    DepthAttachmentID attachment{};
+    ImageUsage src{};
+    ImageUsage dst{};
+};
+
+struct SwapchainImageBarrier {
+    ImageUsage src{};
+    ImageUsage dst{};
 };
 
 } // namespace effect::renderer
