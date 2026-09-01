@@ -3,4 +3,4 @@ jobs:
   test:
     runs-on: runner
     steps:
-      - run: echo All good!
+      - run: touch ${{env.DOC_PATH}}/test.txt
