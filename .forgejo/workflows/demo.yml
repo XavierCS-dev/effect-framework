@@ -3,4 +3,4 @@ jobs:
   test:
     runs-on: runner
     steps:
-      - run: touch ${{env.DOC_PATH}}/test.txt
+      - run: touch "${{env.DOCS_PATH}}/test.txt"
