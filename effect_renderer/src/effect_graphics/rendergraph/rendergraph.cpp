@@ -87,9 +87,11 @@ RenderGraph::build_graphics_pass_state(const GraphicsPass& pass) {
 }
 
 void RenderGraph::compile() {
+    m_graphics_pass_states.clear();
     for (auto& pass : m_graphics_passes) {
         m_graphics_pass_states.emplace_back(build_graphics_pass_state(pass));
     }
+    m_graphics_passes.clear();
 }
 
 void RenderGraph::execute(vk::CommandBuffer cmd,
