@@ -44,8 +44,9 @@ void RenderGraph::declare_swapchain_image() {
     m_swapchain_image = SwapchainImageResource{.usage = ImageUsage{}};
 }
 
-void RenderGraph::declare_pipeline(PipelineID id, std::string_view name) {
-    m_pipelines.insert({name, id});
+void RenderGraph::declare_graphics_pipeline(GraphicsPipelineID id,
+                                            std::string_view name) {
+    m_graphics_pipelines.insert({name, id});
 }
 
 void RenderGraph::add_pass(const GraphicsPass& pass) {
@@ -82,7 +83,8 @@ RenderGraph::build_graphics_pass_state(const GraphicsPass& pass) {
         pass_state.swapchain_image_barrier = SwapchainImageBarrier{
             .src = m_swapchain_image.value().usage, .dst = *swapchain_image};
     }
-    pass_state.pipeline = m_pipelines.at(pass.m_pipeline);
+    pass_state.pipeline = m_graphics_pipelines.at(pass.m_pipeline);
+    pass_state.m_callback = pass.m_callback;
     return pass_state;
 }
 
@@ -106,10 +108,13 @@ void RenderGraph::execute(vk::CommandBuffer cmd,
             auto buffer = gpu_resources.get(buffer_barrier.buffer).value();
             auto barrier = vk::BufferMemoryBarrier2{}
                                .setBuffer(buffer.buffer)
+                               .setSize(vk::WholeSize)
                                .setSrcAccessMask(buffer_barrier.src.access)
                                .setSrcStageMask(buffer_barrier.src.stages)
                                .setDstAccessMask(buffer_barrier.dst.access)
-                               .setDstStageMask(buffer_barrier.dst.stages);
+                               .setDstStageMask(buffer_barrier.dst.stages)
+                               .setSrcQueueFamilyIndex(vk::QueueFamilyIgnored)
+                               .setDstQueueFamilyIndex(vk::QueueFamilyIgnored);
             cmd.pipelineBarrier2(
                 vk::DependencyInfo{}
                     .setDependencyFlags(vk::DependencyFlagBits::eByRegion)
@@ -119,14 +124,18 @@ void RenderGraph::execute(vk::CommandBuffer cmd,
         for (auto& attachment_barrier : pass_state.colour_attachment_barriers) {
             auto attachment =
                 gpu_resources.get(attachment_barrier.attachment).value();
-            auto barrier = vk::ImageMemoryBarrier2{}
-                               .setImage(attachment.image.image)
-                               .setOldLayout(attachment_barrier.src.layout)
-                               .setNewLayout(attachment_barrier.dst.layout)
-                               .setSrcAccessMask(attachment_barrier.src.access)
-                               .setSrcStageMask(attachment_barrier.src.stages)
-                               .setDstAccessMask(attachment_barrier.dst.access)
-                               .setDstStageMask(attachment_barrier.dst.stages);
+            auto barrier =
+                vk::ImageMemoryBarrier2{}
+                    .setImage(attachment.image.image)
+                    .setOldLayout(attachment_barrier.src.layout)
+                    .setNewLayout(attachment_barrier.dst.layout)
+                    .setSubresourceRange(attachment.image.subresource_range)
+                    .setSrcAccessMask(attachment_barrier.src.access)
+                    .setSrcStageMask(attachment_barrier.src.stages)
+                    .setDstAccessMask(attachment_barrier.dst.access)
+                    .setDstStageMask(attachment_barrier.dst.stages)
+                    .setSrcQueueFamilyIndex(vk::QueueFamilyIgnored)
+                    .setDstQueueFamilyIndex(vk::QueueFamilyIgnored);
             cmd.pipelineBarrier2(
                 vk::DependencyInfo{}
                     .setDependencyFlags(vk::DependencyFlagBits::eByRegion)
@@ -136,14 +145,18 @@ void RenderGraph::execute(vk::CommandBuffer cmd,
         for (auto& attachment_barrier : pass_state.depth_attachment_barriers) {
             auto attachment =
                 gpu_resources.get(attachment_barrier.attachment).value();
-            auto barrier = vk::ImageMemoryBarrier2{}
-                               .setImage(attachment.image.image)
-                               .setOldLayout(attachment_barrier.src.layout)
-                               .setNewLayout(attachment_barrier.dst.layout)
-                               .setSrcAccessMask(attachment_barrier.src.access)
-                               .setSrcStageMask(attachment_barrier.src.stages)
-                               .setDstAccessMask(attachment_barrier.dst.access)
-                               .setDstStageMask(attachment_barrier.dst.stages);
+            auto barrier =
+                vk::ImageMemoryBarrier2{}
+                    .setImage(attachment.image.image)
+                    .setOldLayout(attachment_barrier.src.layout)
+                    .setNewLayout(attachment_barrier.dst.layout)
+                    .setSubresourceRange(attachment.image.subresource_range)
+                    .setSrcAccessMask(attachment_barrier.src.access)
+                    .setSrcStageMask(attachment_barrier.src.stages)
+                    .setDstAccessMask(attachment_barrier.dst.access)
+                    .setDstStageMask(attachment_barrier.dst.stages)
+                    .setSrcQueueFamilyIndex(vk::QueueFamilyIgnored)
+                    .setDstQueueFamilyIndex(vk::QueueFamilyIgnored);
             cmd.pipelineBarrier2(
                 vk::DependencyInfo{}
                     .setDependencyFlags(vk::DependencyFlagBits::eByRegion)
@@ -151,14 +164,24 @@ void RenderGraph::execute(vk::CommandBuffer cmd,
         }
 
         if (auto swapchain_barrier = pass_state.swapchain_image_barrier) {
-            auto barrier = vk::ImageMemoryBarrier2{}
-                               .setImage(swapchain_image)
-                               .setOldLayout(swapchain_barrier->src.layout)
-                               .setNewLayout(swapchain_barrier->dst.layout)
-                               .setSrcAccessMask(swapchain_barrier->src.access)
-                               .setSrcStageMask(swapchain_barrier->src.stages)
-                               .setDstAccessMask(swapchain_barrier->dst.access)
-                               .setDstStageMask(swapchain_barrier->dst.stages);
+            auto barrier =
+                vk::ImageMemoryBarrier2{}
+                    .setImage(swapchain_image)
+                    .setOldLayout(swapchain_barrier->src.layout)
+                    .setNewLayout(swapchain_barrier->dst.layout)
+                    .setSubresourceRange(
+                        vk::ImageSubresourceRange{}
+                            .setAspectMask(vk::ImageAspectFlagBits::eColor)
+                            .setBaseArrayLayer(0)
+                            .setBaseMipLevel(0)
+                            .setLayerCount(1)
+                            .setLevelCount(1))
+                    .setSrcAccessMask(swapchain_barrier->src.access)
+                    .setSrcStageMask(swapchain_barrier->src.stages)
+                    .setDstAccessMask(swapchain_barrier->dst.access)
+                    .setDstStageMask(swapchain_barrier->dst.stages)
+                    .setSrcQueueFamilyIndex(vk::QueueFamilyIgnored)
+                    .setDstQueueFamilyIndex(vk::QueueFamilyIgnored);
 
             cmd.pipelineBarrier2(
                 vk::DependencyInfo{}
@@ -167,9 +190,10 @@ void RenderGraph::execute(vk::CommandBuffer cmd,
         }
 
         auto pipeline = gpu_resources.get(pass_state.pipeline).value();
-        cmd.bindPipeline(vk::PipelineBindPoint::eGraphics, pipeline.pipeline);
+        cmd.bindPipeline(vk::PipelineBindPoint::eGraphics,
+                         pipeline.pipeline.pipeline);
         cmd.bindDescriptorSets(
-            vk::PipelineBindPoint::eGraphics, pipeline.layout, 0,
+            vk::PipelineBindPoint::eGraphics, pipeline.pipeline.layout, 0,
             gpu_resources.get_graphics_descriptor_sets(), {});
 
         RenderContext context{gpu_resources, cmd, swapchain_image_view};

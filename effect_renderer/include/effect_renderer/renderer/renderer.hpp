@@ -3,9 +3,14 @@
 
 #include "effect_renderer/common.hpp"
 #include "effect_renderer/renderer/instance.hpp"
+#include "effect_renderer/rendergraph/rendergraph.hpp"
 #include "effect_vulkan/data/gpu_resources.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/frame/frame.hpp"
+#include "effect_vulkan/image/colour_attachment.hpp"
+#include "effect_vulkan/image/depth_attachment.hpp"
+#include "effect_vulkan/pipeline/graphics_pipeline.hpp"
+#include "effect_vulkan/pipeline/pipeline.hpp"
 #include "effect_vulkan/queue/queue.hpp"
 #include "effect_vulkan/swapchain/swapchain.hpp"
 #include "effect_vulkan/transfer/transfer_queue.hpp"
@@ -47,6 +52,29 @@ class Renderer {
 
     void begin_frame();
     void end_frame();
+
+    GraphicsPipelineID
+    create_graphics_pipeline(const GraphicsPipelineDesc& desc) {
+        return m_gpu_resources->create_graphics_pipeline(desc);
+    }
+    ColourAttachmentID
+    create_colour_attachment(const ColourAttachmentDesc& desc) {
+        return m_gpu_resources->create_colour_attachment(desc);
+    }
+    DepthAttachmentID create_depth_attachment(const DepthAttachmentDesc& desc) {
+        return m_gpu_resources->create_depth_attachment(desc);
+    }
+
+    std::unique_ptr<RenderGraph> create_render_graph() {
+        return RenderGraph::build(*m_device);
+    }
+
+    void execute_render_graph(RenderGraph& graph) {
+        auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
+        graph.execute(current_frame.command_buffer(), *m_gpu_resources,
+                      current_frame.swapchain_image,
+                      current_frame.swapchain_image_view);
+    }
 
     Renderer& operator=(const Renderer) = delete;
     Renderer(const Renderer&) = delete;

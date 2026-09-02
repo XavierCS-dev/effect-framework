@@ -21,7 +21,7 @@ class RenderGraph {
   public:
     explicit RenderGraph(const vulkan::Device& device) : m_device{device} {}
 
-    std::unique_ptr<RenderGraph> build(const vulkan::Device& device);
+    static std::unique_ptr<RenderGraph> build(const vulkan::Device& device);
 
     RenderGraph& operator=(const RenderGraph&) = delete;
     RenderGraph(const RenderGraph&) = delete;
@@ -50,7 +50,8 @@ class RenderGraph {
     /// Declare the use of a pipeline in the graph. The ID points to the
     /// actual pipeline handle, and the name serves as a reference to
     /// the resource within the graph
-    void declare_pipeline(PipelineID id, std::string_view name);
+    void declare_graphics_pipeline(GraphicsPipelineID id,
+                                   std::string_view name);
 
     /// Add a graphics pass to the rendergraph
     void add_pass(const GraphicsPass& pass);
@@ -69,7 +70,7 @@ class RenderGraph {
         std::vector<ColourAttachmentBarrier> colour_attachment_barriers{};
         std::vector<DepthAttachmentBarrier> depth_attachment_barriers{};
         std::optional<SwapchainImageBarrier> swapchain_image_barrier{};
-        PipelineID pipeline{};
+        GraphicsPipelineID pipeline{};
         std::function<void(RenderContext&)> m_callback{};
     };
     GraphicsPassState build_graphics_pass_state(const GraphicsPass& pass);
@@ -85,7 +86,8 @@ class RenderGraph {
         m_colour_attachments{};
     std::unordered_map<std::string_view, DepthAttachmentResource>
         m_depth_attachments{};
-    std::unordered_map<std::string_view, PipelineID> m_pipelines{};
+    std::unordered_map<std::string_view, GraphicsPipelineID>
+        m_graphics_pipelines{};
     std::optional<SwapchainImageResource> m_swapchain_image{};
 };
 

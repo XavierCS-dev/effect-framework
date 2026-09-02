@@ -115,3 +115,7 @@ void GraphicsPass::add_swapchain_image() {
 void GraphicsPass::set_callback(std::function<void(RenderContext&)> callback) {
     m_callback = callback;
 }
+
+void GraphicsPass::set_pipeline(std::string_view pipeline) {
+    m_pipeline = pipeline;
+}

@@ -80,7 +80,7 @@ class GraphicsPass {
     std::unordered_map<std::string_view, ImageUsage> m_colour_attachments{};
     std::unordered_map<std::string_view, ImageUsage> m_depth_attachments{};
     std::optional<ImageUsage> m_swapchain_image{};
-    std::string m_pipeline{};
+    std::string_view m_pipeline{};
     std::function<void(RenderContext&)> m_callback{};
 
     friend RenderGraph;
