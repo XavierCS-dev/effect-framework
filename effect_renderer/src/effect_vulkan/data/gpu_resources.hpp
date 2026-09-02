@@ -43,9 +43,14 @@ class GPUResources {
 
     std::array<vk::DescriptorSet, 2> get_graphics_descriptor_sets();
 
+    GPUResources(GPUResources&&) = delete;
+    GPUResources(const GPUResources&) = delete;
+    GPUResources& operator=(GPUResources&&) = delete;
+    GPUResources& operator=(const GPUResources&) = delete;
+
     /// Takes a copy of the device reference
-    static GPUResources build(const Device& device,
-                              const GPUResourcesDesc& desc);
+    static std::unique_ptr<GPUResources> build(const Device& device,
+                                               const GPUResourcesDesc& desc);
 
     PipelineID create_pipeline(const PipelineDesc& desc);
     ImageID create_image(const ImageDesc& desc);

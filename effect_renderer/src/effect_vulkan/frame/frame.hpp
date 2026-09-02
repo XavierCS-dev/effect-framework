@@ -11,8 +11,10 @@
 
 namespace effect::renderer::vulkan {
 
-class Queue;
-class DataWriter;
+struct FrameIndices {
+    uint64_t frame_number;
+    uint64_t frame_in_flight;
+};
 
 class Frame {
   public:

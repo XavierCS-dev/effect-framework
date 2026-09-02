@@ -12,6 +12,7 @@ namespace effect::renderer::vulkan {
 enum class BarrierType {
     eSwapchainUndefinedToDraw,
     eSwapchainDrawToPresent,
+    eSwapchainUndefinedToPresent,
     eDrawImageDrawToLocalRead,
     eDrawImageUndefinedToDraw,
     eDepthImageUndefinedToDraw,

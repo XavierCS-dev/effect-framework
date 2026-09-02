@@ -4,12 +4,13 @@
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
 #include <array>
+#include <memory>
 
 using namespace effect::renderer::vulkan;
 using namespace effect::renderer;
 
-GPUResources GPUResources::build(const Device& device,
-                                 const GPUResourcesDesc& desc) {
+std::unique_ptr<GPUResources>
+GPUResources::build(const Device& device, const GPUResourcesDesc& desc) {
     std::array<vk::DescriptorSetLayoutBinding, 2> bindings = {
         vk::DescriptorSetLayoutBinding{}
             .setBinding(0)
@@ -48,11 +49,7 @@ GPUResources GPUResources::build(const Device& device,
 
     auto attachment_set = device.create_descriptor_set(attachment_set_layout);
 
-    return {device,
-            desc.swapchain_info,
-            desc.viewport_info,
-            tex_sampler_set,
-            tex_sampler_set_layout,
-            attachment_set,
-            attachment_set_layout};
+    return std::make_unique<GPUResources>(
+        device, desc.swapchain_info, desc.viewport_info, tex_sampler_set,
+        tex_sampler_set_layout, attachment_set, attachment_set_layout);
 }

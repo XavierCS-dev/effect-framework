@@ -1,90 +1,46 @@
-/* #include "effect_renderer/renderer/renderer.hpp"
-#include "glm/ext/matrix_clip_space.hpp"
+#include "effect_renderer/renderer/renderer.hpp"
+#include "effect_vulkan/common.hpp"
+#include "effect_vulkan/constants.hpp"
+#include "effect_vulkan/data/gpu_resources.hpp"
+#include "effect_vulkan/device/device.hpp"
+#include "effect_vulkan/frame/frame.hpp"
+#include "effect_vulkan/swapchain/swapchain.hpp"
+#include "effect_vulkan/transfer/transfer_queue.hpp"
+#include <memory>
+#include <vector>
 
-using namespace effect::api::vulkan;
+using namespace effect::renderer;
+using namespace effect::renderer::vulkan;
 
-effect::renderer::Renderer
-effect::renderer::Renderer::build(const RendererDesc& desc,
-                                  Instance&& instance) {
-    static_assert(FRAMES_IN_FLIGHT > 0);
-    auto window_dimensions =
-        vk::Extent2D{desc.window_width, desc.window_height};
+std::unique_ptr<Renderer> Renderer::build(const RendererDesc& desc,
+                                          Instance instance) {
+    auto device = Device::build(
+        {.surface = desc.surface, .instance = instance.vkb_instance()});
 
-    auto device = Device::build(DeviceDesc{
-        .surface = desc.surface, .instance = instance.vkb_instance()});
+    auto queue = Queue::build(*device);
 
-    auto queue = Queue::build(QueueDesc{.device = device});
+    auto swapchain = Swapchain::build({
+        .device = *device,
+        .surface = desc.surface,
+        .extent = {desc.window_width, desc.window_height},
+        .format = vk::Format::eR8G8B8A8Srgb,
+        .present_mode = desc.present_mode,
+    });
 
-    auto swapchain =
-        Swapchain::build(SwapchainDesc{.device = device,
-                                       .surface = desc.surface,
-                                       .extent = window_dimensions,
-                                       .format = vk::Format::eB8G8R8A8Srgb,
-                                       .present_mode = desc.present_mode});
+    auto transfer_queue = TransferQueue::build(*device, queue);
+
+    auto gpu_resources = GPUResources::build(
+        *device, {SwapchainInfo{.extent = swapchain.extent(),
+                                .format = swapchain.format()},
+                  ViewportInfo{swapchain.extent()}});
+
     std::vector<Frame> frames{};
-    for (uint64_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
-        frames.emplace_back(Frame::build({.device = device, .queue = queue}));
+    for (size_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {
+        frames.emplace_back(Frame::build(*device, queue));
     }
 
-    auto depth_image = DepthImage::build(
-        DepthImageDesc{.device = device, .extent = window_dimensions});
-
-    auto post_process_pool = DescriptorPool::build(DescriptorPoolDesc{
-        .device = device,
-        .sizes = {vk::DescriptorPoolSize{}.setDescriptorCount(1).setType(
-            vk::DescriptorType::eInputAttachment)}});
-
-    auto post_process_bindings =
-        vk::DescriptorSetLayoutBinding{}
-            .setBinding(0)
-            .setDescriptorCount(1)
-            .setDescriptorType(vk::DescriptorType::eInputAttachment)
-            .setStageFlags(vk::ShaderStageFlagBits::eFragment);
-    auto post_process_layout_info =
-        vk::DescriptorSetLayoutCreateInfo{}.setBindings(post_process_bindings);
-    auto post_process_set = DescriptorSet::build(DescriptorSetDesc{
-        .device = device, .layout_info = post_process_layout_info});
-    post_process_pool.allocate_descriptor_set(device, post_process_set);
-
-    auto post_process_pipeline = Pipeline::build(PipelineDesc{
-        .device = device,
-        .type = PipelineType::ePostProcess,
-        .out_attachment_format = swapchain.format(),
-        .shaders = {ShaderStage{.stage = vk::ShaderStageFlagBits::eVertex,
-                                .path = "post_process.spv",
-                                .entry_point = "vertMain"},
-                    ShaderStage{.stage = vk::ShaderStageFlagBits::eFragment,
-                                .path = "post_process.spv",
-                                .entry_point = "fragMain"}},
-        .layouts = {post_process_set.layout}});
-
-    auto data_writer = DataWriter::build(DataWriterDesc{.device = device});
-
-    auto transfer_queue = TransferQueue::build(
-        TransferQueueDesc{.device = device, .queue = queue});
-    transfer_queue->init();
-    auto scene_data = SceneData::build(SceneDataDesc{
-        .device = device,
-        .target_extent = {window_dimensions.width, window_dimensions.height},
-        .target_format = vk::Format::eR8G8B8A8Srgb});
-
-    post_process_pool.write_image_descriptor_set(
-        device, post_process_set, vk::ImageLayout::eRenderingLocalRead,
-        vk::DescriptorType::eInputAttachment,
-        scene_data.target_image().image_view(),
-        scene_data.target_image().sampler());
-    transfer_queue->wait_idle(device);
-
-    return {std::move(device),
-            std::move(queue),
-            std::move(swapchain),
-            std::move(depth_image),
-            std::move(frames),
-            std::move(post_process_pipeline),
-            std::move(post_process_pool),
-            post_process_set,
-            std::move(data_writer),
-            std::move(instance),
-            std::move(scene_data),
-            std::move(transfer_queue)};
-} */
+    return std::make_unique<Renderer>(
+        std::move(instance), std::move(device), std::move(queue),
+        std::move(swapchain), std::move(transfer_queue),
+        std::move(gpu_resources), std::move(frames));
+}

@@ -15,6 +15,8 @@ enum class BarrierType {
     eDrawImageDrawToLocalRead,
     eDrawImageUndefinedToDraw,
     eDepthImageUndefinedToDraw,
+    eSwapchainUndefinedToPresent,
+
 };
 
 consteval vk::ImageSubresourceRange default_image_range() {
