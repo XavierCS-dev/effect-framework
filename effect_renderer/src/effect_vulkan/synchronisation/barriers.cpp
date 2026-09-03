@@ -171,3 +171,28 @@ void effect::renderer::vulkan::insert_image_barrier(
         break;
     };
 }
+
+void insert_image_barrier_custom(
+    vk::CommandBuffer cmd, vk::Image image, vk::ImageLayout src_layout,
+    vk::ImageLayout dst_layout, vk::AccessFlags2 src_access,
+    vk::AccessFlags2 dst_access, vk::PipelineStageFlags2 src_stage,
+    vk::PipelineStageFlags2 dst_stage,
+    vk::ImageSubresourceRange subresource_range,
+    vk::DependencyFlagBits dependency_flags = {},
+    uint32_t src_queue_family = vk::QueueFamilyIgnored,
+    uint32_t dst_queue_family = vk::QueueFamilyIgnored) {
+    auto barrier = vk::ImageMemoryBarrier2{}
+                       .setImage(image)
+                       .setOldLayout(src_layout)
+                       .setNewLayout(dst_layout)
+                       .setSrcAccessMask(src_access)
+                       .setDstAccessMask(dst_access)
+                       .setSrcStageMask(src_stage)
+                       .setDstStageMask(dst_stage)
+                       .setSubresourceRange(subresource_range)
+                       .setSrcQueueFamilyIndex(src_queue_family)
+                       .setDstQueueFamilyIndex(dst_queue_family);
+    cmd.pipelineBarrier2(
+        vk::DependencyInfo{}.setImageMemoryBarriers(barrier).setDependencyFlags(
+            dependency_flags));
+}
