@@ -69,12 +69,7 @@ class Renderer {
         return RenderGraph::build(*m_device);
     }
 
-    void execute_render_graph(RenderGraph& graph) {
-        auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
-        graph.execute(current_frame.command_buffer(), *m_gpu_resources,
-                      current_frame.swapchain_image,
-                      current_frame.swapchain_image_view);
-    }
+    void execute_render_graph(RenderGraph& graph);
 
     Renderer& operator=(const Renderer) = delete;
     Renderer(const Renderer&) = delete;

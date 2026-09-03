@@ -1,4 +1,5 @@
 #include "effect_renderer/renderer/renderer.hpp"
+#include "effect_renderer/rendergraph/rendergraph.hpp"
 #include "effect_vulkan/synchronisation/barriers.hpp"
 
 using namespace effect::renderer;
@@ -29,12 +30,26 @@ void Renderer::end_frame() {
     auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
     auto cmd = current_frame.command_buffer();
 
-    insert_image_barrier(cmd, BarrierType::eSwapchainDrawToPresent,
-                         current_frame.swapchain_image);
-
     cmd.end();
     m_queue.submit(*m_device, current_frame, m_transfer_queue.get());
     m_swapchain.present(m_queue, *m_device);
+}
+
+void Renderer::execute_render_graph(RenderGraph& graph) {
+    auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
+    graph.execute(current_frame.command_buffer(), *m_gpu_resources,
+                  current_frame.swapchain_image,
+                  current_frame.swapchain_image_view);
+
+    if (graph.writes_swapchain()) {
+        insert_image_barrier(current_frame.command_buffer(),
+                             BarrierType::eSwapchainDrawToPresent,
+                             current_frame.swapchain_image);
+    } else {
+        insert_image_barrier(current_frame.command_buffer(),
+                             BarrierType::eSwapchainUndefinedToPresent,
+                             current_frame.swapchain_image);
+    }
 }
 
 void Renderer::resize(uint32_t width, uint32_t height) {

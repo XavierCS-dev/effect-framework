@@ -19,6 +19,8 @@ namespace effect::renderer {
 
 class RenderGraph {
   public:
+    bool writes_swapchain() { return m_swapchain_image.has_value(); }
+
     explicit RenderGraph(const vulkan::Device& device) : m_device{device} {}
 
     static std::unique_ptr<RenderGraph> build(const vulkan::Device& device);
