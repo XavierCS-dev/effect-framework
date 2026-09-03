@@ -61,7 +61,8 @@ class RenderGraph {
     /// Execute the rendergraph after compilation has been performed, the
     /// command buffer begin and end is expected to be managed by the renderer
     void execute(vk::CommandBuffer cmd, vulkan::GPUResources& gpu_resources,
-                 vk::Image swapchain_image, vk::ImageView swapchain_image_view);
+                 vk::Image swapchain_image, vk::ImageView swapchain_image_view,
+                 vk::Extent2D swapchain_extent);
 
     /// Compile the rendergraph
     void compile();

@@ -39,7 +39,7 @@ void Renderer::execute_render_graph(RenderGraph& graph) {
     auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
     graph.execute(current_frame.command_buffer(), *m_gpu_resources,
                   current_frame.swapchain_image,
-                  current_frame.swapchain_image_view);
+                  current_frame.swapchain_image_view, m_swapchain.extent());
 
     if (graph.writes_swapchain()) {
         insert_image_barrier(current_frame.command_buffer(),

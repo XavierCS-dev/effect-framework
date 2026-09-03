@@ -2,6 +2,8 @@
 #define EFFECT_RENDERER_COMMON_HPP
 
 #include "effect_common/gen_vec/gen_vec.hpp"
+#include "vulkan/vulkan.hpp"
+#include <array>
 #include <cstdint>
 #include <string_view>
 
@@ -154,6 +156,8 @@ const uint32_t COLOUR_ATTACHMENT_BINDING = 0;
 const uint32_t DEPTH_ATTACHMENT_BINDING = 1;
 const uint32_t SAMPLER_BINDING = 0;
 const uint32_t TEXTURE_BINDING = 1;
+
+using GlobalGraphicsDescriptors = std::array<vk::DescriptorSet, 2>;
 
 } // namespace effect::renderer
 

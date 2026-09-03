@@ -41,7 +41,7 @@ class GPUResources {
           m_attachment_set_layout(std::move(attachment_set_layout)),
           m_swapchain_info{swapchain_info}, m_viewport_info{viewport_info} {}
 
-    std::array<vk::DescriptorSet, 2> get_graphics_descriptor_sets();
+    GlobalGraphicsDescriptors get_graphics_descriptor_sets();
 
     GPUResources(GPUResources&&) = delete;
     GPUResources(const GPUResources&) = delete;

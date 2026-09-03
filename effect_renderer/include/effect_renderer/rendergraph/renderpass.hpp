@@ -25,9 +25,12 @@ class RenderGraph;
 class RenderContext {
   public:
     RenderContext(vulkan::GPUResources& gpu_resources, vk::CommandBuffer cmd,
-                  vk::ImageView swapchain_image, vulkan::Pipeline pipeline)
+                  vk::ImageView swapchain_image, vulkan::Pipeline pipeline,
+                  GlobalGraphicsDescriptors descriptors,
+                  vk::Extent2D swapchain_exent)
         : command_buffer{cmd}, swapchain_image{swapchain_image},
-          pipeline{pipeline}, m_gpu_resurces{gpu_resources} {}
+          pipeline{pipeline}, swapchain_extent{swapchain_exent},
+          m_gpu_resurces{gpu_resources}, m_graphics_descriptors(descriptors) {}
 
     const vulkan::UnmanagedBuffer& get(BufferID buffer) {
         return m_gpu_resurces.get(buffer).value();
@@ -39,12 +42,25 @@ class RenderContext {
         return m_gpu_resurces.get(depth_attachment).value();
     }
 
+    void bind_global_descriptors() {
+        command_buffer.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
+                                          pipeline.layout, 0,
+                                          m_graphics_descriptors, {});
+    }
+
+    void bind_pipeline() {
+        command_buffer.bindPipeline(vk::PipelineBindPoint::eGraphics,
+                                    pipeline.pipeline);
+    }
+
     vk::CommandBuffer command_buffer;
     vk::ImageView swapchain_image;
     vulkan::Pipeline pipeline;
+    vk::Extent2D swapchain_extent{};
 
   private:
     vulkan::GPUResources& m_gpu_resurces;
+    GlobalGraphicsDescriptors m_graphics_descriptors{};
 };
 
 struct RenderJob {

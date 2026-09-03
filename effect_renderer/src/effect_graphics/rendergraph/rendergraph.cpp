@@ -92,6 +92,11 @@ RenderGraph::build_graphics_pass_state(const GraphicsPass& pass) {
                             std::source_location::current(), true);
         }
         swapchain_used = true;
+        if (!m_swapchain_image) {
+            effect::log_err(
+                "Pass uses swapchain image that isn't declared in the graph",
+                std::source_location::current(), true);
+        }
         pass_state.swapchain_image_barrier = SwapchainImageBarrier{
             .src = m_swapchain_image.value().usage, .dst = *swapchain_image};
     }
@@ -111,7 +116,8 @@ void RenderGraph::compile() {
 void RenderGraph::execute(vk::CommandBuffer cmd,
                           vulkan::GPUResources& gpu_resources,
                           vk::Image swapchain_image,
-                          vk::ImageView swapchain_image_view) {
+                          vk::ImageView swapchain_image_view,
+                          vk::Extent2D swapchain_extent) {
 
     if (m_swapchain_image) {
         vulkan::insert_image_barrier(
@@ -187,14 +193,13 @@ void RenderGraph::execute(vk::CommandBuffer cmd,
         }
 
         auto pipeline = gpu_resources.get(pass_state.pipeline).value();
-        cmd.bindPipeline(vk::PipelineBindPoint::eGraphics,
-                         pipeline.pipeline.pipeline);
-        cmd.bindDescriptorSets(
-            vk::PipelineBindPoint::eGraphics, pipeline.pipeline.layout, 0,
-            gpu_resources.get_graphics_descriptor_sets(), {});
 
-        RenderContext context{gpu_resources, cmd, swapchain_image_view,
-                              pipeline.pipeline};
+        RenderContext context{gpu_resources,
+                              cmd,
+                              swapchain_image_view,
+                              pipeline.pipeline,
+                              gpu_resources.get_graphics_descriptor_sets(),
+                              swapchain_extent};
         pass_state.m_callback(context);
     }
 }
