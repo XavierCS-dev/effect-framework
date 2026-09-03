@@ -29,7 +29,7 @@ void Renderer::end_frame() {
     auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
     auto cmd = current_frame.command_buffer();
 
-    insert_image_barrier(cmd, BarrierType::eSwapchainUndefinedToPresent,
+    insert_image_barrier(cmd, BarrierType::eSwapchainDrawToPresent,
                          current_frame.swapchain_image);
 
     cmd.end();

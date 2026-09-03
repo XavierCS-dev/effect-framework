@@ -25,9 +25,9 @@ class RenderGraph;
 class RenderContext {
   public:
     RenderContext(vulkan::GPUResources& gpu_resources, vk::CommandBuffer cmd,
-                  vk::ImageView swapchain_image)
+                  vk::ImageView swapchain_image, vulkan::Pipeline pipeline)
         : command_buffer{cmd}, swapchain_image{swapchain_image},
-          m_gpu_resurces{gpu_resources} {}
+          pipeline{pipeline}, m_gpu_resurces{gpu_resources} {}
 
     const vulkan::UnmanagedBuffer& get(BufferID buffer) {
         return m_gpu_resurces.get(buffer).value();
@@ -41,6 +41,7 @@ class RenderContext {
 
     vk::CommandBuffer command_buffer;
     vk::ImageView swapchain_image;
+    vulkan::Pipeline pipeline;
 
   private:
     vulkan::GPUResources& m_gpu_resurces;

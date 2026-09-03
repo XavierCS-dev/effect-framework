@@ -6,6 +6,7 @@
 #include "effect_vulkan/data/gpu_resources.hpp"
 #include "effect_vulkan/image/image.hpp"
 #include "effect_vulkan/pipeline/pipeline.hpp"
+#include "effect_vulkan/synchronisation/barriers.hpp"
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
 #include <format>
@@ -41,7 +42,12 @@ void RenderGraph::declare_depth_attachment(DepthAttachmentID id,
 }
 
 void RenderGraph::declare_swapchain_image() {
-    m_swapchain_image = SwapchainImageResource{.usage = ImageUsage{}};
+    m_swapchain_image = SwapchainImageResource{
+        .usage = ImageUsage{
+            .layout = vk::ImageLayout::eUndefined,
+            .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+            .access = vk::AccessFlagBits2::eNone,
+        }};
 }
 
 void RenderGraph::declare_graphics_pipeline(GraphicsPipelineID id,
@@ -100,6 +106,7 @@ void RenderGraph::execute(vk::CommandBuffer cmd,
                           vulkan::GPUResources& gpu_resources,
                           vk::Image swapchain_image,
                           vk::ImageView swapchain_image_view) {
+
     for (auto& pass_state : m_graphics_pass_states) {
         [[maybe_unused]] auto [_, _] =
             std::tuple<vk::CommandBuffer, vulkan::GPUResources&>{cmd,
@@ -196,7 +203,8 @@ void RenderGraph::execute(vk::CommandBuffer cmd,
             vk::PipelineBindPoint::eGraphics, pipeline.pipeline.layout, 0,
             gpu_resources.get_graphics_descriptor_sets(), {});
 
-        RenderContext context{gpu_resources, cmd, swapchain_image_view};
+        RenderContext context{gpu_resources, cmd, swapchain_image_view,
+                              pipeline.pipeline};
         pass_state.m_callback(context);
     }
 }
