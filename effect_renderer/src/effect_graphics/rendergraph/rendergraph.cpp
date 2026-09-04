@@ -62,7 +62,6 @@ void RenderGraph::add_pass(const GraphicsPass& pass) {
 RenderGraph::GraphicsPassState
 RenderGraph::build_graphics_pass_state(const GraphicsPass& pass) {
     GraphicsPassState pass_state{};
-    bool swapchain_used = false;
     for (const auto& [name, usage] : pass.m_buffers) {
         auto& buffer_resource = m_buffers.at(name);
         pass_state.buffer_barriers.push_back({.buffer = buffer_resource.buffer,
@@ -87,11 +86,6 @@ RenderGraph::build_graphics_pass_state(const GraphicsPass& pass) {
         depth_attachment.usage = usage;
     }
     if (auto swapchain_image = pass.m_swapchain_image) {
-        if (swapchain_used) {
-            effect::log_err("Swapchain in use by multiple passes!",
-                            std::source_location::current(), true);
-        }
-        swapchain_used = true;
         if (!m_swapchain_image) {
             effect::log_err(
                 "Pass uses swapchain image that isn't declared in the graph",
@@ -99,6 +93,7 @@ RenderGraph::build_graphics_pass_state(const GraphicsPass& pass) {
         }
         pass_state.swapchain_image_barrier = SwapchainImageBarrier{
             .src = m_swapchain_image.value().usage, .dst = *swapchain_image};
+        m_swapchain_image->usage = *swapchain_image;
     }
     pass_state.pipeline = m_graphics_pipelines.at(pass.m_pipeline);
     pass_state.m_callback = pass.m_callback;
@@ -118,16 +113,6 @@ void RenderGraph::execute(vk::CommandBuffer cmd,
                           vk::Image swapchain_image,
                           vk::ImageView swapchain_image_view,
                           vk::Extent2D swapchain_extent) {
-
-    if (m_swapchain_image) {
-        vulkan::insert_image_barrier(
-            cmd, vulkan::BarrierType::eSwapchainUndefinedToDraw,
-            swapchain_image);
-        m_swapchain_image->usage = ImageUsage{
-            .layout = vk::ImageLayout::eColorAttachmentOptimal,
-            .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
-            .access = vk::AccessFlagBits2::eColorAttachmentWrite};
-    }
 
     for (auto& pass_state : m_graphics_pass_states) {
         [[maybe_unused]] auto [_, _] =
@@ -184,6 +169,31 @@ void RenderGraph::execute(vk::CommandBuffer cmd,
                     .setSrcStageMask(attachment_barrier.src.stages)
                     .setDstAccessMask(attachment_barrier.dst.access)
                     .setDstStageMask(attachment_barrier.dst.stages)
+                    .setSrcQueueFamilyIndex(vk::QueueFamilyIgnored)
+                    .setDstQueueFamilyIndex(vk::QueueFamilyIgnored);
+            cmd.pipelineBarrier2(
+                vk::DependencyInfo{}
+                    .setDependencyFlags(vk::DependencyFlagBits::eByRegion)
+                    .setImageMemoryBarriers(barrier));
+        }
+
+        if (auto swapchain_barrier = pass_state.swapchain_image_barrier) {
+            auto barrier =
+                vk::ImageMemoryBarrier2{}
+                    .setImage(swapchain_image)
+                    .setOldLayout(swapchain_barrier->src.layout)
+                    .setNewLayout(swapchain_barrier->dst.layout)
+                    .setSubresourceRange(
+                        vk::ImageSubresourceRange{}
+                            .setAspectMask(vk::ImageAspectFlagBits::eColor)
+                            .setBaseArrayLayer(0)
+                            .setBaseMipLevel(0)
+                            .setLayerCount(1)
+                            .setLevelCount(1))
+                    .setSrcAccessMask(swapchain_barrier->src.access)
+                    .setSrcStageMask(swapchain_barrier->src.stages)
+                    .setDstAccessMask(swapchain_barrier->dst.access)
+                    .setDstStageMask(swapchain_barrier->dst.stages)
                     .setSrcQueueFamilyIndex(vk::QueueFamilyIgnored)
                     .setDstQueueFamilyIndex(vk::QueueFamilyIgnored);
             cmd.pipelineBarrier2(
