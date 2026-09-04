@@ -65,6 +65,15 @@ void RenderGraph::add_pass(const GraphicsPass& pass) {
     m_graphics_passes.push_back(pass);
 }
 
+void RenderGraph::reset() {
+    m_graphics_passes.clear();
+    m_graphics_pass_states.clear();
+    m_colour_attachments.clear();
+    m_depth_attachments.clear();
+    m_graphics_pipelines.clear();
+    reset_swapchain_usage();
+}
+
 RenderGraph::GraphicsPassState
 RenderGraph::build_graphics_pass_state(const GraphicsPass& pass) {
     if (pass.m_pipeline.empty()) {

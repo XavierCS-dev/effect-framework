@@ -61,6 +61,9 @@ class RenderGraph {
                  vk::Image swapchain_image, vk::ImageView swapchain_image_view,
                  vk::Extent2D swapchain_extent);
 
+    /// Reset the state of the graph without clearing memory allocations.
+    void reset();
+
     /// Compile the rendergraph
     void compile();
 
@@ -78,8 +81,6 @@ class RenderGraph {
     GraphicsPassState build_graphics_pass_state(const GraphicsPass& pass);
 
     const vulkan::Device& m_device;
-    vk::CommandPool m_command_pool;
-    vk::CommandBuffer m_command_buffer;
     // This may need to become an std variant of the different pass types
     std::vector<GraphicsPass> m_graphics_passes{};
     std::vector<GraphicsPassState> m_graphics_pass_states{};
