@@ -97,7 +97,11 @@ struct DescriptorSetID {
     common::GenIndex idx{};
 };
 
-struct RGImage {
+struct RGColourAttachment {
+    common::GenIndex idx{};
+};
+
+struct RGDepthAttachment {
     common::GenIndex idx{};
 };
 
@@ -105,15 +109,7 @@ struct RGBuffer {
     common::GenIndex idx{};
 };
 
-struct RGPipeline {
-    common::GenIndex idx{};
-};
-
-struct RGSampler {
-    common::GenIndex idx{};
-};
-
-struct RGDescriptorSet {
+struct RGGraphicsPipeline {
     common::GenIndex idx{};
 };
 

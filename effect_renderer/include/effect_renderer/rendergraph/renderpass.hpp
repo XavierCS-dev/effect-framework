@@ -11,8 +11,10 @@
 #include "effect_vulkan/image/image.hpp"
 #include "effect_vulkan/pipeline/pipeline.hpp"
 #include "vulkan/vulkan.hpp"
+#include <cstddef>
 #include <cstdint>
 #include <functional>
+#include <span>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -22,12 +24,12 @@ namespace effect::renderer {
 
 class RenderGraph;
 
-class RenderContext {
+class GraphicsContext {
   public:
-    RenderContext(vulkan::GPUResources& gpu_resources, vk::CommandBuffer cmd,
-                  vk::ImageView swapchain_image, vulkan::Pipeline pipeline,
-                  GlobalGraphicsDescriptors descriptors,
-                  vk::Extent2D swapchain_exent)
+    GraphicsContext(vulkan::GPUResources& gpu_resources, vk::CommandBuffer cmd,
+                    vk::ImageView swapchain_image, vulkan::Pipeline pipeline,
+                    GlobalGraphicsDescriptors descriptors,
+                    vk::Extent2D swapchain_exent)
         : command_buffer{cmd}, swapchain_image{swapchain_image},
           pipeline{pipeline}, swapchain_extent{swapchain_exent},
           m_gpu_resurces{gpu_resources}, m_graphics_descriptors(descriptors) {}
@@ -64,13 +66,27 @@ class RenderContext {
 };
 
 struct RenderJob {
-    RenderContext context;
-    std::function<void(RenderContext&)> func{};
+    GraphicsContext context;
+    std::function<void(GraphicsContext&)> func{};
     vulkan::Pipeline& pipeline;
 };
 
-// TODO: Split into Graphics and compute pass instead of using pass type, as
-// some options don't make sense for a compute pass
+class TransferPass {
+  public:
+    std::string_view name() const { return m_name; }
+
+    TransferPass(std::string_view name) : m_name{std::string(name)} {}
+
+    void add_buffer_upload(std::string_view buffer, std::span<std::byte> data,
+                           size_t offset);
+
+    void add_buffer_transfer(std::string_view src, std::string_view dst,
+                             size_t offset, size_t size);
+
+  private:
+    std::string_view m_name{};
+};
+
 class GraphicsPass {
   public:
     std::string_view name() const { return m_name; }
@@ -87,7 +103,7 @@ class GraphicsPass {
                               RenderAttachmentUsage usage);
     void add_swapchain_image();
 
-    void set_callback(std::function<void(RenderContext&)> callback);
+    void set_callback(std::function<void(GraphicsContext&)> callback);
 
     void set_pipeline(std::string_view pipeline);
 
@@ -98,7 +114,7 @@ class GraphicsPass {
     std::unordered_map<std::string_view, ImageUsage> m_depth_attachments{};
     std::optional<ImageUsage> m_swapchain_image{};
     std::string_view m_pipeline{};
-    std::function<void(RenderContext&)> m_callback{};
+    std::function<void(GraphicsContext&)> m_callback{};
 
     friend RenderGraph;
 };

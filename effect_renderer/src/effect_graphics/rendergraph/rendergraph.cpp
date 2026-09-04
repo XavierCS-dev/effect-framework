@@ -162,12 +162,12 @@ void RenderGraph::execute(vk::CommandBuffer cmd,
 
         auto pipeline = gpu_resources.get(pass_state.pipeline).value();
 
-        RenderContext context{gpu_resources,
-                              cmd,
-                              swapchain_image_view,
-                              pipeline.pipeline,
-                              gpu_resources.get_graphics_descriptor_sets(),
-                              swapchain_extent};
+        GraphicsContext context{gpu_resources,
+                                cmd,
+                                swapchain_image_view,
+                                pipeline.pipeline,
+                                gpu_resources.get_graphics_descriptor_sets(),
+                                swapchain_extent};
         pass_state.m_callback(context);
     }
 }

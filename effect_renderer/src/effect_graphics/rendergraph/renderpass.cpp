@@ -112,7 +112,8 @@ void GraphicsPass::add_swapchain_image() {
     m_swapchain_image = image_usage;
 }
 
-void GraphicsPass::set_callback(std::function<void(RenderContext&)> callback) {
+void GraphicsPass::set_callback(
+    std::function<void(GraphicsContext&)> callback) {
     m_callback = callback;
 }
 

@@ -73,7 +73,7 @@ class RenderGraph {
         std::vector<DepthAttachmentBarrier> depth_attachment_barriers{};
         std::optional<SwapchainImageBarrier> swapchain_image_barrier{};
         GraphicsPipelineID pipeline{};
-        std::function<void(RenderContext&)> m_callback{};
+        std::function<void(GraphicsContext&)> m_callback{};
     };
     GraphicsPassState build_graphics_pass_state(const GraphicsPass& pass);
 
