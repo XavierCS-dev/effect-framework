@@ -65,10 +65,7 @@ class Renderer {
         return m_gpu_resources->create_depth_attachment(desc);
     }
 
-    std::unique_ptr<RenderGraph> create_render_graph() {
-        return RenderGraph::build(*m_device);
-    }
-
+    std::unique_ptr<RenderGraph> create_render_graph();
     void execute_render_graph(RenderGraph& graph);
 
     Renderer& operator=(const Renderer) = delete;

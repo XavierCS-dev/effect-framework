@@ -37,6 +37,10 @@ void Renderer::end_frame() {
     m_swapchain.present(m_queue, *m_device);
 }
 
+std::unique_ptr<RenderGraph> Renderer::create_render_graph() {
+    return RenderGraph::build(*m_device);
+}
+
 void Renderer::execute_render_graph(RenderGraph& graph) {
     auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
     graph.execute(current_frame.command_buffer(), *m_gpu_resources,
