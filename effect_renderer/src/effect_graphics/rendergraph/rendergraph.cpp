@@ -67,6 +67,11 @@ void RenderGraph::add_pass(const GraphicsPass& pass) {
 
 RenderGraph::GraphicsPassState
 RenderGraph::build_graphics_pass_state(const GraphicsPass& pass) {
+    if (pass.m_pipeline.empty()) {
+        effect::log_err(
+            std::format("Pipeline not specified for {} pass", pass.name()),
+            std::source_location::current(), true);
+    }
     GraphicsPassState pass_state{};
     for (const auto& [name, usage] : pass.m_buffers) {
         auto& buffer_resource = m_buffers.at(name);
