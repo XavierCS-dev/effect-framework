@@ -4,6 +4,7 @@
 #include "effect_common/util/util_macros.hpp"
 #include "effect_renderer/common.hpp"
 #include "effect_renderer/renderer/instance.hpp"
+#include "effect_renderer/rendergraph/render_resource.hpp"
 #include "effect_vulkan/constants.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/frame/frame.hpp"
@@ -35,6 +36,22 @@ class Swapchain {
     GETTER(extent)
     GETTER(format)
     GETTER(swapchain)
+
+    static consteval ImageUsage present_usage() {
+        return ImageUsage{
+            .layout = vk::ImageLayout::ePresentSrcKHR,
+            .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+            .access = {}};
+    }
+
+    static consteval vk::ImageSubresourceRange subresource_range() {
+        return vk::ImageSubresourceRange{}
+            .setAspectMask(vk::ImageAspectFlagBits::eColor)
+            .setBaseArrayLayer(0)
+            .setBaseMipLevel(0)
+            .setLayerCount(1)
+            .setLevelCount(1);
+    }
 
     SwapchainInfo info() { return {.extent = m_extent, .format = m_format}; }
 

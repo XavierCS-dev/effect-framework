@@ -1,6 +1,8 @@
 #include "effect_renderer/renderer/renderer.hpp"
 #include "effect_renderer/rendergraph/rendergraph.hpp"
+#include "effect_vulkan/swapchain/swapchain.hpp"
 #include "effect_vulkan/synchronisation/barriers.hpp"
+#include "vulkan/vulkan.hpp"
 
 using namespace effect::renderer;
 using namespace effect::renderer::vulkan;
@@ -41,15 +43,13 @@ void Renderer::execute_render_graph(RenderGraph& graph) {
                   current_frame.swapchain_image,
                   current_frame.swapchain_image_view, m_swapchain.extent());
 
-    if (graph.writes_swapchain()) {
-        insert_image_barrier(current_frame.command_buffer(),
-                             BarrierType::eSwapchainDrawToPresent,
-                             current_frame.swapchain_image);
-    } else {
-        insert_image_barrier(current_frame.command_buffer(),
-                             BarrierType::eSwapchainUndefinedToPresent,
-                             current_frame.swapchain_image);
-    }
+    insert_image_barrier_custom(
+        current_frame.command_buffer(), current_frame.swapchain_image,
+        ImageBarrierDesc{.src_usage = graph.latest_swapchain_usage(),
+                         .dst_usage = Swapchain::present_usage(),
+                         .subresource_range = Swapchain::subresource_range(),
+                         .dependency_flags =
+                             vk::DependencyFlagBits::eByRegion});
 }
 
 void Renderer::resize(uint32_t width, uint32_t height) {

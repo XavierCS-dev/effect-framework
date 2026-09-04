@@ -19,9 +19,9 @@ namespace effect::renderer {
 
 class RenderGraph {
   public:
-    bool writes_swapchain() { return m_swapchain_image.has_value(); }
+    ImageUsage latest_swapchain_usage() { return m_swapchain_image.usage; };
 
-    explicit RenderGraph(const vulkan::Device& device) : m_device{device} {}
+    explicit RenderGraph(const vulkan::Device& device);
 
     static std::unique_ptr<RenderGraph> build(const vulkan::Device& device);
 
@@ -45,9 +45,6 @@ class RenderGraph {
     /// actual depth attachment handle, and the name serves as a reference to
     /// the resource within the graph
     void declare_depth_attachment(DepthAttachmentID id, std::string_view name);
-    /// Declare the use of a swapchain image in the graph. The name serves as a
-    /// reference to the resource within the graph
-    void declare_swapchain_image();
 
     /// Declare the use of a pipeline in the graph. The ID points to the
     /// actual pipeline handle, and the name serves as a reference to
@@ -68,6 +65,8 @@ class RenderGraph {
     void compile();
 
   private:
+    void reset_swapchain_usage();
+
     struct GraphicsPassState {
         std::vector<BufferBarrier> buffer_barriers{};
         std::vector<ColourAttachmentBarrier> colour_attachment_barriers{};
@@ -91,7 +90,7 @@ class RenderGraph {
         m_depth_attachments{};
     std::unordered_map<std::string_view, GraphicsPipelineID>
         m_graphics_pipelines{};
-    std::optional<SwapchainImageResource> m_swapchain_image{};
+    SwapchainImageResource m_swapchain_image{};
 };
 
 } // namespace effect::renderer

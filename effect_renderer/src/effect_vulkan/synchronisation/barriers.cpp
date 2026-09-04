@@ -172,27 +172,36 @@ void effect::renderer::vulkan::insert_image_barrier(
     };
 }
 
-void insert_image_barrier_custom(
-    vk::CommandBuffer cmd, vk::Image image, vk::ImageLayout src_layout,
-    vk::ImageLayout dst_layout, vk::AccessFlags2 src_access,
-    vk::AccessFlags2 dst_access, vk::PipelineStageFlags2 src_stage,
-    vk::PipelineStageFlags2 dst_stage,
-    vk::ImageSubresourceRange subresource_range,
-    vk::DependencyFlagBits dependency_flags = {},
-    uint32_t src_queue_family = vk::QueueFamilyIgnored,
-    uint32_t dst_queue_family = vk::QueueFamilyIgnored) {
+void effect::renderer::vulkan::insert_image_barrier_custom(
+    vk::CommandBuffer cmd, vk::Image image, ImageBarrierDesc barrier_desc) {
     auto barrier = vk::ImageMemoryBarrier2{}
                        .setImage(image)
-                       .setOldLayout(src_layout)
-                       .setNewLayout(dst_layout)
-                       .setSrcAccessMask(src_access)
-                       .setDstAccessMask(dst_access)
-                       .setSrcStageMask(src_stage)
-                       .setDstStageMask(dst_stage)
-                       .setSubresourceRange(subresource_range)
-                       .setSrcQueueFamilyIndex(src_queue_family)
-                       .setDstQueueFamilyIndex(dst_queue_family);
+                       .setOldLayout(barrier_desc.src_usage.layout)
+                       .setNewLayout(barrier_desc.dst_usage.layout)
+                       .setSrcAccessMask(barrier_desc.src_usage.access)
+                       .setDstAccessMask(barrier_desc.dst_usage.access)
+                       .setSrcStageMask(barrier_desc.src_usage.stages)
+                       .setDstStageMask(barrier_desc.dst_usage.stages)
+                       .setSubresourceRange(barrier_desc.subresource_range)
+                       .setSrcQueueFamilyIndex(barrier_desc.src_queue_family)
+                       .setDstQueueFamilyIndex(barrier_desc.dst_queue_family);
     cmd.pipelineBarrier2(
         vk::DependencyInfo{}.setImageMemoryBarriers(barrier).setDependencyFlags(
-            dependency_flags));
+            barrier_desc.dependency_flags));
+}
+
+void effect::renderer::vulkan::insert_buffer_barrier_custom(
+    vk::CommandBuffer cmd, vk::Buffer buffer, BufferBarrierDesc barrier_desc) {
+    auto barrier = vk::BufferMemoryBarrier2{}
+                       .setBuffer(buffer)
+                       .setSize(barrier_desc.buffer_size)
+                       .setSrcAccessMask(barrier_desc.src_usage.access)
+                       .setSrcStageMask(barrier_desc.src_usage.stages)
+                       .setDstAccessMask(barrier_desc.dst_usage.access)
+                       .setDstStageMask(barrier_desc.dst_usage.stages)
+                       .setSrcQueueFamilyIndex(barrier_desc.src_queue_family)
+                       .setDstQueueFamilyIndex(barrier_desc.dst_queue_family);
+    cmd.pipelineBarrier2(
+        vk::DependencyInfo{}.setDependencyFlags({}).setBufferMemoryBarriers(
+            barrier));
 }

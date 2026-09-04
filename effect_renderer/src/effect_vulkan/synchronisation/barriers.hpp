@@ -1,6 +1,7 @@
 #ifndef EFFECT_VULKAN_BARRIERS_HPP
 #define EFFECT_VULKAN_BARRIERS_HPP
 
+#include "effect_renderer/rendergraph/render_resource.hpp"
 #include "effect_vulkan/image/image.hpp"
 #include "vulkan/vulkan.hpp"
 #include <optional>
@@ -20,6 +21,23 @@ enum class BarrierType {
 
 };
 
+struct ImageBarrierDesc {
+    ImageUsage src_usage{};
+    ImageUsage dst_usage{};
+    vk::ImageSubresourceRange subresource_range{};
+    vk::DependencyFlags dependency_flags{};
+    uint32_t src_queue_family{vk::QueueFamilyIgnored};
+    uint32_t dst_queue_family{vk::QueueFamilyIgnored};
+};
+
+struct BufferBarrierDesc {
+    BufferUsage src_usage{};
+    BufferUsage dst_usage{};
+    vk::DeviceSize buffer_size{vk::WholeSize};
+    uint32_t src_queue_family{vk::QueueFamilyIgnored};
+    uint32_t dst_queue_family{vk::QueueFamilyIgnored};
+};
+
 consteval vk::ImageSubresourceRange default_image_range() {
     return vk::ImageSubresourceRange{}
         .setAspectMask(vk::ImageAspectFlagBits::eColor)
@@ -29,6 +47,13 @@ consteval vk::ImageSubresourceRange default_image_range() {
         .setLayerCount(1);
 }
 
+consteval ImageUsage swapchain_present_usage() {
+    return ImageUsage{.layout = vk::ImageLayout::ePresentSrcKHR,
+                      .stages =
+                          vk::PipelineStageFlagBits2::eColorAttachmentOutput,
+                      .access = {}};
+}
+
 // Ever expanding arguments symptom of lack of control. A rendergraph is sorely
 // needed
 void insert_image_barrier(
@@ -36,15 +61,11 @@ void insert_image_barrier(
     vk::ImageSubresourceRange subresource_range = default_image_range(),
     vk::DependencyFlags dependency_flags = {});
 
-void insert_image_barrier_custom(
-    vk::CommandBuffer cmd, vk::Image image, vk::ImageLayout src_layout,
-    vk::ImageLayout dst_layout, vk::AccessFlags2 src_access,
-    vk::AccessFlags2 dst_access, vk::PipelineStageFlags2 src_stage,
-    vk::PipelineStageFlags2 dst_stage,
-    vk::ImageSubresourceRange subresource_range,
-    vk::DependencyFlagBits dependency_flags,
-    uint32_t src_queue_family = vk::QueueFamilyIgnored,
-    uint32_t dst_queue_family = vk::QueueFamilyIgnored);
+void insert_image_barrier_custom(vk::CommandBuffer cmd, vk::Image image,
+                                 ImageBarrierDesc barrier_desc);
+
+void insert_buffer_barrier_custom(vk::CommandBuffer cmd, vk::Buffer buffer,
+                                  BufferBarrierDesc barrier_desc);
 
 } // namespace effect::renderer::vulkan
 
