@@ -20,9 +20,8 @@ void Renderer::begin_frame() {
 
     m_transfer_queue->begin_frame(m_frame_indices.frame_in_flight);
 
-    if (m_resize_needed) {
-        m_resize();
-        m_resize_needed = false;
+    if (m_swapchain_update_needed) {
+        m_update_swapchain();
     }
     m_swapchain.next_image(*m_device, current_frame,
                            m_frame_indices.frame_in_flight);
@@ -56,17 +55,18 @@ void Renderer::execute_render_graph(RenderGraph& graph) {
                              vk::DependencyFlagBits::eByRegion});
 }
 
-void Renderer::resize(uint32_t width, uint32_t height) {
-    m_resize_needed = true;
+void Renderer::update_swapchain(uint32_t width, uint32_t height) {
+    m_swapchain_update_needed = true;
     m_new_size.width = width;
     m_new_size.height = height;
 }
 
-void Renderer::m_resize() {
+void Renderer::m_update_swapchain() {
     m_device->device().waitIdle();
     m_swapchain.resize_swapchain(*m_device, m_new_size);
     m_gpu_resources->set_swapchain_info(
         {.extent = m_swapchain.extent(), .format = m_swapchain.format()});
+    m_swapchain_update_needed = false;
 }
 
 void Renderer::wait_idle() {

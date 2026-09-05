@@ -33,6 +33,7 @@ class Renderer {
   public:
     Instance& instance() { return m_instance; };
     vk::SurfaceKHR surface() { return m_swapchain.surface(); };
+    GPUResources& resources() { return *m_gpu_resources; }
 
     Renderer(Instance instance, std::unique_ptr<Device> device, Queue queue,
              Swapchain swapchain, std::unique_ptr<TransferQueue> transfer_queue,
@@ -48,22 +49,10 @@ class Renderer {
                                            Instance instance);
 
     void wait_idle();
-    void resize(uint32_t width, uint32_t height);
+    void update_swapchain(uint32_t width, uint32_t height);
 
     void begin_frame();
     void end_frame();
-
-    GraphicsPipelineID
-    create_graphics_pipeline(const GraphicsPipelineDesc& desc) {
-        return m_gpu_resources->create_graphics_pipeline(desc);
-    }
-    ColourAttachmentID
-    create_colour_attachment(const ColourAttachmentDesc& desc) {
-        return m_gpu_resources->create_colour_attachment(desc);
-    }
-    DepthAttachmentID create_depth_attachment(const DepthAttachmentDesc& desc) {
-        return m_gpu_resources->create_depth_attachment(desc);
-    }
 
     std::unique_ptr<RenderGraph> create_render_graph();
     void execute_render_graph(RenderGraph& graph);
@@ -75,7 +64,7 @@ class Renderer {
     ~Renderer();
 
   private:
-    void m_resize();
+    void m_update_swapchain();
 
     Instance m_instance;
     std::unique_ptr<Device> m_device;
@@ -85,7 +74,7 @@ class Renderer {
     std::unique_ptr<GPUResources> m_gpu_resources;
     std::vector<Frame> m_frames{};
     FrameIndices m_frame_indices{0, 0};
-    bool m_resize_needed{false};
+    bool m_swapchain_update_needed{false};
     vk::Extent2D m_new_size{};
 };
 
