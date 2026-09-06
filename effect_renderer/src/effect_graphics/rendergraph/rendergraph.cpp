@@ -9,6 +9,7 @@
 #include "effect_vulkan/pipeline/pipeline.hpp"
 #include "effect_vulkan/swapchain/swapchain.hpp"
 #include "effect_vulkan/synchronisation/barriers.hpp"
+#include "tracy/Tracy.hpp"
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
 #include <format>
@@ -129,6 +130,7 @@ void RenderGraph::execute(vk::CommandBuffer cmd,
                           vk::Image swapchain_image,
                           vk::ImageView swapchain_image_view,
                           vk::Extent2D swapchain_extent) {
+    ZoneScopedN("RenderGraph::execute");
 
     for (auto& pass_state : m_graphics_pass_states) {
         [[maybe_unused]] auto [_, _] =

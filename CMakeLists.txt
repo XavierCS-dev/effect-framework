@@ -18,6 +18,11 @@ set(FASTGLTF_VER "0.9.0")
 set(SDL_VER "3.4.4")
 
 
+if (ENABLE_TRACY STREQUAL True)
+  option(TRACY_ENABLE "" ON)
+  option(TRACY_ON_DEMAND "" ON)
+endif()
+
 add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/vk-bootstrap-${VKBOOTSTRAP_VER}" SYSTEM)
 add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/include" SYSTEM)
 add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/imgui-${IMGUI_VER}" SYSTEM)
@@ -25,8 +30,9 @@ add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/glm-${GLM_VER}" SYSTEN)
 add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/fastgltf-${FASTGLTF_VER}" SYSTEM)
 add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/stb" SYSTEM)
 add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/SDL3-${SDL_VER}" SYSTEM)
+add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/tracy" SYSTEM)
 
-set(PUBLIC_LIBS Vulkan::Vulkan vk-bootstrap VmaLib DearImGUI glm fastgltf stb SDL3::SDL3)
+set(PUBLIC_LIBS Vulkan::Vulkan vk-bootstrap VmaLib DearImGUI glm fastgltf stb SDL3::SDL3 Tracy::TracyClient)
 
 set_source_files_properties(
     "third_party/VulkanMemoryAllocator-${VMA_VER}/include/vk_mem_alloc.h"
@@ -43,20 +49,15 @@ set(LIBS EffectRenderer EffectCommon EffectGame)
 
 add_library(EffectFramework STATIC main.cpp)
 
-
 if(NOT CMAKE_BUILD_TYPE STREQUAL Release)
   set(CMAKE_BUILD_TYPE Debug)
   message("EFFECT ENGINE: Compiling in debug mode!")
-
 else()
   add_compile_definitions(NDEBUG)
   message("EFFECT_ENGINE: Compiling in release mode!")
   message("EFFECT_ENGINE: Set EFFECT_DEBUG_MODE env for debug mode.")
 endif()
 
-
-
-# TODO: Everything beyond this point
 
 set_target_properties(EffectFramework PROPERTIES CXX_STANDARD 26)
 set_target_properties(EffectFramework PROPERTIES EXPORT_COMPILE_COMMANDS ON)
