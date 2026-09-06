@@ -62,30 +62,23 @@ class GPUResources {
     GraphicsPipelineID
     create_graphics_pipeline(const GraphicsPipelineDesc& desc);
 
-    std::optional<Pipeline&> get(const PipelineID& id) {
-        return m_pipelines.get(id.idx);
-    }
-    std::optional<Image&> get(const ImageID& id) {
-        return m_images.get(id.idx);
-    }
-    std::optional<UnmanagedBuffer&> get(const BufferID& id) {
-        return m_buffers.get(id.idx);
-    }
-    std::optional<Sampler&> get(const SamplerID& id) {
-        return m_samplers.get(id.idx);
-    }
-
-    std::optional<DepthAttachment&> get(const DepthAttachmentID& id) {
-        return m_depth_attachments.get(id.idx);
-    }
-
-    std::optional<ColourAttachment&> get(const ColourAttachmentID& id) {
-        return m_colour_attachments.get(id.idx);
-    }
-
-    std::optional<GraphicsPipeline&> get(const GraphicsPipelineID& id) {
-        return m_graphics_pipelines.get(id.idx);
-    }
+    template <typename Self>
+    std::optional<Pipeline&> get(this Self&& self, const PipelineID& id);
+    template <typename Self>
+    std::optional<Image&> get(this Self&& self, const ImageID& id);
+    template <typename Self>
+    std::optional<UnmanagedBuffer&> get(this Self&& self, const BufferID& id);
+    template <typename Self>
+    std::optional<Sampler&> get(this Self&& self, const SamplerID& id);
+    template <typename Self>
+    std::optional<DepthAttachment&> get(this Self&& self,
+                                        const DepthAttachmentID& id);
+    template <typename Self>
+    std::optional<ColourAttachment&> get(this Self&& self,
+                                         const ColourAttachmentID& id);
+    template <typename Self>
+    std::optional<GraphicsPipeline&> get(this Self&& self,
+                                         const GraphicsPipelineID& id);
 
     void destroy_pipeline(const PipelineID& id);
     void destroy_image(const ImageID& id);
@@ -95,11 +88,9 @@ class GPUResources {
     void destroy_colour_attachment(const ColourAttachmentID& id);
     void destroy_graphics_pipeline(const GraphicsPipelineID& id);
 
-    /// It is the responsibility of the caller to ensure no resources are in
-    /// use!
+    /// Resize any images which are scaled to the swapchain
     void set_swapchain_info(const SwapchainInfo& info);
-    /// It is the responsibility of the caller to ensure no resources are in
-    /// use!
+    /// Resize any images which are scaled to the viewport
     void set_viewport_info(const ViewportInfo& info);
 
     void destroy();
@@ -143,6 +134,46 @@ class GPUResources {
     common::GenVec<ColourAttachment> m_colour_attachments{};
     common::GenVec<GraphicsPipeline> m_graphics_pipelines{};
 };
+template <typename Self>
+std::optional<Pipeline&> GPUResources::get(this Self&& self,
+                                           const PipelineID& id) {
+    return self.m_pipelines.get(id.idx);
+}
+
+template <typename Self>
+std::optional<Image&> GPUResources::get(this Self&& self, const ImageID& id) {
+    return self.m_images.get(id.idx);
+}
+
+template <typename Self>
+std::optional<UnmanagedBuffer&> GPUResources::get(this Self&& self,
+                                                  const BufferID& id) {
+    return self.m_buffers.get(id.idx);
+}
+
+template <typename Self>
+std::optional<Sampler&> GPUResources::get(this Self&& self,
+                                          const SamplerID& id) {
+    return self.m_samplers.get(id.idx);
+}
+
+template <typename Self>
+std::optional<DepthAttachment&> GPUResources::get(this Self&& self,
+                                                  const DepthAttachmentID& id) {
+    return self.m_depth_attachments.get(id.idx);
+}
+
+template <typename Self>
+std::optional<ColourAttachment&>
+GPUResources::get(this Self&& self, const ColourAttachmentID& id) {
+    return self.m_colour_attachments.get(id.idx);
+}
+
+template <typename Self>
+std::optional<GraphicsPipeline&>
+GPUResources::get(this Self&& self, const GraphicsPipelineID& id) {
+    return self.m_graphics_pipelines.get(id.idx);
+}
 
 } // namespace effect::renderer::vulkan
 

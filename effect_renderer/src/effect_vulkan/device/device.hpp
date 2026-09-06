@@ -71,7 +71,7 @@ class Device {
 
     vk::DeviceAddress get_buffer_address(const UnmanagedBuffer& buffer) const;
 
-    void wait_idle() { m_device.waitIdle(); }
+    void wait_idle() const { m_device.waitIdle(); }
 
     void destroy();
 

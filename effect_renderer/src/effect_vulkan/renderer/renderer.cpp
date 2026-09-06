@@ -57,15 +57,14 @@ void Renderer::execute_render_graph(RenderGraph& graph) {
 
 void Renderer::update_swapchain(uint32_t width, uint32_t height) {
     m_swapchain_update_needed = true;
-    m_new_size.width = width;
-    m_new_size.height = height;
+    m_new_swapchain_info.extent.width = width;
+    m_new_swapchain_info.extent.height = height;
 }
 
 void Renderer::m_update_swapchain() {
     m_device->device().waitIdle();
-    m_swapchain.resize_swapchain(*m_device, m_new_size);
-    m_gpu_resources->set_swapchain_info(
-        {.extent = m_swapchain.extent(), .format = m_swapchain.format()});
+    m_swapchain.resize_swapchain(*m_device, m_new_swapchain_info.extent);
+    m_gpu_resources->set_swapchain_info(swapchain_info());
     m_swapchain_update_needed = false;
 }
 

@@ -34,6 +34,9 @@ class Renderer {
     Instance& instance() { return m_instance; };
     vk::SurfaceKHR surface() { return m_swapchain.surface(); };
     GPUResources& resources() { return *m_gpu_resources; }
+    SwapchainInfo swapchain_info() {
+        return {.extent = m_swapchain.extent(), .format = m_swapchain.format()};
+    }
 
     Renderer(Instance instance, std::unique_ptr<Device> device, Queue queue,
              Swapchain swapchain, std::unique_ptr<TransferQueue> transfer_queue,
@@ -75,7 +78,7 @@ class Renderer {
     std::vector<Frame> m_frames{};
     FrameIndices m_frame_indices{0, 0};
     bool m_swapchain_update_needed{false};
-    vk::Extent2D m_new_size{};
+    SwapchainInfo m_new_swapchain_info{};
 };
 
 } // namespace effect::renderer::vulkan

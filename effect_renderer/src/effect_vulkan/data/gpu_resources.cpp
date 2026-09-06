@@ -218,7 +218,7 @@ void GPUResources::set_swapchain_info(const SwapchainInfo& info) {
     bool extent_changed = info.extent.width != m_swapchain_info.extent.width ||
                           info.extent.height != m_swapchain_info.extent.height;
     m_swapchain_info = info;
-
+    m_device.wait_idle();
     if (extent_changed) {
         update_attachment_scaling(AttachmentScaling::eLockToSwapchain);
     }
@@ -228,7 +228,7 @@ void GPUResources::set_viewport_info(const ViewportInfo& info) {
     bool extent_changed = info.extent.width != m_viewport_info.extent.width ||
                           info.extent.height != m_viewport_info.extent.height;
     m_viewport_info = info;
-
+    m_device.wait_idle();
     if (extent_changed) {
         update_attachment_scaling(AttachmentScaling::eLockToViewport);
     }
