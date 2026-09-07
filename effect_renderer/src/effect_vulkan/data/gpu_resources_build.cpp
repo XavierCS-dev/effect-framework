@@ -1,6 +1,7 @@
 #include "effect_renderer/limits.hpp"
 #include "effect_vulkan/common.hpp"
 #include "effect_vulkan/data/gpu_resources.hpp"
+#include "effect_vulkan/transfer/transfer_queue.hpp"
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
 #include <array>
@@ -10,7 +11,8 @@ using namespace effect::renderer::vulkan;
 using namespace effect::renderer;
 
 std::unique_ptr<GPUResources>
-GPUResources::build(const Device& device, const GPUResourcesDesc& desc) {
+GPUResources::build(const Device& device, TransferQueue& transfer_queue,
+                    const GPUResourcesDesc& desc) {
     std::array<vk::DescriptorSetLayoutBinding, 2> bindings = {
         vk::DescriptorSetLayoutBinding{}
             .setBinding(0)
@@ -50,6 +52,7 @@ GPUResources::build(const Device& device, const GPUResourcesDesc& desc) {
     auto attachment_set = device.create_descriptor_set(attachment_set_layout);
 
     return std::make_unique<GPUResources>(
-        device, desc.swapchain_info, desc.viewport_info, tex_sampler_set,
-        tex_sampler_set_layout, attachment_set, attachment_set_layout);
+        device, transfer_queue, desc.swapchain_info, desc.viewport_info,
+        tex_sampler_set, tex_sampler_set_layout, attachment_set,
+        attachment_set_layout);
 }

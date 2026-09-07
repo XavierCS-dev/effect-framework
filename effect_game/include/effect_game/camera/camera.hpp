@@ -18,6 +18,7 @@ struct Camera3D {
     CameraMatrices matricies{};
     static Camera3D build(const Camera3DDesc& desc);
 
+    static consteval size_t data_size() { return sizeof(CameraMatrices); }
     std::span<const std::byte> data_ref() const;
     std::array<std::byte, sizeof(CameraMatrices)> data() const;
 };

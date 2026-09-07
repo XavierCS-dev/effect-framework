@@ -16,6 +16,8 @@
 #include "effect_vulkan/texture/sampler.hpp"
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
+#include <cstddef>
+#include <span>
 
 namespace effect::renderer::vulkan {
 
@@ -30,12 +32,14 @@ struct GPUResourcesDesc {
 
 class GPUResources {
   public:
-    GPUResources(const Device& device, SwapchainInfo swapchain_info,
-                 ViewportInfo viewport_info, DescriptorSet tex_sampler_set,
+    GPUResources(const Device& device, TransferQueue& transfer_queue,
+                 SwapchainInfo swapchain_info, ViewportInfo viewport_info,
+                 DescriptorSet tex_sampler_set,
                  DescriptorSetLayout tex_sampler_set_layout,
                  DescriptorSet attachment_set,
                  DescriptorSetLayout attachment_set_layout)
-        : m_device(device), m_tex_sampler_set{std::move(tex_sampler_set)},
+        : m_device(device), m_transfer_queue{transfer_queue},
+          m_tex_sampler_set{std::move(tex_sampler_set)},
           m_tex_sampler_set_layout{std::move(tex_sampler_set_layout)},
           m_attachment_set(std::move(attachment_set)),
           m_attachment_set_layout(std::move(attachment_set_layout)),
@@ -50,6 +54,7 @@ class GPUResources {
 
     /// Takes a copy of the device reference
     static std::unique_ptr<GPUResources> build(const Device& device,
+                                               TransferQueue& transfer_queue,
                                                const GPUResourcesDesc& desc);
 
     PipelineID create_pipeline(const PipelineDesc& desc);
@@ -79,6 +84,9 @@ class GPUResources {
     template <typename Self>
     std::optional<GraphicsPipeline&> get(this Self&& self,
                                          const GraphicsPipelineID& id);
+
+    void write_buffer(std::span<const std::byte> data, BufferID buffer,
+                      size_t byte_offset);
 
     void destroy_pipeline(const PipelineID& id);
     void destroy_image(const ImageID& id);
@@ -120,6 +128,7 @@ class GPUResources {
                             float scale);
 
     const Device& m_device;
+    TransferQueue& m_transfer_queue;
     DescriptorSet m_tex_sampler_set{};
     DescriptorSetLayout m_tex_sampler_set_layout{};
     DescriptorSet m_attachment_set{};
