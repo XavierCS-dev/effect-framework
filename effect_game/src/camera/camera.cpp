@@ -18,14 +18,17 @@ using namespace effect::game;
 
 Camera3D Camera3D::build([[maybe_unused]] const Camera3DDesc& desc) {
 
-    return {.matrices = {.projection = build_projection(
-                             desc.width, desc.height, desc.fovy, desc.near,
-                             desc.far, desc.projection_type),
+    return {CameraMatrices{.projection = build_projection(
+                               desc.width, desc.height, desc.fovy, desc.near,
+                               desc.far, desc.projection_type),
 
-                         .view = glm::identity<glm::mat4>()},
-            .near = desc.near,
-            .far = desc.far,
-            .projection_type = desc.projection_type};
+                           .view = glm::identity<glm::mat4>()},
+            desc.width,
+            desc.height,
+            desc.fovy,
+            desc.near,
+            desc.far,
+            desc.projection_type};
 }
 
 glm::mat4 Camera3D::build_projection(float width, float height, float fovy,
@@ -45,18 +48,24 @@ glm::mat4 Camera3D::build_projection(float width, float height, float fovy,
     return projection;
 }
 
-void Camera3D::update_projection(float width, float height, float fovy) {
-    matrices.projection =
-        build_projection(width, height, fovy, near, far, projection_type);
+void Camera3D::update_projection() {
+    m_matrices.projection = build_projection(m_width, m_height, m_fovy, m_near,
+                                             m_far, m_projection_type);
 }
 
+void Camera3D::set_dimensions(float width, float height) {
+    m_width = width;
+    m_height = height;
+}
+void Camera3D::set_fov(float fovy) { m_fovy = fovy; }
+
 std::span<const std::byte> Camera3D::data_ref() const {
-    const std::byte* ptr = reinterpret_cast<const std::byte*>(&matrices);
-    return std::span<const std::byte>(ptr, sizeof(matrices));
+    const std::byte* ptr = reinterpret_cast<const std::byte*>(&m_matrices);
+    return std::span<const std::byte>(ptr, sizeof(m_matrices));
 }
 
 std::array<std::byte, sizeof(CameraMatrices)> Camera3D::data() const {
     std::array<std::byte, sizeof(CameraMatrices)> camera_data;
-    std::memcpy(camera_data.data(), &matrices, sizeof(CameraMatrices));
+    std::memcpy(camera_data.data(), &m_matrices, sizeof(CameraMatrices));
     return camera_data;
 }
