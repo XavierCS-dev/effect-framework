@@ -44,6 +44,10 @@ class GraphicsContext {
         return m_gpu_resurces.get(depth_attachment).value();
     }
 
+    vk::DeviceAddress get_buffer_address(BufferID buffer) {
+        return m_gpu_resurces.get_buffer_address(buffer);
+    }
+
     void bind_global_descriptors() {
         command_buffer.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
                                           pipeline.layout, 0,

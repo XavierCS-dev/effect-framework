@@ -7,7 +7,18 @@
 #include <vector>
 namespace effect::game {
 
-struct Camera3DDesc {};
+enum class ProjectionType {
+    ePerspective,
+};
+
+struct Camera3DDesc {
+    float width{};
+    float height{};
+    float fovy{};
+    float near{};
+    float far{};
+    ProjectionType projection_type{};
+};
 
 struct CameraMatrices {
     glm::mat4 projection{};
@@ -15,9 +26,16 @@ struct CameraMatrices {
 };
 
 struct Camera3D {
-    CameraMatrices matricies{};
+    CameraMatrices matrices{};
+    float near{};
+    float far{};
+    ProjectionType projection_type{};
     static Camera3D build(const Camera3DDesc& desc);
 
+    static glm::mat4 build_projection(float width, float height, float fovy,
+                                      float near, float far,
+                                      ProjectionType projection_type);
+    void update_projection(float width, float height, float fovy);
     static consteval size_t data_size() { return sizeof(CameraMatrices); }
     std::span<const std::byte> data_ref() const;
     std::array<std::byte, sizeof(CameraMatrices)> data() const;

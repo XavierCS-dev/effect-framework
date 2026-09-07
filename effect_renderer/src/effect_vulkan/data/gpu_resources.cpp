@@ -106,6 +106,17 @@ vk::Extent3D GPUResources::get_extent(vk::Extent3D extent,
     return {};
 }
 
+vk::DeviceAddress GPUResources::get_buffer_address(BufferID buffer) {
+    auto buffer_resource = m_buffers.get(buffer.idx);
+    if (!buffer_resource) {
+        effect::log_err(std::format("Failed to get address for buffer idx: {}, "
+                                    "gen: {} !, buffer does not exist",
+                                    buffer.idx.index, buffer.idx.generation),
+                        std::source_location::current(), true);
+    }
+    return m_device.get_buffer_address(*buffer_resource);
+}
+
 void GPUResources::update_attachment_set(const ColourAttachmentID& id) {
     auto attachment = m_colour_attachments.get(id.idx);
     m_device.update_descriptor_sets(

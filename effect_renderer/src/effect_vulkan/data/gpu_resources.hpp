@@ -85,6 +85,8 @@ class GPUResources {
     std::optional<GraphicsPipeline&> get(this Self&& self,
                                          const GraphicsPipelineID& id);
 
+    vk::DeviceAddress get_buffer_address(BufferID buffer);
+
     void write_buffer(std::span<const std::byte> data, BufferID buffer,
                       size_t byte_offset);
 
