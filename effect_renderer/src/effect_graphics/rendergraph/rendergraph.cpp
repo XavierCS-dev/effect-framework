@@ -178,12 +178,20 @@ void RenderGraph::execute(vk::CommandBuffer cmd,
 
         auto pipeline = gpu_resources.get(pass_state.pipeline).value();
 
-        GraphicsContext context{gpu_resources,
-                                cmd,
-                                swapchain_image_view,
-                                pipeline.pipeline,
-                                gpu_resources.get_graphics_descriptor_sets(),
-                                swapchain_extent};
+        GraphicsContext context{
+            gpu_resources,
+            cmd,
+            swapchain_image_view,
+            pipeline.pipeline,
+            gpu_resources.get_graphics_descriptor_sets(),
+            swapchain_extent,
+            vk::Viewport{}
+                .setX(0)
+                .setY(swapchain_extent.height)
+                .setMinDepth(0.0)
+                .setMaxDepth(1.0)
+                .setWidth(swapchain_extent.width)
+                .setHeight(-static_cast<int32_t>(swapchain_extent.height))};
         pass_state.m_callback(context);
     }
 }
