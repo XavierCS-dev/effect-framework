@@ -49,8 +49,9 @@ glm::mat4 Camera3D::build_projection(float width, float height, float fovy,
 }
 
 void Camera3D::update_projection() {
-    m_matrices.projection = build_projection(m_width, m_height, m_fovy, m_near,
-                                             m_far, m_projection_type);
+    // Swapped near and far for reverse depth
+    m_matrices.projection = build_projection(m_width, m_height, m_fovy, m_far,
+                                             m_near, m_projection_type);
 }
 
 void Camera3D::set_dimensions(float width, float height) {
