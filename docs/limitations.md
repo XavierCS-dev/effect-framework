@@ -49,7 +49,8 @@ are not synchronised, it is on you to deal with the consequences.
 
 # Camera and coordinate spaces.
 
-A left handed coordinate system is used, +y is up, +x is right, +z is into the screen achieved by flipping the vulkan viewport. Reverse depth is utilised.
+A left handed coordinate system is used, +y is up, +x is right, +z is into the screen achieved by flipping the vulkan viewport. Reverse depth is utilised,
+and the near and far planes are swap to compensate
 
 # Using the renderer
 
