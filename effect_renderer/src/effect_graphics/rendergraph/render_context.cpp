@@ -2,6 +2,7 @@
 #include "effect_renderer/rendergraph/render_context.hpp"
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
+#include <print>
 #include <span>
 #include <vector>
 
@@ -34,72 +35,27 @@ void GraphicsContext::bind_pipeline() {
                                 pipeline.pipeline);
 }
 
-void GraphicsContext::set_viewport() {
-    command_buffer.setViewport(0, viewport);
+vk::RenderingAttachmentInfo GraphicsContext::colour_rendering_attachment_info(
+    ColourAttachmentID attachment, vk::AttachmentLoadOp load_op,
+    vk::ClearColorValue clear_colour) {
+    auto colour_image = get(attachment);
+    return vk::RenderingAttachmentInfo{}
+        .setImageView(colour_image.image.image_view)
+        .setImageLayout(vk::ImageLayout::eColorAttachmentOptimal)
+        .setLoadOp(load_op)
+        .setStoreOp(vk::AttachmentStoreOp::eStore)
+        .setClearValue(vk::ClearValue{}.setColor(clear_colour));
 }
 
-void GraphicsContext::set_scissor(vk::Offset2D offset, vk::Extent2D size) {
-    command_buffer.setScissor(0, vk::Rect2D{offset, size});
+vk::RenderingAttachmentInfo
+GraphicsContext::depth_rendering_attachment_info(DepthAttachmentID attachment,
+                                                 vk::AttachmentLoadOp load_op) {
+    auto depth_image = get(attachment);
+    return vk::RenderingAttachmentInfo{}
+        .setImageView(depth_image.image.image_view)
+        .setImageLayout(vk::ImageLayout::eDepthAttachmentOptimal)
+        .setLoadOp(load_op)
+        .setStoreOp(vk::AttachmentStoreOp::eStore)
+        .setClearValue(vk::ClearValue{}.setDepthStencil(
+            vk::ClearDepthStencilValue{}.setDepth(0.0f)));
 }
-
-void GraphicsContext::set_colour_attachments(
-    std::span<ColourAttachmentInfo> attachments) {
-    m_colour_attachments.assign(attachments.begin(), attachments.end());
-}
-
-void GraphicsContext::set_depth_attachments(
-    std::span<DepthAttachmentInfo> attachments) {
-    m_depth_attachments.assign(attachments.begin(), attachments.end());
-}
-
-void GraphicsContext::set_colour_attachments(
-    std::vector<ColourAttachmentInfo> attachments) {
-    m_colour_attachments = std::move(attachments);
-}
-
-void GraphicsContext::set_depth_attachments(
-    std::vector<DepthAttachmentInfo> attachments) {
-    m_depth_attachments = std::move(attachments);
-}
-
-void GraphicsContext::begin_rendering() {
-    std::vector<vk::RenderingAttachmentInfo> colour_attachments{};
-    colour_attachments.reserve(m_colour_attachments.size());
-    std::vector<vk::RenderingAttachmentInfo> depth_attachments{};
-    depth_attachments.reserve(m_depth_attachments.size());
-
-    for (auto& attachment : m_colour_attachments) {
-        auto& colour_attachment =
-            m_gpu_resources.get(attachment.attachment).value();
-        colour_attachments.push_back(
-            vk::RenderingAttachmentInfo{}
-                .setImageView(colour_attachment.image.image_view)
-                .setImageLayout(vk::ImageLayout::eColorAttachmentOptimal)
-                .setLoadOp(attachment.load_op)
-                .setStoreOp(vk::AttachmentStoreOp::eStore)
-                .setClearValue(
-                    vk::ClearValue{}.setColor(attachment.clear_value)));
-    }
-
-    for (auto& attachment : m_depth_attachments) {
-        auto& depth_attachment =
-            m_gpu_resources.get(attachment.attachment).value();
-        depth_attachments.push_back(
-            vk::RenderingAttachmentInfo{}
-                .setImageView(depth_attachment.image.image_view)
-                .setImageLayout(vk::ImageLayout::eDepthAttachmentOptimal)
-                .setLoadOp(attachment.load_op)
-                .setStoreOp(vk::AttachmentStoreOp::eStore)
-                .setClearValue(vk::ClearValue{}.setDepthStencil(
-                    vk::ClearDepthStencilValue{}.setDepth(0.0f).setStencil(
-                        0))));
-    }
-    command_buffer.beginRendering(
-        vk::RenderingInfo{}
-            .setColorAttachments(colour_attachments)
-            .setLayerCount(1)
-            .setPDepthAttachment(depth_attachments.data())
-            .setRenderArea(vk::Rect2D{vk::Offset2D{0, 0}, swapchain_extent}));
-}
-
-void GraphicsContext::end_rendering() { command_buffer.endRendering(); }

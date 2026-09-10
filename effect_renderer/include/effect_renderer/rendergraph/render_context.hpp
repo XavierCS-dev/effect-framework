@@ -38,26 +38,18 @@ class GraphicsContext {
 
     vk::DeviceAddress get_buffer_address(BufferID buffer);
 
+    vk::RenderingAttachmentInfo
+    colour_rendering_attachment_info(ColourAttachmentID attachment,
+                                     vk::AttachmentLoadOp load_op,
+                                     vk::ClearColorValue clear_colour = {});
+
+    vk::RenderingAttachmentInfo
+    depth_rendering_attachment_info(DepthAttachmentID attachment,
+                                    vk::AttachmentLoadOp load_op);
+
     void bind_global_descriptors();
 
     void bind_pipeline();
-
-    template <typename T>
-    void push_constants(vk::ShaderStageFlags shader_stage, size_t offset,
-                        T data);
-
-    void begin_rendering();
-
-    void end_rendering();
-
-    /// Set the viewport based on the renderer viewport
-    void set_viewport();
-    /// Set the scissor based on user selection
-    void set_scissor(vk::Offset2D offset, vk::Extent2D size);
-    void set_colour_attachments(std::span<ColourAttachmentInfo> attachments);
-    void set_depth_attachments(std::span<DepthAttachmentInfo> attachments);
-    void set_colour_attachments(std::vector<ColourAttachmentInfo> attachments);
-    void set_depth_attachments(std::vector<DepthAttachmentInfo> attachments);
 
     vk::CommandBuffer command_buffer;
     vk::ImageView swapchain_image;
@@ -68,16 +60,7 @@ class GraphicsContext {
   private:
     vulkan::GPUResources& m_gpu_resources;
     GlobalGraphicsDescriptors m_graphics_descriptors{};
-    std::vector<ColourAttachmentInfo> m_colour_attachments{};
-    std::vector<DepthAttachmentInfo> m_depth_attachments{};
 };
-
-template <typename T>
-void GraphicsContext::push_constants(vk::ShaderStageFlags shader_stage,
-                                     size_t offset, T data) {
-    command_buffer.pushConstants(pipeline.layout, shader_stage, offset,
-                                 sizeof(T), &data);
-}
 
 } // namespace effect::renderer
 
