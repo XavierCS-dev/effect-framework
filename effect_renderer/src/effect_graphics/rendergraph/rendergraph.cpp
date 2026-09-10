@@ -84,6 +84,11 @@ RenderGraph::build_graphics_pass_state(const GraphicsPass& pass) {
     }
     GraphicsPassState pass_state{};
     for (const auto& [name, usage] : pass.m_buffers) {
+        if (!m_buffers.contains(name)) {
+            effect::log_err(
+                std::format("{} is not a rendergraph registered buffer", name),
+                std::source_location::current(), true);
+        }
         auto& buffer_resource = m_buffers.at(name);
         pass_state.buffer_barriers.push_back({.buffer = buffer_resource.buffer,
                                               .src = buffer_resource.usage,
@@ -91,6 +96,13 @@ RenderGraph::build_graphics_pass_state(const GraphicsPass& pass) {
         buffer_resource.usage = usage;
     }
     for (const auto& [name, usage] : pass.m_colour_attachments) {
+        if (!m_colour_attachments.contains(name)) {
+            effect::log_err(
+                std::format(
+                    "{} is not a rendergraph registed colour attachment", name),
+                std::source_location::current(), true);
+        }
+
         auto& colour_attachment = m_colour_attachments.at(name);
         pass_state.colour_attachment_barriers.push_back(
             {.attachment = colour_attachment.attachment,
@@ -99,6 +111,13 @@ RenderGraph::build_graphics_pass_state(const GraphicsPass& pass) {
         colour_attachment.usage = usage;
     }
     for (const auto& [name, usage] : pass.m_depth_attachments) {
+        if (!m_depth_attachments.contains(name)) {
+            effect::log_err(
+                std::format("{} is not a rendergraph registed depth attachment",
+                            name),
+                std::source_location::current(), true);
+        }
+
         auto& depth_attachment = m_depth_attachments.at(name);
         pass_state.depth_attachment_barriers.push_back(
             {.attachment = depth_attachment.attachment,
