@@ -41,3 +41,28 @@ This will apply likewise when updating the viewport information.
 
 However, what will not happen are updates to the formats of colour attachments. This
 is currently unsupported due to complexity
+
+# Using the rendergraph
+
+The rendergraph only synchronises what you properly declare and add to passes. If you misuse resources in passes where they
+are not synchronised, it is on you to deal with the consequences.
+
+# Camera and coordinate spaces.
+
+A left handed coordinate system is used, +y is up, +x is right, +z is into the screen achieved by flipping the vulkan viewport. Reverse depth is utilised.
+
+# Using the renderer
+
+`renderer->begin_frame()` and `renderer->end_frame()` must be called at the begging and end of every frame. The consequences of not doing so are on you.
+
+# Error handling.
+
+Currently major errors simply print to stdout and abort. The plan is to switch to either exceptions or expected / optional.
+
+# Queue families
+
+The first suitable queue family is chosen.
+
+# Disclaimer
+
+There are no guarantees of quality, correctness, security, timely bugfixes or any other possible expectations
