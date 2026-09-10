@@ -117,6 +117,8 @@ RenderGraph::build_graphics_pass_state(const GraphicsPass& pass) {
 }
 
 void RenderGraph::compile() {
+    ZoneScopedN("RenderGraph::compile");
+
     m_graphics_pass_states.clear();
     reset_swapchain_usage();
     for (auto& pass : m_graphics_passes) {
