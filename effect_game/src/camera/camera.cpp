@@ -2,13 +2,17 @@
 #include "glm/ext/matrix_clip_space.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
 #include "glm/ext/matrix_transform.hpp"
+#include "glm/ext/vector_float3.hpp"
+#include "glm/geometric.hpp"
 #include "glm/gtc/matrix_transform.hpp"
 #include "glm/trigonometric.hpp"
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstring>
 #include <memory>
+#include <print>
 #include <span>
 #include <vector>
 
@@ -54,11 +58,46 @@ void Camera3D::update_projection() {
                                              m_near, m_projection_type);
 }
 
+glm::mat4 Camera3D::build_view(glm::vec3 position, glm::vec3 front,
+                               glm::vec3 up) {
+    return glm::lookAt(position, position + front, up);
+}
+
+void Camera3D::update_view() {
+    m_matrices.view = build_view(m_position, m_front, m_up);
+}
+
 void Camera3D::set_dimensions(float width, float height) {
     m_width = width;
     m_height = height;
 }
 void Camera3D::set_fov(float fovy) { m_fovy = fovy; }
+
+void Camera3D::set_position(glm::vec3 position) {
+    m_position = m_speed * position;
+}
+
+void Camera3D::translate(glm::vec3 velocity) {
+    m_position += velocity.z * m_speed * m_front;
+    m_position -=
+        velocity.x * m_speed * glm::normalize(glm::cross(m_front, m_up));
+}
+
+void Camera3D::set_speed(float speed) { m_speed = speed; }
+
+void Camera3D::move_view(float x_movement, float y_movement) {
+    m_yaw -= x_movement * m_look_speed;
+    m_pitch -= y_movement * m_look_speed;
+    if (m_pitch > 89.0) {
+        m_pitch = 89.0;
+    } else if (m_pitch < -89.0) {
+        m_pitch = -89.0;
+    }
+    m_front.x = std::cos(glm::radians(m_yaw)) * std::cos(glm::radians(m_pitch));
+    m_front.y = std::sin(glm::radians(m_pitch));
+    m_front.z = std::sin(glm::radians(m_yaw)) * std::cos(glm::radians(m_pitch));
+    m_front = glm::normalize(m_front);
+}
 
 std::span<const std::byte> Camera3D::data_ref() const {
     const std::byte* ptr = reinterpret_cast<const std::byte*>(&m_matrices);

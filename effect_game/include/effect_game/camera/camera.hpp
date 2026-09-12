@@ -1,7 +1,9 @@
 #ifndef EFFECT_RENDERER_CAMERA_HPP
 #define EFFECT_RENDERER_CAMERA_HPP
 
+#include "glm/detail/qualifier.hpp"
 #include "glm/ext/matrix_float4x4.hpp"
+#include "glm/ext/vector_float3.hpp"
 #include <cstddef>
 #include <span>
 #include <vector>
@@ -45,10 +47,18 @@ class Camera3D {
     static glm::mat4 build_projection(float width, float height, float fovy,
                                       float near, float far,
                                       ProjectionType projection_type);
+    static glm::mat4 build_view(glm::vec3 position, glm::vec3 front,
+                                glm::vec3 up);
     void update_projection();
+    void update_view();
 
     void set_dimensions(float width, float height);
     void set_fov(float fovy);
+    void set_position(glm::vec3 position);
+    void translate(glm::vec3 velocity);
+    void set_speed(float speed);
+
+    void move_view(float x_movement, float y_movement);
 
     static consteval size_t data_size() { return sizeof(CameraMatrices); }
     std::span<const std::byte> data_ref() const;
@@ -62,6 +72,13 @@ class Camera3D {
     float m_near{};
     float m_far{};
     ProjectionType m_projection_type{};
+    glm::vec3 m_position{0.0, 0.0, 0.0};
+    glm::vec3 m_front{0.0, 0.0, 1.0};
+    glm::vec3 m_up{0.0, 1.0, 0.0};
+    float m_speed = 1.0;
+    float m_look_speed = 0.1;
+    float m_yaw{90.0};
+    float m_pitch{};
 };
 } // namespace effect::game
 
