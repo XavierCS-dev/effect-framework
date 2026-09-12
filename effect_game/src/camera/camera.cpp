@@ -75,7 +75,7 @@ void Camera3D::set_dimensions(float width, float height) {
 }
 void Camera3D::set_fov(float fovy) { m_fovy = fovy; }
 
-void Camera3D::set_position(glm::vec3 position) { m_position = position; }
+void Camera3D::set_translation(glm::vec3 position) { m_position = position; }
 
 void Camera3D::translate(glm::vec3 velocity) {
     m_position += velocity.z * m_move_speed * m_front;
@@ -87,7 +87,12 @@ void Camera3D::set_move_speed(float move_speed) { m_move_speed = move_speed; }
 
 void Camera3D::set_look_speed(float look_speed) { m_look_speed = look_speed; }
 
-void Camera3D::move_view(float x_movement, float y_movement) {
+void Camera3D::set_rotation(float yaw, float pitch) {
+    m_yaw = yaw;
+    m_pitch = pitch;
+}
+
+void Camera3D::rotate(float x_movement, float y_movement) {
     m_yaw -= x_movement * m_look_speed;
     m_pitch -= y_movement * m_look_speed;
     if (m_pitch > 89.0) {

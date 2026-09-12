@@ -58,12 +58,12 @@ class Camera3D {
 
     void set_dimensions(float width, float height);
     void set_fov(float fovy);
-    void set_position(glm::vec3 position);
+    void set_translation(glm::vec3 position);
     void translate(glm::vec3 velocity);
     void set_move_speed(float move_speed);
     void set_look_speed(float look_speed);
-
-    void move_view(float x_movement, float y_movement);
+    void set_rotation(float yaw, float pitch);
+    void rotate(float x_movement, float y_movement);
 
     static consteval size_t data_size() { return sizeof(CameraMatrices); }
     std::span<const std::byte> data_ref() const;
