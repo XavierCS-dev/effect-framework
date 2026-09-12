@@ -32,7 +32,9 @@ Camera3D Camera3D::build([[maybe_unused]] const Camera3DDesc& desc) {
             desc.fovy,
             desc.near,
             desc.far,
-            desc.projection_type};
+            desc.projection_type,
+            desc.move_speed,
+            desc.look_speed};
 }
 
 glm::mat4 Camera3D::build_projection(float width, float height, float fovy,
@@ -73,17 +75,17 @@ void Camera3D::set_dimensions(float width, float height) {
 }
 void Camera3D::set_fov(float fovy) { m_fovy = fovy; }
 
-void Camera3D::set_position(glm::vec3 position) {
-    m_position = m_speed * position;
-}
+void Camera3D::set_position(glm::vec3 position) { m_position = position; }
 
 void Camera3D::translate(glm::vec3 velocity) {
-    m_position += velocity.z * m_speed * m_front;
+    m_position += velocity.z * m_move_speed * m_front;
     m_position -=
-        velocity.x * m_speed * glm::normalize(glm::cross(m_front, m_up));
+        velocity.x * m_move_speed * glm::normalize(glm::cross(m_front, m_up));
 }
 
-void Camera3D::set_speed(float speed) { m_speed = speed; }
+void Camera3D::set_move_speed(float move_speed) { m_move_speed = move_speed; }
+
+void Camera3D::set_look_speed(float look_speed) { m_look_speed = look_speed; }
 
 void Camera3D::move_view(float x_movement, float y_movement) {
     m_yaw -= x_movement * m_look_speed;

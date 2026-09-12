@@ -25,6 +25,8 @@ struct Camera3DDesc {
     /// Far plane distance
     float far{};
     ProjectionType projection_type{};
+    float move_speed{};
+    float look_speed{};
 };
 
 struct CameraMatrices {
@@ -38,9 +40,11 @@ class Camera3D {
     ProjectionType projection_type() { return m_projection_type; }
 
     Camera3D(CameraMatrices matrices, float width, float height, float fovy,
-             float near, float far, ProjectionType projection_type)
+             float near, float far, ProjectionType projection_type,
+             float move_speed, float look_speed)
         : m_matrices{matrices}, m_width{width}, m_height{height}, m_fovy{fovy},
-          m_near{near}, m_far{far}, m_projection_type{projection_type} {}
+          m_near{near}, m_far{far}, m_projection_type{projection_type},
+          m_move_speed{move_speed}, m_look_speed{look_speed} {}
 
     static Camera3D build(const Camera3DDesc& desc);
 
@@ -56,7 +60,8 @@ class Camera3D {
     void set_fov(float fovy);
     void set_position(glm::vec3 position);
     void translate(glm::vec3 velocity);
-    void set_speed(float speed);
+    void set_move_speed(float move_speed);
+    void set_look_speed(float look_speed);
 
     void move_view(float x_movement, float y_movement);
 
@@ -72,11 +77,11 @@ class Camera3D {
     float m_near{};
     float m_far{};
     ProjectionType m_projection_type{};
+    float m_move_speed = 1.0;
+    float m_look_speed = 0.1;
     glm::vec3 m_position{0.0, 0.0, 0.0};
     glm::vec3 m_front{0.0, 0.0, 1.0};
     glm::vec3 m_up{0.0, 1.0, 0.0};
-    float m_speed = 1.0;
-    float m_look_speed = 0.1;
     float m_yaw{90.0};
     float m_pitch{};
 };
