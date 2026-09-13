@@ -22,29 +22,27 @@ using namespace effect::game;
 
 Camera3D Camera3D::build([[maybe_unused]] const Camera3DDesc& desc) {
 
-    return {CameraMatrices{.projection = build_projection(
-                               desc.width, desc.height, desc.fovy, desc.near,
-                               desc.far, desc.projection_type),
+    return {CameraMatrices{
+                .projection = build_projection(desc.width, desc.height,
+                                               desc.fovy, desc.projection_type),
 
-                           .view = glm::identity<glm::mat4>()},
+                .view = glm::identity<glm::mat4>()},
             desc.width,
             desc.height,
             desc.fovy,
-            desc.near,
-            desc.far,
             desc.projection_type,
             desc.move_speed,
             desc.look_speed};
 }
 
 glm::mat4 Camera3D::build_projection(float width, float height, float fovy,
-                                     float near, float far,
                                      ProjectionType projection_type) {
     glm::mat4 projection{glm::identity<glm::mat4>()};
 
     switch (projection_type) {
     case effect::game::ProjectionType::ePerspective:
-        projection = glm::perspectiveFov(fovy, width, height, near, far);
+        // Swapped near and far for reverse depth
+        projection = glm::perspectiveFov(fovy, width, height, m_far, m_near);
         break;
     default:
         effect::log_err("Invalid projection type",
@@ -55,9 +53,8 @@ glm::mat4 Camera3D::build_projection(float width, float height, float fovy,
 }
 
 void Camera3D::update_projection() {
-    // Swapped near and far for reverse depth
-    m_matrices.projection = build_projection(m_width, m_height, m_fovy, m_far,
-                                             m_near, m_projection_type);
+    m_matrices.projection =
+        build_projection(m_width, m_height, m_fovy, m_projection_type);
 }
 
 glm::mat4 Camera3D::build_view(glm::vec3 position, glm::vec3 front,
