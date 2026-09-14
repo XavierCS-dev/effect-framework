@@ -180,14 +180,12 @@ Image Device::create_image(const ImageDesc& desc) const {
                            .view_info = image_view_info}};
 }
 
-BufferAllocation allocate_vk_buffer(const VmaAllocator& allocator,
-                                    BufferType buffer_type,
-                                    const BufferAllocationInfo& allocation_info,
-                                    size_t item_size) {
+BufferAllocation
+allocate_vk_buffer(const VmaAllocator& allocator, BufferType buffer_type,
+                   const BufferAllocationInfo& allocation_info) {
 
     auto info = allocation_info;
-    info.buffer_info.size =
-        256u * ((info.buffer_info.size * item_size + 255u) / 256u);
+    info.buffer_info.size = 256u * ((info.buffer_info.size + 255u) / 256u);
 
     BufferAllocation allocation{};
     VkBuffer buffer{};
@@ -269,23 +267,24 @@ UnmanagedBuffer Device::create_buffer(const BufferDesc& desc) const {
         VMA_ALLOCATION_CREATE_HOST_ACCESS_SEQUENTIAL_WRITE_BIT;
 
     auto buffer_create_info = vk::BufferCreateInfo{}
-                                  .setSize(desc.initial_size * desc.item_size)
+                                  .setSize(desc.initial_size)
                                   .setSharingMode(vk::SharingMode::eExclusive)
                                   .setUsage(buffer_usages);
     VkBufferCreateInfo create_info = buffer_create_info;
 
     BufferAllocationInfo buffer_alloc_info{
         .buffer_info = create_info, .allocation_info = allocation_create_info};
-    auto buffer_allocation = allocate_vk_buffer(
-        m_allocator, desc.type, buffer_alloc_info, desc.item_size);
+    auto buffer_allocation =
+        allocate_vk_buffer(m_allocator, desc.type, buffer_alloc_info);
 
-    return UnmanagedBuffer{.buffer = buffer_allocation.buffer,
-                           .allocation = buffer_allocation.allocation,
-                           .allocation_info = buffer_allocation.allocation_info,
-                           .buffer_type = desc.type,
-                           .buffer_info = buffer_alloc_info,
-                           .host_visible = buffer_allocation.host_visible,
-                           .item_size = desc.item_size};
+    return UnmanagedBuffer{
+        .buffer = buffer_allocation.buffer,
+        .allocation = buffer_allocation.allocation,
+        .allocation_info = buffer_allocation.allocation_info,
+        .buffer_type = desc.type,
+        .buffer_info = buffer_alloc_info,
+        .host_visible = buffer_allocation.host_visible,
+    };
 }
 
 Sampler Device::create_sampler(const SamplerDesc& desc) const {

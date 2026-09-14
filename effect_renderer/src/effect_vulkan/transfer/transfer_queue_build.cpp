@@ -29,9 +29,10 @@ std::unique_ptr<TransferQueue> TransferQueue::build(const Device& device,
                         .setLevel(vk::CommandBufferLevel::ePrimary)
                         .setCommandBufferCount(10);
 
-    auto buffer_desc = BufferDesc{.initial_size = 10000000,
-                                  .type = BufferType::eStaging,
-                                  .item_size = sizeof(std::byte)};
+    auto buffer_desc = BufferDesc{
+        .initial_size = 1024,
+        .type = BufferType::eStaging,
+    };
 
     auto staging_buffer = device.create_buffer(buffer_desc);
     auto instant_buffer = device.create_buffer(buffer_desc);

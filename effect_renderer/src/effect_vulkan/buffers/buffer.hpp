@@ -21,7 +21,6 @@ class Device;
 struct BufferDesc {
     size_t initial_size{};
     BufferType type{};
-    size_t item_size{};
 };
 
 struct BufferAllocationInfo {
@@ -44,7 +43,6 @@ struct UnmanagedBuffer {
     BufferType buffer_type{};
     BufferAllocationInfo buffer_info{};
     bool host_visible{};
-    size_t item_size{};
 };
 
 } // namespace effect::renderer::vulkan

@@ -19,7 +19,6 @@ void Device::destroy_buffer(UnmanagedBuffer& buffer) const {
     buffer.buffer = nullptr;
     buffer.allocation = {};
     buffer.allocation_info = {};
-    buffer.item_size = 0;
 }
 
 void Device::destroy_sampler(Sampler& sampler) const {

@@ -57,17 +57,16 @@ void TransferQueue::copy_vk_buffers(const Device& device, vk::Buffer src,
 }
 
 void TransferQueue::resize_buffer(const Device& device, UnmanagedBuffer& buffer,
-                                  size_t length) {
-    auto new_size = length * buffer.item_size;
-    auto new_buffer = device.create_buffer({.initial_size = new_size,
-                                            .type = buffer.buffer_type,
-                                            .item_size = buffer.item_size});
+                                  size_t new_size) {
+    auto new_buffer = device.create_buffer({
+        .initial_size = new_size,
+        .type = buffer.buffer_type,
+    });
 
-    auto length_bytes = length * buffer.item_size;
-    auto size = length_bytes >= buffer.allocation_info.size
-                    ? buffer.allocation_info.size
-                    : length_bytes;
-    copy_vk_buffers(device, buffer.buffer, new_buffer.buffer, 0, 0, size);
+    auto copy_size = new_size >= buffer.allocation_info.size
+                         ? buffer.allocation_info.size
+                         : new_size;
+    copy_vk_buffers(device, buffer.buffer, new_buffer.buffer, 0, 0, copy_size);
     m_schedule_job(
         {[allocator = device.allocator(), old_allocation = buffer.allocation,
           old_buffer = buffer.buffer] mutable {
@@ -300,8 +299,7 @@ void TransferQueue::m_resize_instant_buffer(const Device& device,
     if (m_instant_buffer.allocation_info.size < size_needed) {
         auto new_staging_buffer = device.create_buffer(
             BufferDesc{.initial_size = size_needed + (size_needed / 2),
-                       .type = BufferType::eStaging,
-                       .item_size = sizeof(std::byte)});
+                       .type = BufferType::eStaging});
         auto cmd = m_get_cmd(device);
         auto buffer_copy =
             vk::BufferCopy2{}.setSrcOffset(0).setDstOffset(0).setSize(
