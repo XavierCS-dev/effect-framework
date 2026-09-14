@@ -3,6 +3,7 @@
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/transfer/transfer_queue.hpp"
 #include "vulkan/vulkan.hpp"
+#include <print>
 #include <vulkan/vulkan_core.h>
 
 using namespace effect::renderer::vulkan;
@@ -57,9 +58,7 @@ void TransferQueue::copy_vk_buffers(const Device& device, vk::Buffer src,
 
 void TransferQueue::resize_buffer(const Device& device, UnmanagedBuffer& buffer,
                                   size_t length) {
-
     auto new_size = length * buffer.item_size;
-    new_size += new_size / 2;
     auto new_buffer = device.create_buffer({.initial_size = new_size,
                                             .type = buffer.buffer_type,
                                             .item_size = buffer.item_size});
