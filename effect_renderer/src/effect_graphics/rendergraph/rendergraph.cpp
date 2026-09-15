@@ -38,28 +38,28 @@ void RenderGraph::reset_swapchain_usage() {
 
 void RenderGraph::destroy() { m_device.device().waitIdle(); }
 
-void RenderGraph::declare_buffer(BufferID id, std::string_view name) {
+void RenderGraph::declare_buffer(BufferID id, uint32_t reference_id) {
     m_buffers.insert(
-        {name, BufferResource{.buffer = id, .usage = BufferUsage{}}});
+        {reference_id, BufferResource{.buffer = id, .usage = BufferUsage{}}});
 }
 
 void RenderGraph::declare_colour_attachment(ColourAttachmentID id,
-                                            std::string_view name) {
+                                            uint32_t reference_id) {
     m_colour_attachments.insert(
-        {name,
+        {reference_id,
          ColourAttachmentResource{.attachment = id, .usage = ImageUsage{}}});
 }
 
 void RenderGraph::declare_depth_attachment(DepthAttachmentID id,
-                                           std::string_view name) {
+                                           uint32_t reference_id) {
     m_depth_attachments.insert(
-        {name,
+        {reference_id,
          DepthAttachmentResource{.attachment = id, .usage = ImageUsage{}}});
 }
 
 void RenderGraph::declare_graphics_pipeline(GraphicsPipelineID id,
-                                            std::string_view name) {
-    m_graphics_pipelines.insert({name, id});
+                                            uint32_t reference_id) {
+    m_graphics_pipelines.insert({reference_id, id});
 }
 
 void RenderGraph::add_pass(const GraphicsPass& pass) {
@@ -77,48 +77,48 @@ void RenderGraph::reset() {
 
 RenderGraph::GraphicsPassState
 RenderGraph::build_graphics_pass_state(const GraphicsPass& pass) {
-    if (pass.m_pipeline.empty()) {
+    if (!pass.m_pipeline) {
         effect::log_err(
             std::format("Pipeline not specified for {} pass", pass.name()),
             std::source_location::current(), true);
     }
     GraphicsPassState pass_state{};
-    for (const auto& [name, usage] : pass.m_buffers) {
-        if (!m_buffers.contains(name)) {
+    for (const auto& [id, usage] : pass.m_buffers) {
+        if (!m_buffers.contains(id)) {
             effect::log_err(
-                std::format("{} is not a rendergraph registered buffer", name),
+                std::format("{} is not a rendergraph registered buffer", id),
                 std::source_location::current(), true);
         }
-        auto& buffer_resource = m_buffers.at(name);
+        auto& buffer_resource = m_buffers.at(id);
         pass_state.buffer_barriers.push_back({.buffer = buffer_resource.buffer,
                                               .src = buffer_resource.usage,
                                               .dst = usage});
         buffer_resource.usage = usage;
     }
-    for (const auto& [name, usage] : pass.m_colour_attachments) {
-        if (!m_colour_attachments.contains(name)) {
+    for (const auto& [id, usage] : pass.m_colour_attachments) {
+        if (!m_colour_attachments.contains(id)) {
             effect::log_err(
                 std::format(
-                    "{} is not a rendergraph registed colour attachment", name),
+                    "{} is not a rendergraph registed colour attachment", id),
                 std::source_location::current(), true);
         }
 
-        auto& colour_attachment = m_colour_attachments.at(name);
+        auto& colour_attachment = m_colour_attachments.at(id);
         pass_state.colour_attachment_barriers.push_back(
             {.attachment = colour_attachment.attachment,
              .src = colour_attachment.usage,
              .dst = usage});
         colour_attachment.usage = usage;
     }
-    for (const auto& [name, usage] : pass.m_depth_attachments) {
-        if (!m_depth_attachments.contains(name)) {
+    for (const auto& [id, usage] : pass.m_depth_attachments) {
+        if (!m_depth_attachments.contains(id)) {
             effect::log_err(
                 std::format("{} is not a rendergraph registed depth attachment",
-                            name),
+                            id),
                 std::source_location::current(), true);
         }
 
-        auto& depth_attachment = m_depth_attachments.at(name);
+        auto& depth_attachment = m_depth_attachments.at(id);
         pass_state.depth_attachment_barriers.push_back(
             {.attachment = depth_attachment.attachment,
              .src = depth_attachment.usage,
@@ -130,7 +130,7 @@ RenderGraph::build_graphics_pass_state(const GraphicsPass& pass) {
             .src = m_swapchain_image.usage, .dst = *swapchain_image};
         m_swapchain_image.usage = *swapchain_image;
     }
-    pass_state.pipeline = m_graphics_pipelines.at(pass.m_pipeline);
+    pass_state.pipeline = m_graphics_pipelines.at(*pass.m_pipeline);
     pass_state.m_callback = pass.m_callback;
     return pass_state;
 }

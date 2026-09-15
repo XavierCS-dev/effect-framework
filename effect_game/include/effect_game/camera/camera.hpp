@@ -41,6 +41,12 @@ class Camera3D {
           m_projection_type{projection_type}, m_move_speed{move_speed},
           m_look_speed{look_speed} {}
 
+    Camera3D(const Camera3D& camera) = delete;
+    Camera3D(Camera3D&&) = default;
+    Camera3D& operator=(const Camera3D&&) = delete;
+    Camera3D& operator=(Camera3D&&) = default;
+    ~Camera3D() = default;
+
     static Camera3D build(const Camera3DDesc& desc);
 
     static glm::mat4 build_projection(float width, float height, float fovy,

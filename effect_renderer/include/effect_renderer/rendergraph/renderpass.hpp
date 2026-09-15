@@ -27,11 +27,11 @@ class TransferPass {
 
     TransferPass(std::string_view name) : m_name{std::string(name)} {}
 
-    void add_buffer_upload(std::string_view buffer, std::span<std::byte> data,
+    void add_buffer_upload(uint32_t buffer, std::span<std::byte> data,
                            size_t offset);
 
-    void add_buffer_transfer(std::string_view src, std::string_view dst,
-                             size_t offset, size_t size);
+    void add_buffer_transfer(uint32_t src, uint32_t dst, size_t offset,
+                             size_t size);
 
   private:
     std::string_view m_name{};
@@ -43,27 +43,26 @@ class GraphicsPass {
 
     GraphicsPass(std::string_view name) : m_name{std::string(name)} {}
 
-    void add_storage_buffer(std::string_view buffer, ShaderStage stage,
+    void add_storage_buffer(uint32_t buffer, ShaderStage stage,
                             ShaderAccess access);
-    void add_vertex_buffer(std::string_view buffer);
-    void add_index_buffer(std::string_view buffer);
-    void add_colour_attachment(std::string_view attachment,
+    void add_vertex_buffer(uint32_t buffer);
+    void add_index_buffer(uint32_t buffer);
+    void add_colour_attachment(uint32_t attachment,
                                RenderAttachmentUsage usage);
-    void add_depth_attachment(std::string_view attachment,
-                              RenderAttachmentUsage usage);
+    void add_depth_attachment(uint32_t attachment, RenderAttachmentUsage usage);
     void add_swapchain_image();
 
     void set_callback(std::function<void(GraphicsContext&)> callback);
 
-    void set_pipeline(std::string_view pipeline);
+    void set_pipeline(uint32_t pipeline);
 
   private:
     std::string m_name{};
-    std::unordered_map<std::string_view, BufferUsage> m_buffers{};
-    std::unordered_map<std::string_view, ImageUsage> m_colour_attachments{};
-    std::unordered_map<std::string_view, ImageUsage> m_depth_attachments{};
+    std::unordered_map<uint32_t, BufferUsage> m_buffers{};
+    std::unordered_map<uint32_t, ImageUsage> m_colour_attachments{};
+    std::unordered_map<uint32_t, ImageUsage> m_depth_attachments{};
     std::optional<ImageUsage> m_swapchain_image{};
-    std::string_view m_pipeline{};
+    std::optional<uint32_t> m_pipeline{};
     std::function<void(GraphicsContext&)> m_callback{};
 
     friend RenderGraph;

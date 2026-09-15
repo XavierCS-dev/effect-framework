@@ -8,8 +8,8 @@
 
 using namespace effect::renderer;
 
-void GraphicsPass::add_storage_buffer(std::string_view buffer,
-                                      ShaderStage stage, ShaderAccess access) {
+void GraphicsPass::add_storage_buffer(uint32_t buffer, ShaderStage stage,
+                                      ShaderAccess access) {
     vk::PipelineStageFlags2 stages{};
     vk::AccessFlags2 accesses{};
 
@@ -39,20 +39,20 @@ void GraphicsPass::add_storage_buffer(std::string_view buffer,
         {buffer, BufferUsage{.stages = stages, .access = accesses}});
 }
 
-void GraphicsPass::add_vertex_buffer(std::string_view buffer) {
+void GraphicsPass::add_vertex_buffer(uint32_t buffer) {
     m_buffers.insert(
         {buffer,
          BufferUsage{.stages = vk::PipelineStageFlagBits2::eVertexInput,
                      .access = vk::AccessFlagBits2::eVertexAttributeRead}});
 }
 
-void GraphicsPass::add_index_buffer(std::string_view buffer) {
+void GraphicsPass::add_index_buffer(uint32_t buffer) {
     m_buffers.insert(
         {buffer, BufferUsage{.stages = vk::PipelineStageFlagBits2::eIndexInput,
                              .access = vk::AccessFlagBits2::eIndexRead}});
 }
 
-void GraphicsPass::add_colour_attachment(std::string_view attachment,
+void GraphicsPass::add_colour_attachment(uint32_t attachment,
                                          RenderAttachmentUsage usage) {
 
     ImageUsage resource_usage;
@@ -77,7 +77,7 @@ void GraphicsPass::add_colour_attachment(std::string_view attachment,
     m_colour_attachments.insert({attachment, resource_usage});
 }
 
-void GraphicsPass::add_depth_attachment(std::string_view attachment,
+void GraphicsPass::add_depth_attachment(uint32_t attachment,
                                         RenderAttachmentUsage usage) {
     ImageUsage resource_usage;
     switch (usage) {
@@ -117,6 +117,4 @@ void GraphicsPass::set_callback(
     m_callback = callback;
 }
 
-void GraphicsPass::set_pipeline(std::string_view pipeline) {
-    m_pipeline = pipeline;
-}
+void GraphicsPass::set_pipeline(uint32_t pipeline) { m_pipeline = pipeline; }

@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <string>
 namespace effect::renderer {
+
 enum class ShaderAccess {
     eRead,
     eWrite,

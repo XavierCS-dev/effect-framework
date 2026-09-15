@@ -33,24 +33,24 @@ class RenderGraph {
     void destroy();
 
     /// Declare the use of a buffer in the graph. The ID points to the actual
-    /// buffer handle, and the name serves as a reference to the resource within
-    /// the graph
-    void declare_buffer(BufferID id, std::string_view name);
+    /// buffer handle, and the reference id serves as a reference to the
+    /// resource within the graph
+    void declare_buffer(BufferID id, uint32_t reference_id);
     /// Declare the use of a colour attachment in the graph. The ID points to
-    /// the actual colour attachment handle, and the name serves as a reference
-    /// to the resource within the graph
+    /// the actual colour attachment handle, and the reference id serves as a
+    /// reference to the resource within the graph
     void declare_colour_attachment(ColourAttachmentID id,
-                                   std::string_view name);
+                                   uint32_t reference_id);
     /// Declare the use of a depth attachment in the graph. The ID points to the
-    /// actual depth attachment handle, and the name serves as a reference to
-    /// the resource within the graph
-    void declare_depth_attachment(DepthAttachmentID id, std::string_view name);
+    /// actual depth attachment handle, and the reference_id serves as a
+    /// reference to the resource within the graph
+    void declare_depth_attachment(DepthAttachmentID id, uint32_t reference_id);
 
     /// Declare the use of a pipeline in the graph. The ID points to the
-    /// actual pipeline handle, and the name serves as a reference to
+    /// actual pipeline handle, and the reference_id serves as a reference to
     /// the resource within the graph
     void declare_graphics_pipeline(GraphicsPipelineID id,
-                                   std::string_view name);
+                                   uint32_t reference_id);
 
     /// Add a graphics pass to the rendergraph
     void add_pass(const GraphicsPass& pass);
@@ -84,13 +84,11 @@ class RenderGraph {
     // This may need to become an std variant of the different pass types
     std::vector<GraphicsPass> m_graphics_passes{};
     std::vector<GraphicsPassState> m_graphics_pass_states{};
-    std::unordered_map<std::string_view, BufferResource> m_buffers{};
-    std::unordered_map<std::string_view, ColourAttachmentResource>
+    std::unordered_map<uint32_t, BufferResource> m_buffers{};
+    std::unordered_map<uint32_t, ColourAttachmentResource>
         m_colour_attachments{};
-    std::unordered_map<std::string_view, DepthAttachmentResource>
-        m_depth_attachments{};
-    std::unordered_map<std::string_view, GraphicsPipelineID>
-        m_graphics_pipelines{};
+    std::unordered_map<uint32_t, DepthAttachmentResource> m_depth_attachments{};
+    std::unordered_map<uint32_t, GraphicsPipelineID> m_graphics_pipelines{};
     SwapchainImageResource m_swapchain_image{};
 };
 

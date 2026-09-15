@@ -71,6 +71,7 @@ void Renderer::m_update_swapchain() {
 void Renderer::wait_idle() {
     m_device->wait_idle();
     m_queue.idle();
+    m_transfer_queue->wait_idle(*m_device);
 }
 
 Renderer::~Renderer() {
