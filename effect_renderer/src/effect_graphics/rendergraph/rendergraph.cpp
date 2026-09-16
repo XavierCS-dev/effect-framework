@@ -38,9 +38,11 @@ void RenderGraph::reset_swapchain_usage() {
 
 void RenderGraph::destroy() { m_device.device().waitIdle(); }
 
-void RenderGraph::declare_buffer(BufferID id, uint32_t reference_id) {
-    m_buffers.insert(
-        {reference_id, BufferResource{.buffer = id, .usage = BufferUsage{}}});
+bool RenderGraph::declare_buffer(BufferID id, uint32_t reference_id) {
+    return m_buffers
+        .insert({reference_id,
+                 BufferResource{.buffer = id, .usage = BufferUsage{}}})
+        .second;
 }
 
 void RenderGraph::declare_transient_buffer(BufferID id, uint32_t reference_id) {
@@ -48,11 +50,12 @@ void RenderGraph::declare_transient_buffer(BufferID id, uint32_t reference_id) {
                                BufferResource{.buffer = id, .usage = {}});
 }
 
-void RenderGraph::declare_colour_attachment(ColourAttachmentID id,
+bool RenderGraph::declare_colour_attachment(ColourAttachmentID id,
                                             uint32_t reference_id) {
-    m_colour_attachments.insert(
-        {reference_id,
-         ColourAttachmentResource{.attachment = id, .usage = ImageUsage{}}});
+    return m_colour_attachments
+        .insert({reference_id, ColourAttachmentResource{.attachment = id,
+                                                        .usage = ImageUsage{}}})
+        .second;
 }
 
 void RenderGraph::declare_transient_colour_attachment(ColourAttachmentID id,
@@ -62,11 +65,12 @@ void RenderGraph::declare_transient_colour_attachment(ColourAttachmentID id,
         ColourAttachmentResource{.attachment = id, .usage = ImageUsage{}});
 }
 
-void RenderGraph::declare_depth_attachment(DepthAttachmentID id,
+bool RenderGraph::declare_depth_attachment(DepthAttachmentID id,
                                            uint32_t reference_id) {
-    m_depth_attachments.insert(
-        {reference_id,
-         DepthAttachmentResource{.attachment = id, .usage = ImageUsage{}}});
+    return m_depth_attachments
+        .insert({reference_id, DepthAttachmentResource{.attachment = id,
+                                                       .usage = ImageUsage{}}})
+        .second;
 }
 
 void RenderGraph::declare_transient_depth_attachment(DepthAttachmentID id,
