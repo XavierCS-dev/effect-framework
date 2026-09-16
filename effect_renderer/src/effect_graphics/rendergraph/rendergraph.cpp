@@ -43,6 +43,11 @@ void RenderGraph::declare_buffer(BufferID id, uint32_t reference_id) {
         {reference_id, BufferResource{.buffer = id, .usage = BufferUsage{}}});
 }
 
+void RenderGraph::declare_transient_buffer(BufferID id, uint32_t reference_id) {
+    m_buffers.insert_or_assign(reference_id,
+                               BufferResource{.buffer = id, .usage = {}});
+}
+
 void RenderGraph::declare_colour_attachment(ColourAttachmentID id,
                                             uint32_t reference_id) {
     m_colour_attachments.insert(
@@ -50,11 +55,25 @@ void RenderGraph::declare_colour_attachment(ColourAttachmentID id,
          ColourAttachmentResource{.attachment = id, .usage = ImageUsage{}}});
 }
 
+void RenderGraph::declare_transient_colour_attachment(ColourAttachmentID id,
+                                                      uint32_t reference_id) {
+    m_colour_attachments.insert_or_assign(
+        reference_id,
+        ColourAttachmentResource{.attachment = id, .usage = ImageUsage{}});
+}
+
 void RenderGraph::declare_depth_attachment(DepthAttachmentID id,
                                            uint32_t reference_id) {
     m_depth_attachments.insert(
         {reference_id,
          DepthAttachmentResource{.attachment = id, .usage = ImageUsage{}}});
+}
+
+void RenderGraph::declare_transient_depth_attachment(DepthAttachmentID id,
+                                                     uint32_t reference_id) {
+    m_depth_attachments.insert_or_assign(
+        reference_id,
+        DepthAttachmentResource{.attachment = id, .usage = ImageUsage{}});
 }
 
 void RenderGraph::declare_graphics_pipeline(GraphicsPipelineID id,

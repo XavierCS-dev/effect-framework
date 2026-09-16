@@ -87,7 +87,8 @@ class GPUResources {
 
     vk::DeviceAddress get_buffer_address(BufferID buffer);
 
-    void write_buffer(std::span<const std::byte> data, BufferID buffer,
+    template <typename T>
+    void write_buffer(std::span<const T> src, BufferID buffer,
                       size_t byte_offset);
 
     void destroy_pipeline(const PipelineID& id);
@@ -184,6 +185,28 @@ template <typename Self>
 std::optional<GraphicsPipeline&>
 GPUResources::get(this Self&& self, const GraphicsPipelineID& id) {
     return self.m_graphics_pipelines.get(id.idx);
+}
+
+template <typename T>
+void GPUResources::write_buffer(std::span<const T> src, BufferID buffer,
+                                size_t byte_offset) {
+    auto dst = m_buffers.get(buffer.idx);
+    std::span<const std::byte> byte_data(
+        reinterpret_cast<const std::byte*>(src.data()), src.size_bytes());
+    if (dst) {
+        auto write_size = byte_data.size_bytes();
+        if (write_size > dst->allocation_info.size) {
+            write_size += write_size / 2;
+            m_transfer_queue.resize_buffer(m_device, *dst, write_size);
+        }
+        m_transfer_queue.transfer_copy_less(m_device, byte_data, *dst,
+                                            byte_offset);
+    } else {
+        effect::log_err(std::format("Failed to write to buffer, no such buffer "
+                                    "with idx: {}, gen: {}",
+                                    buffer.idx.index, buffer.idx.generation),
+                        std::source_location::current(), true);
+    }
 }
 
 } // namespace effect::renderer::vulkan

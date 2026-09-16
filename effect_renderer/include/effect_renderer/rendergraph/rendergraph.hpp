@@ -36,15 +36,30 @@ class RenderGraph {
     /// buffer handle, and the reference id serves as a reference to the
     /// resource within the graph
     void declare_buffer(BufferID id, uint32_t reference_id);
+
+    /// The same as declare resource but replaced the resource id corresponding
+    /// to the reference id, if the reference id has already be specified
+    void declare_transient_buffer(BufferID id, uint32_t reference_id);
+
     /// Declare the use of a colour attachment in the graph. The ID points to
     /// the actual colour attachment handle, and the reference id serves as a
     /// reference to the resource within the graph
     void declare_colour_attachment(ColourAttachmentID id,
                                    uint32_t reference_id);
+
+    /// The same as declare resource but replaced the resource id corresponding
+    /// to the reference id, if the reference id has already be specified
+    void declare_transient_colour_attachment(ColourAttachmentID id,
+                                             uint32_t reference_id);
+
     /// Declare the use of a depth attachment in the graph. The ID points to the
     /// actual depth attachment handle, and the reference_id serves as a
     /// reference to the resource within the graph
     void declare_depth_attachment(DepthAttachmentID id, uint32_t reference_id);
+    /// The same as declare resource but replaced the resource id corresponding
+    /// to the reference id, if the reference id has already be specified
+    void declare_transient_depth_attachment(DepthAttachmentID id,
+                                            uint32_t reference_id);
 
     /// Declare the use of a pipeline in the graph. The ID points to the
     /// actual pipeline handle, and the reference_id serves as a reference to

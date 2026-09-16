@@ -165,24 +165,6 @@ GPUResources::create_graphics_pipeline(const GraphicsPipelineDesc& desc) {
     return {.idx = m_graphics_pipelines.insert(build_graphics_pipeline(desc))};
 }
 
-void GPUResources::write_buffer(std::span<const std::byte> data,
-                                BufferID buffer, size_t byte_offset) {
-    auto dst = m_buffers.get(buffer.idx);
-    if (dst) {
-        auto write_size = data.size_bytes();
-        if (write_size > dst->allocation_info.size) {
-            write_size += write_size / 2;
-            m_transfer_queue.resize_buffer(m_device, *dst, write_size);
-        }
-        m_transfer_queue.transfer_copy_less(m_device, data, *dst, byte_offset);
-    } else {
-        effect::log_err(std::format("Failed to write to buffer, no such buffer "
-                                    "with idx: {}, gen: {}",
-                                    buffer.idx.index, buffer.idx.generation),
-                        std::source_location::current(), true);
-    }
-}
-
 void GPUResources::destroy_pipeline(const PipelineID& id) {
     auto pipeline = m_pipelines.pop(id.idx).value();
     free_pipeline(pipeline);
