@@ -11,7 +11,7 @@ set_target_properties(EffectRenderer PROPERTIES EXPORT_COMPILE_COMMANDS ON)
 
 target_include_directories(EffectRenderer PUBLIC src)
 target_include_directories(EffectRenderer PUBLIC include)
-target_link_libraries(EffectRenderer PUBLIC ${PUBLIC_LIBS} EffectCommon)
+target_link_libraries(EffectRenderer PUBLIC ${PUBLIC_LIBS} EffectCommon EffectAssets)
 
 
 if (NOT CMAKE_BUILD_TYPE STREQUAL Release)

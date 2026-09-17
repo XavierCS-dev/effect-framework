@@ -41,11 +41,12 @@ set_source_files_properties(
 
 
 add_subdirectory("effect_common")
+add_subdirectory("effect_assets")
 add_subdirectory("effect_game")
 add_subdirectory("effect_renderer")
 
 
-set(LIBS EffectRenderer EffectCommon EffectGame)
+set(LIBS EffectRenderer EffectCommon EffectGame EffectAssets)
 
 add_library(EffectFramework STATIC main.cpp)
 
