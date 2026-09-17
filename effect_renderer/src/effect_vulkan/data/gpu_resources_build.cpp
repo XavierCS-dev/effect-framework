@@ -1,3 +1,4 @@
+#include "effect_renderer/common.hpp"
 #include "effect_renderer/limits.hpp"
 #include "effect_vulkan/common.hpp"
 #include "effect_vulkan/data/gpu_resources.hpp"
@@ -15,12 +16,12 @@ GPUResources::build(const Device& device, TransferQueue& transfer_queue,
                     const GPUResourcesDesc& desc) {
     std::array<vk::DescriptorSetLayoutBinding, 2> bindings = {
         vk::DescriptorSetLayoutBinding{}
-            .setBinding(0)
+            .setBinding(SAMPLER_BINDING)
             .setDescriptorCount(limits::MAX_SAMPLERS)
             .setDescriptorType(vk::DescriptorType::eSampler)
             .setStageFlags(vk::ShaderStageFlagBits::eFragment),
         vk::DescriptorSetLayoutBinding{}
-            .setBinding(1)
+            .setBinding(TEXTURE_BINDING)
             .setDescriptorCount(limits::MAX_TEXTURES)
             .setDescriptorType(vk::DescriptorType::eSampledImage)
             .setStageFlags(vk::ShaderStageFlagBits::eFragment)};
@@ -33,12 +34,12 @@ GPUResources::build(const Device& device, TransferQueue& transfer_queue,
 
     std::array<vk::DescriptorSetLayoutBinding, 2> attachment_bindings = {
         vk::DescriptorSetLayoutBinding{}
-            .setBinding(0)
+            .setBinding(COLOUR_ATTACHMENT_BINDING)
             .setDescriptorCount(limits::MAX_COLOUR_ATTACHMENTS)
             .setDescriptorType(vk::DescriptorType::eInputAttachment)
             .setStageFlags(vk::ShaderStageFlagBits::eFragment),
         vk::DescriptorSetLayoutBinding{}
-            .setBinding(1)
+            .setBinding(DEPTH_ATTACHMENT_BINDING)
             .setDescriptorCount(limits::MAX_DEPTH_ATTACHMENTS)
             .setDescriptorType(vk::DescriptorType::eInputAttachment)
             .setStageFlags(vk::ShaderStageFlagBits::eFragment)};
