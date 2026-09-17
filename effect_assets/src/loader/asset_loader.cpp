@@ -1,13 +1,12 @@
-#include "effect_assets/texture/texture_data.hpp"
-#include "effect_assets/texture/texture_loader.hpp"
+#include "effect_assets/image/image_data.hpp"
+#include "effect_assets/loader/asset_loader.hpp"
 #include "stb_image.h"
 #include <format>
 
 using namespace effect::assets;
 
-std::expected<TextureData, std::string>
-TextureLoader::from_image(std::filesystem::path path,
-                          bool force_channel_count) {
+std::expected<ImageData, std::string>
+AssetLoader::load_image(std::filesystem::path path, bool force_channel_count) {
     std::byte* data;
     int width;
     int height;
@@ -19,5 +18,5 @@ TextureLoader::from_image(std::filesystem::path path,
             std::format("Failed to load image with path: {}", path));
     }
 
-    return TextureData{data, width, height, channels};
+    return ImageData{data, width, height, channels};
 }
