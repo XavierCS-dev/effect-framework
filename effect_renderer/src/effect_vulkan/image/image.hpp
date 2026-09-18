@@ -36,6 +36,7 @@ struct Image {
     vk::Extent2D extent{};
     vk::ImageSubresourceRange subresource_range{};
     vk::Format format{};
+    vk::ImageLayout layout{};
     ImageInfo image_info{};
 };
 

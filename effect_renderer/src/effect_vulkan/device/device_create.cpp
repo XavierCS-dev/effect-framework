@@ -175,6 +175,7 @@ Image Device::create_image(const ImageDesc& desc) const {
             .extent = {desc.extent.width, desc.extent.height},
             .subresource_range = subresource_range,
             .format = desc.format,
+            .layout = vk::ImageLayout::eUndefined,
             .image_info = {.create_info = image_create_info,
                            .allocation_info = allocation_create_info,
                            .view_info = image_view_info}};

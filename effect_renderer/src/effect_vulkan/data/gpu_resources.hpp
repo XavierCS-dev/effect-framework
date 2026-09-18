@@ -1,6 +1,7 @@
 #ifndef EFFECT_VULKAN_RENDER_DATA_HPP
 #define EFFECT_VULKAN_RENDER_DATA_HPP
 
+#include "effect_assets/image/image_data.hpp"
 #include "effect_common/gen_vec/gen_vec.hpp"
 #include "effect_renderer/common.hpp"
 #include "effect_vulkan/buffers/buffer.hpp"
@@ -34,12 +35,12 @@ class GPUResources {
   public:
     GPUResources(const Device& device, TransferQueue& transfer_queue,
                  SwapchainInfo swapchain_info, ViewportInfo viewport_info,
-                 DescriptorSet tex_sampler_set,
+                 DescriptorSet img_sampler_set,
                  DescriptorSetLayout tex_sampler_set_layout,
                  DescriptorSet attachment_set,
                  DescriptorSetLayout attachment_set_layout)
         : m_device(device), m_transfer_queue{transfer_queue},
-          m_tex_sampler_set{std::move(tex_sampler_set)},
+          m_img_sampler_set{std::move(img_sampler_set)},
           m_tex_sampler_set_layout{std::move(tex_sampler_set_layout)},
           m_attachment_set(std::move(attachment_set)),
           m_attachment_set_layout(std::move(attachment_set_layout)),
@@ -91,6 +92,8 @@ class GPUResources {
     void write_buffer(std::span<const T> src, BufferID buffer,
                       size_t byte_offset);
 
+    void write_image(const assets::ImageData& src, ImageID dst);
+
     void destroy_pipeline(const PipelineID& id);
     void destroy_image(const ImageID& id);
     void destroy_buffer(const BufferID& id);
@@ -107,8 +110,11 @@ class GPUResources {
     void destroy();
 
   private:
-    void update_attachment_set(const ColourAttachmentID& attachment);
-    void update_attachment_set(const DepthAttachmentID& attachment);
+    void update_attachment_set(const ColourAttachmentID& id);
+    void update_attachment_set(const DepthAttachmentID& id);
+    void update_image_set(const ImageID& id);
+    void update_sampler_set(const SamplerID& id);
+
     void update_attachment_scaling(AttachmentScaling scaling);
 
     Pipeline build_pipeline(const PipelineDesc& desc);
@@ -132,7 +138,7 @@ class GPUResources {
 
     const Device& m_device;
     TransferQueue& m_transfer_queue;
-    DescriptorSet m_tex_sampler_set{};
+    DescriptorSet m_img_sampler_set{};
     DescriptorSetLayout m_tex_sampler_set_layout{};
     DescriptorSet m_attachment_set{};
     DescriptorSetLayout m_attachment_set_layout{};

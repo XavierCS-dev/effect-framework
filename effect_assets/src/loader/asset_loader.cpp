@@ -6,7 +6,8 @@
 using namespace effect::assets;
 
 std::expected<ImageData, std::string>
-AssetLoader::load_image(std::filesystem::path path, bool force_channel_count) {
+AssetLoader::load_image(std::filesystem::path path,
+                        uint32_t force_channel_count) {
     std::byte* data;
     int width;
     int height;

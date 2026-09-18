@@ -4,6 +4,7 @@
 #include "effect_renderer/rendergraph/render_context.hpp"
 #include "effect_renderer/rendergraph/render_resource.hpp"
 #include "effect_vulkan/pipeline/pipeline.hpp"
+#include "vulkan/vulkan.hpp"
 #include <cstddef>
 #include <functional>
 #include <span>
@@ -43,7 +44,7 @@ class GraphicsPass {
 
     GraphicsPass(std::string_view name) : m_name{std::string(name)} {}
 
-    void add_storage_buffer(uint32_t buffer, ShaderStage stage,
+    void add_storage_buffer(uint32_t buffer, GraphicsShaderStage stages,
                             ShaderAccess access);
     void add_vertex_buffer(uint32_t buffer);
     void add_index_buffer(uint32_t buffer);

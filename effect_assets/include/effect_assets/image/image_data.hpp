@@ -2,6 +2,7 @@
 #define EFFECT_ASSETS_IMAGE_DATA_HPP
 
 #include <cstddef>
+#include <cstdint>
 #include <cstdlib>
 #include <utility>
 namespace effect::assets {
@@ -9,14 +10,16 @@ namespace effect::assets {
 class ImageData {
   public:
     const std::byte* data() const { return m_data; }
-    int width() const { return m_width; }
-    int height() const { return m_height; }
-    int channels() const { return m_channels; }
+    uint32_t width() const { return m_width; }
+    uint32_t height() const { return m_height; }
+    uint32_t channels() const { return m_channels; }
     bool alive() const { return m_alive; }
+    int channel_byte_depth() const { return 1; }
 
     ImageData(std::byte* data, int width, int height, int channels)
-        : m_data{data}, m_width{width}, m_height{height}, m_channels{channels} {
-    }
+        : m_data{data}, m_width{static_cast<uint32_t>(width)},
+          m_height{static_cast<uint32_t>(height)},
+          m_channels{static_cast<uint32_t>(channels)} {}
 
     ImageData(const ImageData&) = delete;
     ImageData& operator=(const ImageData&) = delete;
@@ -45,9 +48,9 @@ class ImageData {
 
   private:
     std::byte* m_data{};
-    int m_width{};
-    int m_height{};
-    int m_channels{};
+    uint32_t m_width{};
+    uint32_t m_height{};
+    uint32_t m_channels{};
     bool m_alive{true};
 };
 

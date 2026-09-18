@@ -139,9 +139,10 @@ struct ComputePipelineID {
     common::GenIndex idx{};
 };
 
-enum class GraphicsShaderStage {
+enum class GraphicsShaderStage : uint32_t {
     eVertex,
     eFragment,
+    eVertexAndFragment,
 };
 
 struct GraphicsPipelineAttachmentSetID {
@@ -151,7 +152,7 @@ struct GraphicsPipelineAttachmentSetID {
 const uint32_t COLOUR_ATTACHMENT_BINDING = 0;
 const uint32_t DEPTH_ATTACHMENT_BINDING = 1;
 const uint32_t SAMPLER_BINDING = 0;
-const uint32_t TEXTURE_BINDING = 1;
+const uint32_t IMAGE_BINDING = 1;
 
 using GlobalGraphicsDescriptors = std::array<vk::DescriptorSet, 2>;
 

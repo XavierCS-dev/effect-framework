@@ -201,7 +201,6 @@ vk::CommandBuffer TransferQueue::m_get_cmd(const Device& device) {
 
 void TransferQueue::transfer_image(const Device& device,
                                    std::span<const std::byte> data, Image& dst,
-                                   vk::ImageLayout src_layout,
                                    vk::ImageLayout dst_layout) {
     auto instant_staging_size_needed = data.size_bytes() + m_instant_offset;
     m_resize_instant_buffer(device, instant_staging_size_needed);
@@ -220,7 +219,7 @@ void TransferQueue::transfer_image(const Device& device,
             .setSrcAccessMask({})
             .setDstStageMask(vk::PipelineStageFlagBits2::eAllTransfer)
             .setDstAccessMask(vk::AccessFlagBits2::eTransferWrite)
-            .setOldLayout(src_layout)
+            .setOldLayout(dst.layout)
             .setNewLayout(vk::ImageLayout::eTransferDstOptimal)
             .setSrcQueueFamilyIndex(vk::QueueFamilyIgnored)
             .setDstQueueFamilyIndex(vk::QueueFamilyIgnored)
@@ -271,6 +270,7 @@ void TransferQueue::transfer_image(const Device& device,
         device.device().waitForFences(m_instant_fence, true, UINT64_MAX),
         std::source_location::current(), true);
     device.device().resetFences(m_instant_fence);
+    dst.layout = dst_layout;
 }
 
 void TransferQueue::begin_frame(uint64_t flight_index) {

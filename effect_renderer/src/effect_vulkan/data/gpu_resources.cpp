@@ -1,3 +1,4 @@
+#include "effect_assets/image/image_data.hpp"
 #include "effect_common/debug/logger.hpp"
 #include "effect_renderer/common.hpp"
 #include "effect_vulkan/buffers/buffer.hpp"
@@ -48,14 +49,14 @@ void GPUResources::destroy() {
     m_images.clear();
     m_samplers.clear();
     m_pipelines.clear();
-    m_device.destroy_descriptor_set(m_tex_sampler_set);
+    m_device.destroy_descriptor_set(m_img_sampler_set);
     m_device.destroy_descriptor_set_layout(m_tex_sampler_set_layout);
     m_device.destroy_descriptor_set(m_attachment_set);
     m_device.destroy_descriptor_set_layout(m_attachment_set_layout);
 }
 
 std::array<vk::DescriptorSet, 2> GPUResources::get_graphics_descriptor_sets() {
-    return std::array{m_tex_sampler_set.set, m_attachment_set.set};
+    return std::array{m_img_sampler_set.set, m_attachment_set.set};
 }
 
 PipelineID GPUResources::create_pipeline(const PipelineDesc& desc) {
@@ -65,7 +66,9 @@ PipelineID GPUResources::create_pipeline(const PipelineDesc& desc) {
 
 ImageID GPUResources::create_image(const ImageDesc& desc) {
     auto image = build_image(desc);
-    return {.idx = m_images.insert(std::move(image))};
+    ImageID id = {.idx = m_images.insert(std::move(image))};
+    update_image_set(id);
+    return id;
 }
 
 BufferID GPUResources::create_buffer(const BufferDesc& desc) {
@@ -75,7 +78,9 @@ BufferID GPUResources::create_buffer(const BufferDesc& desc) {
 
 SamplerID GPUResources::create_sampler(const SamplerDesc& desc) {
     auto sampler = build_sampler(desc);
-    return {.idx = m_samplers.insert(std::move(sampler))};
+    SamplerID id = {.idx = m_samplers.insert(std::move(sampler))};
+    update_sampler_set(id);
+    return id;
 }
 
 vk::Extent3D GPUResources::get_extent(vk::Extent3D extent,
@@ -141,6 +146,43 @@ void GPUResources::update_attachment_set(const DepthAttachmentID& id) {
                                 vk::ImageLayout::eRenderingLocalRead,
                             .image_view = attachment->image.image_view,
                             .sampler = nullptr});
+}
+
+void GPUResources::update_image_set(const ImageID& id) {
+    auto image = m_images.get(id.idx);
+    m_device.update_descriptor_sets(
+        m_img_sampler_set,
+        DescriptorWriteDesc{
+            .type = vk::DescriptorType::eSampledImage,
+            .binding = IMAGE_BINDING,
+            .array_element = id.idx.index,
+            .image_layout = vk::ImageLayout::eShaderReadOnlyOptimal,
+            .image_view = image->image_view,
+            .sampler = nullptr,
+        });
+}
+
+void GPUResources::update_sampler_set(const SamplerID& id) {
+    auto sampler = m_samplers.get(id.idx);
+    m_device.update_descriptor_sets(m_img_sampler_set,
+                                    DescriptorWriteDesc{
+                                        .type = vk::DescriptorType::eSampler,
+                                        .binding = SAMPLER_BINDING,
+                                        .array_element = id.idx.index,
+                                        .image_layout = {},
+                                        .image_view = nullptr,
+                                        .sampler = sampler->sampler,
+                                    });
+}
+
+void GPUResources::write_image(const assets::ImageData& src, ImageID dst) {
+    auto image_r = m_images.get(dst.idx);
+    auto& image = image_r.value();
+    m_transfer_queue.transfer_image(
+        m_device,
+        std::span(src.data(), src.height() * src.width() * src.channels() *
+                                  src.channel_byte_depth()),
+        image, vk::ImageLayout::eShaderReadOnlyOptimal);
 }
 
 ColourAttachmentID

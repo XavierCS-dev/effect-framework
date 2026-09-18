@@ -10,7 +10,7 @@ namespace effect::assets {
 class AssetLoader {
   public:
     static std::expected<ImageData, std::string>
-    load_image(std::filesystem::path path, bool force_channel_count);
+    load_image(std::filesystem::path path, uint32_t force_channel_count);
 
   private:
 };

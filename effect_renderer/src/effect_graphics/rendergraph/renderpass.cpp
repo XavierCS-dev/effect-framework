@@ -8,18 +8,22 @@
 
 using namespace effect::renderer;
 
-void GraphicsPass::add_storage_buffer(uint32_t buffer, ShaderStage stage,
+void GraphicsPass::add_storage_buffer(uint32_t buffer,
+                                      GraphicsShaderStage stage,
                                       ShaderAccess access) {
     vk::PipelineStageFlags2 stages{};
     vk::AccessFlags2 accesses{};
 
     switch (stage) {
-    case ShaderStage::eVertex:
+    case GraphicsShaderStage::eVertex:
         stages = vk::PipelineStageFlagBits2::eVertexShader;
         break;
-    case ShaderStage::eFragment:
+    case GraphicsShaderStage::eFragment:
         stages = vk::PipelineStageFlagBits2::eFragmentShader;
         break;
+    case GraphicsShaderStage::eVertexAndFragment:
+        stages = vk::PipelineStageFlagBits2::eVertexShader |
+                 vk::PipelineStageFlagBits2::eFragmentShader;
     }
 
     switch (access) {

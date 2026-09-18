@@ -21,16 +21,16 @@ GPUResources::build(const Device& device, TransferQueue& transfer_queue,
             .setDescriptorType(vk::DescriptorType::eSampler)
             .setStageFlags(vk::ShaderStageFlagBits::eFragment),
         vk::DescriptorSetLayoutBinding{}
-            .setBinding(TEXTURE_BINDING)
+            .setBinding(IMAGE_BINDING)
             .setDescriptorCount(limits::MAX_TEXTURES)
             .setDescriptorType(vk::DescriptorType::eSampledImage)
             .setStageFlags(vk::ShaderStageFlagBits::eFragment)};
-    auto tex_sampler_set_layout = device.create_descriptor_set_layout(
+    auto img_sampler_set_layout = device.create_descriptor_set_layout(
         {.layout_info = vk::DescriptorSetLayoutCreateInfo{}
                             .setFlags(vk::DescriptorSetLayoutCreateFlagBits::
                                           eUpdateAfterBindPool)
                             .setBindings(bindings)});
-    auto tex_sampler_set = device.create_descriptor_set(tex_sampler_set_layout);
+    auto tex_sampler_set = device.create_descriptor_set(img_sampler_set_layout);
 
     std::array<vk::DescriptorSetLayoutBinding, 2> attachment_bindings = {
         vk::DescriptorSetLayoutBinding{}
@@ -54,6 +54,6 @@ GPUResources::build(const Device& device, TransferQueue& transfer_queue,
 
     return std::make_unique<GPUResources>(
         device, transfer_queue, desc.swapchain_info, desc.viewport_info,
-        tex_sampler_set, tex_sampler_set_layout, attachment_set,
+        tex_sampler_set, img_sampler_set_layout, attachment_set,
         attachment_set_layout);
 }
