@@ -71,6 +71,17 @@ ImageID GPUResources::create_image(const ImageDesc& desc) {
     return id;
 }
 
+ImageID GPUResources::create_sampled_image(const SampledImageDesc& desc) {
+    return create_image(
+        ImageDesc{.memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
+                  .mip_levels = desc.mip_levels,
+                  .aspect_mask = desc.aspect,
+                  .usages = vk::ImageUsageFlagBits::eTransferDst |
+                            vk::ImageUsageFlagBits::eSampled,
+                  .format = desc.format,
+                  .extent = desc.extent});
+}
+
 BufferID GPUResources::create_buffer(const BufferDesc& desc) {
     auto buffer = build_buffer(desc);
     return {.idx = m_buffers.insert(std::move(buffer))};

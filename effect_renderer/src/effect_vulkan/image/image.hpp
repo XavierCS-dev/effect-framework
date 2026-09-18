@@ -14,6 +14,13 @@ namespace effect::renderer::vulkan {
 
 class Device;
 
+struct SampledImageDesc {
+    uint32_t mip_levels{};
+    vk::ImageAspectFlagBits aspect{};
+    vk::Format format{};
+    vk::Extent3D extent{};
+};
+
 struct ImageDesc {
     VmaMemoryUsage memory_usage{};
     uint32_t mip_levels{};

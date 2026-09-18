@@ -60,6 +60,7 @@ class GPUResources {
 
     PipelineID create_pipeline(const PipelineDesc& desc);
     ImageID create_image(const ImageDesc& desc);
+    ImageID create_sampled_image(const SampledImageDesc& desc);
     BufferID create_buffer(const BufferDesc& desc);
     SamplerID create_sampler(const SamplerDesc& desc);
     ColourAttachmentID
