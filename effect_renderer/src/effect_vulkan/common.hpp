@@ -29,7 +29,7 @@ enum class MaterialType : uint8_t {
     eColour,
 };
 
-struct ShaderStage {
+struct ShaderDesc {
     vk::ShaderStageFlagBits stage{};
     std::string path{};
     std::string entry_point{};

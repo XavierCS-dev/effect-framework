@@ -42,7 +42,7 @@ struct GraphicsPipelineDesc {
     vk::Format out_attachment_format;
     PipelineBlendDesc blending{};
     bool enable_depth_testing;
-    std::vector<ShaderStage> shaders;
+    std::vector<ShaderDesc> shaders;
     std::vector<vk::PushConstantRange> push_constant_ranges{};
 };
 
