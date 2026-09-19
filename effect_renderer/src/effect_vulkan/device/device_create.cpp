@@ -139,9 +139,9 @@ Device::create_compute_pipeline(const ComputePipelineDesc& desc) const {
                              .setModule(shader_module)
                              .setStage(vk::ShaderStageFlagBits::eCompute)
                              .setPName(desc.shader.entry_point.c_str());
-    auto pipeline_info =
-        vk::ComputePipelineCreateInfo{}.setLayout(nullptr).setStage(
-            shader_stages);
+    auto pipeline_info = vk::ComputePipelineCreateInfo{}
+                             .setLayout(pipeline_layout)
+                             .setStage(shader_stages);
     auto [res, pipeline] =
         m_device.createComputePipeline(nullptr, pipeline_info);
 
