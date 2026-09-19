@@ -213,6 +213,11 @@ GPUResources::create_graphics_pipeline(const GraphicsPipelineDesc& desc) {
     return {.idx = m_pipelines.insert(build_graphics_pipeline(desc))};
 }
 
+PipelineID
+GPUResources::create_compute_pipeline(const ComputePipelineDesc& desc) {
+    return {.idx = m_pipelines.insert(build_compute_pipeline(desc))};
+}
+
 void GPUResources::destroy_pipeline(const PipelineID& id) {
     auto pipeline = m_pipelines.pop(id.idx).value();
     free_pipeline(pipeline);

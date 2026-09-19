@@ -70,3 +70,8 @@ GPUResources::build_graphics_pipeline(const GraphicsPipelineDesc& desc) {
         desc, get_graphics_descriptor_set_layouts());
     return pipeline;
 }
+
+Pipeline GPUResources::build_compute_pipeline(const ComputePipelineDesc& desc) {
+    auto pipeline = m_device.create_compute_pipeline(desc);
+    return pipeline;
+}

@@ -11,6 +11,7 @@
 #include "effect_vulkan/image/colour_attachment.hpp"
 #include "effect_vulkan/image/depth_attachment.hpp"
 #include "effect_vulkan/image/image.hpp"
+#include "effect_vulkan/pipeline/compute_pipeline.hpp"
 #include "effect_vulkan/pipeline/graphics_pipeline.hpp"
 #include "effect_vulkan/pipeline/pipeline.hpp"
 #include "effect_vulkan/swapchain/swapchain.hpp"
@@ -68,6 +69,7 @@ class GPUResources {
     create_colour_attachment(const ColourAttachmentDesc& desc);
     DepthAttachmentID create_depth_attachment(const DepthAttachmentDesc& desc);
     PipelineID create_graphics_pipeline(const GraphicsPipelineDesc& desc);
+    PipelineID create_compute_pipeline(const ComputePipelineDesc& desc);
 
     template <typename Self>
     std::optional<Pipeline&> get(this Self&& self, const PipelineID& id);
@@ -120,6 +122,7 @@ class GPUResources {
     ColourAttachment build_colour_attachment(const ColourAttachmentDesc& desc);
     DepthAttachment build_depth_attachment(const DepthAttachmentDesc& desc);
     Pipeline build_graphics_pipeline(const GraphicsPipelineDesc& desc);
+    Pipeline build_compute_pipeline(const ComputePipelineDesc& desc);
 
     void free_pipeline(Pipeline& pipeline);
     void free_image(Image& image);

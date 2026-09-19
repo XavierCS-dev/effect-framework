@@ -5,6 +5,7 @@
 #include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/image/image.hpp"
+#include "effect_vulkan/pipeline/compute_pipeline.hpp"
 #include "effect_vulkan/pipeline/graphics_pipeline.hpp"
 #include "effect_vulkan/pipeline/pipeline.hpp"
 #include "effect_vulkan/texture/sampler.hpp"
@@ -55,6 +56,7 @@ class Device {
     Pipeline create_graphics_pipeline(
         const GraphicsPipelineDesc& desc,
         std::array<vk::DescriptorSetLayout, 2> layouts) const;
+    Pipeline create_compute_pipeline(const ComputePipelineDesc& desc) const;
     Image create_image(const ImageDesc& desc) const;
     UnmanagedBuffer create_buffer(const BufferDesc& desc) const;
     Sampler create_sampler(const SamplerDesc& desc) const;

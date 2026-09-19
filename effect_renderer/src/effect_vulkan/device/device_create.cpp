@@ -126,6 +126,31 @@ Pipeline Device::create_graphics_pipeline(
     return Pipeline{.pipeline = pipelines.back(), .layout = pipeline_layout};
 }
 
+Pipeline
+Device::create_compute_pipeline(const ComputePipelineDesc& desc) const {
+
+    auto pipeline_layout_info = vk::PipelineLayoutCreateInfo{};
+    auto pipeline_layout = m_device.createPipelineLayout(pipeline_layout_info);
+
+    auto shader_data = effect::util::as_bytes(desc.shader.path);
+    auto shader_module_info = vk::ShaderModuleCreateInfo{}.setCode(shader_data);
+    auto shader_module = m_device.createShaderModule(shader_module_info);
+    auto shader_stages = vk::PipelineShaderStageCreateInfo{}
+                             .setModule(shader_module)
+                             .setStage(vk::ShaderStageFlagBits::eCompute)
+                             .setPName(desc.shader.entry_point.c_str());
+    auto pipeline_info =
+        vk::ComputePipelineCreateInfo{}.setLayout(nullptr).setStage(
+            shader_stages);
+    auto [res, pipeline] =
+        m_device.createComputePipeline(nullptr, pipeline_info);
+
+    check_result(res, std::source_location::current(), true);
+    m_device.destroyShaderModule(shader_module);
+
+    return Pipeline{.pipeline = pipeline, .layout = pipeline_layout};
+}
+
 Image Device::create_image(const ImageDesc& desc) const {
     auto image_info =
         vk::ImageCreateInfo{}
