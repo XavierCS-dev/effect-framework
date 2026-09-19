@@ -97,22 +97,6 @@ struct DescriptorSetID {
     common::GenIndex idx{};
 };
 
-struct RGColourAttachment {
-    common::GenIndex idx{};
-};
-
-struct RGDepthAttachment {
-    common::GenIndex idx{};
-};
-
-struct RGBuffer {
-    common::GenIndex idx{};
-};
-
-struct RGGraphicsPipeline {
-    common::GenIndex idx{};
-};
-
 enum class AttachmentScaling {
     eNone,
     eLockToViewport,
@@ -124,18 +108,6 @@ struct ColourAttachmentID {
 };
 
 struct DepthAttachmentID {
-    common::GenIndex idx{};
-};
-
-struct GraphicsPipelineID {
-    common::GenIndex idx{};
-};
-
-struct TransferPipelineID {
-    common::GenIndex idx{};
-};
-
-struct ComputePipelineID {
     common::GenIndex idx{};
 };
 
@@ -155,6 +127,7 @@ const uint32_t SAMPLER_BINDING = 0;
 const uint32_t IMAGE_BINDING = 1;
 
 using GlobalGraphicsDescriptors = std::array<vk::DescriptorSet, 2>;
+using GlobalGraphicsDescriptorLayouts = std::array<vk::DescriptorSetLayout, 2>;
 
 } // namespace effect::renderer
 

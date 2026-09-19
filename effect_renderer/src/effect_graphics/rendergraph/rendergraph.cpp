@@ -11,12 +11,7 @@
 #include "effect_vulkan/synchronisation/barriers.hpp"
 #include "tracy/Tracy.hpp"
 #include "vulkan/vulkan.hpp"
-#include <algorithm>
 #include <format>
-#include <print>
-#include <stack>
-#include <string>
-#include <string_view>
 #include <tuple>
 #include <unordered_map>
 #include <vector>
@@ -61,7 +56,7 @@ bool RenderGraph::declare_depth_attachment(DepthAttachmentID id,
         .second;
 }
 
-void RenderGraph::declare_graphics_pipeline(GraphicsPipelineID id,
+void RenderGraph::declare_graphics_pipeline(PipelineID id,
                                             uint32_t reference_id) {
     m_graphics_pipelines.insert({reference_id, id});
 }
@@ -207,7 +202,7 @@ void RenderGraph::execute(vk::CommandBuffer cmd,
             gpu_resources,
             cmd,
             swapchain_image_view,
-            pipeline.pipeline,
+            pipeline,
             gpu_resources.get_graphics_descriptor_sets(),
             swapchain_extent,
             vk::Viewport{}

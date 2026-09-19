@@ -5,6 +5,7 @@
 #include "effect_vulkan/pipeline/pipeline.hpp"
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
+#include <array>
 #include <print>
 #include <set>
 #include <string>
@@ -12,10 +13,6 @@
 
 using namespace effect::renderer;
 using namespace effect::renderer::vulkan;
-
-Pipeline GPUResources::build_pipeline(const PipelineDesc& desc) {
-    return m_device.create_pipeline(desc);
-}
 
 Image GPUResources::build_image(const ImageDesc& desc) {
     return m_device.create_image(desc);
@@ -39,12 +36,13 @@ GPUResources::build_colour_attachment(const ColourAttachmentDesc& desc) {
          .aspect_mask = vk::ImageAspectFlagBits::eColor,
          .usages = vk::ImageUsageFlagBits::eColorAttachment |
                    vk::ImageUsageFlagBits::eInputAttachment,
-         .format = m_swapchain_info.format,
+         .format = desc.format,
          .extent = extent});
     return {.image = image,
             .scaling_mode = desc.scaling_mode,
             .scale = desc.scale,
-            .extent = extent};
+            .extent = extent,
+            .format = desc.format};
 }
 
 DepthAttachment
@@ -65,26 +63,10 @@ GPUResources::build_depth_attachment(const DepthAttachmentDesc& desc) {
             .extent = extent};
 }
 
-GraphicsPipeline
+Pipeline
 GPUResources::build_graphics_pipeline(const GraphicsPipelineDesc& desc) {
 
-    auto pipeline = m_device.create_pipeline(
-        {.out_attachment_format = m_swapchain_info.format,
-         .enable_alpha = desc.enable_alpha,
-         .src_colour_factor = vk::BlendFactor::eSrcAlpha,
-         .dst_colour_factor = vk::BlendFactor::eOneMinusSrcAlpha,
-         .enable_depth_testing = true,
-         .shaders = {ShaderStage{.stage = vk::ShaderStageFlagBits::eVertex,
-                                 .path = desc.vertex_shader,
-                                 .entry_point = "vert_main"},
-                     ShaderStage{.stage = vk::ShaderStageFlagBits::eFragment,
-                                 .path = desc.fragment_shader,
-                                 .entry_point = "frag_main"}},
-         .layouts = {m_tex_sampler_set_layout.layout,
-                     m_attachment_set_layout.layout},
-         .push_constant_ranges = desc.push_constant_ranges});
-
-    return {
-        .pipeline = pipeline,
-    };
+    auto pipeline = m_device.create_graphics_pipeline(
+        desc, get_graphics_descriptor_set_layouts());
+    return pipeline;
 }

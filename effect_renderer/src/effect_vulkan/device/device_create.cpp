@@ -8,15 +8,18 @@
 #include "effect_vulkan/pipeline/pipeline.hpp"
 #include "effect_vulkan/texture/sampler.hpp"
 #include "effect_vulkan/util/util.hpp"
+#include "vulkan/vulkan.hpp"
 
+#include <array>
 #include <vulkan/vk_enum_string_helper.h>
 
 using namespace effect::renderer::vulkan;
 using namespace effect::renderer;
 
-Pipeline Device::create_pipeline(const PipelineDesc& desc) const {
-    auto layout_info =
-        vk::PipelineLayoutCreateInfo{}.setSetLayouts(desc.layouts);
+Pipeline Device::create_graphics_pipeline(
+    const GraphicsPipelineDesc& desc,
+    std::array<vk::DescriptorSetLayout, 2> layouts) const {
+    auto layout_info = vk::PipelineLayoutCreateInfo{}.setSetLayouts(layouts);
     std::vector<vk::PushConstantRange> push_ranges{};
     push_ranges.append_range(desc.push_constant_ranges);
     layout_info = layout_info.setPushConstantRanges(push_ranges);

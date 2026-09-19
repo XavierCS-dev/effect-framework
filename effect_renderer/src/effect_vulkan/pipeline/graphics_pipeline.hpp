@@ -3,27 +3,35 @@
 
 #include "effect_renderer/common.hpp"
 #include "effect_vulkan/common.hpp"
-#include "effect_vulkan/descriptors/descriptor_set.hpp"
-#include "effect_vulkan/pipeline/pipeline.hpp"
 #include "vulkan/vulkan.hpp"
-#include <filesystem>
-#include <string_view>
-#include <variant>
 #include <vector>
+#include <vulkan/vulkan.hpp>
+#include <vulkan/vulkan_handles.hpp>
 
 namespace effect::renderer::vulkan {
 
-struct GraphicsPipelineDesc {
-    std::string_view name{};
-    bool enable_alpha{};
-    std::vector<vk::PushConstantRange> push_constant_ranges{};
-    std::filesystem::path vertex_shader{};
-    std::filesystem::path fragment_shader{};
+struct DepthAttachmentBinding {
+    uint32_t binding{};
+    DepthAttachmentID id{};
+    GraphicsShaderStage stage{};
 };
 
-struct GraphicsPipeline {
-    Pipeline pipeline{};
+struct ColourAttachmentBinding {
+    uint32_t binding{};
+    ColourAttachmentID id{};
+    GraphicsShaderStage stage{};
 };
+
+struct GraphicsPipelineDesc {
+    vk::Format out_attachment_format;
+    bool enable_alpha;
+    vk::BlendFactor src_colour_factor;
+    vk::BlendFactor dst_colour_factor;
+    bool enable_depth_testing;
+    std::vector<ShaderStage> shaders;
+    std::vector<vk::PushConstantRange> push_constant_ranges{};
+};
+
 } // namespace effect::renderer::vulkan
 
 #endif

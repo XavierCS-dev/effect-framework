@@ -12,6 +12,7 @@ struct ColourAttachmentDesc {
     vk::Extent3D extent{};
     /// Scale is only used if scaling mode is NOT set to none
     float scale{};
+    vk::Format format{};
 };
 
 struct ColourAttachment {
@@ -19,6 +20,7 @@ struct ColourAttachment {
     AttachmentScaling scaling_mode{};
     float scale{};
     vk::Extent3D extent{};
+    vk::Format format{};
 };
 
 } // namespace effect::renderer::vulkan

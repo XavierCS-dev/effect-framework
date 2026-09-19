@@ -5,11 +5,13 @@
 #include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/image/image.hpp"
+#include "effect_vulkan/pipeline/graphics_pipeline.hpp"
 #include "effect_vulkan/pipeline/pipeline.hpp"
 #include "effect_vulkan/texture/sampler.hpp"
 #include "vma.h"
 #include "vulkan/vulkan.hpp"
 #include <VkBootstrap.h>
+#include <array>
 #include <memory>
 #include <utility>
 #include <vulkan/vulkan.hpp>
@@ -50,7 +52,9 @@ class Device {
     Device& operator=(Device&&) = delete;
     ~Device() = default;
 
-    Pipeline create_pipeline(const PipelineDesc& desc) const;
+    Pipeline create_graphics_pipeline(
+        const GraphicsPipelineDesc& desc,
+        std::array<vk::DescriptorSetLayout, 2> layouts) const;
     Image create_image(const ImageDesc& desc) const;
     UnmanagedBuffer create_buffer(const BufferDesc& desc) const;
     Sampler create_sampler(const SamplerDesc& desc) const;

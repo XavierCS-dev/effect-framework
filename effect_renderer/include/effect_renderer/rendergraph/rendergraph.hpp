@@ -49,8 +49,7 @@ class RenderGraph {
     /// Declare the use of a pipeline in the graph. The ID points to the
     /// actual pipeline handle, and the reference_id serves as a reference to
     /// the resource within the graph
-    void declare_graphics_pipeline(GraphicsPipelineID id,
-                                   uint32_t reference_id);
+    void declare_graphics_pipeline(PipelineID id, uint32_t reference_id);
 
     /// Add a graphics pass to the rendergraph
     void add_pass(const GraphicsPass& pass);
@@ -75,7 +74,7 @@ class RenderGraph {
         std::vector<ColourAttachmentBarrier> colour_attachment_barriers{};
         std::vector<DepthAttachmentBarrier> depth_attachment_barriers{};
         std::optional<SwapchainImageBarrier> swapchain_image_barrier{};
-        GraphicsPipelineID pipeline{};
+        PipelineID pipeline{};
         std::function<void(GraphicsContext&)> m_callback{};
     };
     GraphicsPassState build_graphics_pass_state(const GraphicsPass& pass);
@@ -88,7 +87,7 @@ class RenderGraph {
     std::unordered_map<uint32_t, ColourAttachmentResource>
         m_colour_attachments{};
     std::unordered_map<uint32_t, DepthAttachmentResource> m_depth_attachments{};
-    std::unordered_map<uint32_t, GraphicsPipelineID> m_graphics_pipelines{};
+    std::unordered_map<uint32_t, PipelineID> m_graphics_pipelines{};
     SwapchainImageResource m_swapchain_image{};
 };
 

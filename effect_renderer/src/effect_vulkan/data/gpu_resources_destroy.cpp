@@ -25,7 +25,3 @@ void GPUResources::free_depth_attachment(DepthAttachment& attachment) {
 void GPUResources::free_colour_attachment(ColourAttachment& attachment) {
     free_image(attachment.image);
 }
-
-void GPUResources::free_graphics_pipeline(GraphicsPipeline& pipeline) {
-    free_pipeline(pipeline.pipeline);
-}

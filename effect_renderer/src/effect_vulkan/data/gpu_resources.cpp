@@ -11,9 +11,7 @@
 #include "effect_vulkan/pipeline/graphics_pipeline.hpp"
 #include "effect_vulkan/swapchain/swapchain.hpp"
 #include "vulkan/vulkan.hpp"
-#include <algorithm>
 #include <format>
-#include <print>
 
 using namespace effect::renderer::vulkan;
 using namespace effect::renderer;
@@ -39,10 +37,6 @@ void GPUResources::destroy() {
         free_pipeline(pipeline);
     }
 
-    for (auto [idx, pipeline] : m_graphics_pipelines) {
-        free_graphics_pipeline(pipeline);
-    }
-
     m_colour_attachments.clear();
     m_depth_attachments.clear();
     m_buffers.clear();
@@ -50,7 +44,7 @@ void GPUResources::destroy() {
     m_samplers.clear();
     m_pipelines.clear();
     m_device.destroy_descriptor_set(m_img_sampler_set);
-    m_device.destroy_descriptor_set_layout(m_tex_sampler_set_layout);
+    m_device.destroy_descriptor_set_layout(m_img_sampler_set_layout);
     m_device.destroy_descriptor_set(m_attachment_set);
     m_device.destroy_descriptor_set_layout(m_attachment_set_layout);
 }
@@ -59,9 +53,10 @@ std::array<vk::DescriptorSet, 2> GPUResources::get_graphics_descriptor_sets() {
     return std::array{m_img_sampler_set.set, m_attachment_set.set};
 }
 
-PipelineID GPUResources::create_pipeline(const PipelineDesc& desc) {
-    auto pipeline = build_pipeline(desc);
-    return {.idx = m_pipelines.insert(std::move(pipeline))};
+std::array<vk::DescriptorSetLayout, 2>
+GPUResources::get_graphics_descriptor_set_layouts() {
+    return std::array{m_img_sampler_set_layout.layout,
+                      m_attachment_set_layout.layout};
 }
 
 ImageID GPUResources::create_image(const ImageDesc& desc) {
@@ -213,9 +208,9 @@ GPUResources::create_depth_attachment(const DepthAttachmentDesc& desc) {
     return attachment_id;
 }
 
-GraphicsPipelineID
+PipelineID
 GPUResources::create_graphics_pipeline(const GraphicsPipelineDesc& desc) {
-    return {.idx = m_graphics_pipelines.insert(build_graphics_pipeline(desc))};
+    return {.idx = m_pipelines.insert(build_graphics_pipeline(desc))};
 }
 
 void GPUResources::destroy_pipeline(const PipelineID& id) {
@@ -247,11 +242,6 @@ void GPUResources::destroy_depth_attachment(const DepthAttachmentID& id) {
 void GPUResources::destroy_colour_attachment(const ColourAttachmentID& id) {
     auto colour_attachment = m_colour_attachments.pop(id.idx).value();
     free_colour_attachment(colour_attachment);
-}
-
-void GPUResources::destroy_graphics_pipeline(const GraphicsPipelineID& id) {
-    auto graphics_pipeline = m_graphics_pipelines.pop(id.idx).value();
-    free_graphics_pipeline(graphics_pipeline);
 }
 
 void GPUResources::update_attachment_scaling(AttachmentScaling scaling) {
