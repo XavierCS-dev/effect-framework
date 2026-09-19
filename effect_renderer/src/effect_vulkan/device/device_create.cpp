@@ -74,12 +74,12 @@ Pipeline Device::create_graphics_pipeline(
     // Enable alpha blending
     auto colour_blend_attachment_state =
         vk::PipelineColorBlendAttachmentState{}
-            .setBlendEnable(true)
-            .setSrcColorBlendFactor(desc.src_colour_factor)
-            .setDstColorBlendFactor(desc.dst_colour_factor)
+            .setBlendEnable(desc.blending.enable_blending)
+            .setSrcColorBlendFactor(desc.blending.src_colour_factor)
+            .setDstColorBlendFactor(desc.blending.dst_colour_factor)
             .setColorBlendOp(vk::BlendOp::eAdd)
-            .setSrcAlphaBlendFactor(vk::BlendFactor::eOne)
-            .setDstAlphaBlendFactor(vk::BlendFactor::eZero)
+            .setSrcAlphaBlendFactor(desc.blending.src_alpha_factor)
+            .setDstAlphaBlendFactor(desc.blending.dst_alpha_factor)
             .setAlphaBlendOp(vk::BlendOp::eAdd)
             .setColorWriteMask(vk::ColorComponentFlagBits::eR |
                                vk::ColorComponentFlagBits::eG |
@@ -87,7 +87,7 @@ Pipeline Device::create_graphics_pipeline(
                                vk::ColorComponentFlagBits::eA);
     auto colour_blend_state_info =
         vk::PipelineColorBlendStateCreateInfo{}
-            .setLogicOpEnable(!desc.enable_alpha)
+            .setLogicOpEnable(!desc.blending.enable_alpha)
             .setLogicOp(vk::LogicOp::eCopy)
             .setAttachments(colour_blend_attachment_state);
     std::vector<vk::DynamicState> dynamic_states{vk::DynamicState::eViewport,

@@ -10,23 +10,37 @@
 
 namespace effect::renderer::vulkan {
 
-struct DepthAttachmentBinding {
-    uint32_t binding{};
-    DepthAttachmentID id{};
-    GraphicsShaderStage stage{};
-};
+struct PipelineBlendDesc {
+    bool enable_blending{};
+    vk::BlendFactor src_colour_factor{};
+    vk::BlendFactor dst_colour_factor{};
+    bool enable_alpha{};
+    vk::BlendFactor src_alpha_factor{};
+    vk::BlendFactor dst_alpha_factor{};
 
-struct ColourAttachmentBinding {
-    uint32_t binding{};
-    ColourAttachmentID id{};
-    GraphicsShaderStage stage{};
+    static consteval PipelineBlendDesc defaults_alpha() {
+        return PipelineBlendDesc{
+            .enable_blending = true,
+            .src_colour_factor = vk::BlendFactor::eSrcAlpha,
+            .dst_colour_factor = vk::BlendFactor::eOneMinusSrcAlpha,
+            .enable_alpha = true,
+            .src_alpha_factor = vk::BlendFactor::eSrcAlpha,
+            .dst_alpha_factor = vk::BlendFactor::eOneMinusSrcAlpha};
+    }
+    static consteval PipelineBlendDesc defaults() {
+        return PipelineBlendDesc{
+            .enable_blending = true,
+            .src_colour_factor = vk::BlendFactor::eSrcAlpha,
+            .dst_colour_factor = vk::BlendFactor::eOneMinusSrcAlpha,
+            .enable_alpha = false,
+            .src_alpha_factor = vk::BlendFactor::eSrcAlpha,
+            .dst_alpha_factor = vk::BlendFactor::eOneMinusSrcAlpha};
+    }
 };
 
 struct GraphicsPipelineDesc {
     vk::Format out_attachment_format;
-    bool enable_alpha;
-    vk::BlendFactor src_colour_factor;
-    vk::BlendFactor dst_colour_factor;
+    PipelineBlendDesc blending{};
     bool enable_depth_testing;
     std::vector<ShaderStage> shaders;
     std::vector<vk::PushConstantRange> push_constant_ranges{};
