@@ -1,4 +1,5 @@
 #include "effect_common/debug/logger.hpp"
+#include "effect_renderer/limits.hpp"
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/util/util.hpp"
 #include "vulkan/vulkan.hpp"
@@ -90,10 +91,15 @@ std::unique_ptr<Device> Device::build(const DeviceDesc& desc) {
     }
 
     std::array<vk::DescriptorPoolSize, 4> pool_sizes = {
-        vk::DescriptorPoolSize{vk::DescriptorType::eSampler, 32000},
-        vk::DescriptorPoolSize{vk::DescriptorType::eSampledImage, 32000},
-        vk::DescriptorPoolSize{vk::DescriptorType::eInputAttachment, 4000},
-        vk::DescriptorPoolSize{vk::DescriptorType::eStorageImage, 36000}};
+        vk::DescriptorPoolSize{vk::DescriptorType::eSampler,
+                               limits::MAX_SAMPLERS},
+        vk::DescriptorPoolSize{vk::DescriptorType::eSampledImage,
+                               limits::MAX_TEXTURES},
+        vk::DescriptorPoolSize{vk::DescriptorType::eInputAttachment,
+                               limits::MAX_COLOUR_ATTACHMENTS +
+                                   limits::MAX_DEPTH_ATTACHMENTS},
+        vk::DescriptorPoolSize{vk::DescriptorType::eStorageImage,
+                               limits::MAX_STORAGE_IMAGES}};
 
     uint32_t max_sets{0};
     for (auto& pool_size : pool_sizes) {
