@@ -17,13 +17,6 @@ using namespace effect::renderer::vulkan;
 using namespace effect::renderer;
 
 void GPUResources::destroy() {
-    for (auto [idx, attachment] : m_colour_attachments) {
-        free_colour_attachment(attachment);
-    }
-    for (auto [idx, attachment] : m_depth_attachments) {
-        free_depth_attachment(attachment);
-    }
-
     for (auto [idx, buffer] : m_buffers) {
         free_buffer(buffer);
     }
@@ -37,44 +30,52 @@ void GPUResources::destroy() {
         free_pipeline(pipeline);
     }
 
-    m_colour_attachments.clear();
-    m_depth_attachments.clear();
     m_buffers.clear();
     m_images.clear();
     m_samplers.clear();
     m_pipelines.clear();
-    m_device.destroy_descriptor_set(m_img_sampler_set);
-    m_device.destroy_descriptor_set_layout(m_img_sampler_set_layout);
-    m_device.destroy_descriptor_set(m_attachment_set);
-    m_device.destroy_descriptor_set_layout(m_attachment_set_layout);
+    m_swapchain_scaled_images.clear();
+    m_viewport_scaled_images.clear();
+    for (auto& set : m_descriptor_sets) {
+        m_device.destroy_descriptor_set(set.set);
+        m_device.destroy_descriptor_set_layout(set.layout);
+    }
 }
 
-std::array<vk::DescriptorSet, 2> GPUResources::get_graphics_descriptor_sets() {
-    return std::array{m_img_sampler_set.set, m_attachment_set.set};
+BindingSet GPUResources::get_descriptor_set(ImageCapability capability) {
+    if (capability >= ImageCapabilities::MaxCapabilities) {
+        effect::log_err(std::format("Invalid capability: {}", capability),
+                        std::source_location::current(), true);
+    }
+    return m_descriptor_sets[capability];
 }
 
-std::array<vk::DescriptorSetLayout, 2>
-GPUResources::get_graphics_descriptor_set_layouts() {
-    return std::array{m_img_sampler_set_layout.layout,
-                      m_attachment_set_layout.layout};
-}
-
-ImageID GPUResources::create_image(const ImageDesc& desc) {
-    auto image = build_image(desc);
+ImageID GPUResources::create_image(const ImageDesc& desc,
+                                   const ImageScaling& scaling) {
+    auto desc_info = desc;
+    desc_info.extent = get_extent(desc.extent, scaling);
+    auto image = build_image(desc_info);
     ImageID id = {.idx = m_images.insert(std::move(image))};
-    update_image_set(id);
+    update_descriptors(id, desc.capabilities);
+    if (scaling.mode == ImageScalingMode::eSwapchain) {
+        m_swapchain_scaled_images.push_back(
+            ScaledImage{.image = id, .scale_factor = scaling.scale_factor});
+    } else if (scaling.mode == ImageScalingMode::eViewport) {
+        m_viewport_scaled_images.push_back(
+            ScaledImage{.image = id, .scale_factor = scaling.scale_factor});
+    }
+
     return id;
 }
 
-ImageID GPUResources::create_sampled_image(const SampledImageDesc& desc) {
-    return create_image(
-        ImageDesc{.memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
-                  .mip_levels = desc.mip_levels,
-                  .aspect_mask = desc.aspect,
-                  .usages = vk::ImageUsageFlagBits::eTransferDst |
-                            vk::ImageUsageFlagBits::eSampled,
-                  .format = desc.format,
-                  .extent = desc.extent});
+ImageID GPUResources::create_texture(const TextureDesc& desc) {
+    return create_image({.memory_usage = VMA_MEMORY_USAGE_AUTO_PREFER_DEVICE,
+                         .mip_levels = desc.mip_levels,
+                         .aspect_mask = vk::ImageAspectFlagBits::eColor,
+                         .capabilities = {ImageCapabilities::Sampled},
+                         .format = desc.format,
+                         .extent = desc.extent},
+                        ImageScaling{.mode = ImageScalingMode::eAbsolute});
 }
 
 BufferID GPUResources::create_buffer(const BufferDesc& desc) {
@@ -90,28 +91,33 @@ SamplerID GPUResources::create_sampler(const SamplerDesc& desc) {
 }
 
 vk::Extent3D GPUResources::get_extent(vk::Extent3D extent,
-                                      AttachmentScaling scaling_mode,
-                                      float scale) {
-    switch (scaling_mode) {
-    case AttachmentScaling::eNone:
-        return vk::Extent3D{static_cast<uint32_t>(extent.width * scale),
-                            static_cast<uint32_t>(extent.height * scale), 1};
+                                      ImageScaling scaling) {
+    switch (scaling.mode) {
+    case ImageScalingMode::eAbsolute:
+        return vk::Extent3D{extent.width, extent.height, extent.depth};
         break;
-    case AttachmentScaling::eLockToSwapchain:
+    case ImageScalingMode::eSwapchain:
         return vk::Extent3D{
-            static_cast<uint32_t>(m_swapchain_info.extent.width * scale),
-            static_cast<uint32_t>(m_swapchain_info.extent.height * scale), 1};
+            static_cast<uint32_t>(m_swapchain_info.extent.width *
+                                  scaling.scale_factor),
+            static_cast<uint32_t>(m_swapchain_info.extent.height *
+                                  scaling.scale_factor),
+            1};
         break;
-    case AttachmentScaling::eLockToViewport:
+    case ImageScalingMode::eViewport:
         return vk::Extent3D{
-            static_cast<uint32_t>(m_viewport_info.extent.width * scale),
-            static_cast<uint32_t>(m_viewport_info.extent.height * scale), 1};
+            static_cast<uint32_t>(m_viewport_info.extent.width *
+                                  scaling.scale_factor),
+            static_cast<uint32_t>(m_viewport_info.extent.height *
+                                  scaling.scale_factor),
+            1};
         break;
     [[unlikely]]
     default:
-        effect::log_err(std::format("Invalid scaling mode: {}!",
-                                    static_cast<uint32_t>(scaling_mode)),
-                        std::source_location::current(), true);
+        effect::log_err(
+            std::format("Invalid scaling mode: {}!",
+                        static_cast<uint32_t>(scaling.scale_factor)),
+            std::source_location::current(), true);
     };
     // for compilers that are unable to tell all paths are covered
     return {};
@@ -128,57 +134,31 @@ vk::DeviceAddress GPUResources::get_buffer_address(BufferID buffer) {
     return m_device.get_buffer_address(*buffer_resource);
 }
 
-void GPUResources::update_attachment_set(const ColourAttachmentID& id) {
-    auto attachment = m_colour_attachments.get(id.idx);
-    m_device.update_descriptor_sets(
-        m_attachment_set,
-        DescriptorWriteDesc{.type = vk::DescriptorType::eInputAttachment,
-                            .binding = COLOUR_ATTACHMENT_BINDING,
-                            .array_element = id.idx.index,
-                            .image_layout =
-                                vk::ImageLayout::eRenderingLocalRead,
-                            .image_view = attachment->image.image_view,
-                            .sampler = nullptr});
-}
-
-void GPUResources::update_attachment_set(const DepthAttachmentID& id) {
-    auto attachment = m_depth_attachments.get(id.idx);
-    m_device.update_descriptor_sets(
-        m_attachment_set,
-        DescriptorWriteDesc{.type = vk::DescriptorType::eInputAttachment,
-                            .binding = DEPTH_ATTACHMENT_BINDING,
-                            .array_element = id.idx.index,
-                            .image_layout =
-                                vk::ImageLayout::eRenderingLocalRead,
-                            .image_view = attachment->image.image_view,
-                            .sampler = nullptr});
-}
-
-void GPUResources::update_image_set(const ImageID& id) {
+void GPUResources::update_descriptors(
+    const ImageID& id, std::span<const ImageCapability> capabilities) {
     auto image = m_images.get(id.idx);
-    m_device.update_descriptor_sets(
-        m_img_sampler_set,
-        DescriptorWriteDesc{
-            .type = vk::DescriptorType::eSampledImage,
-            .binding = IMAGE_BINDING,
-            .array_element = id.idx.index,
-            .image_layout = vk::ImageLayout::eShaderReadOnlyOptimal,
-            .image_view = image->image_view,
-            .sampler = nullptr,
-        });
+    auto writes = get_image_descriptor_writes();
+    for (auto capability : capabilities) {
+        auto write = writes[capability];
+        write.array_element = id.idx.index;
+        write.image_view = image->image_view;
+        m_device.update_descriptor_sets(m_descriptor_sets[capability].set,
+                                        write);
+    }
 }
 
 void GPUResources::update_sampler_set(const SamplerID& id) {
     auto sampler = m_samplers.get(id.idx);
-    m_device.update_descriptor_sets(m_img_sampler_set,
-                                    DescriptorWriteDesc{
-                                        .type = vk::DescriptorType::eSampler,
-                                        .binding = SAMPLER_BINDING,
-                                        .array_element = id.idx.index,
-                                        .image_layout = {},
-                                        .image_view = nullptr,
-                                        .sampler = sampler->sampler,
-                                    });
+    m_device.update_descriptor_sets(
+        m_descriptor_sets[ImageCapabilities::Sampled].set,
+        DescriptorWriteDesc{
+            .type = vk::DescriptorType::eSampler,
+            .binding = TextureSetBindings::Sampler,
+            .array_element = id.idx.index,
+            .image_layout = {},
+            .image_view = nullptr,
+            .sampler = sampler->sampler,
+        });
 }
 
 void GPUResources::write_image(const assets::ImageData& src, ImageID dst) {
@@ -189,23 +169,6 @@ void GPUResources::write_image(const assets::ImageData& src, ImageID dst) {
         std::span(src.data(), src.height() * src.width() * src.channels() *
                                   src.channel_byte_depth()),
         image, vk::ImageLayout::eShaderReadOnlyOptimal);
-}
-
-ColourAttachmentID
-GPUResources::create_colour_attachment(const ColourAttachmentDesc& desc) {
-
-    ColourAttachmentID attachment_id = {
-        .idx = m_colour_attachments.insert(build_colour_attachment(desc))};
-    update_attachment_set(attachment_id);
-    return attachment_id;
-}
-
-DepthAttachmentID
-GPUResources::create_depth_attachment(const DepthAttachmentDesc& desc) {
-    DepthAttachmentID attachment_id = {
-        .idx = m_depth_attachments.insert(build_depth_attachment(desc))};
-    update_attachment_set(attachment_id);
-    return attachment_id;
 }
 
 PipelineID
@@ -224,8 +187,15 @@ void GPUResources::destroy_pipeline(const PipelineID& id) {
 }
 
 void GPUResources::destroy_image(const ImageID& id) {
-
     auto image = m_images.pop(id.idx).value();
+    std::erase_if(m_swapchain_scaled_images, [id = id](auto& val) {
+        return val.image.idx.index == id.idx.index &&
+               val.image.idx.generation == id.idx.generation;
+    });
+    std::erase_if(m_viewport_scaled_images, [id = id](auto& val) {
+        return val.image.idx.index == id.idx.index &&
+               val.image.idx.generation == id.idx.generation;
+    });
     free_image(image);
 }
 
@@ -239,37 +209,43 @@ void GPUResources::destroy_sampler(const SamplerID& id) {
     free_sampler(sampler);
 }
 
-void GPUResources::destroy_depth_attachment(const DepthAttachmentID& id) {
-    auto depth_attachment = m_depth_attachments.pop(id.idx).value();
-    free_depth_attachment(depth_attachment);
-}
-
-void GPUResources::destroy_colour_attachment(const ColourAttachmentID& id) {
-    auto colour_attachment = m_colour_attachments.pop(id.idx).value();
-    free_colour_attachment(colour_attachment);
-}
-
-void GPUResources::update_attachment_scaling(AttachmentScaling scaling) {
-    for (auto [idx, attachment] : m_colour_attachments) {
-        if (attachment.scaling_mode == scaling) {
-            ColourAttachmentDesc desc = {.scaling_mode =
-                                             attachment.scaling_mode,
-                                         .extent = attachment.extent,
-                                         .scale = attachment.scale};
-            free_colour_attachment(attachment);
-            attachment = build_colour_attachment(desc);
-            update_attachment_set(ColourAttachmentID{.idx = idx});
-        }
+void GPUResources::update_swapchain_scaled_images() {
+    for (auto& scaled_image : m_swapchain_scaled_images) {
+        auto image = m_images.get(scaled_image.image.idx);
+        auto desc = ImageDesc{
+            .memory_usage = image->memory_usage,
+            .mip_levels = image->mip_levels,
+            .aspect_mask = image->aspect,
+            .capabilities = image->capabilities,
+            .format = image->format,
+            .extent = get_extent(
+                image->extent,
+                ImageScaling{.mode = ImageScalingMode::eSwapchain,
+                             .scale_factor = scaled_image.scale_factor}),
+        };
+        free_image(*image);
+        *image = build_image(desc);
+        update_descriptors(scaled_image.image, image->capabilities);
     }
-    for (auto [idx, attachment] : m_depth_attachments) {
-        if (attachment.scaling_mode == scaling) {
-            DepthAttachmentDesc desc = {.scaling_mode = attachment.scaling_mode,
-                                        .extent = attachment.extent,
-                                        .scale = attachment.scale};
-            free_depth_attachment(attachment);
-            attachment = build_depth_attachment(desc);
-            update_attachment_set(DepthAttachmentID{.idx = idx});
-        }
+}
+
+void GPUResources::update_viewport_scaled_images() {
+    for (auto& scaled_image : m_viewport_scaled_images) {
+        auto image = m_images.get(scaled_image.image.idx);
+        auto desc = ImageDesc{
+            .memory_usage = image->memory_usage,
+            .mip_levels = image->mip_levels,
+            .aspect_mask = image->aspect,
+            .capabilities = image->capabilities,
+            .format = image->format,
+            .extent = get_extent(
+                image->extent,
+                ImageScaling{.mode = ImageScalingMode::eViewport,
+                             .scale_factor = scaled_image.scale_factor}),
+        };
+        free_image(*image);
+        *image = build_image(desc);
+        update_descriptors(scaled_image.image, image->capabilities);
     }
 }
 
@@ -277,9 +253,9 @@ void GPUResources::set_swapchain_info(const SwapchainInfo& info) {
     bool extent_changed = info.extent.width != m_swapchain_info.extent.width ||
                           info.extent.height != m_swapchain_info.extent.height;
     m_swapchain_info = info;
-    m_device.wait_idle();
     if (extent_changed) {
-        update_attachment_scaling(AttachmentScaling::eLockToSwapchain);
+        m_device.wait_idle();
+        update_swapchain_scaled_images();
     }
 }
 
@@ -287,8 +263,8 @@ void GPUResources::set_viewport_info(const ViewportInfo& info) {
     bool extent_changed = info.extent.width != m_viewport_info.extent.width ||
                           info.extent.height != m_viewport_info.extent.height;
     m_viewport_info = info;
-    m_device.wait_idle();
     if (extent_changed) {
-        update_attachment_scaling(AttachmentScaling::eLockToViewport);
+        m_device.wait_idle();
+        update_viewport_scaled_images();
     }
 }

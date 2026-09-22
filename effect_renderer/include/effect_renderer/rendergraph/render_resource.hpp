@@ -47,6 +47,11 @@ struct ImageUsage {
     vk::AccessFlags2 access{vk::AccessFlagBits2::eNone};
 };
 
+struct ImageResource {
+    ImageID image{};
+    ImageUsage usage{};
+};
+
 struct BufferUsage {
     vk::PipelineStageFlags2 stages{vk::PipelineStageFlagBits2::eNone};
     vk::AccessFlags2 access{vk::AccessFlagBits2::eNone};
@@ -55,16 +60,6 @@ struct BufferUsage {
 struct BufferResource {
     BufferID buffer{};
     BufferUsage usage{};
-};
-
-struct ColourAttachmentResource {
-    ColourAttachmentID attachment{};
-    ImageUsage usage{};
-};
-
-struct DepthAttachmentResource {
-    DepthAttachmentID attachment{};
-    ImageUsage usage{};
 };
 
 struct SwapchainImageResource {
@@ -77,14 +72,8 @@ struct BufferBarrier {
     BufferUsage dst{};
 };
 
-struct ColourAttachmentBarrier {
-    ColourAttachmentID attachment{};
-    ImageUsage src{};
-    ImageUsage dst{};
-};
-
-struct DepthAttachmentBarrier {
-    DepthAttachmentID attachment{};
+struct ImageBarrier {
+    ImageID image{};
     ImageUsage src{};
     ImageUsage dst{};
 };

@@ -1,5 +1,6 @@
 #include "effect_common/debug/logger.hpp"
 #include "effect_common/util/util.hpp"
+#include "effect_renderer/common.hpp"
 #include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/common.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
@@ -10,7 +11,11 @@
 #include "effect_vulkan/util/util.hpp"
 #include "vulkan/vulkan.hpp"
 
+#include <algorithm>
 #include <array>
+#include <print>
+#include <span>
+#include <vector>
 #include <vulkan/vk_enum_string_helper.h>
 
 using namespace effect::renderer::vulkan;
@@ -18,7 +23,15 @@ using namespace effect::renderer;
 
 Pipeline Device::create_graphics_pipeline(
     const GraphicsPipelineDesc& desc,
-    std::array<vk::DescriptorSetLayout, 2> layouts) const {
+    std::span<const BindingSet, ImageCapabilities::MaxCapabilities> descriptors)
+    const {
+
+    std::vector<vk::DescriptorSetLayout> layouts{};
+    layouts.reserve(desc.image_capabilities.size());
+    for (auto& desc : desc.image_capabilities) {
+        layouts.push_back(descriptors[desc].layout.layout);
+    }
+
     auto layout_info = vk::PipelineLayoutCreateInfo{}.setSetLayouts(layouts);
     std::vector<vk::PushConstantRange> push_ranges{};
     push_ranges.append_range(desc.push_constant_ranges);
@@ -123,13 +136,24 @@ Pipeline Device::create_graphics_pipeline(
         m_device.destroyShaderModule(module);
     }
 
-    return Pipeline{.pipeline = pipelines.back(), .layout = pipeline_layout};
+    return Pipeline{.pipeline = pipelines.back(),
+                    .layout = pipeline_layout,
+                    .image_capabilities = desc.image_capabilities};
 }
 
-Pipeline
-Device::create_compute_pipeline(const ComputePipelineDesc& desc) const {
+Pipeline Device::create_compute_pipeline(
+    const ComputePipelineDesc& desc,
+    std::span<const BindingSet, ImageCapabilities::MaxCapabilities> descriptors)
+    const {
 
-    auto pipeline_layout_info = vk::PipelineLayoutCreateInfo{};
+    std::vector<vk::DescriptorSetLayout> layouts{};
+    layouts.reserve(desc.image_capabilities.size());
+    for (auto& desc : desc.image_capabilities) {
+        layouts.push_back(descriptors[desc].layout.layout);
+    }
+
+    auto pipeline_layout_info =
+        vk::PipelineLayoutCreateInfo{}.setSetLayouts(layouts);
     auto pipeline_layout = m_device.createPipelineLayout(pipeline_layout_info);
 
     auto shader_data = effect::util::as_bytes(desc.shader.path);
@@ -148,10 +172,35 @@ Device::create_compute_pipeline(const ComputePipelineDesc& desc) const {
     check_result(res, std::source_location::current(), true);
     m_device.destroyShaderModule(shader_module);
 
-    return Pipeline{.pipeline = pipeline, .layout = pipeline_layout};
+    return Pipeline{.pipeline = pipeline,
+                    .layout = pipeline_layout,
+                    .image_capabilities = desc.image_capabilities};
 }
 
 Image Device::create_image(const ImageDesc& desc) const {
+    vk::ImageUsageFlags usages{};
+    usages |= vk::ImageUsageFlagBits::eTransferSrc |
+              vk::ImageUsageFlagBits::eTransferDst;
+
+    for (auto capability : desc.capabilities) {
+        switch (capability) {
+        case ImageCapabilities::Sampled:
+            usages |= vk::ImageUsageFlagBits::eSampled;
+            break;
+        case ImageCapabilities::ColourAttachment:
+            usages |= vk::ImageUsageFlagBits::eInputAttachment |
+                      vk::ImageUsageFlagBits::eColorAttachment;
+            break;
+        case ImageCapabilities::DepthAttachment:
+            usages |= vk::ImageUsageFlagBits::eInputAttachment |
+                      vk::ImageUsageFlagBits::eDepthStencilAttachment;
+            break;
+        case ImageCapabilities::Storage:
+            usages |= vk::ImageUsageFlagBits::eStorage;
+            break;
+        }
+    }
+
     auto image_info =
         vk::ImageCreateInfo{}
             .setImageType(vk::ImageType::e2D)
@@ -161,7 +210,7 @@ Image Device::create_image(const ImageDesc& desc) const {
             .setArrayLayers(1)
             .setSamples(vk::SampleCountFlagBits::e1)
             .setTiling(vk::ImageTiling::eOptimal)
-            .setUsage(desc.usages)
+            .setUsage(usages)
             .setSharingMode(vk::SharingMode::eExclusive)
             // undefined means texels are discard upon first transition, this is
             // perfectly fine as the initial texels aren't needed
@@ -188,7 +237,7 @@ Image Device::create_image(const ImageDesc& desc) const {
                                  .setAspectMask(desc.aspect_mask)
                                  .setBaseArrayLayer(0)
                                  .setBaseMipLevel(0)
-                                 .setLayerCount(1)
+                                 .setLayerCount(desc.extent.depth)
                                  .setLevelCount(desc.mip_levels);
     auto image_view_info = vk::ImageViewCreateInfo{}
                                .setViewType(vk::ImageViewType::e2D)
@@ -204,9 +253,10 @@ Image Device::create_image(const ImageDesc& desc) const {
             .subresource_range = subresource_range,
             .format = desc.format,
             .layout = vk::ImageLayout::eUndefined,
-            .image_info = {.create_info = image_create_info,
-                           .allocation_info = allocation_create_info,
-                           .view_info = image_view_info}};
+            .capabilities = desc.capabilities,
+            .aspect = desc.aspect_mask,
+            .mip_levels = desc.mip_levels,
+            .memory_usage = desc.memory_usage};
 }
 
 BufferAllocation

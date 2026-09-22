@@ -3,6 +3,7 @@
 
 #include "effect_renderer/common.hpp"
 #include "effect_vulkan/data/gpu_resources.hpp"
+#include "effect_vulkan/image/image.hpp"
 #include "vulkan/vulkan.hpp"
 #include <optional>
 #include <span>
@@ -11,45 +12,42 @@
 namespace effect::renderer {
 
 struct ColourAttachmentInfo {
-    ColourAttachmentID attachment;
+    ImageID attachment;
     vk::AttachmentLoadOp load_op{};
     vk::ClearColorValue clear_value{};
 };
 
 struct DepthAttachmentInfo {
-    DepthAttachmentID attachment;
+    ImageID attachment;
     vk::AttachmentLoadOp load_op{};
 };
 
-class GraphicsContext {
+class RenderContext {
   public:
-    GraphicsContext(vulkan::GPUResources& gpu_resources, vk::CommandBuffer cmd,
-                    vk::ImageView swapchain_image, vulkan::Pipeline pipeline,
-                    GlobalGraphicsDescriptors descriptors,
-                    vk::Extent2D swapchain_exent, vk::Viewport viewport)
+    RenderContext(vulkan::GPUResources& gpu_resources, vk::CommandBuffer cmd,
+                  vk::ImageView swapchain_image, vulkan::Pipeline pipeline,
+                  vk::Extent2D swapchain_exent, vk::Viewport viewport)
         : command_buffer{cmd}, swapchain_image{swapchain_image},
           pipeline{pipeline}, swapchain_extent{swapchain_exent},
-          viewport{viewport}, m_gpu_resources{gpu_resources},
-          m_graphics_descriptors(descriptors) {}
+          viewport{viewport}, m_gpu_resources{gpu_resources} {}
 
     const vulkan::UnmanagedBuffer& get(BufferID buffer);
-    const vulkan::ColourAttachment& get(ColourAttachmentID colour_attachment);
-    const vulkan::DepthAttachment& get(DepthAttachmentID depth_attachment);
+    const vulkan::Image& get(ImageID image);
 
     vk::DeviceAddress get_buffer_address(BufferID buffer);
 
     vk::RenderingAttachmentInfo
-    colour_rendering_attachment_info(ColourAttachmentID attachment,
+    colour_rendering_attachment_info(ImageID attachment,
                                      vk::AttachmentLoadOp load_op,
                                      vk::ClearColorValue clear_colour = {});
 
     vk::RenderingAttachmentInfo
-    depth_rendering_attachment_info(DepthAttachmentID attachment,
+    depth_rendering_attachment_info(ImageID attachment,
                                     vk::AttachmentLoadOp load_op);
 
-    void bind_global_descriptors();
+    void bind_descriptors(vk::PipelineBindPoint bind_point);
 
-    void bind_pipeline();
+    void bind_pipeline(vk::PipelineBindPoint bind_point);
 
     vk::CommandBuffer command_buffer;
     vk::ImageView swapchain_image;
@@ -59,7 +57,6 @@ class GraphicsContext {
 
   private:
     vulkan::GPUResources& m_gpu_resources;
-    GlobalGraphicsDescriptors m_graphics_descriptors{};
 };
 
 } // namespace effect::renderer

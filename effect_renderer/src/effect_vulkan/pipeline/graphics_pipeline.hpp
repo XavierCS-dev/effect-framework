@@ -44,6 +44,7 @@ struct GraphicsPipelineDesc {
     bool enable_depth_testing;
     std::vector<ShaderDesc> shaders;
     std::vector<vk::PushConstantRange> push_constant_ranges{};
+    std::vector<ImageCapability> image_capabilities{};
 };
 
 } // namespace effect::renderer::vulkan

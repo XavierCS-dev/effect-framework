@@ -1,5 +1,7 @@
+#include "effect_common/debug/logger.hpp"
 #include "effect_renderer/common.hpp"
 #include "effect_renderer/rendergraph/render_context.hpp"
+#include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "vulkan/vulkan.hpp"
 #include <algorithm>
 #include <print>
@@ -8,39 +10,38 @@
 
 using namespace effect::renderer;
 
-const vulkan::UnmanagedBuffer& GraphicsContext::get(BufferID buffer) {
+const vulkan::UnmanagedBuffer& RenderContext::get(BufferID buffer) {
     return m_gpu_resources.get(buffer).value();
 }
-const vulkan::ColourAttachment&
-GraphicsContext::get(ColourAttachmentID colour_attachment) {
-    return m_gpu_resources.get(colour_attachment).value();
-}
-const vulkan::DepthAttachment&
-GraphicsContext::get(DepthAttachmentID depth_attachment) {
-    return m_gpu_resources.get(depth_attachment).value();
+const vulkan::Image& RenderContext::get(ImageID image) {
+    return m_gpu_resources.get(image).value();
 }
 
-vk::DeviceAddress GraphicsContext::get_buffer_address(BufferID buffer) {
+vk::DeviceAddress RenderContext::get_buffer_address(BufferID buffer) {
     return m_gpu_resources.get_buffer_address(buffer);
 }
 
-void GraphicsContext::bind_global_descriptors() {
-    command_buffer.bindDescriptorSets(vk::PipelineBindPoint::eGraphics,
-                                      pipeline.layout, 0,
-                                      m_graphics_descriptors, {});
+void RenderContext::bind_descriptors(vk::PipelineBindPoint bind_point) {
+    std::vector<vk::DescriptorSet> sets{};
+    sets.reserve(pipeline.image_capabilities.size());
+    for (auto descriptor : pipeline.image_capabilities) {
+        sets.emplace_back(
+            m_gpu_resources.get_descriptor_set(descriptor).set.set);
+    }
+
+    command_buffer.bindDescriptorSets(bind_point, pipeline.layout, 0, sets, {});
 }
 
-void GraphicsContext::bind_pipeline() {
-    command_buffer.bindPipeline(vk::PipelineBindPoint::eGraphics,
-                                pipeline.pipeline);
+void RenderContext::bind_pipeline(vk::PipelineBindPoint bind_point) {
+    command_buffer.bindPipeline(bind_point, pipeline.pipeline);
 }
 
-vk::RenderingAttachmentInfo GraphicsContext::colour_rendering_attachment_info(
-    ColourAttachmentID attachment, vk::AttachmentLoadOp load_op,
+vk::RenderingAttachmentInfo RenderContext::colour_rendering_attachment_info(
+    ImageID attachment, vk::AttachmentLoadOp load_op,
     vk::ClearColorValue clear_colour) {
     auto colour_image = get(attachment);
     return vk::RenderingAttachmentInfo{}
-        .setImageView(colour_image.image.image_view)
+        .setImageView(colour_image.image_view)
         .setImageLayout(vk::ImageLayout::eColorAttachmentOptimal)
         .setLoadOp(load_op)
         .setStoreOp(vk::AttachmentStoreOp::eStore)
@@ -48,11 +49,11 @@ vk::RenderingAttachmentInfo GraphicsContext::colour_rendering_attachment_info(
 }
 
 vk::RenderingAttachmentInfo
-GraphicsContext::depth_rendering_attachment_info(DepthAttachmentID attachment,
-                                                 vk::AttachmentLoadOp load_op) {
+RenderContext::depth_rendering_attachment_info(ImageID attachment,
+                                               vk::AttachmentLoadOp load_op) {
     auto depth_image = get(attachment);
     return vk::RenderingAttachmentInfo{}
-        .setImageView(depth_image.image.image_view)
+        .setImageView(depth_image.image_view)
         .setImageLayout(vk::ImageLayout::eDepthAttachmentOptimal)
         .setLoadOp(load_op)
         .setStoreOp(vk::AttachmentStoreOp::eStore)

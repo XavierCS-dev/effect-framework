@@ -24,10 +24,6 @@
 
 namespace effect::renderer::vulkan {
 
-struct ResourceID {
-    common::GenIndex index{};
-};
-
 struct GPUResourcesDesc {
     SwapchainInfo swapchain_info{};
     ViewportInfo viewport_info{};
@@ -37,19 +33,13 @@ class GPUResources {
   public:
     GPUResources(const Device& device, TransferQueue& transfer_queue,
                  SwapchainInfo swapchain_info, ViewportInfo viewport_info,
-                 DescriptorSet img_sampler_set,
-                 DescriptorSetLayout img_sampler_set_layout,
-                 DescriptorSet attachment_set,
-                 DescriptorSetLayout attachment_set_layout)
+                 std::array<BindingSet, ImageCapabilities::MaxCapabilities>
+                     descriptor_sets)
         : m_device(device), m_transfer_queue{transfer_queue},
-          m_img_sampler_set{std::move(img_sampler_set)},
-          m_img_sampler_set_layout{std::move(img_sampler_set_layout)},
-          m_attachment_set(std::move(attachment_set)),
-          m_attachment_set_layout(std::move(attachment_set_layout)),
-          m_swapchain_info{swapchain_info}, m_viewport_info{viewport_info} {}
+          m_descriptor_sets{descriptor_sets}, m_swapchain_info{swapchain_info},
+          m_viewport_info{viewport_info} {}
 
-    GlobalGraphicsDescriptors get_graphics_descriptor_sets();
-    GlobalGraphicsDescriptorLayouts get_graphics_descriptor_set_layouts();
+    BindingSet get_descriptor_set(ImageCapability capability);
 
     GPUResources(GPUResources&&) = delete;
     GPUResources(const GPUResources&) = delete;
@@ -61,13 +51,10 @@ class GPUResources {
                                                TransferQueue& transfer_queue,
                                                const GPUResourcesDesc& desc);
 
-    ImageID create_image(const ImageDesc& desc);
-    ImageID create_sampled_image(const SampledImageDesc& desc);
+    ImageID create_texture(const TextureDesc& desc);
+    ImageID create_image(const ImageDesc& desc, const ImageScaling& scaling);
     BufferID create_buffer(const BufferDesc& desc);
     SamplerID create_sampler(const SamplerDesc& desc);
-    ColourAttachmentID
-    create_colour_attachment(const ColourAttachmentDesc& desc);
-    DepthAttachmentID create_depth_attachment(const DepthAttachmentDesc& desc);
     PipelineID create_graphics_pipeline(const GraphicsPipelineDesc& desc);
     PipelineID create_compute_pipeline(const ComputePipelineDesc& desc);
 
@@ -79,12 +66,6 @@ class GPUResources {
     std::optional<UnmanagedBuffer&> get(this Self&& self, const BufferID& id);
     template <typename Self>
     std::optional<Sampler&> get(this Self&& self, const SamplerID& id);
-    template <typename Self>
-    std::optional<DepthAttachment&> get(this Self&& self,
-                                        const DepthAttachmentID& id);
-    template <typename Self>
-    std::optional<ColourAttachment&> get(this Self&& self,
-                                         const ColourAttachmentID& id);
 
     vk::DeviceAddress get_buffer_address(BufferID buffer);
 
@@ -98,8 +79,6 @@ class GPUResources {
     void destroy_image(const ImageID& id);
     void destroy_buffer(const BufferID& id);
     void destroy_sampler(const SamplerID& id);
-    void destroy_depth_attachment(const DepthAttachmentID& id);
-    void destroy_colour_attachment(const ColourAttachmentID& id);
 
     /// Resize any images which are scaled to the swapchain
     void set_swapchain_info(const SwapchainInfo& info);
@@ -109,18 +88,15 @@ class GPUResources {
     void destroy();
 
   private:
-    void update_attachment_set(const ColourAttachmentID& id);
-    void update_attachment_set(const DepthAttachmentID& id);
-    void update_image_set(const ImageID& id);
     void update_sampler_set(const SamplerID& id);
-
-    void update_attachment_scaling(AttachmentScaling scaling);
+    void update_descriptors(const ImageID& id,
+                            std::span<const ImageCapability> capabilities);
+    void update_swapchain_scaled_images();
+    void update_viewport_scaled_images();
 
     Image build_image(const ImageDesc& desc);
     UnmanagedBuffer build_buffer(const BufferDesc& desc);
     Sampler build_sampler(const SamplerDesc& desc);
-    ColourAttachment build_colour_attachment(const ColourAttachmentDesc& desc);
-    DepthAttachment build_depth_attachment(const DepthAttachmentDesc& desc);
     Pipeline build_graphics_pipeline(const GraphicsPipelineDesc& desc);
     Pipeline build_compute_pipeline(const ComputePipelineDesc& desc);
 
@@ -128,26 +104,21 @@ class GPUResources {
     void free_image(Image& image);
     void free_buffer(UnmanagedBuffer& buffer);
     void free_sampler(Sampler& sampler);
-    void free_depth_attachment(DepthAttachment& attachment);
-    void free_colour_attachment(ColourAttachment& attachment);
 
-    vk::Extent3D get_extent(vk::Extent3D extent, AttachmentScaling scaling_mode,
-                            float scale);
+    vk::Extent3D get_extent(vk::Extent3D extent, ImageScaling scaling);
 
     const Device& m_device;
     TransferQueue& m_transfer_queue;
-    DescriptorSet m_img_sampler_set{};
-    DescriptorSetLayout m_img_sampler_set_layout{};
-    DescriptorSet m_attachment_set{};
-    DescriptorSetLayout m_attachment_set_layout{};
+    std::array<BindingSet, ImageCapabilities::MaxCapabilities>
+        m_descriptor_sets{};
     SwapchainInfo m_swapchain_info{};
     ViewportInfo m_viewport_info{};
     common::GenVec<Pipeline> m_pipelines{};
     common::GenVec<Image> m_images{};
     common::GenVec<UnmanagedBuffer> m_buffers{};
     common::GenVec<Sampler> m_samplers{};
-    common::GenVec<DepthAttachment> m_depth_attachments{};
-    common::GenVec<ColourAttachment> m_colour_attachments{};
+    std::vector<ScaledImage> m_swapchain_scaled_images{};
+    std::vector<ScaledImage> m_viewport_scaled_images{};
 };
 template <typename Self>
 std::optional<Pipeline&> GPUResources::get(this Self&& self,
@@ -170,18 +141,6 @@ template <typename Self>
 std::optional<Sampler&> GPUResources::get(this Self&& self,
                                           const SamplerID& id) {
     return self.m_samplers.get(id.idx);
-}
-
-template <typename Self>
-std::optional<DepthAttachment&> GPUResources::get(this Self&& self,
-                                                  const DepthAttachmentID& id) {
-    return self.m_depth_attachments.get(id.idx);
-}
-
-template <typename Self>
-std::optional<ColourAttachment&>
-GPUResources::get(this Self&& self, const ColourAttachmentID& id) {
-    return self.m_colour_attachments.get(id.idx);
 }
 
 template <typename T>

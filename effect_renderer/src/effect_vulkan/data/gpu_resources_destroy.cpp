@@ -17,11 +17,3 @@ void GPUResources::free_buffer(UnmanagedBuffer& buffer) {
 void GPUResources::free_sampler(Sampler& sampler) {
     m_device.destroy_sampler(sampler);
 }
-
-void GPUResources::free_depth_attachment(DepthAttachment& attachment) {
-    free_image(attachment.image);
-}
-
-void GPUResources::free_colour_attachment(ColourAttachment& attachment) {
-    free_image(attachment.image);
-}

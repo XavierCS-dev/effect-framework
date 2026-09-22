@@ -2,6 +2,7 @@
 #define EFFECT_VULKAN_DEVICE_H
 
 #include "effect_common/util/util_macros.hpp"
+#include "effect_renderer/common.hpp"
 #include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/image/image.hpp"
@@ -14,6 +15,7 @@
 #include <VkBootstrap.h>
 #include <array>
 #include <memory>
+#include <span>
 #include <utility>
 #include <vulkan/vulkan.hpp>
 #include <vulkan/vulkan_handles.hpp>
@@ -55,8 +57,12 @@ class Device {
 
     Pipeline create_graphics_pipeline(
         const GraphicsPipelineDesc& desc,
-        std::array<vk::DescriptorSetLayout, 2> layouts) const;
-    Pipeline create_compute_pipeline(const ComputePipelineDesc& desc) const;
+        std::span<const BindingSet, ImageCapabilities::MaxCapabilities>
+            descriptors) const;
+    Pipeline create_compute_pipeline(
+        const ComputePipelineDesc& desc,
+        std::span<const BindingSet, ImageCapabilities::MaxCapabilities>
+            descriptors) const;
     Image create_image(const ImageDesc& desc) const;
     UnmanagedBuffer create_buffer(const BufferDesc& desc) const;
     Sampler create_sampler(const SamplerDesc& desc) const;

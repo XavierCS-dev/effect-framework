@@ -3,10 +3,62 @@
 #include "effect_renderer/rendergraph/render_resource.hpp"
 #include "effect_renderer/rendergraph/renderpass.hpp"
 #include "vulkan/vulkan.hpp"
-#include <string>
-#include <string_view>
 
 using namespace effect::renderer;
+
+RenderPass&& ComputePass::consume() { return std::move(m_pass); }
+
+void ComputePass::add_storage_buffer(uint32_t buffer, ShaderAccess access) {
+    vk::AccessFlags2 accesses{};
+    switch (access) {
+    case ShaderAccess::eRead:
+        accesses = vk::AccessFlagBits2::eShaderRead;
+        break;
+    case ShaderAccess::eWrite:
+        accesses = vk::AccessFlagBits2::eShaderWrite;
+        break;
+    case ShaderAccess::eReadWrite:
+        accesses = vk::AccessFlagBits2::eShaderRead |
+                   vk::AccessFlagBits2::eShaderWrite;
+        break;
+    }
+
+    m_pass.buffers.insert(
+        {buffer,
+         BufferUsage{.stages = vk::PipelineStageFlagBits2::eComputeShader,
+                     .access = accesses}});
+}
+
+void ComputePass::add_storage_image(uint32_t image, ShaderAccess access) {
+    vk::AccessFlags2 accesses{};
+    switch (access) {
+    case ShaderAccess::eRead:
+        accesses = vk::AccessFlagBits2::eShaderStorageRead;
+        break;
+    case ShaderAccess::eWrite:
+        accesses = vk::AccessFlagBits2::eShaderStorageWrite;
+        break;
+    case ShaderAccess::eReadWrite:
+        accesses = vk::AccessFlagBits2::eShaderStorageRead |
+                   vk::AccessFlagBits2::eShaderStorageWrite;
+        break;
+    }
+
+    m_pass.images.insert(
+        {image, ImageUsage{.layout = vk::ImageLayout::eGeneral,
+                           .stages = vk::PipelineStageFlagBits2::eComputeShader,
+                           .access = accesses}});
+}
+
+void ComputePass::set_callback(std::function<void(RenderContext&)> callback) {
+    m_pass.callback = callback;
+}
+
+void ComputePass::set_pipeline(uint32_t pipeline) {
+    m_pass.pipeline = pipeline;
+}
+
+RenderPass&& GraphicsPass::consume() { return std::move(m_pass); }
 
 void GraphicsPass::add_storage_buffer(uint32_t buffer,
                                       GraphicsShaderStage stage,
@@ -39,19 +91,19 @@ void GraphicsPass::add_storage_buffer(uint32_t buffer,
         break;
     }
 
-    m_buffers.insert(
+    m_pass.buffers.insert(
         {buffer, BufferUsage{.stages = stages, .access = accesses}});
 }
 
 void GraphicsPass::add_vertex_buffer(uint32_t buffer) {
-    m_buffers.insert(
+    m_pass.buffers.insert(
         {buffer,
          BufferUsage{.stages = vk::PipelineStageFlagBits2::eVertexInput,
                      .access = vk::AccessFlagBits2::eVertexAttributeRead}});
 }
 
 void GraphicsPass::add_index_buffer(uint32_t buffer) {
-    m_buffers.insert(
+    m_pass.buffers.insert(
         {buffer, BufferUsage{.stages = vk::PipelineStageFlagBits2::eIndexInput,
                              .access = vk::AccessFlagBits2::eIndexRead}});
 }
@@ -78,7 +130,7 @@ void GraphicsPass::add_colour_attachment(uint32_t attachment,
                         std::source_location::current(), true);
     }
 
-    m_colour_attachments.insert({attachment, resource_usage});
+    m_pass.images.insert({attachment, resource_usage});
 }
 
 void GraphicsPass::add_depth_attachment(uint32_t attachment,
@@ -105,7 +157,7 @@ void GraphicsPass::add_depth_attachment(uint32_t attachment,
                         std::source_location::current(), true);
     }
 
-    m_depth_attachments.insert({attachment, resource_usage});
+    m_pass.images.insert({attachment, resource_usage});
 }
 
 void GraphicsPass::add_swapchain_image() {
@@ -113,12 +165,13 @@ void GraphicsPass::add_swapchain_image() {
         .layout = vk::ImageLayout::eColorAttachmentOptimal,
         .stages = vk::PipelineStageFlagBits2::eColorAttachmentOutput,
         .access = vk::AccessFlagBits2::eColorAttachmentWrite};
-    m_swapchain_image = image_usage;
+    m_pass.swapchain_image = image_usage;
 }
 
-void GraphicsPass::set_callback(
-    std::function<void(GraphicsContext&)> callback) {
-    m_callback = callback;
+void GraphicsPass::set_callback(std::function<void(RenderContext&)> callback) {
+    m_pass.callback = callback;
 }
 
-void GraphicsPass::set_pipeline(uint32_t pipeline) { m_pipeline = pipeline; }
+void GraphicsPass::set_pipeline(uint32_t pipeline) {
+    m_pass.pipeline = pipeline;
+}

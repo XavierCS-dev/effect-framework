@@ -36,23 +36,18 @@ class RenderGraph {
     /// buffer handle, and the reference id serves as a reference to the
     /// resource within the graph. Returns success
     bool declare_buffer(BufferID id, uint32_t reference_id);
-    /// Declare the use of a colour attachment in the graph. The ID points to
-    /// the actual colour attachment handle, and the reference id serves as a
+    /// Declare the use of an image in the graph. The ID points to
+    /// the actual image handle, and the reference id serves as a
     /// reference to the resource within the graph. Return success
-    bool declare_colour_attachment(ColourAttachmentID id,
-                                   uint32_t reference_id);
-    /// Declare the use of a depth attachment in the graph. The ID points to the
-    /// actual depth attachment handle, and the reference_id serves as a
-    /// reference to the resource within the graph. Returns success
-    bool declare_depth_attachment(DepthAttachmentID id, uint32_t reference_id);
-
+    bool declare_image(ImageID id, uint32_t reference_id);
     /// Declare the use of a pipeline in the graph. The ID points to the
     /// actual pipeline handle, and the reference_id serves as a reference to
     /// the resource within the graph
-    void declare_graphics_pipeline(PipelineID id, uint32_t reference_id);
+    void declare_pipeline(PipelineID id, uint32_t reference_id);
 
     /// Add a graphics pass to the rendergraph
-    void add_pass(const GraphicsPass& pass);
+    void add_pass(GraphicsPass& pass);
+    void add_pass(ComputePass& pass);
 
     /// Execute the rendergraph after compilation has been performed, the
     /// command buffer begin and end is expected to be managed by the renderer
@@ -69,25 +64,22 @@ class RenderGraph {
   private:
     void reset_swapchain_usage();
 
-    struct GraphicsPassState {
+    struct PassState {
         std::vector<BufferBarrier> buffer_barriers{};
-        std::vector<ColourAttachmentBarrier> colour_attachment_barriers{};
-        std::vector<DepthAttachmentBarrier> depth_attachment_barriers{};
+        std::vector<ImageBarrier> image_barriers{};
         std::optional<SwapchainImageBarrier> swapchain_image_barrier{};
         PipelineID pipeline{};
-        std::function<void(GraphicsContext&)> m_callback{};
+        std::function<void(RenderContext&)> m_callback{};
     };
-    GraphicsPassState build_graphics_pass_state(const GraphicsPass& pass);
+    PassState build_pass_state(const RenderPass& pass);
 
     const vulkan::Device& m_device;
     // This may need to become an std variant of the different pass types
-    std::vector<GraphicsPass> m_graphics_passes{};
-    std::vector<GraphicsPassState> m_graphics_pass_states{};
+    std::vector<RenderPass> m_passes{};
+    std::vector<PassState> m_pass_states{};
     std::unordered_map<uint32_t, BufferResource> m_buffers{};
-    std::unordered_map<uint32_t, ColourAttachmentResource>
-        m_colour_attachments{};
-    std::unordered_map<uint32_t, DepthAttachmentResource> m_depth_attachments{};
-    std::unordered_map<uint32_t, PipelineID> m_graphics_pipelines{};
+    std::unordered_map<uint32_t, ImageResource> m_images{};
+    std::unordered_map<uint32_t, PipelineID> m_pipelines{};
     SwapchainImageResource m_swapchain_image{};
 };
 

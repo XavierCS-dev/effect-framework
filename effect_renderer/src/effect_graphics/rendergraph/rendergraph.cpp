@@ -12,6 +12,7 @@
 #include "tracy/Tracy.hpp"
 #include "vulkan/vulkan.hpp"
 #include <format>
+#include <print>
 #include <tuple>
 #include <unordered_map>
 #include <vector>
@@ -40,49 +41,42 @@ bool RenderGraph::declare_buffer(BufferID id, uint32_t reference_id) {
         .second;
 }
 
-bool RenderGraph::declare_colour_attachment(ColourAttachmentID id,
-                                            uint32_t reference_id) {
-    return m_colour_attachments
-        .insert({reference_id, ColourAttachmentResource{.attachment = id,
-                                                        .usage = ImageUsage{}}})
+bool RenderGraph::declare_image(ImageID id, uint32_t reference_id) {
+    return m_images
+        .insert(
+            {reference_id, ImageResource{.image = id, .usage = ImageUsage{}}})
         .second;
 }
 
-bool RenderGraph::declare_depth_attachment(DepthAttachmentID id,
-                                           uint32_t reference_id) {
-    return m_depth_attachments
-        .insert({reference_id, DepthAttachmentResource{.attachment = id,
-                                                       .usage = ImageUsage{}}})
-        .second;
+void RenderGraph::declare_pipeline(PipelineID id, uint32_t reference_id) {
+    m_pipelines.insert({reference_id, id});
 }
 
-void RenderGraph::declare_graphics_pipeline(PipelineID id,
-                                            uint32_t reference_id) {
-    m_graphics_pipelines.insert({reference_id, id});
+void RenderGraph::add_pass(GraphicsPass& pass) {
+    m_passes.push_back(pass.consume());
 }
 
-void RenderGraph::add_pass(const GraphicsPass& pass) {
-    m_graphics_passes.push_back(pass);
+void RenderGraph::add_pass(ComputePass& pass) {
+    m_passes.push_back(pass.consume());
 }
 
 void RenderGraph::reset() {
-    m_graphics_passes.clear();
-    m_graphics_pass_states.clear();
-    m_colour_attachments.clear();
-    m_depth_attachments.clear();
-    m_graphics_pipelines.clear();
+    m_passes.clear();
+    m_pass_states.clear();
+    m_images.clear();
+    m_buffers.clear();
+    m_pipelines.clear();
     reset_swapchain_usage();
 }
 
-RenderGraph::GraphicsPassState
-RenderGraph::build_graphics_pass_state(const GraphicsPass& pass) {
-    if (!pass.m_pipeline) {
+RenderGraph::PassState RenderGraph::build_pass_state(const RenderPass& pass) {
+    if (!pass.pipeline) {
         effect::log_err(
-            std::format("Pipeline not specified for {} pass", pass.name()),
+            std::format("Pipeline not specified for {} pass", pass.name),
             std::source_location::current(), true);
     }
-    GraphicsPassState pass_state{};
-    for (const auto& [id, usage] : pass.m_buffers) {
+    PassState pass_state{};
+    for (const auto& [id, usage] : pass.buffers) {
         if (!m_buffers.contains(id)) {
             effect::log_err(
                 std::format("{} is not a rendergraph registered buffer", id),
@@ -94,55 +88,38 @@ RenderGraph::build_graphics_pass_state(const GraphicsPass& pass) {
                                               .dst = usage});
         buffer_resource.usage = usage;
     }
-    for (const auto& [id, usage] : pass.m_colour_attachments) {
-        if (!m_colour_attachments.contains(id)) {
+    for (const auto& [id, usage] : pass.images) {
+        if (!m_images.contains(id)) {
             effect::log_err(
                 std::format(
                     "{} is not a rendergraph registed colour attachment", id),
                 std::source_location::current(), true);
         }
 
-        auto& colour_attachment = m_colour_attachments.at(id);
-        pass_state.colour_attachment_barriers.push_back(
-            {.attachment = colour_attachment.attachment,
-             .src = colour_attachment.usage,
-             .dst = usage});
-        colour_attachment.usage = usage;
+        auto& image = m_images.at(id);
+        pass_state.image_barriers.push_back(
+            {.image = image.image, .src = image.usage, .dst = usage});
+        image.usage = usage;
     }
-    for (const auto& [id, usage] : pass.m_depth_attachments) {
-        if (!m_depth_attachments.contains(id)) {
-            effect::log_err(
-                std::format("{} is not a rendergraph registed depth attachment",
-                            id),
-                std::source_location::current(), true);
-        }
-
-        auto& depth_attachment = m_depth_attachments.at(id);
-        pass_state.depth_attachment_barriers.push_back(
-            {.attachment = depth_attachment.attachment,
-             .src = depth_attachment.usage,
-             .dst = usage});
-        depth_attachment.usage = usage;
-    }
-    if (auto swapchain_image = pass.m_swapchain_image) {
+    if (auto swapchain_image = pass.swapchain_image) {
         pass_state.swapchain_image_barrier = SwapchainImageBarrier{
             .src = m_swapchain_image.usage, .dst = *swapchain_image};
         m_swapchain_image.usage = *swapchain_image;
     }
-    pass_state.pipeline = m_graphics_pipelines.at(*pass.m_pipeline);
-    pass_state.m_callback = pass.m_callback;
+    pass_state.pipeline = m_pipelines.at(*pass.pipeline);
+    pass_state.m_callback = pass.callback;
     return pass_state;
 }
 
 void RenderGraph::compile() {
     ZoneScopedN("RenderGraph::compile");
 
-    m_graphics_pass_states.clear();
+    m_pass_states.clear();
     reset_swapchain_usage();
-    for (auto& pass : m_graphics_passes) {
-        m_graphics_pass_states.emplace_back(build_graphics_pass_state(pass));
+    for (auto& pass : m_passes) {
+        m_pass_states.emplace_back(build_pass_state(pass));
     }
-    m_graphics_passes.clear();
+    m_passes.clear();
 }
 
 void RenderGraph::execute(vk::CommandBuffer cmd,
@@ -152,7 +129,7 @@ void RenderGraph::execute(vk::CommandBuffer cmd,
                           vk::Extent2D swapchain_extent) {
     ZoneScopedN("RenderGraph::execute");
 
-    for (auto& pass_state : m_graphics_pass_states) {
+    for (auto& pass_state : m_pass_states) {
         [[maybe_unused]] auto [_, _] =
             std::tuple<vk::CommandBuffer, vulkan::GPUResources&>{cmd,
                                                                  gpu_resources};
@@ -164,26 +141,14 @@ void RenderGraph::execute(vk::CommandBuffer cmd,
                  .dst_usage = buffer_barrier.dst});
         }
 
-        for (auto& attachment_barrier : pass_state.colour_attachment_barriers) {
-            auto attachment =
-                gpu_resources.get(attachment_barrier.attachment).value();
+        for (auto& image_barrier : pass_state.image_barriers) {
+            auto image = gpu_resources.get(image_barrier.image).value();
 
             vulkan::insert_image_barrier_custom(
-                cmd, attachment.image.image,
-                {.src_usage = attachment_barrier.src,
-                 .dst_usage = attachment_barrier.dst,
-                 .subresource_range = attachment.image.subresource_range,
-                 .dependency_flags = vk::DependencyFlagBits::eByRegion});
-        }
-
-        for (auto& attachment_barrier : pass_state.depth_attachment_barriers) {
-            auto attachment =
-                gpu_resources.get(attachment_barrier.attachment).value();
-            vulkan::insert_image_barrier_custom(
-                cmd, attachment.image.image,
-                {.src_usage = attachment_barrier.src,
-                 .dst_usage = attachment_barrier.dst,
-                 .subresource_range = attachment.image.subresource_range,
+                cmd, image.image,
+                {.src_usage = image_barrier.src,
+                 .dst_usage = image_barrier.dst,
+                 .subresource_range = image.subresource_range,
                  .dependency_flags = vk::DependencyFlagBits::eByRegion});
         }
 
@@ -198,12 +163,11 @@ void RenderGraph::execute(vk::CommandBuffer cmd,
 
         auto pipeline = gpu_resources.get(pass_state.pipeline).value();
 
-        GraphicsContext context{
+        RenderContext context{
             gpu_resources,
             cmd,
             swapchain_image_view,
             pipeline,
-            gpu_resources.get_graphics_descriptor_sets(),
             swapchain_extent,
             vk::Viewport{}
                 .setX(0)

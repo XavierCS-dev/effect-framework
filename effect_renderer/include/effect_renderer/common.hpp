@@ -93,41 +93,25 @@ struct SamplerID {
     common::GenIndex idx{};
 };
 
-struct DescriptorSetID {
-    common::GenIndex idx{};
-};
-
-enum class AttachmentScaling {
-    eNone,
-    eLockToViewport,
-    eLockToSwapchain,
-};
-
-struct ColourAttachmentID {
-    common::GenIndex idx{};
-};
-
-struct DepthAttachmentID {
-    common::GenIndex idx{};
-};
-
 enum class GraphicsShaderStage : uint32_t {
     eVertex,
     eFragment,
     eVertexAndFragment,
 };
 
-struct GraphicsPipelineAttachmentSetID {
-    common::GenIndex idx{};
+using ImageCapability = uint8_t;
+struct ImageCapabilities {
+    static constexpr ImageCapability Sampled = 0;
+    static constexpr ImageCapability ColourAttachment = 1;
+    static constexpr ImageCapability DepthAttachment = 2;
+    static constexpr ImageCapability Storage = 3;
+    static constexpr uint8_t MaxCapabilities = 4;
 };
 
-const uint32_t COLOUR_ATTACHMENT_BINDING = 0;
-const uint32_t DEPTH_ATTACHMENT_BINDING = 1;
-const uint32_t SAMPLER_BINDING = 0;
-const uint32_t IMAGE_BINDING = 1;
-
-using GlobalGraphicsDescriptors = std::array<vk::DescriptorSet, 2>;
-using GlobalGraphicsDescriptorLayouts = std::array<vk::DescriptorSetLayout, 2>;
+struct TextureSetBindings {
+    static constexpr uint8_t Sampler = 0;
+    static constexpr uint8_t Image = 1;
+};
 
 } // namespace effect::renderer
 
