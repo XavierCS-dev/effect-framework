@@ -6,7 +6,6 @@
 #include "effect_vulkan/data/gpu_resources.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/device/device.hpp"
-#include "effect_vulkan/image/depth_attachment.hpp"
 #include "effect_vulkan/image/image.hpp"
 #include "effect_vulkan/pipeline/graphics_pipeline.hpp"
 #include "effect_vulkan/swapchain/swapchain.hpp"

@@ -153,7 +153,9 @@ Pipeline Device::create_compute_pipeline(
     }
 
     auto pipeline_layout_info =
-        vk::PipelineLayoutCreateInfo{}.setSetLayouts(layouts);
+        vk::PipelineLayoutCreateInfo{}
+            .setSetLayouts(layouts)
+            .setPushConstantRanges(desc.push_constant_ranges);
     auto pipeline_layout = m_device.createPipelineLayout(pipeline_layout_info);
 
     auto shader_data = effect::util::as_bytes(desc.shader.path);

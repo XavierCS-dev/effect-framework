@@ -57,7 +57,7 @@ class GraphicsPass {
 
     GraphicsPass(std::string_view name) : m_pass{{std::string(name)}} {}
 
-    void add_storage_buffer(uint32_t buffer, GraphicsShaderStage stages,
+    void add_storage_buffer(uint32_t buffer, vk::PipelineStageFlags2 stages,
                             ShaderAccess access);
     void add_vertex_buffer(uint32_t buffer);
     void add_index_buffer(uint32_t buffer);

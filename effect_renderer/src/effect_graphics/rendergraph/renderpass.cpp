@@ -61,22 +61,9 @@ void ComputePass::set_pipeline(uint32_t pipeline) {
 RenderPass&& GraphicsPass::consume() { return std::move(m_pass); }
 
 void GraphicsPass::add_storage_buffer(uint32_t buffer,
-                                      GraphicsShaderStage stage,
+                                      vk::PipelineStageFlags2 stages,
                                       ShaderAccess access) {
-    vk::PipelineStageFlags2 stages{};
     vk::AccessFlags2 accesses{};
-
-    switch (stage) {
-    case GraphicsShaderStage::eVertex:
-        stages = vk::PipelineStageFlagBits2::eVertexShader;
-        break;
-    case GraphicsShaderStage::eFragment:
-        stages = vk::PipelineStageFlagBits2::eFragmentShader;
-        break;
-    case GraphicsShaderStage::eVertexAndFragment:
-        stages = vk::PipelineStageFlagBits2::eVertexShader |
-                 vk::PipelineStageFlagBits2::eFragmentShader;
-    }
 
     switch (access) {
     case ShaderAccess::eRead:

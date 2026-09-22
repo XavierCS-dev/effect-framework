@@ -8,8 +8,6 @@
 #include "effect_vulkan/common.hpp"
 #include "effect_vulkan/descriptors/descriptor_set.hpp"
 #include "effect_vulkan/device/device.hpp"
-#include "effect_vulkan/image/colour_attachment.hpp"
-#include "effect_vulkan/image/depth_attachment.hpp"
 #include "effect_vulkan/image/image.hpp"
 #include "effect_vulkan/pipeline/compute_pipeline.hpp"
 #include "effect_vulkan/pipeline/graphics_pipeline.hpp"
