@@ -96,20 +96,23 @@ void GraphicsPass::add_index_buffer(uint32_t buffer) {
 }
 
 void GraphicsPass::add_colour_attachment(uint32_t attachment,
-                                         RenderAttachmentUsage usage) {
+                                         ColourAttachmentUsage usage) {
 
     ImageUsage resource_usage;
     switch (usage) {
-    case RenderAttachmentUsage::eLocalRead:
+    case ColourAttachmentUsage::eLocalRead:
         resource_usage.layout = vk::ImageLayout::eRenderingLocalRead;
-        resource_usage.stages = vk::PipelineStageFlagBits2::eFragmentShader;
-        resource_usage.access = vk::AccessFlagBits2::eShaderStorageRead;
+        resource_usage.stages |= vk::PipelineStageFlagBits2::eFragmentShader;
+        resource_usage.access |= vk::AccessFlagBits2::eShaderStorageRead;
         break;
-    case RenderAttachmentUsage::eRenderTarget:
+    case ColourAttachmentUsage::eRenderTargetLoad:
+        resource_usage.access |= vk::AccessFlagBits2::eColorAttachmentRead;
+        [[fallthrough]];
+    case ColourAttachmentUsage::eRenderTargetClear:
         resource_usage.layout = vk::ImageLayout::eColorAttachmentOptimal;
-        resource_usage.stages =
+        resource_usage.stages |=
             vk::PipelineStageFlagBits2::eColorAttachmentOutput;
-        resource_usage.access = vk::AccessFlagBits2::eColorAttachmentWrite;
+        resource_usage.access |= vk::AccessFlagBits2::eColorAttachmentWrite;
         break;
     [[unlikely]]
     default:
@@ -121,15 +124,15 @@ void GraphicsPass::add_colour_attachment(uint32_t attachment,
 }
 
 void GraphicsPass::add_depth_attachment(uint32_t attachment,
-                                        RenderAttachmentUsage usage) {
+                                        DepthAttachmentUsage usage) {
     ImageUsage resource_usage;
     switch (usage) {
-    case RenderAttachmentUsage::eLocalRead:
+    case DepthAttachmentUsage::eLocalRead:
         resource_usage.layout = vk::ImageLayout::eRenderingLocalRead;
         resource_usage.stages = vk::PipelineStageFlagBits2::eFragmentShader;
         resource_usage.access = vk::AccessFlagBits2::eShaderStorageRead;
         break;
-    case RenderAttachmentUsage::eRenderTarget:
+    case DepthAttachmentUsage::eRenderTarget:
         resource_usage.layout = vk::ImageLayout::eDepthAttachmentOptimal;
         resource_usage.stages =
             vk::PipelineStageFlagBits2::eEarlyFragmentTests |

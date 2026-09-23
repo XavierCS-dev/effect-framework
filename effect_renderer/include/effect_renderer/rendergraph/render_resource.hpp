@@ -23,7 +23,16 @@ enum class ShaderUsage {
     eSampledImage,
 };
 
-enum class RenderAttachmentUsage { eLocalRead, eRenderTarget };
+enum class DepthAttachmentUsage {
+    eLocalRead,
+    eRenderTarget,
+};
+
+enum class ColourAttachmentUsage {
+    eLocalRead,
+    eRenderTargetLoad,
+    eRenderTargetClear,
+};
 
 enum class ShaderStage : uint32_t {
     eVertex = 1,

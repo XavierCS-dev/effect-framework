@@ -61,8 +61,8 @@ class GraphicsPass {
                             ShaderAccess access);
     void add_vertex_buffer(uint32_t buffer);
     void add_index_buffer(uint32_t buffer);
-    void add_colour_attachment(uint32_t image, RenderAttachmentUsage usage);
-    void add_depth_attachment(uint32_t image, RenderAttachmentUsage usage);
+    void add_colour_attachment(uint32_t image, ColourAttachmentUsage usage);
+    void add_depth_attachment(uint32_t image, DepthAttachmentUsage usage);
     void add_swapchain_image();
 
     void set_callback(std::function<void(RenderContext&)> callback);
