@@ -74,10 +74,16 @@ void Camera3D::set_fov(float fovy) { m_fovy = fovy; }
 
 void Camera3D::set_translation(glm::vec3 position) { m_position = position; }
 
+void Camera3D::set_position(glm::vec3 position) { m_position = position; }
+
 void Camera3D::translate(glm::vec3 velocity) {
     m_position += velocity.z * m_move_speed * m_front;
     m_position -=
         velocity.x * m_move_speed * glm::normalize(glm::cross(m_front, m_up));
+    // WARNING Has the very specific behaviour of moving up or down fixed along
+    // the y axis. This may or may not need to be more generic for a true fly
+    // cam
+    m_position.y += velocity.y * m_move_speed;
 }
 
 void Camera3D::set_move_speed(float move_speed) { m_move_speed = move_speed; }

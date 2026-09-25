@@ -32,8 +32,9 @@ struct CameraMatrices {
 
 class Camera3D {
   public:
-    float fovy() { return m_fovy; }
-    ProjectionType projection_type() { return m_projection_type; }
+    float fovy() const { return m_fovy; }
+    ProjectionType projection_type() const { return m_projection_type; }
+    glm::vec3 position() const { return m_position; }
 
     Camera3D(CameraMatrices matrices, float width, float height, float fovy,
              ProjectionType projection_type, float move_speed, float look_speed)
@@ -60,6 +61,7 @@ class Camera3D {
     void set_fov(float fovy);
     void set_translation(glm::vec3 position);
     void translate(glm::vec3 velocity);
+    void set_position(glm::vec3 position);
     void set_move_speed(float move_speed);
     void set_look_speed(float look_speed);
     void set_rotation(float yaw, float pitch);
