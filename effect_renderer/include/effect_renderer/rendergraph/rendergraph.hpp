@@ -9,6 +9,7 @@
 #include "effect_vulkan/device/device.hpp"
 #include "effect_vulkan/image/image.hpp"
 #include "vulkan/vulkan.hpp"
+#include <functional>
 #include <memory>
 #include <string_view>
 #include <unordered_map>
@@ -21,9 +22,11 @@ class RenderGraph {
   public:
     ImageUsage latest_swapchain_usage() { return m_swapchain_image.usage; };
 
-    explicit RenderGraph(const vulkan::Device& device);
+    explicit RenderGraph(const vulkan::Device& device,
+                         vulkan::GPUResources& resources);
 
-    static std::unique_ptr<RenderGraph> build(const vulkan::Device& device);
+    static std::unique_ptr<RenderGraph> build(const vulkan::Device& device,
+                                              vulkan::GPUResources& resources);
 
     RenderGraph& operator=(const RenderGraph&) = delete;
     RenderGraph(const RenderGraph&) = delete;
@@ -32,6 +35,9 @@ class RenderGraph {
 
     void destroy();
 
+    /// Execute deferred operations
+    void begin_frame();
+
     /// Declare the use of a buffer in the graph. The ID points to the actual
     /// buffer handle, and the reference id serves as a reference to the
     /// resource within the graph. Returns success
@@ -39,7 +45,10 @@ class RenderGraph {
     /// Declare the use of an image in the graph. The ID points to
     /// the actual image handle, and the reference id serves as a
     /// reference to the resource within the graph. Return success
-    bool declare_image(ImageID id, uint32_t reference_id);
+    // The scaling controls whether an image will be scaled in line with the
+    // swapchain
+    bool declare_image(ImageID id, uint32_t reference_id,
+                       vulkan::ImageScaling scaling);
     /// Declare the use of a pipeline in the graph. The ID points to the
     /// actual pipeline handle, and the reference_id serves as a reference to
     /// the resource within the graph
@@ -49,10 +58,12 @@ class RenderGraph {
     void add_pass(GraphicsPass& pass);
     void add_pass(ComputePass& pass);
 
+    void update_swapchain_scaled_images(uint32_t width, uint32_t height);
+
     /// Execute the rendergraph after compilation has been performed, the
     /// command buffer begin and end is expected to be managed by the renderer
-    void execute(vk::CommandBuffer cmd, vulkan::GPUResources& gpu_resources,
-                 vk::Image swapchain_image, vk::ImageView swapchain_image_view,
+    void execute(vk::CommandBuffer cmd, vk::Image swapchain_image,
+                 vk::ImageView swapchain_image_view,
                  vk::Extent2D swapchain_extent);
 
     /// Reset the state of the graph without clearing memory allocations.
@@ -74,13 +85,16 @@ class RenderGraph {
     PassState build_pass_state(const RenderPass& pass);
 
     const vulkan::Device& m_device;
+    vulkan::GPUResources& m_resources;
     // This may need to become an std variant of the different pass types
     std::vector<RenderPass> m_passes{};
     std::vector<PassState> m_pass_states{};
     std::unordered_map<uint32_t, BufferResource> m_buffers{};
     std::unordered_map<uint32_t, ImageResource> m_images{};
     std::unordered_map<uint32_t, PipelineID> m_pipelines{};
+    std::vector<vulkan::ScaledImage> m_swapchain_scaled_images{};
     SwapchainImageResource m_swapchain_image{};
+    std::deque<std::function<void()>> m_deffered_ops{};
 };
 
 } // namespace effect::renderer

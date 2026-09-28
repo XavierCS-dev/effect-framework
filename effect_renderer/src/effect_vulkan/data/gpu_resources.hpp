@@ -18,24 +18,22 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <deque>
+#include <functional>
 #include <span>
+#include <vector>
 
 namespace effect::renderer::vulkan {
 
-struct GPUResourcesDesc {
-    SwapchainInfo swapchain_info{};
-    ViewportInfo viewport_info{};
-};
+struct GPUResourcesDesc {};
 
 class GPUResources {
   public:
     GPUResources(const Device& device, TransferQueue& transfer_queue,
-                 SwapchainInfo swapchain_info, ViewportInfo viewport_info,
                  std::array<BindingSet, ImageCapabilities::MaxCapabilities>
                      descriptor_sets)
         : m_device(device), m_transfer_queue{transfer_queue},
-          m_descriptor_sets{descriptor_sets}, m_swapchain_info{swapchain_info},
-          m_viewport_info{viewport_info} {}
+          m_descriptor_sets{descriptor_sets} {}
 
     BindingSet get_descriptor_set(ImageCapability capability);
 
@@ -50,7 +48,7 @@ class GPUResources {
                                                const GPUResourcesDesc& desc);
 
     ImageID create_texture(const TextureDesc& desc);
-    ImageID create_image(const ImageDesc& desc, const ImageScaling& scaling);
+    ImageID create_image(const ImageDesc& desc);
     BufferID create_buffer(const BufferDesc& desc);
     SamplerID create_sampler(const SamplerDesc& desc);
     PipelineID create_graphics_pipeline(const GraphicsPipelineDesc& desc);
@@ -71,17 +69,20 @@ class GPUResources {
     void write_buffer(std::span<const T> src, BufferID buffer,
                       size_t byte_offset);
 
-    void write_image(const assets::ImageData& src, ImageID dst);
+    void write_texture(const assets::ImageData& src, ImageID dst);
+
+    /// Resize an image, the original data should be considered lost upon
+    /// resize, therefore you must not use this with textures
+    void resize_image(const ImageID& image, vk::Extent3D extent);
+
+    /// Exedcute deferred operations such as image resizes (and in future,
+    /// deletions).
+    void execute_deferred_operations();
 
     void destroy_pipeline(const PipelineID& id);
     void destroy_image(const ImageID& id);
     void destroy_buffer(const BufferID& id);
     void destroy_sampler(const SamplerID& id);
-
-    /// Resize any images which are scaled to the swapchain
-    void set_swapchain_info(const SwapchainInfo& info);
-    /// Resize any images which are scaled to the viewport
-    void set_viewport_info(const ViewportInfo& info);
 
     void destroy();
 
@@ -89,8 +90,6 @@ class GPUResources {
     void update_sampler_set(const SamplerID& id);
     void update_descriptors(const ImageID& id,
                             std::span<const ImageCapability> capabilities);
-    void update_swapchain_scaled_images();
-    void update_viewport_scaled_images();
 
     Image build_image(const ImageDesc& desc);
     UnmanagedBuffer build_buffer(const BufferDesc& desc);
@@ -103,20 +102,15 @@ class GPUResources {
     void free_buffer(UnmanagedBuffer& buffer);
     void free_sampler(Sampler& sampler);
 
-    vk::Extent3D get_extent(vk::Extent3D extent, ImageScaling scaling);
-
     const Device& m_device;
     TransferQueue& m_transfer_queue;
     std::array<BindingSet, ImageCapabilities::MaxCapabilities>
         m_descriptor_sets{};
-    SwapchainInfo m_swapchain_info{};
-    ViewportInfo m_viewport_info{};
     common::GenVec<Pipeline> m_pipelines{};
     common::GenVec<Image> m_images{};
     common::GenVec<UnmanagedBuffer> m_buffers{};
     common::GenVec<Sampler> m_samplers{};
-    std::vector<ScaledImage> m_swapchain_scaled_images{};
-    std::vector<ScaledImage> m_viewport_scaled_images{};
+    std::deque<std::function<void()>> m_deferred_resizes{};
 };
 template <typename Self>
 std::optional<Pipeline&> GPUResources::get(this Self&& self,

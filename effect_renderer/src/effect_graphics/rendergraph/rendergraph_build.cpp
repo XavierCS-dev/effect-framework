@@ -5,6 +5,8 @@
 
 using namespace effect::renderer;
 
-std::unique_ptr<RenderGraph> RenderGraph::build(const vulkan::Device& device) {
-    return std::make_unique<RenderGraph>(device);
+std::unique_ptr<RenderGraph>
+RenderGraph::build(const vulkan::Device& device,
+                   vulkan::GPUResources& gpu_resources) {
+    return std::make_unique<RenderGraph>(device, gpu_resources);
 }

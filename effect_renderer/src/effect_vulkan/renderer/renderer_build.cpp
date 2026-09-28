@@ -29,11 +29,7 @@ std::unique_ptr<Renderer> Renderer::build(const RendererDesc& desc,
 
     auto transfer_queue = TransferQueue::build(*device, queue);
 
-    auto gpu_resources =
-        GPUResources::build(*device, *transfer_queue,
-                            {SwapchainInfo{.extent = swapchain.extent(),
-                                           .format = swapchain.format()},
-                             ViewportInfo{swapchain.extent()}});
+    auto gpu_resources = GPUResources::build(*device, *transfer_queue, {});
 
     std::vector<Frame> frames{};
     for (size_t i = 0; i < FRAMES_IN_FLIGHT; ++i) {

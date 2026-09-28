@@ -60,3 +60,23 @@ RenderContext::depth_rendering_attachment_info(ImageID attachment,
         .setClearValue(vk::ClearValue{}.setDepthStencil(
             vk::ClearDepthStencilValue{}.setDepth(0.0f)));
 }
+
+vk::Viewport RenderContext::viewport(vk::Extent2D extent) {
+    return vk::Viewport{}
+        .setX(0)
+        .setY(extent.height)
+        .setMinDepth(0.0)
+        .setMaxDepth(1.0)
+        .setWidth(extent.width)
+        .setHeight(-static_cast<int32_t>(swapchain_extent.height));
+}
+
+vk::Extent2D RenderContext::render_extent(ImageID atttachment) {
+    auto image = m_gpu_resources.get(atttachment);
+    if (!image) {
+        effect::log_err(
+            "Invalid image ID when requiesting render extent from context",
+            std::source_location::current(), true);
+    }
+    return vk::Extent2D{image->extent.width, image->extent.height};
+}

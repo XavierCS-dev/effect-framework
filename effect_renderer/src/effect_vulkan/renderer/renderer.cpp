@@ -23,6 +23,7 @@ void Renderer::begin_frame() {
     if (m_swapchain_update_needed) {
         m_update_swapchain();
     }
+    m_gpu_resources->execute_deferred_operations();
     m_swapchain.next_image(*m_device, current_frame,
                            m_frame_indices.frame_in_flight);
 }
@@ -37,13 +38,12 @@ void Renderer::end_frame() {
 }
 
 std::unique_ptr<RenderGraph> Renderer::create_render_graph() {
-    return RenderGraph::build(*m_device);
+    return RenderGraph::build(*m_device, *m_gpu_resources);
 }
 
 void Renderer::execute_render_graph(RenderGraph& graph) {
     auto& current_frame = m_frames[m_frame_indices.frame_in_flight];
-    graph.execute(current_frame.command_buffer(), *m_gpu_resources,
-                  current_frame.swapchain_image,
+    graph.execute(current_frame.command_buffer(), current_frame.swapchain_image,
                   current_frame.swapchain_image_view, m_swapchain.extent());
 
     insert_image_barrier_custom(
@@ -64,7 +64,6 @@ void Renderer::update_swapchain(uint32_t width, uint32_t height) {
 void Renderer::m_update_swapchain() {
     m_device->device().waitIdle();
     m_swapchain.resize_swapchain(*m_device, m_new_swapchain_info.extent);
-    m_gpu_resources->set_swapchain_info(swapchain_info());
     m_swapchain_update_needed = false;
 }
 

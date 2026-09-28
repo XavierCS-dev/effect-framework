@@ -19,7 +19,9 @@
 
 using namespace effect::renderer;
 
-RenderGraph::RenderGraph(const vulkan::Device& device) : m_device{device} {
+RenderGraph::RenderGraph(const vulkan::Device& device,
+                         vulkan::GPUResources& gpu_resources)
+    : m_device{device}, m_resources{gpu_resources} {
     reset_swapchain_usage();
 }
 
@@ -41,7 +43,14 @@ bool RenderGraph::declare_buffer(BufferID id, uint32_t reference_id) {
         .second;
 }
 
-bool RenderGraph::declare_image(ImageID id, uint32_t reference_id) {
+bool RenderGraph::declare_image(ImageID id, uint32_t reference_id,
+                                vulkan::ImageScaling scaling) {
+    if (scaling.mode == vulkan::ImageScalingMode::eSwapchain) {
+        m_swapchain_scaled_images.push_back(
+            vulkan::ScaledImage{.image = id,
+                                .scale_factor = scaling.scale_factor,
+                                .reference_id = reference_id});
+    }
     return m_images
         .insert(
             {reference_id, ImageResource{.image = id, .usage = ImageUsage{}}})
@@ -66,7 +75,28 @@ void RenderGraph::reset() {
     m_images.clear();
     m_buffers.clear();
     m_pipelines.clear();
+    m_swapchain_scaled_images.clear();
     reset_swapchain_usage();
+}
+
+void RenderGraph::begin_frame() {
+    for (auto& operation : m_deffered_ops) {
+        operation();
+    }
+    m_deffered_ops.clear();
+}
+
+void RenderGraph::update_swapchain_scaled_images(uint32_t width,
+                                                 uint32_t height) {
+    for (auto& scaled_image : m_swapchain_scaled_images) {
+        uint32_t swidth = static_cast<float>(width) * scaled_image.scale_factor;
+        uint32_t sheight =
+            static_cast<float>(height) * scaled_image.scale_factor;
+        m_resources.resize_image(scaled_image.image, {swidth, sheight, 1});
+        m_deffered_ops.push_back([this, image = scaled_image.reference_id]() {
+            m_images.at(image).usage.layout = vk::ImageLayout::eUndefined;
+        });
+    }
 }
 
 RenderGraph::PassState RenderGraph::build_pass_state(const RenderPass& pass) {
@@ -122,9 +152,7 @@ void RenderGraph::compile() {
     m_passes.clear();
 }
 
-void RenderGraph::execute(vk::CommandBuffer cmd,
-                          vulkan::GPUResources& gpu_resources,
-                          vk::Image swapchain_image,
+void RenderGraph::execute(vk::CommandBuffer cmd, vk::Image swapchain_image,
                           vk::ImageView swapchain_image_view,
                           vk::Extent2D swapchain_extent) {
     ZoneScopedN("RenderGraph::execute");
@@ -132,9 +160,9 @@ void RenderGraph::execute(vk::CommandBuffer cmd,
     for (auto& pass_state : m_pass_states) {
         [[maybe_unused]] auto [_, _] =
             std::tuple<vk::CommandBuffer, vulkan::GPUResources&>{cmd,
-                                                                 gpu_resources};
+                                                                 m_resources};
         for (auto& buffer_barrier : pass_state.buffer_barriers) {
-            auto buffer = gpu_resources.get(buffer_barrier.buffer).value();
+            auto buffer = m_resources.get(buffer_barrier.buffer).value();
             vulkan::insert_buffer_barrier_custom(
                 cmd, buffer.buffer,
                 {.src_usage = buffer_barrier.src,
@@ -142,7 +170,7 @@ void RenderGraph::execute(vk::CommandBuffer cmd,
         }
 
         for (auto& image_barrier : pass_state.image_barriers) {
-            auto image = gpu_resources.get(image_barrier.image).value();
+            auto& image = m_resources.get(image_barrier.image).value();
 
             vulkan::insert_image_barrier_custom(
                 cmd, image.image,
@@ -161,21 +189,10 @@ void RenderGraph::execute(vk::CommandBuffer cmd,
                  .dependency_flags = vk::DependencyFlagBits::eByRegion});
         }
 
-        auto pipeline = gpu_resources.get(pass_state.pipeline).value();
+        auto pipeline = m_resources.get(pass_state.pipeline).value();
 
-        RenderContext context{
-            gpu_resources,
-            cmd,
-            swapchain_image_view,
-            pipeline,
-            swapchain_extent,
-            vk::Viewport{}
-                .setX(0)
-                .setY(swapchain_extent.height)
-                .setMinDepth(0.0)
-                .setMaxDepth(1.0)
-                .setWidth(swapchain_extent.width)
-                .setHeight(-static_cast<int32_t>(swapchain_extent.height))};
+        RenderContext context{m_resources, cmd, swapchain_image_view, pipeline,
+                              swapchain_extent};
         pass_state.m_callback(context);
     }
 }

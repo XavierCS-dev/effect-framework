@@ -3,7 +3,9 @@
 #include "effect_renderer/renderer/instance.hpp"
 #include "effect_vulkan/swapchain/swapchain.hpp"
 #include "effect_vulkan/util/util.hpp"
+#include "vulkan/vulkan.hpp"
 #include <cstdint>
+#include <print>
 #include <source_location>
 #include <unistd.h>
 #include <vulkan/vulkan.hpp>
@@ -40,7 +42,7 @@ void Swapchain::next_image(const Device& device, Frame& frame,
         auto [r_next_img, next_img] = device.device().acquireNextImageKHR(
             m_swapchain, UINT64_MAX, m_acquire_semaphores[current_frame]);
         if (r_next_img == vk::Result::eErrorOutOfDateKHR) {
-            recreate_swapchain(device);
+            recreate_swapchain(device, m_extent);
         } else if (r_next_img != vk::Result::eSuboptimalKHR) {
             check_result(r_next_img, std::source_location::current(), true);
             m_current_image = next_img;
@@ -70,14 +72,14 @@ void Swapchain::present(const Queue& queue, const Device& device) {
     auto present_result = queue.queue().presentKHR(&present_info);
 
     if (present_result == vk::Result::eSuboptimalKHR) {
-        recreate_swapchain(device);
+        recreate_swapchain(device, m_extent);
     } else {
         vulkan::check_result(present_result, std::source_location::current(),
                              true);
     }
 }
 
-void Swapchain::recreate_swapchain(const Device& device) {
+void Swapchain::recreate_swapchain(const Device& device, vk::Extent2D extent) {
     // does not account for the format changing...
     // note: minimising needs to be handled by whoever owns the window and event
     // loop
@@ -91,7 +93,7 @@ void Swapchain::recreate_swapchain(const Device& device) {
             .set_desired_format(m_surface_format)
             .set_desired_present_mode(
                 static_cast<VkPresentModeKHR>(m_present_mode))
-            .set_desired_extent(m_extent.width, m_extent.height)
+            .set_desired_extent(extent.width, extent.height)
             .add_image_usage_flags(VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT)
             .build();
     if (!swapchain_builder.has_value()) {
@@ -130,9 +132,9 @@ void Swapchain::recreate_swapchain(const Device& device) {
     for (auto view : c_image_views) {
         m_image_views.push_back(static_cast<vk::ImageView>(view));
     }
+    m_extent = vkb_swapchain.extent;
 }
 
 void Swapchain::resize_swapchain(const Device& device, vk::Extent2D extent) {
-    m_extent = extent;
-    recreate_swapchain(device);
+    recreate_swapchain(device, extent);
 }

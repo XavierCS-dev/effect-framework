@@ -82,7 +82,8 @@ class TransferQueue {
                             UnmanagedBuffer& dst, uint64_t dst_offset_bytes);
 
     void transfer_image(const Device& device, std::span<const std::byte> data,
-                        Image& dst, vk::ImageLayout dst_layout);
+                        Image& dst, vk::ImageLayout src_layout,
+                        vk::ImageLayout dst_layout);
 
     void copy_buffers(const Device& device, UnmanagedBuffer& src,
                       UnmanagedBuffer& dst, size_t src_offset_bytes,

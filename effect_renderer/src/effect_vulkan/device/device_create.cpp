@@ -254,7 +254,6 @@ Image Device::create_image(const ImageDesc& desc) const {
             .extent = {desc.extent.width, desc.extent.height},
             .subresource_range = subresource_range,
             .format = desc.format,
-            .layout = vk::ImageLayout::eUndefined,
             .capabilities = desc.capabilities,
             .aspect = desc.aspect_mask,
             .mip_levels = desc.mip_levels,

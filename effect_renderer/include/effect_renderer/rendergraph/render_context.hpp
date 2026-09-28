@@ -26,10 +26,10 @@ class RenderContext {
   public:
     RenderContext(vulkan::GPUResources& gpu_resources, vk::CommandBuffer cmd,
                   vk::ImageView swapchain_image, vulkan::Pipeline pipeline,
-                  vk::Extent2D swapchain_exent, vk::Viewport viewport)
+                  vk::Extent2D swapchain_exent)
         : command_buffer{cmd}, swapchain_image{swapchain_image},
           pipeline{pipeline}, swapchain_extent{swapchain_exent},
-          viewport{viewport}, m_gpu_resources{gpu_resources} {}
+          m_gpu_resources{gpu_resources} {}
 
     const vulkan::UnmanagedBuffer& get(BufferID buffer);
     const vulkan::Image& get(ImageID image);
@@ -45,6 +45,10 @@ class RenderContext {
     depth_rendering_attachment_info(ImageID attachment,
                                     vk::AttachmentLoadOp load_op);
 
+    vk::Extent2D render_extent(ImageID atttachment);
+
+    vk::Viewport viewport(vk::Extent2D extent);
+
     void bind_descriptors(vk::PipelineBindPoint bind_point);
 
     void bind_pipeline(vk::PipelineBindPoint bind_point);
@@ -53,7 +57,6 @@ class RenderContext {
     vk::ImageView swapchain_image;
     vulkan::Pipeline pipeline;
     vk::Extent2D swapchain_extent{};
-    vk::Viewport viewport{};
 
   private:
     vulkan::GPUResources& m_gpu_resources;

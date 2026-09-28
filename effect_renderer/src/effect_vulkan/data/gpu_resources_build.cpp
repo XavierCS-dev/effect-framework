@@ -14,7 +14,7 @@ using namespace effect::renderer;
 
 std::unique_ptr<GPUResources>
 GPUResources::build(const Device& device, TransferQueue& transfer_queue,
-                    const GPUResourcesDesc& desc) {
+                    [[maybe_unused]] const GPUResourcesDesc& desc) {
 
     std::array<vk::DescriptorSetLayoutBinding, 2> texture_set_bindings{
         vk::DescriptorSetLayoutBinding{}
@@ -90,6 +90,5 @@ GPUResources::build(const Device& device, TransferQueue& transfer_queue,
         .set = storage_image_set, .layout = storage_image_set_layout};
 
     return std::make_unique<GPUResources>(device, transfer_queue,
-                                          desc.swapchain_info,
-                                          desc.viewport_info, descriptor_sets);
+                                          descriptor_sets);
 }

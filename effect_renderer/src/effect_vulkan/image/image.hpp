@@ -25,7 +25,6 @@ struct TextureDesc {
 enum class ImageScalingMode {
     eAbsolute,
     eSwapchain,
-    eViewport,
 };
 
 struct ImageScaling {
@@ -36,6 +35,7 @@ struct ImageScaling {
 struct ScaledImage {
     ImageID image{};
     float scale_factor{};
+    uint32_t reference_id{};
 };
 
 struct ImageDesc {
@@ -60,7 +60,6 @@ struct Image {
     vk::Extent3D extent{};
     vk::ImageSubresourceRange subresource_range{};
     vk::Format format{};
-    vk::ImageLayout layout{};
     std::vector<ImageCapability> capabilities{};
     vk::ImageAspectFlagBits aspect{};
     uint32_t mip_levels{};
