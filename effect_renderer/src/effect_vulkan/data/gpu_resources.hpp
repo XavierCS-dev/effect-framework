@@ -111,6 +111,7 @@ class GPUResources {
     common::GenVec<UnmanagedBuffer> m_buffers{};
     common::GenVec<Sampler> m_samplers{};
     std::deque<std::function<void()>> m_deferred_resizes{};
+    std::deque<std::function<void()>> m_deletion_queue{};
 };
 template <typename Self>
 std::optional<Pipeline&> GPUResources::get(this Self&& self,

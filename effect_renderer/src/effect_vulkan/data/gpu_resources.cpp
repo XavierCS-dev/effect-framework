@@ -155,6 +155,10 @@ void GPUResources::execute_deferred_operations() {
         resize();
     }
     m_deferred_resizes.clear();
+    for (auto& deletion : m_deletion_queue) {
+        deletion();
+    }
+    m_deletion_queue.clear();
 }
 
 PipelineID
@@ -168,21 +172,29 @@ GPUResources::create_compute_pipeline(const ComputePipelineDesc& desc) {
 }
 
 void GPUResources::destroy_pipeline(const PipelineID& id) {
-    auto pipeline = m_pipelines.pop(id.idx).value();
-    free_pipeline(pipeline);
+    m_deletion_queue.push_back([this, id = id]() {
+        auto pipeline = m_pipelines.pop(id.idx).value();
+        free_pipeline(pipeline);
+    });
 }
 
 void GPUResources::destroy_image(const ImageID& id) {
-    auto image = m_images.pop(id.idx).value();
-    free_image(image);
+    m_deletion_queue.push_back([this, id = id]() {
+        auto image = m_images.pop(id.idx).value();
+        free_image(image);
+    });
 }
 
 void GPUResources::destroy_buffer(const BufferID& id) {
-    auto buffer = m_buffers.pop(id.idx).value();
-    free_buffer(buffer);
+    m_deletion_queue.push_back([this, id = id]() {
+        auto buffer = m_buffers.pop(id.idx).value();
+        free_buffer(buffer);
+    });
 }
 
 void GPUResources::destroy_sampler(const SamplerID& id) {
-    auto sampler = m_samplers.pop(id.idx).value();
-    free_sampler(sampler);
+    m_deletion_queue.push_back([this, id = id]() {
+        auto sampler = m_samplers.pop(id.idx).value();
+        free_sampler(sampler);
+    });
 }
