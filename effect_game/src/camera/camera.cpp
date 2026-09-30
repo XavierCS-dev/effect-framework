@@ -39,10 +39,18 @@ glm::mat4 Camera3D::build_projection(float width, float height, float fovy,
                                      ProjectionType projection_type) {
     glm::mat4 projection{glm::identity<glm::mat4>()};
 
+    float f = 0.0;
+    float aspect_ratio = 0.0;
+
     switch (projection_type) {
     case effect::game::ProjectionType::ePerspective:
-        // Swapped near and far for reverse depth
-        projection = glm::perspectiveFov(fovy, width, height, m_far, m_near);
+        f = 1.0 / std::tan(fovy / 2.0);
+        aspect_ratio = width / height;
+        projection = {{f / aspect_ratio, 0.0, 0.0, 0.0},
+                      {0.0, f, 0.0, 0.0},
+                      {0.0, 0.0, 0.0, 1.0},
+                      {0.0, 0.0, m_near, 0.0}};
+        return projection;
         break;
     default:
         effect::log_err("Invalid projection type",
