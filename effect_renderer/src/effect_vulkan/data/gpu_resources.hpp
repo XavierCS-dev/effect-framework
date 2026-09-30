@@ -69,7 +69,8 @@ class GPUResources {
     void write_buffer(std::span<const T> src, BufferID buffer,
                       size_t byte_offset);
 
-    void write_texture(const assets::ImageData& src, ImageID dst);
+    void write_texture(const assets::ImageData& src, ImageID dst,
+                       bool generate_mips = false);
 
     /// Resize an image, the original data should be considered lost upon
     /// resize, therefore you must not use this with textures

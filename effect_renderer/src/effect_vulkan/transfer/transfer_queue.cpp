@@ -1,6 +1,7 @@
 #include "effect_vulkan/buffers/buffer.hpp"
 #include "effect_vulkan/data/gpu_resources.hpp"
 #include "effect_vulkan/device/device.hpp"
+#include "effect_vulkan/synchronisation/barriers.hpp"
 #include "effect_vulkan/transfer/transfer_queue.hpp"
 #include "vulkan/vulkan.hpp"
 #include <print>
@@ -264,6 +265,126 @@ void TransferQueue::transfer_image(const Device& device,
     // Unfortunate, but necessary as the image could be in use. Change to wait
     // timeline in the future, maybe
     device.device().waitIdle();
+    auto cmd_submit_info = vk::CommandBufferSubmitInfo{}.setCommandBuffer(cmd);
+    auto submit_info = vk::SubmitInfo2{}.setCommandBufferInfos(cmd_submit_info);
+    m_queue.submit2(submit_info, m_instant_fence);
+    check_result(
+        device.device().waitForFences(m_instant_fence, true, UINT64_MAX),
+        std::source_location::current(), true);
+    device.device().resetFences(m_instant_fence);
+}
+
+void TransferQueue::generate_mips(const Device& device, Image& image,
+                                  vk::ImageLayout layout) {
+    auto cmd = m_get_cmd(device);
+    auto begin_info = vk::CommandBufferBeginInfo{}.setFlags(
+        vk::CommandBufferUsageFlagBits::eOneTimeSubmit);
+    cmd.begin(begin_info);
+
+    auto subresource_range = image.subresource_range;
+    auto init_barrier =
+        vk::ImageMemoryBarrier2{}
+            .setSrcStageMask(vk::PipelineStageFlagBits2::eAllTransfer)
+            .setSrcAccessMask(vk::AccessFlagBits2::eTransferWrite)
+            .setDstStageMask(vk::PipelineStageFlagBits2::eAllTransfer)
+            .setDstAccessMask(vk::AccessFlagBits2::eTransferRead)
+            .setOldLayout(layout)
+            .setNewLayout(vk::ImageLayout::eTransferSrcOptimal)
+            .setSrcQueueFamilyIndex(vk::QueueFamilyIgnored)
+            .setDstQueueFamilyIndex(vk::QueueFamilyIgnored)
+            .setImage(image.image)
+            .setSubresourceRange(subresource_range.setLevelCount(1));
+
+    auto end_barrier =
+        vk::ImageMemoryBarrier2{}
+            .setSrcStageMask(vk::PipelineStageFlagBits2::eAllTransfer)
+            .setSrcAccessMask(vk::AccessFlagBits2::eTransferWrite)
+            .setDstStageMask(vk::PipelineStageFlagBits2::eAllCommands)
+            .setDstAccessMask(vk::AccessFlagBits2::eShaderRead)
+            .setOldLayout(vk::ImageLayout::eTransferSrcOptimal)
+            .setNewLayout(layout)
+            .setSrcQueueFamilyIndex(vk::QueueFamilyIgnored)
+            .setDstQueueFamilyIndex(vk::QueueFamilyIgnored)
+            .setImage(image.image)
+            .setSubresourceRange(image.subresource_range);
+
+    auto src_barrier =
+        vk::ImageMemoryBarrier2{}
+            .setSrcStageMask(vk::PipelineStageFlagBits2::eAllTransfer)
+            .setSrcAccessMask(vk::AccessFlagBits2::eTransferWrite)
+            .setDstStageMask(vk::PipelineStageFlagBits2::eAllTransfer)
+            .setDstAccessMask(vk::AccessFlagBits2::eTransferRead)
+            .setOldLayout(vk::ImageLayout::eTransferDstOptimal)
+            .setNewLayout(vk::ImageLayout::eTransferSrcOptimal)
+            .setSrcQueueFamilyIndex(vk::QueueFamilyIgnored)
+            .setDstQueueFamilyIndex(vk::QueueFamilyIgnored)
+            .setImage(image.image)
+            .setSubresourceRange(image.subresource_range);
+    auto dst_barrier =
+        vk::ImageMemoryBarrier2{}
+            .setSrcStageMask(vk::PipelineStageFlagBits2::eAllTransfer)
+            .setSrcAccessMask(vk::AccessFlagBits2::eTransferWrite)
+            .setDstStageMask(vk::PipelineStageFlagBits2::eAllTransfer)
+            .setDstAccessMask(vk::AccessFlagBits2::eTransferWrite)
+            .setOldLayout(vk::ImageLayout::eUndefined)
+            .setNewLayout(vk::ImageLayout::eTransferDstOptimal)
+            .setSrcQueueFamilyIndex(vk::QueueFamilyIgnored)
+            .setDstQueueFamilyIndex(vk::QueueFamilyIgnored)
+            .setImage(image.image)
+            .setSubresourceRange(image.subresource_range);
+
+    cmd.pipelineBarrier2(
+        vk::DependencyInfo{}.setImageMemoryBarriers(init_barrier));
+
+    for (uint32_t i = 1; i < image.mip_levels; ++i) {
+        dst_barrier.subresourceRange.setBaseMipLevel(i)
+            .setLevelCount(1)
+            .setLayerCount(1);
+
+        cmd.pipelineBarrier2(
+            vk::DependencyInfo{}.setImageMemoryBarriers(dst_barrier));
+        auto blit =
+            vk::ImageBlit2{}
+                .setSrcOffsets(
+                    {vk::Offset3D{}, vk::Offset3D{}
+                                         .setX(image.extent.width >> (i - 1))
+                                         .setY(image.extent.height >> (i - 1))
+                                         .setZ(1)})
+                .setDstOffsets(
+                    {vk::Offset3D{}, vk::Offset3D{}
+                                         .setX(image.extent.width >> (i))
+                                         .setY(image.extent.height >> (i))
+                                         .setZ(1)})
+                .setSrcSubresource(
+                    vk::ImageSubresourceLayers{}
+                        .setAspectMask(vk::ImageAspectFlagBits::eColor)
+                        .setLayerCount(1)
+                        .setMipLevel(i - 1))
+                .setDstSubresource(
+                    vk::ImageSubresourceLayers{}
+                        .setAspectMask(vk::ImageAspectFlagBits::eColor)
+                        .setLayerCount(1)
+                        .setMipLevel(i));
+        auto blit_image =
+            vk::BlitImageInfo2{}
+                .setSrcImage(image.image)
+                .setDstImage(image.image)
+                .setSrcImageLayout(vk::ImageLayout::eTransferSrcOptimal)
+                .setDstImageLayout(vk::ImageLayout::eTransferDstOptimal)
+                .setRegions(blit)
+                .setFilter(vk::Filter::eLinear);
+        cmd.blitImage2(blit_image);
+        src_barrier.subresourceRange.setBaseMipLevel(i)
+            .setLevelCount(1)
+            .setLayerCount(1);
+        cmd.pipelineBarrier2(
+            vk::DependencyInfo{}.setImageMemoryBarriers(src_barrier));
+    }
+
+    cmd.pipelineBarrier2(
+        vk::DependencyInfo{}.setImageMemoryBarriers(end_barrier));
+
+    cmd.end();
     auto cmd_submit_info = vk::CommandBufferSubmitInfo{}.setCommandBuffer(cmd);
     auto submit_info = vk::SubmitInfo2{}.setCommandBufferInfos(cmd_submit_info);
     m_queue.submit2(submit_info, m_instant_fence);

@@ -379,12 +379,12 @@ Sampler Device::create_sampler(const SamplerDesc& desc) const {
             .setAddressModeW(vk::SamplerAddressMode::eClampToBorder)
             .setMipLodBias(0)
             // don't think it makes sense for a draw image
-            .setAnisotropyEnable(false)
-            .setMaxAnisotropy(0)
+            .setAnisotropyEnable(desc.enable_anisotropy)
+            .setMaxAnisotropy(16)
             .setCompareEnable(false)
             .setCompareOp(vk::CompareOp::eNever)
             .setMinLod(0)
-            .setMaxLod(0)
+            .setMaxLod(vk::LodClampNone)
             .setBorderColor(desc.border_colour)
             .setUnnormalizedCoordinates(false);
     auto sampler = m_device.createSampler(sampler_info);

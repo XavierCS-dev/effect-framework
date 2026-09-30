@@ -15,6 +15,7 @@ struct SamplerDesc {
     vk::Filter mag_filter{};
     vk::SamplerMipmapMode mip_filter{};
     vk::BorderColor border_colour{};
+    bool enable_anisotropy{};
 };
 
 struct Sampler {

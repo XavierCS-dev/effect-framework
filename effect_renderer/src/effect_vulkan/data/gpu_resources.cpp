@@ -8,6 +8,7 @@
 #include "effect_vulkan/image/image.hpp"
 #include "effect_vulkan/pipeline/graphics_pipeline.hpp"
 #include "vulkan/vulkan.hpp"
+#include <cmath>
 #include <format>
 #include <span>
 #include <vulkan/vulkan_to_string.hpp>
@@ -113,7 +114,8 @@ void GPUResources::update_sampler_set(const SamplerID& id) {
         });
 }
 
-void GPUResources::write_texture(const assets::ImageData& src, ImageID dst) {
+void GPUResources::write_texture(const assets::ImageData& src, ImageID dst,
+                                 bool generate_mips) {
     auto image_r = m_images.get(dst.idx);
     auto& image = image_r.value();
     m_transfer_queue.transfer_image(
@@ -122,6 +124,10 @@ void GPUResources::write_texture(const assets::ImageData& src, ImageID dst) {
                                   src.channel_byte_depth()),
         image, vk::ImageLayout::eUndefined,
         vk::ImageLayout::eShaderReadOnlyOptimal);
+    if (generate_mips) {
+        m_transfer_queue.generate_mips(m_device, image,
+                                       vk::ImageLayout::eShaderReadOnlyOptimal);
+    }
 }
 
 void GPUResources::resize_image(const ImageID& image, vk::Extent3D extent) {

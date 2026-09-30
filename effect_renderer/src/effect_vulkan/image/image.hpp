@@ -4,6 +4,7 @@
 #include "effect_renderer/common.hpp"
 #include "vk_mem_alloc.h"
 #include "vulkan/vulkan.hpp"
+#include <cmath>
 #include <effect_common/debug/logger.hpp>
 #include <effect_common/util/util_macros.hpp>
 #include <utility>
@@ -37,6 +38,12 @@ struct ScaledImage {
     float scale_factor{};
     uint32_t reference_id{};
 };
+
+constexpr uint32_t get_required_mip_levels(uint32_t image_width,
+                                           uint32_t image_height) {
+    return 1 + static_cast<uint32_t>(
+                   std::log2(std::max(image_width, image_height)));
+}
 
 struct ImageDesc {
     VmaMemoryUsage memory_usage{};

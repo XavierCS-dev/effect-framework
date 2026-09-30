@@ -85,6 +85,9 @@ class TransferQueue {
                         Image& dst, vk::ImageLayout src_layout,
                         vk::ImageLayout dst_layout);
 
+    void generate_mips(const Device& device, Image& image,
+                       vk::ImageLayout layout);
+
     void copy_buffers(const Device& device, UnmanagedBuffer& src,
                       UnmanagedBuffer& dst, size_t src_offset_bytes,
                       size_t dst_offset_bytes, size_t size_bytes);
