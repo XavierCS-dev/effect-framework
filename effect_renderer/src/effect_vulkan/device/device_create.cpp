@@ -380,7 +380,8 @@ Sampler Device::create_sampler(const SamplerDesc& desc) const {
             .setMipLodBias(0)
             // don't think it makes sense for a draw image
             .setAnisotropyEnable(desc.enable_anisotropy)
-            .setMaxAnisotropy(16)
+            .setMaxAnisotropy(
+                std::min(16.0f, m_properties.max_sampler_anisotropy))
             .setCompareEnable(false)
             .setCompareOp(vk::CompareOp::eNever)
             .setMinLod(0)
