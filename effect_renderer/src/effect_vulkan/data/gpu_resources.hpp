@@ -144,7 +144,7 @@ void GPUResources::write_buffer(std::span<const T> src, BufferID buffer,
     std::span<const std::byte> byte_data(
         reinterpret_cast<const std::byte*>(src.data()), src.size_bytes());
     if (dst) {
-        auto write_size = byte_data.size_bytes();
+        auto write_size = byte_data.size_bytes() + byte_offset;
         if (write_size > dst->allocation_info.size) {
             write_size += write_size / 2;
             m_transfer_queue.resize_buffer(m_device, *dst, write_size);

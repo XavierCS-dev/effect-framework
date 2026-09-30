@@ -23,6 +23,7 @@ if (ENABLE_TRACY STREQUAL True)
   option(TRACY_ON_DEMAND "" ON)
 endif()
 
+
 add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/vk-bootstrap-${VKBOOTSTRAP_VER}" SYSTEM)
 add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/include" SYSTEM)
 add_subdirectory("${PROJECT_SOURCE_DIR}/third_party/imgui-${IMGUI_VER}" SYSTEM)
@@ -39,6 +40,10 @@ set_source_files_properties(
     PROPERTIES APPEND_STRING PROPERTY COMPILE_FLAGS "-w"
 )
 
+if (ENABLE_ASAN STREQUAL True)
+  add_compile_options(-fsanitize=address -g)
+  message("EFFECT_FRAMEWORK: ASAN ENABLED")
+endif()
 
 add_subdirectory("effect_common")
 add_subdirectory("effect_assets")
@@ -49,6 +54,9 @@ add_subdirectory("effect_renderer")
 set(LIBS EffectRenderer EffectCommon EffectGame EffectAssets)
 
 add_library(EffectFramework STATIC main.cpp)
+if (ENABLE_ASAN STREQUAL True)
+  target_link_options(EffectFramework INTERFACE -fsanitize=address -g)
+endif()
 
 if(NOT CMAKE_BUILD_TYPE STREQUAL Release)
   set(CMAKE_BUILD_TYPE Debug)
