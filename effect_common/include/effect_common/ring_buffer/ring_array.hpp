@@ -5,6 +5,7 @@
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
+#include <print>
 #include <type_traits>
 #include <vector>
 namespace effect::common {
@@ -13,7 +14,8 @@ namespace effect::common {
 /// slot is considered valid and active, so it is important to ensure T is
 /// default constructible to a value that makes sense. Ring Array is fixed in
 /// size and has no concept of start and end. If these requirements don't fit
-/// your needs, RingBuffer is more in line with a classic Ring Buffer.
+/// your needs, RingBuffer is more in line with a classic Ring Buffer. Indexing
+/// is unsigned
 template <typename T> class RingArray {
   public:
     static_assert(std::is_default_constructible<T>());
@@ -28,8 +30,6 @@ template <typename T> class RingArray {
 
     T& operator[](size_t index);
     const T& operator[](size_t index) const;
-    T& operator[](std::signed_integral auto index);
-    const T& operator[](std::signed_integral auto index) const;
 
   private:
     std::vector<T> m_data{};
@@ -42,16 +42,6 @@ template <typename T> T& RingArray<T>::operator[](size_t index) {
 
 template <typename T> const T& RingArray<T>::operator[](size_t index) const {
     return m_data[index % m_extent];
-}
-
-template <typename T>
-T& RingArray<T>::operator[](std::signed_integral auto index) {
-    return m_data[((index % m_extent) + m_extent) % m_extent];
-}
-
-template <typename T>
-const T& RingArray<T>::operator[](std::signed_integral auto index) const {
-    return m_data[((index % m_extent) + m_extent) % m_extent];
 }
 
 } // namespace effect::common
