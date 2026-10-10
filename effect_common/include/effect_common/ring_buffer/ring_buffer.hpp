@@ -8,7 +8,7 @@
 #include <vector>
 namespace effect::common {
 
-/// Classic Ring Buffer
+/// Classic Ring Buffer with signed indexing
 class RingBuffer {};
 
 } // namespace effect::common
