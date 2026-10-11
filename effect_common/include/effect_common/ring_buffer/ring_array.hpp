@@ -14,14 +14,13 @@ namespace effect::common {
 /// slot is considered valid and active, so it is important to ensure T is
 /// default constructible to a value that makes sense. Ring Array is fixed in
 /// size and has no concept of start and end. If these requirements don't fit
-/// your needs, RingBuffer is more in line with a classic Ring Buffer. Indexing
-/// is unsigned
+/// your needs, RingBuffer is more in line with a classic Ring Buffer.
 template <typename T> class RingArray {
   public:
     static_assert(std::is_default_constructible<T>());
-    size_t extent() { return m_extent; }
+    uint32_t extent() { return static_cast<uint32_t>(m_extent); }
 
-    RingArray(size_t extent) : m_data(extent), m_extent{extent} {}
+    RingArray(uint32_t extent) : m_data(extent), m_extent{extent} {}
 
     T* begin() { return m_data.begin(); }
     T* end() { return m_data.end(); }
@@ -32,16 +31,18 @@ template <typename T> class RingArray {
     const T& operator[](size_t index) const;
 
   private:
+    size_t pos(ptrdiff_t idx) { return (idx % m_extent + m_extent) % m_extent; }
+
     std::vector<T> m_data{};
-    size_t m_extent{};
+    ptrdiff_t m_extent{};
 };
 
 template <typename T> T& RingArray<T>::operator[](size_t index) {
-    return m_data[index % m_extent];
+    return m_data[pos(index)];
 }
 
 template <typename T> const T& RingArray<T>::operator[](size_t index) const {
-    return m_data[index % m_extent];
+    return m_data[pos(index)];
 }
 
 } // namespace effect::common
