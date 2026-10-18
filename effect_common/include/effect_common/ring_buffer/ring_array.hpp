@@ -30,9 +30,9 @@ template <typename T> class RingArray {
     T& operator[](size_t index);
     const T& operator[](size_t index) const;
 
-  private:
     size_t pos(ptrdiff_t idx) { return (idx % m_extent + m_extent) % m_extent; }
 
+  private:
     std::vector<T> m_data{};
     ptrdiff_t m_extent{};
 };
