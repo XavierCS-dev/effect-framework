@@ -27,8 +27,8 @@ template <typename T> class RingArray {
     const T* begin() const { return m_data.begin(); }
     const T* end() const { return m_data.end(); }
 
-    T& operator[](size_t index);
-    const T& operator[](size_t index) const;
+    T& operator[](ptrdiff_t index);
+    const T& operator[](ptrdiff_t index) const;
 
     size_t pos(ptrdiff_t idx) { return (idx % m_extent + m_extent) % m_extent; }
 
@@ -37,11 +37,11 @@ template <typename T> class RingArray {
     ptrdiff_t m_extent{};
 };
 
-template <typename T> T& RingArray<T>::operator[](size_t index) {
+template <typename T> T& RingArray<T>::operator[](ptrdiff_t index) {
     return m_data[pos(index)];
 }
 
-template <typename T> const T& RingArray<T>::operator[](size_t index) const {
+template <typename T> const T& RingArray<T>::operator[](ptrdiff_t index) const {
     return m_data[pos(index)];
 }
 
