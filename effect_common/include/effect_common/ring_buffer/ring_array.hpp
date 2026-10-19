@@ -24,13 +24,15 @@ template <typename T> class RingArray {
 
     T* begin() { return m_data.begin(); }
     T* end() { return m_data.end(); }
-    const T* begin() const { return m_data.begin(); }
-    const T* end() const { return m_data.end(); }
+    const T* begin() const { return m_data.data(); }
+    const T* end() const { return m_data.data() + m_data.size(); }
 
     T& operator[](ptrdiff_t index);
     const T& operator[](ptrdiff_t index) const;
 
-    size_t pos(ptrdiff_t idx) { return (idx % m_extent + m_extent) % m_extent; }
+    size_t pos(ptrdiff_t idx) const {
+        return (idx % m_extent + m_extent) % m_extent;
+    }
 
   private:
     std::vector<T> m_data{};
