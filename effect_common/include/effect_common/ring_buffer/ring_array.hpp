@@ -22,8 +22,8 @@ template <typename T> class RingArray {
 
     RingArray(uint32_t extent) : m_data(extent), m_extent{extent} {}
 
-    T* begin() { return m_data.begin(); }
-    T* end() { return m_data.end(); }
+    T* begin() { return m_data.data(); }
+    T* end() { return m_data.data() + m_data.size(); }
     const T* begin() const { return m_data.data(); }
     const T* end() const { return m_data.data() + m_data.size(); }
 
