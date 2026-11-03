@@ -18,7 +18,7 @@ namespace effect::common {
 template <typename T> class RingArray {
   public:
     static_assert(std::is_default_constructible<T>());
-    uint32_t extent() { return static_cast<uint32_t>(m_extent); }
+    uint32_t size() const { return static_cast<size_t>(m_extent); }
 
     RingArray(uint32_t extent) : m_data(extent), m_extent{extent} {}
 

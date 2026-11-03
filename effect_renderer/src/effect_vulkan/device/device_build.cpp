@@ -27,11 +27,14 @@ bool check_blit_support(vk::PhysicalDevice physical_device) {
 
 std::unique_ptr<Device> Device::build(const DeviceDesc& desc) {
     vkb::PhysicalDeviceSelector selector{desc.instance};
-    auto features =
-        vk::PhysicalDeviceFeatures{}.setLogicOp(true).setSamplerAnisotropy(
-            true);
-    auto features11 =
-        vk::PhysicalDeviceVulkan11Features{}.setShaderDrawParameters(true);
+    auto features = vk::PhysicalDeviceFeatures{}
+                        .setLogicOp(true)
+                        .setSamplerAnisotropy(true)
+                        .setShaderInt16(true);
+    auto features11 = vk::PhysicalDeviceVulkan11Features{}
+                          .setShaderDrawParameters(true)
+                          .setStorageInputOutput16(true)
+                          .setStoragePushConstant16(true);
     auto features12 = vk::PhysicalDeviceVulkan12Features{}
                           .setBufferDeviceAddress(true)
                           .setTimelineSemaphore(true)
