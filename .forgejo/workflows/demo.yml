@@ -1,6 +1,0 @@
-on: [push]
-jobs:
-  test:
-    runs-on: runner
-    steps:
-      - run: touch "${{env.DOCS_PATH}}/test.txt"
