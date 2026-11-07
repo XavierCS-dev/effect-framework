@@ -20,15 +20,7 @@ DebugUI DebugUI::build(const DebugUIDesc& desc) {
     auto& io = ImGui::GetIO();
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
     ImGui_ImplSDL3_InitForVulkan(desc.window);
-
-    std::array<vk::Format, 1> formats = {desc.target_format};
-    auto pipeline_rendering_info =
-        vk::PipelineRenderingCreateInfo{}
-            .setColorAttachmentCount(1)
-            .setColorAttachmentFormats(formats)
-            .setDepthAttachmentFormat(desc.depth_format);
     auto init_info = ImGui_ImplVulkan_InitInfo{};
-    init_info.PipelineRenderingCreateInfo = pipeline_rendering_info;
     init_info.Instance = desc.instance;
     init_info.PhysicalDevice = desc.physical_device;
     init_info.Device = desc.device;
@@ -37,7 +29,6 @@ DebugUI DebugUI::build(const DebugUIDesc& desc) {
     init_info.DescriptorPool = descriptor_pool;
     init_info.ImageCount = 1024;
     init_info.MinImageCount = 2;
-    init_info.MSAASamples = VK_SAMPLE_COUNT_1_BIT;
     init_info.UseDynamicRendering = true;
     ImGui_ImplVulkan_Init(&init_info);
     return descriptor_pool;

@@ -47,6 +47,8 @@ class Renderer {
     static std::unique_ptr<Renderer> build(const RendererDesc& desc,
                                            Instance instance);
 
+    void init_imgui_vulkan();
+
     void wait_idle();
     void update_swapchain(uint32_t width, uint32_t height);
 

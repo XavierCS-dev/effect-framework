@@ -3,6 +3,8 @@
 #include "effect_vulkan/swapchain/swapchain.hpp"
 #include "effect_vulkan/synchronisation/barriers.hpp"
 #include "vulkan/vulkan.hpp"
+#include <imgui_impl_vulkan.h>
+#include <vulkan/vulkan_core.h>
 
 using namespace effect::renderer;
 using namespace effect::renderer::vulkan;
@@ -84,4 +86,34 @@ Renderer::~Renderer() {
     m_queue.destroy(*m_device);
     m_device->destroy();
     m_instance.destroy();
+}
+
+void Renderer::init_imgui_vulkan() {
+    ImGui_ImplVulkan_InitInfo init_info{};
+    init_info.Instance = m_instance.instance();
+    init_info.ApiVersion = VK_API_VERSION_1_4;
+    init_info.UseDynamicRendering = true;
+    init_info.PhysicalDevice = m_device->physical_device();
+    init_info.Device = m_device->device();
+    init_info.QueueFamily = m_queue.queue_family();
+    init_info.Queue = m_queue.queue();
+    init_info.MinImageCount = 2;
+    init_info.ImageCount = 2;
+    init_info.Allocator = nullptr;
+    init_info.PipelineCache = nullptr;
+    init_info.DescriptorPoolSize =
+        IMGUI_IMPL_VULKAN_MINIMUM_SAMPLED_IMAGE_POOL_SIZE;
+    VkFormat colour_attachment_format =
+        static_cast<VkFormat>(m_swapchain.format());
+    init_info.PipelineInfoMain.PipelineRenderingCreateInfo =
+        VkPipelineRenderingCreateInfo{
+            .sType = VK_STRUCTURE_TYPE_PIPELINE_RENDERING_CREATE_INFO,
+            .pNext = nullptr,
+            .viewMask = 0,
+            .colorAttachmentCount = 1,
+            .pColorAttachmentFormats = &colour_attachment_format,
+            .depthAttachmentFormat = {},
+            .stencilAttachmentFormat = {},
+        };
+    ImGui_ImplVulkan_Init(&init_info);
 }
