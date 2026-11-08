@@ -4,6 +4,7 @@
 #include <deque>
 #include <functional>
 #include <mutex>
+#include <shared_mutex>
 
 namespace effect::common {
 
@@ -44,5 +45,11 @@ void SafeQueue<T>::iter(std::function<void(T& data)> function) {
     m_queue.clear();
     m_mutex.unlock();
 }
+
+template <typename T> void SafeQueue<T>::clear() {
+    std::unique_lock<std::mutex> lock{m_mutex};
+    m_queue.clear();
+}
+
 } // namespace effect::common
 #endif
