@@ -18,6 +18,8 @@ template <typename T> class SafeQueue {
     // UB..
     void iter(std::function<void(T& data)> function);
     void iter(std::function<void(const T& data)> function);
+    /// Iter + clear
+    void consume(std::function<void(T& data)> function);
 
     void clear();
     void swap(SafeQueue<T>& other);
@@ -46,6 +48,15 @@ void SafeQueue<T>::iter(std::function<void(T& data)> function) {
     for (auto& data : m_queue) {
         function(data);
     }
+}
+
+template <typename T>
+void SafeQueue<T>::consume(std::function<void(T& data)> function) {
+    std::unique_lock<std::shared_mutex> lock{m_mutex};
+    for (auto& data : m_queue) {
+        function(data);
+    }
+    m_queue.clear();
 }
 
 template <typename T>
