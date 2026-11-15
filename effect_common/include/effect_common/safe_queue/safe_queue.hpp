@@ -32,7 +32,7 @@ template <typename T> class SafeQueue {
 
 template <typename T> void SafeQueue<T>::push_back(T data) {
     std::unique_lock<std::shared_mutex> lock{m_mutex};
-    m_queue.push_back(data);
+    m_queue.push_back(std::move(data));
 }
 
 template <typename T> T SafeQueue<T>::pop_front() {
@@ -73,8 +73,7 @@ template <typename T> void SafeQueue<T>::clear() {
 }
 
 template <typename T> void SafeQueue<T>::swap(SafeQueue<T>& other) {
-    std::unique_lock<std::shared_mutex> lock{m_mutex};
-    std::unique_lock<std::shared_mutex> other_lock{other.m_mutex};
+    std::scoped_lock lock{m_mutex, other.m_mutex};
     std::swap(m_queue, other.m_queue);
 }
 
