@@ -2,6 +2,7 @@
 #define EFFECT_COMMON_RING_ARRAY_HPP
 
 #include <algorithm>
+#include <cassert>
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
@@ -31,6 +32,7 @@ template <typename T> class RingArray {
     const T& operator[](ptrdiff_t index) const;
 
     size_t pos(ptrdiff_t idx) const {
+        assert(m_extent != 0 && "Attempted to index Empty RingArray");
         return (idx % m_extent + m_extent) % m_extent;
     }
 

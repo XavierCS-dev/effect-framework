@@ -14,8 +14,8 @@ template <typename T> class SafeQueue {
     void push_back(T data);
     T pop_front();
 
-    // Copying the references inside these functions elsewhere will result in
-    // UB..
+    /// Copying the references inside these functions elsewhere will result in
+    /// UB..
     void iter(std::function<void(T& data)> function);
     void iter(std::function<void(const T& data)> function);
     /// Iter + clear
