@@ -30,6 +30,9 @@ template <typename T> class SafeQueue {
     void swap(SafeQueue<T>& other);
     void swap(std::deque<T>& other);
 
+    bool try_swap(SafeQueue<T>& other);
+    bool try_swap(std::deque<T>& other);
+
   private:
     std::shared_mutex m_mutex{};
     std::deque<T> m_queue{};
@@ -104,6 +107,30 @@ template <typename T> void SafeQueue<T>::swap(std::deque<T>& other) {
     std::unique_lock<std::shared_mutex> lock{m_mutex};
     std::swap(m_queue, other);
     m_empty.store(m_queue.empty());
+}
+
+template <typename T> bool SafeQueue<T>::try_swap(SafeQueue<T>& other) {
+    auto acquired = std::try_lock(m_mutex, other.m_mutex);
+    if (acquired != -1) {
+        return false;
+    }
+    std::swap(m_queue, other.m_queue);
+    m_empty.store(m_queue.empty());
+    other.m_empty.store(other.m_queue.empty());
+    m_mutex.unlock();
+    other.m_mutex.unlock();
+    return true;
+}
+
+template <typename T> bool SafeQueue<T>::try_swap(std::deque<T>& other) {
+    auto acquired = m_mutex.try_lock();
+    if (acquired != -1) {
+        return false;
+    }
+    std::swap(m_queue, other);
+    m_empty.store(m_queue.empty());
+    m_mutex.unlock();
+    return true;
 }
 
 template <typename T> void swap(SafeQueue<T>& lhs, SafeQueue<T>& rhs) {
