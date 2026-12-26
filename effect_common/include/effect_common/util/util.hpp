@@ -39,7 +39,7 @@ inline float get_resolution_scale(uint32_t base_width, uint32_t base_height,
     return width_scale > height_scale ? height_scale : width_scale;
 }
 
-template <typename T> std::vector<std::byte> to_bytes(T data) {
+template <typename T> std::vector<std::byte> to_bytes(const T& data) {
     std::vector<std::byte> bytes(sizeof(T));
     std::memcpy(bytes.data(), std::addressof(data), sizeof(T));
     return bytes;
