@@ -42,7 +42,7 @@ Pipeline Device::create_graphics_pipeline(
     std::vector<vk::PipelineShaderStageCreateInfo> shader_stage_infos{};
     std::vector<vk::ShaderModule> modules{};
     for (auto& shader_stage : desc.shaders) {
-        auto shader_data = effect::util::as_bytes(shader_stage.path);
+        auto shader_data = effect::util::file_as_bytes(shader_stage.path);
         auto module_info = vk::ShaderModuleCreateInfo{}.setCode(shader_data);
         auto module = m_device.createShaderModule(module_info);
         modules.emplace_back(module);
@@ -158,7 +158,7 @@ Pipeline Device::create_compute_pipeline(
             .setPushConstantRanges(desc.push_constant_ranges);
     auto pipeline_layout = m_device.createPipelineLayout(pipeline_layout_info);
 
-    auto shader_data = effect::util::as_bytes(desc.shader.path);
+    auto shader_data = effect::util::file_as_bytes(desc.shader.path);
     auto shader_module_info = vk::ShaderModuleCreateInfo{}.setCode(shader_data);
     auto shader_module = m_device.createShaderModule(shader_module_info);
     auto shader_stages = vk::PipelineShaderStageCreateInfo{}
